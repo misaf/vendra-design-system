@@ -62,7 +62,6 @@ export function useBag(props) {
     page.state = {
       lines: vfSampleBag(),
       priceChanges: {},
-      removed: null,
       cardAddition: null,
       step: null,
       delivery: {
@@ -154,6 +153,16 @@ export function useBag(props) {
     };
   });
   useStorefrontPage(page, 'bag');
+  const [removal, setRemoval] = React.useState(
+    /** @type {{line?: ReturnType<typeof vfSampleBag>[number], index: number} | null} */ (null)
+  );
+  // Consume the displayed removal once, even before React commits the restored bag.
+  const latestRemoval = React.useRef(null);
+  React.useEffect(() => {
+    if (!removal) return;
+    if (removal.line) document.getElementById('vf-bag-undo')?.focus();
+    else VF_NAV.focusAfterRemoval('.ag-line__remove', removal.index);
+  }, [removal]);
   const ready = props.ready !== false;
   React.useEffect(() => {
     // The exported bag mounts before the browser's saved bag has been restored.
@@ -166,86 +175,21 @@ export function useBag(props) {
     },
     []
   );
-  return vals(page);
-}
+  const recordRemoval = (line, index) => {
+    const nextRemoval = {line: {...line}, index};
+    latestRemoval.current = nextRemoval;
+    setRemoval(nextRemoval);
+  };
+  const undoRemove = () => {
+    if (!removal?.line || latestRemoval.current !== removal) return;
+    latestRemoval.current = null;
+    const {line, index} = removal;
+    // Restore only this line so any other bag edits are preserved.
+    if (props.store) props.store.restoreLine(line, index);
+    else page._lines(lines => [...lines.slice(0, index), line, ...lines.slice(index)]);
+    setRemoval({index});
+  };
 
-function vfOpenBag(page) {
-  page._prefillSender();
-  const st = page.props.store;
-  // Prices repriced before opening, during session restore or checkout, are announced too.
-  if (!page._reprice().length) {
-    const pending = (st ? st.priceChanges : page.state.priceChanges) || {};
-    const changes = Object.entries(pending).map(([id, change]) => ({id, ...change}));
-    if (changes.length) page._announcePrices(changes);
-  }
-  const lines = vfRepriceLines(st ? st.bag : page.state.lines).lines;
-  if ((page.state.step || vfPageRoute(page.props).step || 'bag') === 'bag')
-    vfRuntime.track.event('view_cart', {
-      items: vfLineItems(lines),
-      value: lines.reduce((sum, line) => sum + line.unit * line.qty, 0)
-    });
-}
-
-function deliverySelectionChanged(delivery, day, slot) {
-  return (
-    !day || (!!delivery.date && (delivery.date !== day || (delivery.slot != null && slot == null)))
-  );
-}
-
-function continueToPayment(
-  page,
-  {live, quantitiesValid, delivery, store, total, serverErrors, problems, stepTo}
-) {
-  if (live.some(l => !vfLineAvailable(l)) || !quantitiesValid) return;
-
-  // A price that changed while the form was open goes back to the bag, beside its line.
-  if (page._reprice().length) {
-    stepTo('bag');
-    return;
-  }
-
-  // Recheck at click time too: the customer may have left this form open past the cutoff.
-  const clickTime = vfNow();
-  const currentDate = vfDeliveryDate(delivery, clickTime, live);
-  const currentSlot = vfDeliverySlot(delivery, clickTime, live);
-  page.setState({submitted: true});
-  if (deliverySelectionChanged(delivery, currentDate, currentSlot)) {
-    VF_NAV.focusById('vf-delivery-changed');
-    return;
-  }
-  if (Object.keys(serverErrors).length) {
-    VF_NAV.focusById('vf-errors');
-    return;
-  }
-  if (problems.length || currentSlot == null) {
-    // One problem goes straight to its field; several go to the summary that lists them.
-    // The map can't carry aria-invalid, so it is focused directly.
-    if (problems.length > 1 || currentSlot == null) VF_NAV.focusById('vf-errors');
-    else if (problems[0].target === 'vf-map') VF_NAV.focusById('vf-map');
-    else VF_NAV.focusFirstInvalid();
-    return;
-  }
-
-  if (store)
-    store.setDelivery({
-      ...delivery,
-      date: currentDate,
-      slot: currentSlot,
-      phone: vfMobile(delivery.phone),
-      senderPhone: vfMobile(delivery.senderPhone)
-    });
-
-  const items = vfLineItems(live.filter(vfLineAvailable));
-  vfRuntime.track.event('add_shipping_info', {
-    items,
-    value: total,
-    shipping_tier: delivery.zone
-  });
-  vfRuntime.track.event('begin_checkout', {items, value: total});
-  if (page.props.go) page.props.go('checkout');
-}
-
-function vals(page) {
   const fa = page.props.lang === 'fa';
   const L = fa ? 'fa' : 'en';
   const S = vfShell(page, 'bag');
@@ -478,24 +422,10 @@ function vals(page) {
       }),
     hasItems: live.length > 0,
     noItems: live.length === 0,
-    removedMessage: s.removed
-      ? C.removed.replace('{name}', vfTokenText(vfLineToken(s.removed.line)))
+    removedMessage: removal?.line
+      ? C.removed.replace('{name}', vfTokenText(vfLineToken(removal.line)))
       : '',
-    undoRemove: () => {
-      const removed = page.state.removed;
-      if (!removed) return;
-      // Restore only this line, rather than an old bag snapshot that could overwrite other changes.
-      if (st) st.restoreLine(removed.line, removed.index);
-      else
-        page._lines(lines => [
-          ...lines.slice(0, removed.index),
-          removed.line,
-          ...lines.slice(removed.index)
-        ]);
-      page.setState({removed: null}, () =>
-        VF_NAV.focusAfterRemoval('.ag-line__remove', removed.index)
-      );
-    },
+    undoRemove,
     steps: [C.s1, C.s2, C.s3, C.s4].map(label => ({
       label
     })),
@@ -541,10 +471,9 @@ function vals(page) {
               )
             ),
       remove: () => {
-        page.setState({removed: {line: {...l}, index: i}}, () =>
-          document.getElementById('vf-bag-undo')?.focus()
-        );
-        st ? st.remove(l.id) : page._lines(lines => lines.filter(x => x.id !== l.id));
+        recordRemoval(l, i);
+        if (st) st.remove(l.id);
+        else page._lines(lines => lines.filter(x => x.id !== l.id));
       }
     })),
     // Lines with a handwritten card need its message; the others can add one here.
@@ -722,4 +651,80 @@ function vals(page) {
       });
     }
   };
+}
+
+function vfOpenBag(page) {
+  page._prefillSender();
+  const st = page.props.store;
+  // Prices repriced before opening, during session restore or checkout, are announced too.
+  if (!page._reprice().length) {
+    const pending = (st ? st.priceChanges : page.state.priceChanges) || {};
+    const changes = Object.entries(pending).map(([id, change]) => ({id, ...change}));
+    if (changes.length) page._announcePrices(changes);
+  }
+  const lines = vfRepriceLines(st ? st.bag : page.state.lines).lines;
+  if ((page.state.step || vfPageRoute(page.props).step || 'bag') === 'bag')
+    vfRuntime.track.event('view_cart', {
+      items: vfLineItems(lines),
+      value: lines.reduce((sum, line) => sum + line.unit * line.qty, 0)
+    });
+}
+
+function deliverySelectionChanged(delivery, day, slot) {
+  return (
+    !day || (!!delivery.date && (delivery.date !== day || (delivery.slot != null && slot == null)))
+  );
+}
+
+function continueToPayment(
+  page,
+  {live, quantitiesValid, delivery, store, total, serverErrors, problems, stepTo}
+) {
+  if (live.some(l => !vfLineAvailable(l)) || !quantitiesValid) return;
+
+  // A price that changed while the form was open goes back to the bag, beside its line.
+  if (page._reprice().length) {
+    stepTo('bag');
+    return;
+  }
+
+  // Recheck at click time too: the customer may have left this form open past the cutoff.
+  const clickTime = vfNow();
+  const currentDate = vfDeliveryDate(delivery, clickTime, live);
+  const currentSlot = vfDeliverySlot(delivery, clickTime, live);
+  page.setState({submitted: true});
+  if (deliverySelectionChanged(delivery, currentDate, currentSlot)) {
+    VF_NAV.focusById('vf-delivery-changed');
+    return;
+  }
+  if (Object.keys(serverErrors).length) {
+    VF_NAV.focusById('vf-errors');
+    return;
+  }
+  if (problems.length || currentSlot == null) {
+    // One problem goes straight to its field; several go to the summary that lists them.
+    // The map can't carry aria-invalid, so it is focused directly.
+    if (problems.length > 1 || currentSlot == null) VF_NAV.focusById('vf-errors');
+    else if (problems[0].target === 'vf-map') VF_NAV.focusById('vf-map');
+    else VF_NAV.focusFirstInvalid();
+    return;
+  }
+
+  if (store)
+    store.setDelivery({
+      ...delivery,
+      date: currentDate,
+      slot: currentSlot,
+      phone: vfMobile(delivery.phone),
+      senderPhone: vfMobile(delivery.senderPhone)
+    });
+
+  const items = vfLineItems(live.filter(vfLineAvailable));
+  vfRuntime.track.event('add_shipping_info', {
+    items,
+    value: total,
+    shipping_tier: delivery.zone
+  });
+  vfRuntime.track.event('begin_checkout', {items, value: total});
+  if (page.props.go) page.props.go('checkout');
 }

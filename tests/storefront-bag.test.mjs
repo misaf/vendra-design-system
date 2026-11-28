@@ -51,8 +51,10 @@ for (const lang of ['en', 'fa']) {
   assert.deepEqual(plain(bag.state.lines), [removed, remaining]);
   assert.equal(bag.renderVals().removedMessage, '');
   bag.renderVals().lines[0].remove();
+  const supersededUndo = bag.renderVals().undoRemove;
   bag.renderVals().lines[0].remove();
-  assert.equal(bag.renderVals().noItems, true);
+  supersededUndo();
+  assert.equal(bag.renderVals().noItems, true, 'an older Undo leaves the latest removal pending');
   assert.ok(bag.renderVals().removedMessage.includes(remaining.token));
   bag.renderVals().undoRemove();
   assert.deepEqual(plain(bag.state.lines), [remaining]);
