@@ -1,4 +1,4 @@
-// Page behavior. Edit here, then run npm run build.
+import React from 'react';
 import {vfCopy} from './copy.js';
 import {vfAccountExists, vfAccountLogin, vfAccountSave} from '../account-data.js';
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';
@@ -9,37 +9,34 @@ import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 // Seconds before another code can be requested (ResendCode keeps the time).
 const VF_SIGNIN_RESEND_SECONDS = 60;
-// The page: its state (applied at once, as the logic reads it back), effects and the values
-// its View renders.
 export function useSignIn(props) {
-  const page = usePageLogic(props, page => {
-    page.state = {
-      step: 'phone',
-      phone: '',
-      code: '',
-      pErr: false,
-      cErr: false,
-      resent: false
-    };
-  });
+  const page = usePageLogic(props);
   useStorefrontPage(page, 'account');
-  return vals(page);
-}
 
-function vals(page) {
+  const [form, setForm] = React.useState({
+    step: 'phone',
+    phone: '',
+    phoneTouched: false,
+    code: '',
+    phoneError: false,
+    codeError: false,
+    resent: false,
+    name: '',
+    isNew: false
+  });
+  const [focusRequest, setFocusRequest] = React.useState(/** @type {{id: string} | null} */ (null));
+  React.useEffect(() => {
+    if (focusRequest) document.getElementById(focusRequest.id)?.focus();
+  }, [focusRequest]);
+
+  const updateForm = patch => setForm(current => ({...current, ...patch}));
   const S = vfShell(page, 'account');
-  const s = page.state;
   const C = vfCopy(S);
-  const focus = id =>
-    setTimeout(() => {
-      const target = document.getElementById(id);
-      target && target.focus();
-    }, 0);
   // Signing in from checkout goes back there; the mobile from the last order fills the field.
-  const fromCheckout = vfPageRoute(page.props).next === 'delivery';
-  const store = page.props.store;
+  const fromCheckout = vfPageRoute(props).next === 'delivery';
+  const store = props.store;
   const last = store && store.lastOrder;
-  const phone = s.phone || (s.phoneTouched ? '' : (last && last.delivery.senderPhone) || '');
+  const phone = form.phone || (form.phoneTouched ? '' : (last && last.delivery.senderPhone) || '');
   return {
     ...S,
     termsLink: S.policyLink('terms'),
@@ -48,68 +45,68 @@ function vals(page) {
       ...S.t,
       ...C
     },
-    isPhone: s.step === 'phone',
-    isCode: s.step === 'code',
-    isOk: s.step === 'ok',
+    isPhone: form.step === 'phone',
+    isCode: form.step === 'code',
+    isOk: form.step === 'ok',
     // Greets the customer by first name when the account has one, never with a sample name;
     // a first sign-in is a welcome, not a welcome back.
     ...greeting(),
     phone,
     setPhone: value =>
-      page.setState({
+      updateForm({
         phone: value,
         phoneTouched: true,
-        pErr: false
+        phoneError: false
       }),
-    phoneErr: s.pErr ? C.phoneErr : undefined,
+    phoneErr: form.phoneError ? C.phoneErr : undefined,
     // After a failed step, its problem as a summary linking to the field (the field takes focus).
-    phoneProblems: s.pErr ? [{text: C.phoneErr, target: 'vf-phone'}] : [],
+    phoneProblems: form.phoneError ? [{text: C.phoneErr, target: 'vf-phone'}] : [],
     codeP: C.codeMessage(phone || '0912 000 0000'),
     // A new code can be sent once the wait ends.
     resendSeconds: VF_SIGNIN_RESEND_SECONDS,
-    resentText: s.resent ? C.resent : '',
+    resentText: form.resent ? C.resent : '',
     resend: () => {
-      page.setState({code: '', cErr: false, resent: true});
-      focus('vf-code');
+      updateForm({code: '', codeError: false, resent: true});
+      setFocusRequest({id: 'vf-code'});
     },
     fromCheckout,
     notFromCheckout: !fromCheckout,
     backToCheckout: e => {
-      if (!page.props.go) return;
-      e && e.preventDefault && e.preventDefault();
-      page.props.go({view: 'bag', step: 'delivery'});
+      if (!props.go) return;
+      e?.preventDefault?.();
+      props.go({view: 'bag', step: 'delivery'});
     },
     checkoutHref: vfRouteUrl({lang: S.lang, view: 'bag', step: 'delivery'}),
-    code: s.code,
+    code: form.code,
     // CodeInput hands over the cleaned code: Latin digits, at most five.
     setCode: code =>
-      page.setState({
+      updateForm({
         code,
-        cErr: false
+        codeError: false
       }),
-    codeErr: s.cErr ? C.codeErr : undefined,
-    codeProblems: s.cErr ? [{text: C.codeErr, target: 'vf-code'}] : [],
+    codeErr: form.codeError ? C.codeErr : undefined,
+    codeProblems: form.codeError ? [{text: C.codeErr, target: 'vf-code'}] : [],
     send: () => {
       if (!vfMobile(phone)) {
-        page.setState({
-          pErr: true
+        updateForm({
+          phoneError: true
         });
-        focus('vf-phone');
+        setFocusRequest({id: 'vf-phone'});
         return;
       }
-      page.setState({
+      updateForm({
         step: 'code',
         phone,
         resent: false
       });
-      focus('vf-code');
+      setFocusRequest({id: 'vf-code'});
     },
-    verify: () => verifyCode(s.code),
+    verify: () => verifyCode(form.code),
     // The code is checked as soon as all five digits are in (the hint says so), as when the
     // phone fills it from the SMS.
     completeCode: code => verifyCode(code),
     back: () => {
-      page.setState({
+      updateForm({
         step: 'phone',
         code: '',
         resent: false
@@ -117,8 +114,8 @@ function vals(page) {
     }
   };
   function greeting() {
-    const first = (s.name || '').trim().split(/\s+/)[0];
-    const [okTitle, okAccent] = (s.isNew ? C.okNew : C.okBack)(first);
+    const first = (form.name || '').trim().split(/\s+/)[0];
+    const [okTitle, okAccent] = (form.isNew ? C.okNew : C.okBack)(first);
     return {
       okTitle,
       okAccent,
@@ -134,28 +131,28 @@ function vals(page) {
   }
   function verifyCode(code) {
     if (code.length !== 5) {
-      page.setState({
-        cErr: true
+      updateForm({
+        codeError: true
       });
-      focus('vf-code');
+      setFocusRequest({id: 'vf-code'});
       return;
     }
-    const isNew = !vfAccountExists(s.phone);
-    const account = vfAccountLogin(s.phone, S.lang);
+    const isNew = !vfAccountExists(form.phone);
+    const account = vfAccountLogin(form.phone, S.lang);
     // The name given at checkout becomes the profile name when the account has none.
     if (
       last &&
       last.delivery.sender &&
       !account.profile.name &&
-      vfMobile(last.delivery.senderPhone) === vfMobile(s.phone)
+      vfMobile(last.delivery.senderPhone) === vfMobile(form.phone)
     ) {
       account.profile.name = last.delivery.sender;
-      vfAccountSave(s.phone, account);
+      vfAccountSave(form.phone, account);
     }
     store?.syncCustomer?.({continueCheckout: fromCheckout});
     vfRuntime.track.event('login', {method: 'sms'});
-    if (page.props.setLang) page.props.setLang(account.profile.locale);
-    page.setState({
+    if (props.setLang) props.setLang(account.profile.locale);
+    updateForm({
       step: 'ok',
       name: account.profile.name,
       isNew
