@@ -148,7 +148,8 @@ export function useBag(props) {
     };
   });
   useStorefrontPage(page, 'bag');
-  const [submitted, setSubmitted] = React.useState(false);
+  const [submissionAttempts, setSubmissionAttempts] = React.useState(0);
+  const submitted = submissionAttempts > 0;
   const [mapFailed, setMapFailed] = React.useState(false);
   const [locateFailed, setLocateFailed] = React.useState(false);
   const [promoForm, setPromoForm] = React.useState({
@@ -420,7 +421,7 @@ export function useBag(props) {
         total,
         serverErrors,
         problems,
-        markSubmitted: () => setSubmitted(true),
+        recordSubmissionAttempt: () => setSubmissionAttempts(attempts => attempts + 1),
         stepTo
       }),
     hasItems: live.length > 0,
@@ -670,7 +671,17 @@ function deliverySelectionChanged(delivery, day, slot) {
 
 function continueToPayment(
   page,
-  {live, quantitiesValid, delivery, store, total, serverErrors, problems, markSubmitted, stepTo}
+  {
+    live,
+    quantitiesValid,
+    delivery,
+    store,
+    total,
+    serverErrors,
+    problems,
+    recordSubmissionAttempt,
+    stepTo
+  }
 ) {
   if (live.some(l => !vfLineAvailable(l)) || !quantitiesValid) return;
 
@@ -684,7 +695,8 @@ function continueToPayment(
   const clickTime = vfNow();
   const currentDate = vfDeliveryDate(delivery, clickTime, live);
   const currentSlot = vfDeliverySlot(delivery, clickTime, live);
-  markSubmitted();
+  // Refresh the rendered schedule even if an earlier attempt already showed validation errors.
+  recordSubmissionAttempt();
   if (deliverySelectionChanged(delivery, currentDate, currentSlot)) {
     VF_NAV.focusById('vf-delivery-changed');
     return;
