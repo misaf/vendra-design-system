@@ -68,8 +68,6 @@ export function useBag(props) {
         ...VF_DELIVERY
       },
       submitted: false,
-      promoDraft: '',
-      promoError: null,
       mapFailed: false,
       locateFailed: false
     };
@@ -153,6 +151,10 @@ export function useBag(props) {
     };
   });
   useStorefrontPage(page, 'bag');
+  const [promoForm, setPromoForm] = React.useState({
+    draft: '',
+    error: /** @type {Extract<ReturnType<typeof vfPromoCheck>, {error: string}> | null} */ (null)
+  });
   const [removal, setRemoval] = React.useState(
     /** @type {{line?: ReturnType<typeof vfSampleBag>[number], index: number} | null} */ (null)
   );
@@ -568,33 +570,22 @@ export function useBag(props) {
       total: m(l.unit * l.qty)
     })),
     totalLabel: m(displayedTotal),
-    promoDraft: s.promoDraft,
-    setPromoDraft: value =>
-      page.setState({
-        promoDraft: value,
-        promoError: null
-      }),
+    promoDraft: promoForm.draft,
+    setPromoDraft: draft => setPromoForm({draft, error: null}),
     // PromoCodeField moves focus: to the field when a code is refused or removed, to Remove when
     // one applies.
     applyPromo: code => {
       const check = vfPromoCheck(code, sub);
       if ('error' in check) {
-        page.setState({
-          promoError: check
-        });
+        setPromoForm(current => ({...current, error: check}));
         return;
       }
-      update({
-        promo: check.promo.code
-      });
-      page.setState({
-        promoDraft: '',
-        promoError: null
-      });
+      update({promo: check.promo.code});
+      setPromoForm({draft: '', error: null});
     },
-    promoError: s.promoError
-      ? s.promoError.error === 'min'
-        ? C.promoMin.replace('{min}', m(s.promoError.min))
+    promoError: promoForm.error
+      ? promoForm.error.error === 'min'
+        ? C.promoMin.replace('{min}', m(promoForm.error.min))
         : C.promoUnknown
       : undefined,
     promoShown: !onDelivery && vfFeatures().promoCodes,
