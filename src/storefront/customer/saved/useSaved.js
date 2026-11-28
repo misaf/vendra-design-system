@@ -1,5 +1,5 @@
 import React from 'react';
-import {vfSavedItems} from '../saved-items.js';
+import {useSavedItems} from '../useSavedItems.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
 import {VF_PRODUCTS, vfProductBadge, vfProductImage, vfProductSub} from '../../catalog/catalog.js';
@@ -35,7 +35,7 @@ export function useSaved(props) {
       VF_NAV.focusAfterRemoval('.ag-product__fav', removal.restoredIndex);
   }, [removal]);
 
-  const savedItems = vfSavedItems(page, PREVIEW_SAVED);
+  const savedItems = useSavedItems(() => page.props.store, PREVIEW_SAVED);
   const S = vfShell(page, 'saved');
   const L = S.lang;
   const st = props.store;
@@ -95,10 +95,10 @@ export function useSaved(props) {
       const id = removal?.id;
       if (!id || latestRemoval.current !== removal) return;
       latestRemoval.current = null;
-      const {ids: current, toggle} = vfSavedItems(page, PREVIEW_SAVED);
+      const current = savedItems.readIds();
       const restored = current.includes(id) ? current : [...current, id];
       // Add only the removed code, preserving other saved changes made since removal.
-      if (!current.includes(id)) toggle(id);
+      if (!current.includes(id)) savedItems.toggle(id);
       const restoredIndex = VF_PRODUCTS.filter(product => restored.includes(product.id)).findIndex(
         product => product.id === id
       );
@@ -139,12 +139,12 @@ export function useSaved(props) {
       stock: p.stock,
       action: bagAction(p),
       remove: () => {
-        const {ids: current, toggle} = vfSavedItems(page, PREVIEW_SAVED);
+        const current = savedItems.readIds();
         if (!current.includes(p.id)) return;
         const nextRemoval = {id: p.id};
         latestRemoval.current = nextRemoval;
         setRemoval(nextRemoval);
-        toggle(p.id);
+        savedItems.toggle(p.id);
       }
     }))
   };

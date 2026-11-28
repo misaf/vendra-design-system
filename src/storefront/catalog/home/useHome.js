@@ -1,5 +1,5 @@
 import React from 'react';
-import {vfSavedItems} from '../../customer/saved-items.js';
+import {useSavedItems} from '../../customer/useSavedItems.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
 import {VF_PRODUCTS, vfProductBadge, vfProductImage, vfProductSub} from '../catalog.js';
@@ -27,7 +27,7 @@ export function useHome(props) {
   });
   const fa = page.props.lang === 'fa';
   const L = fa ? 'fa' : 'en';
-  const savedItems = vfSavedItems(page);
+  const savedItems = useSavedItems(() => page.props.store);
   const S = vfShell(page, 'home');
   const C = vfCopy(S);
   const newsletter = useNewsletter(S.features.newsletter && props.ready !== false, C, L);
