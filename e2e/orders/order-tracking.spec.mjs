@@ -19,6 +19,9 @@ test('a guest finds an order with its number and mobile', async ({page}) => {
   await expect(page.locator('#vf-lookup-id')).toBeFocused();
   expect(await scanAxe(page)).toEqual([]);
   await page.fill('#vf-lookup-id', 'vn-10522');
+  await page.getByRole('button', {name: 'Find my order'}).click();
+  await expect(page.locator('#vf-lookup-phone')).toBeFocused();
+  await expect(page.locator('#vf-lookup-phone')).toHaveAttribute('aria-invalid', 'true');
   await page.fill('#vf-lookup-phone', '09120000000');
   await page.getByRole('button', {name: 'Find my order'}).click();
   await expect(page.locator('#vf-lookup-failed')).toBeFocused();
@@ -32,6 +35,9 @@ test('a guest finds an order with its number and mobile', async ({page}) => {
   await expect(page.locator('main h1')).toBeFocused();
   await page.getByRole('button', {name: 'Track another order'}).click();
   await expect(page.locator('#vf-lookup-id')).toBeFocused();
+  await expect(page.locator('#vf-lookup-id')).toHaveValue('');
+  await expect(page.locator('#vf-lookup-phone')).toHaveValue('');
+  await expect(page.locator('#vf-lookup-failed')).toHaveCount(0);
   // It keeps focus once the heading has changed too.
   await page.waitForTimeout(300);
   await expect(page.locator('#vf-lookup-id')).toBeFocused();
