@@ -359,18 +359,19 @@ function page(name, c, props = {}) {
   let v = account.renderVals();
   v.addAddress();
   account.renderVals().saveForm();
-  assert.ok(account.state.errors.line);
-  assert.ok(account.state.errors.phone);
-  assert.ok(account.state.errors.location);
+  assert.ok(account.renderVals().errors.line);
+  assert.ok(account.renderVals().errors.phone);
+  assert.ok(account.renderVals().errors.location);
+  const addressEditor = account.renderVals();
   for (const [key, value] of Object.entries({
     label: 'Test',
     line: 'Example address',
     phone: '۰۹۱۲۳۴۵۶۷۸۹',
     recipient: 'Demo'
   }))
-    account.renderVals().set[key](value);
+    addressEditor.set[key](value);
   account.renderVals().map.change({lat: 35.83, lng: 50.96});
-  assert.equal(account.state.errors.location, undefined);
+  assert.equal(account.renderVals().errors.location, undefined);
   account.renderVals().saveForm();
   v = account.renderVals();
   assert.equal(v.addresses.length, 3);

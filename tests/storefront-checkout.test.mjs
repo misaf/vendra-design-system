@@ -434,7 +434,7 @@ console.log(
     profile.renderVals().setProfile.name('Keep my input');
     profile.renderVals().saveProfile();
     assert.ok(profile.renderVals().saveError);
-    assert.equal(profile.state.notice, '');
+    assert.equal(profile.renderVals().notice, '');
     assert.equal(profile.renderVals().profile.name, 'Keep my input');
     assert.equal(
       vm.runInContext("vfWalletChange('09120000000', 100000, {kind: 'topup'})", pc),
@@ -444,7 +444,7 @@ console.log(
     pc.localStorage.setItem = (key, value) => storage.set(key, value);
     profile.renderVals().saveProfile();
     assert.equal(profile.renderVals().saveError, '');
-    assert.ok(profile.state.notice);
+    assert.ok(profile.renderVals().notice);
     assert.equal(vm.runInContext("vfAccountLoad('09120000000').profile.name", pc), 'Keep my input');
     const route = vm.runInContext('vfReadRoute', pc)(`/${lang}/account/?tab=balance&next=checkout`);
     assert.equal(route.next, 'checkout');
