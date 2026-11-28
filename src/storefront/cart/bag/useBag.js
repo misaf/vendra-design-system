@@ -66,10 +66,7 @@ export function useBag(props) {
       step: null,
       delivery: {
         ...VF_DELIVERY
-      },
-      submitted: false,
-      mapFailed: false,
-      locateFailed: false
+      }
     };
     page._lines = change => {
       page.setState(prev => ({lines: change(prev.lines)}));
@@ -151,6 +148,9 @@ export function useBag(props) {
     };
   });
   useStorefrontPage(page, 'bag');
+  const [submitted, setSubmitted] = React.useState(false);
+  const [mapFailed, setMapFailed] = React.useState(false);
+  const [locateFailed, setLocateFailed] = React.useState(false);
   const [promoForm, setPromoForm] = React.useState({
     draft: '',
     error: /** @type {Extract<ReturnType<typeof vfPromoCheck>, {error: string}> | null} */ (null)
@@ -221,7 +221,7 @@ export function useBag(props) {
   const errors = C.errors;
   const serverErrors = st?.checkoutErrors?.delivery || {};
   const fieldError = (key, local = errors[key]) =>
-    serverErrors[key] || (s.submitted && invalid[key] ? local : undefined);
+    serverErrors[key] || (submitted && invalid[key] ? local : undefined);
   const pinned = vfValidLocation(delivery.location);
   // A signed-in customer can fill the delivery from an address saved in their account.
   const phone = vfAccountPhone();
@@ -234,14 +234,14 @@ export function useBag(props) {
   // The handwritten card is an add-on (VF_ADDONS): a store without it has no card messages.
   const cardAddon = VF_ADDONS.find(addon => addon.id === 'card');
   const cardPrice = cardAddon ? m(cardAddon.price) : '';
-  const missingCard = l => s.submitted && vfLineHasCard(l) && !String(l.card || '').trim();
+  const missingCard = l => submitted && vfLineHasCard(l) && !String(l.card || '').trim();
   // Error summary rows in form order; each links to the field that needs attention.
   const problems = [
     ['name', 'vf-name', errors.name],
     ['phone', 'vf-phone', errors.phone],
     ['location', 'vf-map', errors.location],
     ['outside', 'vf-map', errors.outside],
-    ['address', 'vf-address', s.mapFailed ? errors.addressFull : errors.address],
+    ['address', 'vf-address', mapFailed ? errors.addressFull : errors.address],
     ['slot', 'vf-slot', errors.slot]
   ]
     .filter(([key]) => invalid[key])
@@ -300,7 +300,7 @@ export function useBag(props) {
         phone: value
       }),
     setAddress: value =>
-      update(s.mapFailed ? {address: value, location: delivery.location} : {address: value}),
+      update(mapFailed ? {address: value, location: delivery.location} : {address: value}),
     setSender: value =>
       update({
         sender: value
@@ -314,18 +314,18 @@ export function useBag(props) {
     senderError: fieldError('sender'),
     senderPhoneError: fieldError('senderPhone'),
     addressError:
-      (s.mapFailed && serverErrors.location) ||
-      fieldError('address', s.mapFailed ? errors.addressFull : errors.address),
-    addressLabel: s.mapFailed ? C.addressFull : C.address2,
-    addressHint: s.mapFailed ? undefined : C.addressHint,
-    mapOk: !s.mapFailed,
-    mapFailed: s.mapFailed,
+      (mapFailed && serverErrors.location) ||
+      fieldError('address', mapFailed ? errors.addressFull : errors.address),
+    addressLabel: mapFailed ? C.addressFull : C.address2,
+    addressHint: mapFailed ? undefined : C.addressHint,
+    mapOk: !mapFailed,
+    mapFailed,
     pinStatus: pinned
       ? C.pinSet.replace('{location}', vfLocationText(delivery.location, fa))
       : C.pinHint,
     pinError:
       fieldError('location') ||
-      (invalid.outside ? errors.outside : s.locateFailed ? C.locateFailed : ''),
+      (invalid.outside ? errors.outside : locateFailed ? C.locateFailed : ''),
     // With a map, the pin decides the zone; the select is only the fallback when the map fails.
     zoneText: pinned && !invalid.outside ? zoneLabel(z) : '',
     zoneStatus: pinned && !invalid.outside ? C.zoneSet + deliveryHint : C.zonePending,
@@ -351,25 +351,25 @@ export function useBag(props) {
           zone: a.zone,
           address: tx(a.line),
           location: vfValidLocation(a.location) ? a.location : null,
-          noMap: !!s.mapFailed
+          noMap: mapFailed
         });
       }
     })),
     // The delivery pin (LocationPicker) uses the store's map settings.
     map: {
       change: location => {
-        page.setState({locateFailed: false});
+        setLocateFailed(false);
         page._update({location});
       },
       load: vfLoadLeaflet,
       tiles: {url: VF_STORE.map.tiles, attribution: VF_STORE.map.attribution},
       center: VF_STORE.map.center,
       zoom: VF_STORE.map.zoom,
-      locateError: () => page.setState({locateFailed: true}),
+      locateError: () => setLocateFailed(true),
       // A fallback left over from an earlier failed load no longer applies once the map is here.
       ready: () => page._delivery().noMap && page._update({noMap: false}),
       fail: () => {
-        page.setState({mapFailed: true});
+        setMapFailed(true);
         page._update({noMap: true});
       }
     },
@@ -377,14 +377,14 @@ export function useBag(props) {
       ...[
         ['name', 'vf-name'],
         ['phone', 'vf-phone'],
-        ['location', s.mapFailed ? 'vf-address' : 'vf-map'],
+        ['location', mapFailed ? 'vf-address' : 'vf-map'],
         ['address', 'vf-address'],
         ['date', 'vf-date'],
         ['slot', 'vf-slot']
       ]
         .filter(([key]) => serverErrors[key])
         .map(([key, target]) => ({text: serverErrors[key], target})),
-      ...(s.submitted
+      ...(submitted
         ? problems.filter(problem => !serverErrors.slot || problem.target !== 'vf-slot')
         : [])
     ],
@@ -420,6 +420,7 @@ export function useBag(props) {
         total,
         serverErrors,
         problems,
+        markSubmitted: () => setSubmitted(true),
         stepTo
       }),
     hasItems: live.length > 0,
@@ -669,7 +670,7 @@ function deliverySelectionChanged(delivery, day, slot) {
 
 function continueToPayment(
   page,
-  {live, quantitiesValid, delivery, store, total, serverErrors, problems, stepTo}
+  {live, quantitiesValid, delivery, store, total, serverErrors, problems, markSubmitted, stepTo}
 ) {
   if (live.some(l => !vfLineAvailable(l)) || !quantitiesValid) return;
 
@@ -683,7 +684,7 @@ function continueToPayment(
   const clickTime = vfNow();
   const currentDate = vfDeliveryDate(delivery, clickTime, live);
   const currentSlot = vfDeliverySlot(delivery, clickTime, live);
-  page.setState({submitted: true});
+  markSubmitted();
   if (deliverySelectionChanged(delivery, currentDate, currentSlot)) {
     VF_NAV.focusById('vf-delivery-changed');
     return;
