@@ -515,9 +515,20 @@ for (const lang of ['en', 'fa']) {
       .click();
     await expect(page).toHaveURL(/next=checkout/);
     await page.reload();
-    await page.locator('#vf-topup-amount').fill('20000000');
+    const amount = page.locator('#vf-topup-amount');
+    await amount.fill('1');
+    await page.getByRole('button', {name: fa ? 'افزایش موجودی' : 'Top up', exact: true}).click();
+    await expect(amount).toBeFocused();
+    await expect(amount).toHaveAttribute('aria-invalid', 'true');
+    await amount.fill('20000000');
     await page.getByRole('button', {name: fa ? /^افزایش موجودی / : /^Top up /}).click();
-    await expect(page.locator('#vf-topup-done')).toBeVisible();
+    await expect(page.locator('#vf-topup-done')).toBeFocused();
+    await expect(amount).toHaveValue('');
+    const wallet = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('vf-account:09120000000')).wallet
+    );
+    expect(wallet.balance).toBe(20100000);
+    expect(wallet.history).toHaveLength(1);
     // React Aria's pending-button announcement refers to the top-up button for seven seconds.
     // Let that announcement finish while its label is still mounted before auditing the next page.
     await expect(page.locator('[data-live-announcer] [role="img"]')).toHaveCount(0, {

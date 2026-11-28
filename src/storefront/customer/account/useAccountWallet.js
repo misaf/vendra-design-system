@@ -4,23 +4,23 @@ import {vfAmountToInput} from '../../pricing/formatting.js';
 import {vfLiveStore} from '../../store/store-config.js';
 import {vfTopUpAmount, vfTopUpError, vfWalletChange} from '../wallet.js';
 
-export function useAccountWallet({
-  phone,
-  topUp,
-  topUpPreset,
-  topUpBusy,
-  doneMessage,
-  setState,
-  focus
-}) {
+const emptyTopUp = {value: '', preset: null, error: '', done: ''};
+
+export function useAccountWallet({phone, doneMessage, onAccountChange}) {
+  const [form, setForm] = React.useState(emptyTopUp);
+  const [busy, setBusy] = React.useState(false);
+  const [focusRequest, setFocusRequest] = React.useState(/** @type {{id: string} | null} */ (null));
   const timer = React.useRef(null);
   React.useEffect(() => () => clearTimeout(timer.current), []);
+  React.useEffect(() => {
+    if (focusRequest) document.getElementById(focusRequest.id)?.focus();
+  }, [focusRequest]);
 
   // Keep the preset exact when its display in a currency with decimals rounds the amount.
   const amount =
-    topUpPreset != null && topUp === vfAmountToInput(topUpPreset)
-      ? topUpPreset
-      : vfTopUpAmount(topUp);
+    form.preset != null && form.value === vfAmountToInput(form.preset)
+      ? form.preset
+      : vfTopUpAmount(form.value);
   const error = vfTopUpError(amount);
   // The browser wallet supports demo payments. Live top-ups require server confirmation (docs/API.md B30).
   const canTopUp = !vfLiveStore();
@@ -29,32 +29,34 @@ export function useAccountWallet({
     amount,
     error,
     canTopUp,
-    pick: value =>
-      setState({topUp: vfAmountToInput(value), topUpPreset: value, topUpError: '', topUpDone: ''}),
-    setAmount: value => setState({topUp: value, topUpError: '', topUpDone: ''}),
+    value: form.value,
+    validationError: form.error,
+    done: form.done,
+    busy,
+    pick: value => setForm({...emptyTopUp, value: vfAmountToInput(value), preset: value}),
+    setAmount: value => setForm(current => ({...current, value, error: '', done: ''})),
     submit: () => {
-      if (topUpBusy || vfLiveStore()) return;
+      // A second activation can arrive before React renders the pending button.
+      if (timer.current != null || vfLiveStore()) return;
       if (error) {
-        setState({topUpError: error, topUpDone: ''});
-        focus('vf-topup-amount');
+        setForm(current => ({...current, error, done: ''}));
+        setFocusRequest({id: 'vf-topup-amount'});
         return;
       }
-      setState({topUpBusy: true, topUpDone: ''});
+      setBusy(true);
+      setForm(current => ({...current, done: ''}));
       timer.current = setTimeout(() => {
         const next = vfWalletChange(phone, amount, {kind: 'topup'});
+        timer.current = null;
+        setBusy(false);
         if (!next) {
-          setState({topUpBusy: false, topUpError: 'storage'});
+          setForm(current => ({...current, error: 'storage'}));
           return;
         }
         vfRuntime.track.event('top_up', {value: amount});
-        setState({
-          account: next,
-          topUp: '',
-          topUpPreset: null,
-          topUpBusy: false,
-          topUpDone: doneMessage(amount)
-        });
-        focus('vf-topup-done');
+        onAccountChange(next);
+        setForm({...emptyTopUp, done: doneMessage(amount)});
+        setFocusRequest({id: 'vf-topup-done'});
       }, 600);
     }
   };
