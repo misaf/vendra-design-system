@@ -70,8 +70,14 @@ for (const lang of ['en', 'fa']) {
     original.slice(1)
   );
   saved.renderVals().items[0].remove();
+  const supersededUndo = saved.renderVals().undoRemove;
   saved.renderVals().items[0].remove();
-  assert.equal(saved.renderVals().noItems, true);
+  supersededUndo();
+  assert.equal(
+    saved.renderVals().noItems,
+    true,
+    'an outdated Undo leaves the latest removal alone'
+  );
   saved.renderVals().undoRemove();
   assert.deepEqual(
     Array.from(saved.renderVals().items, item => item.name),
