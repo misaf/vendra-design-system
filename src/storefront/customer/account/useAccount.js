@@ -41,12 +41,7 @@ export function useAccount(props) {
       profileChanges: {},
       mapFailed: false,
       placesFailed: false,
-      locateFailed: false,
-      topUp: '',
-      topUpPreset: null,
-      topUpError: '',
-      topUpBusy: false,
-      topUpDone: ''
+      locateFailed: false
     };
   });
   useStorefrontPage(page, 'account');
@@ -148,12 +143,8 @@ export function useAccount(props) {
     wallet = vfWalletOf(account);
   const topUp = useAccountWallet({
     phone,
-    topUp: s.topUp,
-    topUpPreset: s.topUpPreset,
-    topUpBusy: s.topUpBusy,
     doneMessage: amount => W.done.replace('{amount}', S.m(amount)),
-    setState: page.setState,
-    focus: VF_NAV.focusById
+    onAccountChange: account => page.setState({account})
   });
   const eligible = vfBalanceDiscountOn(wallet.balance);
   const fill = text =>
@@ -202,15 +193,15 @@ export function useAccount(props) {
         pressed: topUp.amount === value,
         pick: () => topUp.pick(value)
       })),
-      value: s.topUp,
+      value: topUp.value,
       inputMode: vfAmountInputMode(),
       set: topUp.setAmount,
       hint: fill(W.amountHint),
-      error: s.topUpError ? fill(W.errors[s.topUpError]) : undefined,
-      busy: s.topUpBusy,
+      error: topUp.validationError ? fill(W.errors[topUp.validationError]) : undefined,
+      busy: topUp.busy,
       payLabel:
         topUp.amount && !topUp.error ? W.pay.replace('{amount}', S.m(topUp.amount)) : W.topUp,
-      done: s.topUpDone,
+      done: topUp.done,
       submit: topUp.submit,
       hasHistory: wallet.history.length > 0,
       noHistory: !wallet.history.length,
