@@ -182,14 +182,26 @@ for (const lang of ['en', 'fa']) {
     await expect(total).toHaveCount(1);
     await expect(total).toHaveText(original);
     await page.getByRole('button', {name: fa ? 'کد تخفیف دارید؟' : 'Have a promo code?'}).click();
+    const apply = page.getByRole('button', {name: fa ? 'اعمال' : 'Apply', exact: true});
+    const remove = page.getByRole('button', {name: fa ? 'حذف کد' : 'Remove code', exact: true});
+    await code.fill('invalid');
+    await apply.click();
+    await expect(code).toBeFocused();
+    await expect(code).toHaveValue('invalid');
+    await expect(code).toHaveAttribute('aria-invalid', 'true');
+    await expect(total).toHaveText(original);
     await code.fill(fa ? 'WELCOME۱۰' : 'welcome 10');
-    await page.getByRole('button', {name: fa ? 'اعمال' : 'Apply', exact: true}).click();
+    await expect(code).not.toHaveAttribute('aria-invalid', 'true');
+    await apply.click();
+    await expect(remove).toBeFocused();
     await expect(summary).toContainText(fa ? 'تخفیف · WELCOME10' : 'Discount · WELCOME10');
     await expect(total).toHaveText(discounted);
-    await page.getByRole('button', {name: fa ? 'حذف کد' : 'Remove code', exact: true}).click();
+    await remove.click();
     await expect(summary).not.toContainText('WELCOME10');
     await expect(total).toHaveText(original);
     await expect(code).toBeFocused();
+    await expect(code).toHaveValue('');
+    await expect(code).not.toHaveAttribute('aria-invalid', 'true');
     await info.attach('promo-total-restoration', {
       body: JSON.stringify(
         {lang, original, discounted, restored: await total.innerText()},
