@@ -1,15 +1,20 @@
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';
 import {dates} from '../../../design-system/utils/dates.js';
-import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {vfValidLocation} from '../../delivery/location.js';
 import {VF_OCCASIONS, vfAccountUpdate, vfReminderNext} from '../account-data.js';
+
+export const ACCOUNT_EDITOR_ERROR_TARGETS = {
+  location: 'vf-address-map',
+  line: 'vf-address-line',
+  phone: 'vf-address-phone',
+  name: 'vf-reminder-name'
+};
 
 export function createAccountEditorActions({
   phone,
   lang,
   form,
-  errors,
   mapFailed,
   profile,
   profileChanges,
@@ -17,17 +22,17 @@ export function createAccountEditorActions({
   defaultName,
   defaultAddressLabel,
   translate,
-  setState,
+  update,
   setLang,
   focus
 }) {
   const commit = change => {
     const data = vfAccountUpdate(phone, change, lang);
     if (!data) {
-      setState({saveError: editor.saveError, notice: ''});
+      update({saveError: editor.saveError, notice: ''});
       return false;
     }
-    setState({
+    update({
       account: data,
       form: null,
       profile: null,
@@ -38,11 +43,8 @@ export function createAccountEditorActions({
     });
     return data;
   };
-  // Editor dialogs render in a portal outside main; scope validation focus to the open dialog.
-  const focusError = () =>
-    setTimeout(() => VF_NAV.focusFirstInvalid(document.querySelector('[role="dialog"]')), 0);
   const openAddress = address =>
-    setState({
+    update({
       errors: {},
       locateFailed: false,
       saveError: '',
@@ -58,7 +60,7 @@ export function createAccountEditorActions({
       }
     });
   const openReminder = r =>
-    setState({
+    update({
       errors: {},
       saveError: '',
       form: {
@@ -90,7 +92,7 @@ export function createAccountEditorActions({
     focus('vf-add-address');
   };
   const setLocation = location => {
-    setState(prev =>
+    update(prev =>
       prev.form
         ? {
             form: {...prev.form, location},
@@ -100,17 +102,15 @@ export function createAccountEditorActions({
         : null
     );
   };
-  const setField = k => value =>
-    setState({
-      form: {
-        ...form,
-        [k]: value
-      },
-      errors: {
-        ...errors,
-        [k]: undefined
-      }
-    });
+  const setField = key => value =>
+    update(prev =>
+      prev.form
+        ? {
+            form: {...prev.form, [key]: value},
+            errors: {...prev.errors, [key]: undefined}
+          }
+        : null
+    );
   const saveForm = () => {
     const problems = {};
     if (form.kind === 'address') {
@@ -127,13 +127,10 @@ export function createAccountEditorActions({
       ))
         problems.name = editor.required;
     }
-    if (Object.keys(problems).length) {
-      setState({errors: problems});
-      // Several problems go to the summary that lists them; one goes to its field. The map can't
-      // carry aria-invalid, so it takes focus itself.
-      if (Object.keys(problems).length > 1) focus('vf-editor-errors');
-      else if (problems.location) focus('vf-address-map');
-      else focusError();
+    const fields = Object.keys(problems);
+    if (fields.length) {
+      update({errors: problems});
+      focus(fields.length > 1 ? 'vf-editor-errors' : ACCOUNT_EDITOR_ERROR_TARGETS[fields[0]]);
       return;
     }
     const row = {
@@ -176,22 +173,19 @@ export function createAccountEditorActions({
     }
   };
   const setProfileField = key => value =>
-    setState({
-      profile: {
-        ...profile,
-        [key]: value
-      },
-      profileChanges: {...profileChanges, [key]: value},
+    update(prev => ({
+      profile: {...(prev.profile || profile), [key]: value},
+      profileChanges: {...prev.profileChanges, [key]: value},
       errors: {}
-    });
+    }));
   const saveProfile = () => {
     if (profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(profile.email.trim())) {
-      setState({
+      update({
         errors: {
           email: editor.emailError
         }
       });
-      focusError();
+      focus('vf-pemail');
       return;
     }
     const saved = commit(current => ({
@@ -229,21 +223,9 @@ export function createAccountEditorActions({
     setField,
     setLocation,
     saveForm,
-    closeForm: () => setState({form: null, saveError: '', errors: {}}),
-    setDate: value =>
-      setState({
-        form: {
-          ...form,
-          ...value
-        }
-      }),
-    setBefore: value =>
-      setState({
-        form: {
-          ...form,
-          before: +value
-        }
-      }),
+    closeForm: () => update({form: null, saveError: '', errors: {}}),
+    setDate: value => update(prev => (prev.form ? {form: {...prev.form, ...value}} : null)),
+    setBefore: value => update(prev => (prev.form ? {form: {...prev.form, before: +value}} : null)),
     setOccasion: value => {
       const o = VF_OCCASIONS.find(o => o.id === value);
       let date = o.fixed || {};
@@ -258,13 +240,7 @@ export function createAccountEditorActions({
           d: p[2]
         };
       }
-      setState({
-        form: {
-          ...form,
-          occ: o.id,
-          ...date
-        }
-      });
+      update(prev => (prev.form ? {form: {...prev.form, occ: o.id, ...date}} : null));
     }
   };
 }

@@ -1,4 +1,5 @@
 // Account preview with local, per-phone persistence. Copy and layout live beside this file.
+import React from 'react';
 import {vfSavedItems} from '../saved-items.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
@@ -23,38 +24,48 @@ import {vfAmountInputMode} from '../../pricing/formatting.js';
 import {dates} from '../../../design-system/utils/dates.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
-import {createAccountEditorActions} from './account-editor-actions.js';
+import {
+  ACCOUNT_EDITOR_ERROR_TARGETS,
+  createAccountEditorActions
+} from './account-editor-actions.js';
 import {useAccountWallet} from './useAccountWallet.js';
 const VF_ACCOUNT_SAVED = ['VF-8RD5WN', 'VF-4CJ6ZB', 'VF-9FA2KE'];
-// The page: its state (applied at once, as the logic reads it back), effects and the values
-// its View renders.
 export function useAccount(props) {
-  const page = usePageLogic(props, page => {
-    page.state = {
-      tab: null,
-      account: null,
-      form: null,
-      errors: {},
-      notice: '',
-      saveError: '',
-      profile: null,
-      profileChanges: {},
-      mapFailed: false,
-      placesFailed: false,
-      locateFailed: false
-    };
-  });
+  const page = usePageLogic(props);
   useStorefrontPage(page, 'account');
+
+  const [accountState, setAccountState] = React.useState({
+    tab: null,
+    account: null,
+    form: null,
+    errors: {},
+    notice: '',
+    saveError: '',
+    profile: null,
+    profileChanges: {},
+    mapFailed: false,
+    placesFailed: false,
+    locateFailed: false
+  });
+  const update = patch => {
+    setAccountState(current => {
+      const next = typeof patch === 'function' ? patch(current) : patch;
+      return next ? {...current, ...next} : current;
+    });
+  };
+  const [focusRequest, setFocusRequest] = React.useState(/** @type {{id: string} | null} */ (null));
+  React.useEffect(() => {
+    if (focusRequest) document.getElementById(focusRequest.id)?.focus();
+  }, [focusRequest]);
 
   const savedItems = vfSavedItems(page, VF_ACCOUNT_SAVED);
   const S = vfShell(page, 'account'),
     C = vfCopy(S),
     E = C.editor,
-    s = page.state,
     L = S.lang;
   const phone = vfAccountPhone() || '09125649438',
-    account = s.account || vfAccountLoad(phone, L),
-    profile = s.profile || account.profile;
+    account = accountState.account || vfAccountLoad(phone, L),
+    profile = accountState.profile || account.profile;
   const orders = vfKnownOrders(page.props.store);
   // The Balance tab is the account side of paying from a balance: it shows only when the store takes
   // that method (VF_STORE.paymentMethods). Reminders show when the store offers them (VF_STORE.features).
@@ -64,10 +75,10 @@ export function useAccount(props) {
       : id !== 'reminders' || vfFeatures().reminders
   );
   const route = vfPageRoute(page.props);
-  const asked = s.tab || route.tab || page.props.tab;
+  const asked = accountState.tab || route.tab || page.props.tab;
   const tab = tabs.includes(asked) ? asked : 'orders',
     tx = v => (typeof v === 'string' ? v : v[L] || v.en);
-  const f = s.form || {},
+  const f = accountState.form || {},
     isAddress = f.kind === 'address',
     isReminder = f.kind === 'reminder',
     occasion = VF_OCCASIONS.find(o => o.id === f.occ);
@@ -75,17 +86,16 @@ export function useAccount(props) {
     phone,
     lang: L,
     form: f,
-    errors: s.errors,
-    mapFailed: s.mapFailed,
+    mapFailed: accountState.mapFailed,
     profile,
-    profileChanges: s.profileChanges,
+    profileChanges: accountState.profileChanges,
     editor: E,
     defaultName: C.nameV,
     defaultAddressLabel: C.addAddr,
     translate: tx,
-    setState: page.setState,
+    update,
     setLang: page.props.setLang,
-    focus: VF_NAV.focusById
+    focus: id => setFocusRequest({id})
   });
   const reminders = account.reminders
     .slice()
@@ -134,7 +144,7 @@ export function useAccount(props) {
     tiles: {url: VF_STORE.map.tiles, attribution: VF_STORE.map.attribution},
     center: VF_STORE.map.center,
     zoom: VF_STORE.map.zoom,
-    fail: () => page.setState({placesFailed: true})
+    fail: () => update({placesFailed: true})
   };
   const saved = VF_PRODUCTS.filter(p => savedItems.ids.includes(p.id));
   // Balance: top-ups and order payments, with the balance discount rule from VF_STORE.wallet.
@@ -144,7 +154,7 @@ export function useAccount(props) {
   const topUp = useAccountWallet({
     phone,
     doneMessage: amount => W.done.replace('{amount}', S.m(amount)),
-    onAccountChange: account => page.setState({account})
+    onAccountChange: account => update({account})
   });
   const eligible = vfBalanceDiscountOn(wallet.balance);
   const fill = text =>
@@ -167,13 +177,13 @@ export function useAccount(props) {
       ...C
     },
     editor: E,
-    notice: s.notice,
-    saveError: s.saveError,
+    notice: accountState.notice,
+    saveError: accountState.saveError,
     checkoutReturn: route.next === 'checkout' && !!page.props.store?.bag.length,
     checkoutHref: vfRouteUrl({lang: L, view: 'checkout'}),
     tab,
     setTab: id =>
-      page.setState({
+      update({
         tab: id
       }),
     tabItems: tabs.map(id => ({
@@ -244,7 +254,7 @@ export function useAccount(props) {
           : C.labels.trackOrder
     })),
     addresses,
-    placesMap: !s.placesFailed && addresses.some(a => vfValidLocation(a.location)),
+    placesMap: !accountState.placesFailed && addresses.some(a => vfValidLocation(a.location)),
     placesView,
     addrLabels: C.addrLabels,
     hasSaved: saved.length > 0,
@@ -277,8 +287,10 @@ export function useAccount(props) {
     setProfile: Object.fromEntries(
       ['name', 'email', 'locale', 'sms'].map(key => [key, editorActions.setProfileField(key)])
     ),
-    emailError: s.errors.email,
-    profileProblems: s.errors.email ? [{text: s.errors.email, target: 'vf-pemail'}] : [],
+    emailError: accountState.errors.email,
+    profileProblems: accountState.errors.email
+      ? [{text: accountState.errors.email, target: 'vf-pemail'}]
+      : [],
     saveProfile: editorActions.saveProfile,
     signOut: () => {
       vfAccountSignOut();
@@ -290,15 +302,15 @@ export function useAccount(props) {
       else location.assign(S.href.home);
     },
     langOptions: C.langOptions,
-    formOpen: !!s.form,
+    formOpen: !!accountState.form,
     isAddress,
     isReminder,
-    mapOk: !s.mapFailed,
-    mapFailed: s.mapFailed,
+    mapOk: !accountState.mapFailed,
+    mapFailed: accountState.mapFailed,
     pinStatus: vfValidLocation(f.location)
       ? E.pinSet.replace('{location}', vfLocationText(f.location, S.fa))
       : E.pinHint,
-    pinError: s.errors.location || (s.locateFailed ? E.locateFailed : ''),
+    pinError: accountState.errors.location || (accountState.locateFailed ? E.locateFailed : ''),
     // The address pin (LocationPicker) uses the store's map settings.
     map: {
       change: editorActions.setLocation,
@@ -306,8 +318,8 @@ export function useAccount(props) {
       tiles: {url: VF_STORE.map.tiles, attribution: VF_STORE.map.attribution},
       center: VF_STORE.map.center,
       zoom: VF_STORE.map.zoom,
-      locateError: () => page.setState({locateFailed: true}),
-      fail: () => page.setState({mapFailed: true})
+      locateError: () => update({locateFailed: true}),
+      fail: () => update({mapFailed: true})
     },
     formTitle: isAddress
       ? f.id
@@ -317,16 +329,11 @@ export function useAccount(props) {
         ? E.editReminder
         : E.addReminder,
     form: f,
-    errors: s.errors,
+    errors: accountState.errors,
     // After a failed save, what to fix in form order, each linking to its field.
-    editorProblems: [
-      ['location', 'vf-address-map'],
-      ['line', 'vf-address-line'],
-      ['phone', 'vf-address-phone'],
-      ['name', 'vf-reminder-name']
-    ]
-      .filter(([key]) => s.errors[key])
-      .map(([key, target]) => ({text: s.errors[key], target})),
+    editorProblems: Object.entries(ACCOUNT_EDITOR_ERROR_TARGETS)
+      .filter(([key]) => accountState.errors[key])
+      .map(([key, target]) => ({text: accountState.errors[key], target})),
     set: Object.fromEntries(
       ['label', 'zone', 'line', 'recipient', 'phone', 'name', 'channel'].map(k => [
         k,
