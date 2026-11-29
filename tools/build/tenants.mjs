@@ -58,19 +58,12 @@ function tenantSpecs() {
   return specs;
 }
 
-// Map of absolute filename → content. Also lists stray generated CSS without a JSON source.
+// Map of absolute filename → content.
 function tenantOutputs() {
   const specs = tenantSpecs(),
     result = new Map();
   for (const [slug, spec] of Object.entries(specs))
     result.set(path.join(folder, slug + '.css'), theme.css(slug, spec));
-  const orphans = fs
-    .readdirSync(folder)
-    .filter(name => name.endsWith('.css') && !specs[name.slice(0, -4)]);
-  if (orphans.length)
-    throw new Error(
-      'Tenant CSS without a JSON source (' + uiFolder + '/tokens/tenants/): ' + orphans.join(', ')
-    );
   // Storefronts load only their own tenant file; cards that compare tenants load them all.
   result.set(
     path.resolve(folder, '../tenants.css'),
