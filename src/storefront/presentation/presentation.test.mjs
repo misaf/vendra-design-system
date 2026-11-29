@@ -187,7 +187,7 @@ console.log('Passed failed-photo skipping, bounded retry and pending navigation 
   assert.equal(page.state.collections.length, 1);
   assert.equal(page.state.collections[0].settings.pin, undefined);
   page.renderVals().exportSetup();
-  const exported = JSON.parse(page.state.transferText);
+  const exported = JSON.parse(page.renderVals().transferText);
   assert.equal(exported.settings.pin, undefined);
   assert.equal(exported.settings.order, undefined);
   assert.equal(exported.settings.shortlist, undefined);
@@ -208,14 +208,15 @@ console.log('Passed failed-photo skipping, bounded retry and pending navigation 
     .setTransferText(JSON.stringify({version: 1, settings: {displayMode: 'invalid'}}));
   page.renderVals().importSetup();
   assert.equal(
-    page.state.transferError,
+    page.renderVals().transferError,
     true,
     'invalid preference values are rejected without changing settings'
   );
   assert.equal(page.state.settings.displayMode, 'tv');
   page.renderVals().setTransferText('{"version":99}');
+  assert.equal(page.renderVals().transferError, false, 'editing clears the previous import error');
   page.renderVals().importSetup();
-  assert.equal(page.state.transferError, true);
+  assert.equal(page.renderVals().transferError, true);
   page.renderVals().deleteCollection();
   assert.equal(page.state.collections.length, 0);
 }

@@ -291,12 +291,22 @@ test('seller setup saves named collections and exports only display preferences'
   );
   await page.getByText('Transfer display setup', {exact: true}).click();
   await page.getByRole('button', {name: 'Export setup', exact: true}).click();
-  const exported = JSON.parse(
-    await page.getByRole('textbox', {name: 'Setup data or link', exact: true}).inputValue()
-  );
+  const transfer = page.getByRole('textbox', {name: 'Setup data or link', exact: true});
+  const setupText = await transfer.inputValue();
+  const exported = JSON.parse(setupText);
   expect(exported.settings).not.toHaveProperty('pin');
   expect(exported.settings).not.toHaveProperty('shortlist');
   expect(exported.settings).not.toHaveProperty('order');
+  const applySetup = page.getByRole('button', {name: 'Apply setup', exact: true});
+  const invalidSetup = '{"version":99}';
+  await transfer.fill(invalidSetup);
+  await applySetup.click();
+  await expect(transfer).toHaveValue(invalidSetup);
+  await expect(transfer).toHaveAccessibleDescription(/Enter valid version 1 display setup data/);
+  await transfer.fill(setupText);
+  await expect(transfer).not.toHaveAttribute('aria-invalid', 'true');
+  await applySetup.click();
+  await expect(transfer).not.toHaveAttribute('aria-invalid', 'true');
   await page.getByRole('button', {name: 'Start display', exact: true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.reload();

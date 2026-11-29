@@ -161,12 +161,7 @@ export function usePresentation(props) {
       cat: 'all',
       setupDone: !!vfStoredValue('vf-display-setup-done'),
       collections: vfReadCollections(),
-      collectionName: '',
       activeCollection: '',
-      collectionQuery: '',
-      transferText: vfSharedSetup(typeof location === 'undefined' ? '' : location.href),
-      transferError: false,
-      setupFullscreen: false,
       wakeStatus: 'unsupported',
       browsing: false,
       displayIndex: 0,
@@ -366,10 +361,38 @@ export function usePresentation(props) {
     if (page.state.panel !== 'scan') page.camera.stop();
     page.display.sync();
   });
-  return vals(page);
+  const [collectionName, setCollectionName] = React.useState('');
+  const [collectionQuery, setCollectionQuery] = React.useState('');
+  const [setupFullscreen, setSetupFullscreen] = React.useState(false);
+  const [transfer, setTransfer] = React.useState(() => ({
+    text: vfSharedSetup(typeof location === 'undefined' ? '' : location.href),
+    error: false
+  }));
+  return vals(page, {
+    collectionName,
+    setCollectionName,
+    collectionQuery,
+    setCollectionQuery,
+    setupFullscreen,
+    setSetupFullscreen,
+    transfer,
+    setTransfer
+  });
 }
 
-function vals(page) {
+function vals(
+  page,
+  {
+    collectionName,
+    setCollectionName,
+    collectionQuery,
+    setCollectionQuery,
+    setupFullscreen,
+    setSetupFullscreen,
+    transfer,
+    setTransfer
+  }
+) {
   const S = vfShellNavigation(page, 'presentation');
   const L = S.lang;
   const C = vfCopy(S);
@@ -488,11 +511,11 @@ function vals(page) {
     setupDone: st.setupDone,
     isSetup: st.panel === 'setup',
     openSetup: () => page.setState({panel: st.settings.pin ? 'unlock' : 'setup'}),
-    setupFullscreen: st.setupFullscreen,
-    setSetupFullscreen: value => page.setState({setupFullscreen: value}),
+    setupFullscreen,
+    setSetupFullscreen,
     startDisplay: () => {
       if (!vfDisplayProducts(page.state).length) return;
-      if (page.state.setupFullscreen && document.fullscreenEnabled)
+      if (setupFullscreen && document.fullscreenEnabled)
         document.documentElement.requestFullscreen().catch(() => {});
       try {
         localStorage.setItem('vf-display-setup-done', '1');
@@ -502,9 +525,8 @@ function vals(page) {
     canStartDisplay: !!displayPool.length,
     wakeStatus: st.wakeStatus,
     canWake: !!st.mounted && 'wakeLock' in navigator,
-    collectionName: st.collectionName,
-    setCollectionName: value =>
-      page.setState({collectionName: value.slice(0, VF_COLLECTION_NAME_LIMIT)}),
+    collectionName,
+    setCollectionName: value => setCollectionName(value.slice(0, VF_COLLECTION_NAME_LIMIT)),
     savedCollections: st.collections.map(item => ({value: item.name, label: item.name})),
     activeCollection: st.activeCollection,
     loadCollection: name => {
@@ -515,21 +537,21 @@ function vals(page) {
         pin: page.state.settings.pin
       };
       vfSaveSettings(settings);
+      setCollectionName(name);
       page.setState({
         settings,
         activeCollection: name,
-        collectionName: name,
         displayIndex: 0,
         pendingIndex: null
       });
     },
     canSaveCollection:
-      !!st.collectionName.trim() &&
+      !!collectionName.trim() &&
       !!displayPool.length &&
       (st.collections.length < VF_MAX_COLLECTIONS ||
-        st.collections.some(item => item.name === st.collectionName.trim())),
+        st.collections.some(item => item.name === collectionName.trim())),
     saveCollection: () => {
-      const name = page.state.collectionName.trim();
+      const name = collectionName.trim();
       if (!name || !vfDisplayProducts(page.state).length) return;
       const current = page.state.collections;
       if (current.length >= VF_MAX_COLLECTIONS && !current.some(item => item.name === name)) return;
@@ -545,19 +567,22 @@ function vals(page) {
         item => item.name !== page.state.activeCollection
       );
       vfStoreCollections(collections);
-      page.setState({collections, activeCollection: '', collectionName: ''});
+      setCollectionName('');
+      page.setState({collections, activeCollection: ''});
     },
-    collectionQuery: st.collectionQuery,
-    setCollectionQuery: value => page.setState({collectionQuery: value}),
+    collectionQuery,
+    setCollectionQuery,
     selectedCount: st.settings.displayIds.length,
     eligibleCount: displayPool.length,
     previewProducts: displayPool.slice(0, 4).map(card),
-    transferText: st.transferText,
-    transferError: st.transferError,
+    transferText: transfer.text,
+    transferError: transfer.error,
     setTransferText: value =>
-      page.setState({transferText: value.slice(0, VF_SETUP_TEXT_LIMIT), transferError: false}),
-    exportSetup: () =>
-      page.setState({transferText: vfSerializeSetup(page.state.settings, VF_PRODUCTS)}),
+      setTransfer({text: value.slice(0, VF_SETUP_TEXT_LIMIT), error: false}),
+    exportSetup: () => {
+      const text = vfSerializeSetup(page.state.settings, VF_PRODUCTS);
+      setTransfer(current => ({...current, text}));
+    },
     setupLink: vfSetupLink(
       st.mounted ? location.href : 'http://localhost' + vfLocation().pathname,
       L,
@@ -565,19 +590,20 @@ function vals(page) {
       VF_PRODUCTS
     ),
     importSetup: () => {
-      const settings = vfImportSetup(page.state.transferText, page.state.settings.pin, VF_PRODUCTS);
+      const settings = vfImportSetup(transfer.text, page.state.settings.pin, VF_PRODUCTS);
       if (!settings) {
-        page.setState({transferError: true});
+        setTransfer(current => ({...current, error: true}));
         return;
       }
       vfSaveSettings(settings);
-      page.setState({settings, displayIndex: 0, pendingIndex: null, transferError: false});
+      page.setState({settings, displayIndex: 0, pendingIndex: null});
+      setTransfer(current => ({...current, error: false}));
       try {
         const url = new URL(location.href);
         url.searchParams.delete('display');
         history.replaceState(history.state, '', url.href);
       } catch {
-        page.setState({transferError: true});
+        setTransfer(current => ({...current, error: true}));
       }
     },
     offlinePhotos: displayPool.flatMap(product => [
@@ -594,8 +620,8 @@ function vals(page) {
     setDisplayCollection: setting('displayCollection'),
     setDisplayCategory: setting('displayCategory'),
     displayCategories: kinds.map(id => ({value: id, label: VF_CATEGORY_COPY[L][id]})),
-    collectionProducts: (st.collectionQuery.trim()
-      ? vfSearchProducts(st.collectionQuery)
+    collectionProducts: (collectionQuery.trim()
+      ? vfSearchProducts(collectionQuery)
       : VF_PRODUCTS
     ).map(product => ({
       ...card(product),
