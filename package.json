@@ -8,7 +8,7 @@
     "pretypecheck": "node tests/dependencies.test.mjs",
     "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p tsconfig.storefront.json",
     "generate": "node tools/build/build.mjs",
-    "check": "npm run generate -- --check && prettier --check tools src e2e tests *.mjs *.json && npm run lint && npm run lint:css",
+    "check": "node tools/check-docs.mjs && npm run generate -- --check && prettier --check tools src e2e tests *.mjs *.json && npm run lint && npm run lint:css",
     "test": "npm run typecheck && node --test \"tests/*.test.mjs\" \"src/storefront/**/*.test.mjs\"",
     "dev": "npm run generate && node tools/next/prepare-assets.mjs && next dev",
     "dev:gallery": "npm run generate && node tools/next/prepare-assets.mjs && node tools/next/prepare-fixtures.mjs && next dev",
