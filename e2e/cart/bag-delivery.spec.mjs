@@ -114,6 +114,37 @@ test('several problems are listed together, each linking to its field', async ({
   expect(await scanAxe(page)).toEqual([]);
 });
 
+test('retrying an invalid delivery form refreshes a slot that expired while open', async ({
+  page
+}) => {
+  await page.clock.setFixedTime(MORNING);
+  await openSite(page, 'bag', 'en', {step: 'delivery'});
+  await page.evaluate(() => {
+    const site = window.__vfSite;
+    site.setState({bag: [site.state.bag[0]]});
+  });
+  const slots = page.getByRole('radiogroup', {name: 'Time slot'});
+  const morning = slots.getByRole('radio', {name: '08:00–12:00', exact: true});
+  await choiceTile(slots, /^08:00–12:00$/).click();
+  await expect(morning).toBeChecked();
+  const next = page
+    .getByRole('button', {name: 'Continue to payment'})
+    .locator('visible=true')
+    .first();
+  await next.click();
+  await expect(page.locator('#vf-errors')).toBeFocused();
+
+  await page.clock.setFixedTime(new Date('2026-10-05T10:01:00+03:30'));
+  const warning = page.locator('#vf-delivery-changed');
+  await expect(warning).toHaveCount(0);
+  await next.click();
+  await expect(warning).toBeFocused();
+  await expect(warning).toContainText('Your chosen delivery window is no longer available.');
+  await expect(morning).toBeDisabled();
+  await expect(morning).not.toBeChecked();
+  await expect(slots.getByRole('radio', {name: '12:00–16:00', exact: true})).toBeEnabled();
+});
+
 test('the delivery pin sets the zone and fee', async ({page}) => {
   await openSite(page, 'bag', 'en', {step: 'delivery'});
   const zone = page.locator('.vf-bag-zone');
