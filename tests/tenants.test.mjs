@@ -1,9 +1,12 @@
 // Run with: node tests/tenants.test.mjs
 // The tenant theme generator: shade accuracy, validation and the generated files.
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import {pathToFileURL} from 'node:url';
 import {brandOutputs, validateBrand} from '../tools/build/brand.mjs';
 import {tenantSpecs, tenantOutputs, validateFontFiles} from '../tools/build/tenants.mjs';
 import {VF_EMAIL} from '../src/communications/templates/email/email-templates.js';
@@ -457,4 +460,59 @@ test('Tenant branding and deployment asset paths', t => {
         used.has(folder + '/' + name),
         folder + '/' + name + ' is not used by the storefront'
       );
+});
+
+test('Generation detects and removes the outputs of a deleted tenant', async t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'vendra-tenant-build-'));
+  t.after(() => fs.rmSync(fixture, {recursive: true, force: true}));
+  for (const dir of ['tools', 'src', 'public/assets']) {
+    fs.cpSync(path.join(root, dir), path.join(fixture, dir), {recursive: true});
+  }
+  fs.mkdirSync(path.join(fixture, '.generated'));
+
+  const generate = (...args) =>
+    spawnSync(process.execPath, ['tools/build/build.mjs', ...args], {
+      cwd: fixture,
+      encoding: 'utf8'
+    });
+  const exists = file => fs.existsSync(path.join(fixture, file));
+  const generated = generate();
+  assert.equal(generated.status, 0, generated.stderr);
+
+  const orphans = [
+    'src/design-system/tokens/tenants/clay.css',
+    'src/design-system/tokens/design/tenants/clay.json',
+    'public/assets/tenants/clay/manifest-en.webmanifest',
+    'public/assets/tenants/clay/manifest-fa.webmanifest'
+  ];
+  for (const file of orphans) assert.ok(exists(file), file);
+  const emailThemes = path.join(fixture, '.generated/tenant-email-themes.js');
+  const staleEmailThemes = fs.readFileSync(emailThemes);
+  fs.unlinkSync(path.join(fixture, 'src/design-system/tokens/tenants/clay.json'));
+
+  const checked = generate('--check');
+  assert.equal(checked.status, 1);
+  for (const file of orphans) {
+    assert.ok(checked.stderr.includes(file), checked.stderr);
+    assert.ok(exists(file), '--check must leave ' + file + ' on disk');
+  }
+
+  const regenerated = generate();
+  assert.equal(regenerated.status, 0, regenerated.stderr);
+  for (const file of orphans) assert.ok(!exists(file), file);
+  const {VF_TENANT_EMAIL_THEMES: themes} = await import(
+    pathToFileURL(path.join(fixture, '.generated/tenant-email-themes.js')).href
+  );
+  assert.ok(!Object.hasOwn(themes, 'clay'));
+  assert.ok(Object.hasOwn(themes, 'fern'));
+  assert.ok(exists('public/assets/tenants/default/manifest-en.webmanifest'));
+  assert.ok(exists('public/assets/tenants/clay/logo.svg'));
+
+  const rechecked = generate('--check');
+  assert.equal(rechecked.status, 0, rechecked.stderr);
+
+  fs.writeFileSync(emailThemes, staleEmailThemes);
+  const staleEmailCheck = generate('--check');
+  assert.equal(staleEmailCheck.status, 1);
+  assert.match(staleEmailCheck.stderr, /tenant-email-themes\.js is stale/);
 });
