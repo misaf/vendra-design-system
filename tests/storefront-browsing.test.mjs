@@ -60,8 +60,10 @@ for (const lang of ['en', 'fa']) {
   const {logic: saved, ctx: c} = loadPage('saved', {lang});
   c.setTimeout = () => 0;
   const original = Array.from(saved.renderVals().items, item => item.name);
-  saved.renderVals().items[0].remove();
-  saved.renderVals().items[0].remove();
+  const [first, second] = saved.renderVals().items;
+  first.remove();
+  first.remove();
+  second.remove();
   const undo = saved.renderVals().undoRemove;
   undo();
   undo();

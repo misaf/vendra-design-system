@@ -1,6 +1,6 @@
 // Account preview with local, per-phone persistence. Copy and layout live beside this file.
 import React from 'react';
-import {vfSavedItems} from '../saved-items.js';
+import {useSavedItems} from '../useSavedItems.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
 import {
@@ -58,7 +58,7 @@ export function useAccount(props) {
     if (focusRequest) document.getElementById(focusRequest.id)?.focus();
   }, [focusRequest]);
 
-  const savedItems = vfSavedItems(page, VF_ACCOUNT_SAVED);
+  const savedItems = useSavedItems(() => page.props.store, VF_ACCOUNT_SAVED);
   const S = vfShell(page, 'account'),
     C = vfCopy(S),
     E = C.editor,
@@ -268,6 +268,7 @@ export function useAccount(props) {
       price: S.m(p.price),
       stock: p.stock,
       remove: () => {
+        if (!savedItems.readIds().includes(p.id)) return;
         savedItems.toggle(p.id);
         VF_NAV.focusAfterRemoval('.ag-product__fav', i);
       }

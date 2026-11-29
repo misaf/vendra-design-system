@@ -1,6 +1,6 @@
 // Page behavior. Edit here, then run npm run build.
 import React from 'react';
-import {vfSavedItems} from '../../customer/saved-items.js';
+import {useSavedItems} from '../../customer/useSavedItems.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
 import {VF_CHIPS, VF_UNDER_PRICE} from '../shop-filters.js';
@@ -39,7 +39,8 @@ export function useShop(props) {
     };
   }, []);
 
-  const {impressionProducts, ...view} = vals(page, {filterOpen, setFilterOpen});
+  const savedItems = useSavedItems(() => page.props.store, ['VF-8RD5WN']);
+  const {impressionProducts, ...view} = vals(page, {filterOpen, setFilterOpen, savedItems});
   useListImpressions('shop', impressionProducts);
   return {
     ...view,
@@ -56,10 +57,9 @@ export function useShop(props) {
 const reportShopFilter = (filterId, value, on) =>
   vfRuntime.track.event('filter', {filter_id: filterId, value, action: on ? 'add' : 'remove'});
 
-function vals(page, {filterOpen, setFilterOpen}) {
+function vals(page, {filterOpen, setFilterOpen, savedItems}) {
   const fa = page.props.lang === 'fa';
   const L = fa ? 'fa' : 'en';
-  const savedItems = vfSavedItems(page, ['VF-8RD5WN']);
   const S = vfShell(page, 'shop');
   const n = v => (fa ? VF_FA_DIGITS(v) : String(v));
   const C = vfCopy(S);

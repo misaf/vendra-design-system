@@ -236,7 +236,8 @@ const sharedFiles = [
   'src/storefront/shell/navigation.js',
   'src/storefront/shell/consent.js',
   'src/storefront/shell/shell-props.js',
-  'src/storefront/customer/saved-items.js'
+  'src/storefront/customer/saved-items.js',
+  'src/storefront/customer/useSavedItems.js'
 ];
 // The package helpers and the routing / focus helpers the shared logic imports, each in its own scope.
 const scoped = (name, ...files) =>
