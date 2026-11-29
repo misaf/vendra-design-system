@@ -1,6 +1,9 @@
 {
   "name": "vendra-florist",
   "private": true,
+  "engines": {
+    "node": ">=22.22.2"
+  },
   "scripts": {
     "pretypecheck": "node tests/dependencies.test.mjs",
     "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p tsconfig.storefront.json",
