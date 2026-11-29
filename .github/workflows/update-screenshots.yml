@@ -46,7 +46,7 @@ jobs:
       # pre-bundle, failing every later test.)
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: '22.22.2'
       - run: npm ci
       # Rewrites the screenshots that differ or are missing; the other tests still have to pass.
       - run: npm run test:e2e:update
