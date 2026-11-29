@@ -1,4 +1,4 @@
-// Lock React and its shared context dependencies to one installation.
+// Verify the pinned compilers and keep React context dependencies on one installation.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +17,27 @@ const singletons = [
   '@types/react'
 ];
 const lock = readJson('package-lock.json');
+
+// TypeScript 7 runs typecheck. Next and ESLint also consume the TypeScript 6 API.
+for (const [alias, target] of [
+  ['@typescript/native', 'typescript'],
+  ['typescript', '@typescript/typescript6']
+]) {
+  const spec = storefront.devDependencies[alias];
+  const version = spec?.slice(('npm:' + target + '@').length);
+  assert.match(spec ?? '', new RegExp('^npm:' + target + '@\\d+\\.\\d+\\.\\d+$'));
+  const entry = 'node_modules/' + alias;
+  assert.equal(lock.packages[''].devDependencies[alias], spec, alias + ' lockfile pin');
+  assert.equal(lock.packages[entry]?.name, target, alias + ' lockfile alias target');
+  assert.equal(lock.packages[entry]?.version, version, alias + ' lockfile version');
+
+  const installed = fs.existsSync(path.join(repo, entry, 'package.json'))
+    ? readJson(entry + '/package.json')
+    : {};
+  assert.equal(installed.name, target, alias + ' missing or incorrect package (run npm ci)');
+  assert.equal(installed.version, version, alias + ' installed version (run npm ci)');
+}
+
 for (const name of singletons) {
   const version = pins[name];
   assert.match(version, /^\d+\.\d+\.\d+$/, name + ' should be pinned exactly');
