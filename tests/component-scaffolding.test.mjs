@@ -3,38 +3,57 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {routeFolders} from './page-script.mjs';
 import storefrontComponentsWithoutSpecs from './storefront-components-without-specs.json' with {type: 'json'};
 
 const repo = path.resolve(import.meta.dirname, '..');
 
-// Preserve browser fixture coverage as route components move next to their routes.
-const uiRoots = [
-  ...Object.values(routeFolders).map(folder => path.join(repo, folder, 'components')),
-  path.join(repo, 'components/storefront')
-];
-const grandfathered = new Set(storefrontComponentsWithoutSpecs);
-for (const folder of uiRoots) {
-  if (!fs.existsSync(folder)) continue;
-  for (const name of fs.readdirSync(folder)) {
-    const base = path.join(folder, name, name);
-    const spec = fs.existsSync(base + '.spec.mjs');
-    const fixture = ['.fixture.jsx', '.fixture.tsx'].some(suffix => fs.existsSync(base + suffix));
-    assert.equal(spec, fixture, name + ': a spec needs its fixture and vice versa');
-    if (spec) assert.ok(!grandfathered.has(name), name + ' has a spec now');
-    else if (grandfathered.has(name))
-      assert.ok(grandfathered.delete(name), name + ' needs a browser fixture and spec');
+function assertStorefrontFixturePairs(storefront, exceptions = []) {
+  const grandfathered = new Set(exceptions);
+  for (const folder of fs.globSync('**/components', {cwd: storefront, withFileTypes: true})) {
+    if (!folder.isDirectory()) continue;
+    const directory = path.join(folder.parentPath, folder.name);
+    for (const entry of fs.readdirSync(directory, {withFileTypes: true})) {
+      if (!entry.isDirectory()) continue;
+      const name = entry.name;
+      const base = path.join(directory, name, name);
+      const spec = fs.existsSync(base + '.spec.mjs');
+      const fixture = ['.fixture.jsx', '.fixture.tsx'].some(suffix => fs.existsSync(base + suffix));
+      assert.equal(
+        spec,
+        fixture,
+        path.relative(storefront, base) + ': a spec needs its fixture and vice versa'
+      );
+      if (spec) assert.ok(!grandfathered.has(name), name + ' has a spec now');
+      else grandfathered.delete(name);
+    }
   }
+  assert.deepEqual(
+    [...grandfathered],
+    [],
+    'storefront-components-without-specs.json lists missing components'
+  );
 }
-assert.deepEqual(
-  [...grandfathered],
-  [],
-  'storefront-components-without-specs.json lists missing components'
-);
+
+assertStorefrontFixturePairs(path.join(repo, 'src/storefront'), storefrontComponentsWithoutSpecs);
 
 // Run the scaffolder in a disposable checkout.
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'vendra-components-'));
 try {
+  const storefront = path.join(temporary, 'src/storefront');
+  const component = path.join(storefront, 'delivery/components/Sample/Sample');
+  fs.mkdirSync(path.dirname(component), {recursive: true});
+  for (const suffix of ['.spec.mjs', '.fixture.tsx']) {
+    fs.writeFileSync(component + suffix, '');
+    assert.throws(
+      () => assertStorefrontFixturePairs(storefront),
+      /Sample: a spec needs its fixture and vice versa/
+    );
+    fs.unlinkSync(component + suffix);
+  }
+  fs.writeFileSync(component + '.spec.mjs', '');
+  fs.writeFileSync(component + '.fixture.tsx', '');
+  assertStorefrontFixturePairs(storefront);
+
   for (const file of [
     '.prettierrc.json',
     'tools/new-component.mjs',
