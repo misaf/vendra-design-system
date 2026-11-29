@@ -45,10 +45,15 @@ jobs:
   changes:
     name: Check which files changed
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 5
     outputs:
       e2e: ${{ steps.changes.outputs.e2e }}
     steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push'
+        continue-on-error: true
+        with:
+          sparse-checkout: .github
       - id: changes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,19 +62,22 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
         run: |
-          if [ "$EVENT" = pull_request ]; then
-            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename') || files=''
-          elif [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
-            files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$AFTER" --jq '.files[].filename') || files=''
-          else
-            files=''
+          e2e=true
+          if [ "$EVENT" = push ]; then
+            e2e=$(bash .github/scripts/push-browser-tests.sh "$BEFORE" "$AFTER") || e2e=true
+          elif [ "$EVENT" = pull_request ]; then
+            files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+              --jq '.[] | [.filename, .previous_filename // empty] | .[]') || files=''
+            # The PR endpoint caps its response at 3,000 files across all pages.
+            if [ -n "$files" ] && [ "$(printf '%s\n' "$files" | wc -l)" -lt 3000 ] &&
+              ! grep -qv '^\.github/' <<< "$files"; then
+              e2e=false
+            fi
           fi
-          if [ -n "$files" ] && [ -z "$(printf '%s\n' "$files" | grep -v '^\.github/')" ]; then
+          if [ "$e2e" = false ]; then
             echo 'Only .github/ changed: skipping the browser tests.'
-            echo 'e2e=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'e2e=true' >> "$GITHUB_OUTPUT"
           fi
+          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
 
   e2e:
     name: Development browser tests (${{ matrix.group }})
