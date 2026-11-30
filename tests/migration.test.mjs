@@ -372,13 +372,23 @@ function page(name, c, props = {}) {
       assert.equal(asked.length, 50, 'demo mode does not request live stock');
     }
   }
-  // Payment lookup crosses the real browser API boundary only for a numbered live order.
+  // Checkout methods follow the current API mode, including actions already held by a caller.
   {
     const {c: api} = environment();
+    const {checkout, orderPayment, payAgain, setBase} = api.vfRuntime.api;
     const number = 'VN-1/2';
-    assert.equal(await api.vfRuntime.api.orderPayment(number), null);
-    api.vfRuntime.api.setBase('https://example.test');
-    assert.equal(await api.vfRuntime.api.orderPayment(''), null);
+    const order = {cartToken: 'CART-1'};
+    const demoCalls = async () => {
+      api.fetch = () => assert.fail('Demo checkout must not request the live API');
+      assert.deepEqual(
+        await Promise.all([checkout(order), orderPayment(number), payAgain(number)]),
+        [null, null, null]
+      );
+    };
+    await demoCalls();
+    setBase('https://example.test');
+    assert.equal(await orderPayment(''), null);
+    assert.equal(await payAgain(''), null);
     let result = {
       'hydra:member': [
         {number: 'OTHER', paymentStatus: 'paid'},
@@ -390,15 +400,32 @@ function page(name, c, props = {}) {
       assert.equal(options.method, 'GET');
       return {ok: true, status: 200, json: async () => result};
     };
-    const {status, reference, amount} = await api.vfRuntime.api.orderPayment(number);
+    const {status, reference, amount} = await orderPayment(number);
     assert.equal(status, 'pending');
     assert.equal(reference, 'BANK-1');
     assert.equal(amount, 120);
 
     result = {number, paymentStatus: 'paid'};
-    assert.equal((await api.vfRuntime.api.orderPayment(number)).status, 'paid');
+    assert.equal((await orderPayment(number)).status, 'paid');
     result = {data: [{number: 'OTHER', paymentStatus: 'paid'}]};
-    assert.equal(await api.vfRuntime.api.orderPayment(number), null);
+    assert.equal(await orderPayment(number), null);
+
+    api.fetch = async (url, options) => {
+      assert.equal(url, 'https://example.test/api/sales/payments');
+      assert.equal(options.method, 'POST');
+      assert.deepEqual(JSON.parse(options.body), {orderNumber: number});
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({payment: {url: 'https://bank.example.test/pay?token=123'}})
+      };
+    };
+    const redirect = await payAgain(number);
+    assert.equal(redirect.url, 'https://bank.example.test/pay');
+    assert.equal(redirect.fields.token, '123');
+
+    setBase('');
+    await demoCalls();
   }
   const {c, timers} = environment();
   vm.runInContext("vfAccountLogin('۰۹۱۲۳۴۵۶۷۸۹','fa')", c);
