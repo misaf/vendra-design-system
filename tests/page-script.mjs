@@ -209,6 +209,7 @@ const sharedFiles = [
   'src/storefront/customer/account-tabs.js',
   'src/storefront/cart/laravel/selection-metadata.js',
   'src/storefront/orders/laravel/order-line.js',
+  'src/storefront/orders/laravel/payment-status.js',
   'src/storefront/orders/order-records.js',
   'src/storefront/customer/wallet.js',
   'src/storefront/checkout/payments.js',

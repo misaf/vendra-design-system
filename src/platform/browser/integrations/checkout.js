@@ -1,9 +1,9 @@
 import {vfCustomerId} from '../../../storefront/customer/account-data.js';
 import {
   vfCheckoutResultFromApi,
-  vfGatewayRedirect,
-  vfPaymentFromApi
+  vfGatewayRedirect
 } from '../../../storefront/checkout/payment-api.js';
+import {loadOrderPayment} from '../../../storefront/orders/laravel/payment-status.js';
 
 /**
  * @param {{live: boolean}} client
@@ -23,15 +23,9 @@ export function createCheckoutMethods(client, request, submit) {
       vfCheckoutResultFromApi
     );
   };
-  // GET /api/sales/orders?number=… -> the order's online payment {status, reference, amount}, asked
-  // after the bank sends the customer back, in any tab (API.md B30). null in demo mode or when the
-  // API doesn't know the order; a status it doesn't report is pending, never paid.
   const orderPayment = async number => {
     if (!client.live || !number) return null;
-    const r = await request('GET', '/api/sales/orders?number=' + encodeURIComponent(number));
-    const orders = (r && (r['hydra:member'] || r.member || r.data)) || (r && r.number ? [r] : []);
-    const order = orders.find(item => item && item.number === number);
-    return order ? vfPaymentFromApi(order) : null;
+    return loadOrderPayment(request, number);
   };
   // POST /api/sales/payments {orderNumber} -> a new attempt for the same order after a failed or
   // cancelled payment: where to send the browser (API.md B30, "Pay again"). Never a second order.

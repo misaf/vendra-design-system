@@ -51,24 +51,3 @@ export const vfCheckoutResultFromApi = result => {
     )
   };
 };
-
-// Order.paymentStatus under PaymentStatus's states. `awaiting` and `unconfirmed` (money taken but
-// not verified with the bank yet) are both `pending`: the customer is told not to pay again.
-const VF_PAYMENT_STATUS = {
-  awaiting: 'pending',
-  unconfirmed: 'pending',
-  paid: 'paid',
-  cancelled: 'cancelled',
-  failed: 'failed'
-};
-
-// An order's online payment as the backend reports it: {status, reference (the bank's tracking code),
-// amount (paid)}. An unknown or missing status is `pending`, never `paid`.
-export const vfPaymentFromApi = order => ({
-  status: (order && VF_PAYMENT_STATUS[order.paymentStatus]) || 'pending',
-  reference:
-    order && typeof order.paymentTrackingCode === 'string' && order.paymentTrackingCode
-      ? order.paymentTrackingCode
-      : null,
-  amount: order && Number.isFinite(order.paidAmount) ? order.paidAmount : null
-});
