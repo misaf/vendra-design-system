@@ -12,6 +12,8 @@ const shell = storefront + 'shell/';
 const laravel = 'src/platform/server/laravel/';
 const isResourceDecoder = file =>
   /^src\/storefront\/(catalog|cart|orders)\/laravel\/[^/]+\.js$/.test(file);
+const isServerResourceDecoder = file =>
+  /^src\/storefront\/catalog\/laravel\/[^/]+-resource\.mjs$/.test(file);
 const gallery = uiFolder + '/gallery/';
 const cardCompatibility = gallery + 'card-runtime.js';
 const isReusableUi = file => file.startsWith(uiFolder + '/') && !file.startsWith(gallery);
@@ -48,6 +50,7 @@ function appDependencyViolation(source, target, local) {
     !target.startsWith(laravel) &&
     target !== 'src/platform/server/laravel-http.ts' &&
     !isResourceDecoder(target) &&
+    !isServerResourceDecoder(target) &&
     target !== storefront + 'cart/review.js' &&
     source !== laravel + 'for-storefront.ts'
   )
@@ -184,7 +187,8 @@ function checkDependencies(root) {
     }
     if (source.startsWith(platform) || program.body.some(node => node.directive === 'use client'))
       browserEntries.add(source);
-    if (source.startsWith('src/platform/server/')) serverOnlyModules.add(source);
+    if (source.startsWith('src/platform/server/') || isServerResourceDecoder(source))
+      serverOnlyModules.add(source);
     visit(program, node => {
       const global = source !== cardCompatibility && globalAccess(node);
       if (global)
