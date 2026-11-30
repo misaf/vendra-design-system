@@ -366,6 +366,10 @@ function page(name, c, props = {}) {
       };
       await api.vfRuntime.api.loadStock();
       assert.equal(asked.length, 50);
+
+      api.vfRuntime.api.setBase('');
+      assert.equal(await api.vfRuntime.api.loadStock(), null);
+      assert.equal(asked.length, 50, 'demo mode does not request live stock');
     }
   }
   const {c, timers} = environment();

@@ -217,7 +217,7 @@ const sharedFiles = [
   'src/platform/browser/integrations/request.js',
   'src/platform/browser/integrations/idempotency.js',
   'src/platform/browser/integrations/saved-items.js',
-  'src/platform/browser/integrations/catalog-stock.js',
+  'src/storefront/catalog/laravel/stock.js',
   'src/platform/browser/integrations/checkout.js',
   'src/platform/browser/integrations/inquiries.js',
   'src/platform/browser/integrations/leaflet.js',
