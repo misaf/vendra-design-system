@@ -372,6 +372,34 @@ function page(name, c, props = {}) {
       assert.equal(asked.length, 50, 'demo mode does not request live stock');
     }
   }
+  // Payment lookup crosses the real browser API boundary only for a numbered live order.
+  {
+    const {c: api} = environment();
+    const number = 'VN-1/2';
+    assert.equal(await api.vfRuntime.api.orderPayment(number), null);
+    api.vfRuntime.api.setBase('https://example.test');
+    assert.equal(await api.vfRuntime.api.orderPayment(''), null);
+    let result = {
+      'hydra:member': [
+        {number: 'OTHER', paymentStatus: 'paid'},
+        {number, paymentStatus: 'unconfirmed', paymentTrackingCode: 'BANK-1', paidAmount: 120}
+      ]
+    };
+    api.fetch = async (url, options) => {
+      assert.equal(url, 'https://example.test/api/sales/orders?number=VN-1%2F2');
+      assert.equal(options.method, 'GET');
+      return {ok: true, status: 200, json: async () => result};
+    };
+    const {status, reference, amount} = await api.vfRuntime.api.orderPayment(number);
+    assert.equal(status, 'pending');
+    assert.equal(reference, 'BANK-1');
+    assert.equal(amount, 120);
+
+    result = {number, paymentStatus: 'paid'};
+    assert.equal((await api.vfRuntime.api.orderPayment(number)).status, 'paid');
+    result = {data: [{number: 'OTHER', paymentStatus: 'paid'}]};
+    assert.equal(await api.vfRuntime.api.orderPayment(number), null);
+  }
   const {c, timers} = environment();
   vm.runInContext("vfAccountLogin('۰۹۱۲۳۴۵۶۷۸۹','fa')", c);
   assert.equal(c.vfAccountPhone(), '09123456789');
