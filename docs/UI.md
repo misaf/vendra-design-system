@@ -6,6 +6,19 @@
 | Storefront components shared across routes | `src/storefront/shell/components/` |
 | Components owned by a capability | That capability's `components/` directory |
 
+## Component README terminology
+
+Some component READMEs use Atomic Design terms to describe the role a component plays in a composition. The ownership table above determines its location and import rules for every role. Use the role when it helps explain the component's scope.
+
+| Term | Role | Ownership example |
+| --- | --- | --- |
+| Atom | A basic UI control used directly or as part of a larger component. | The reusable [Button](../src/design-system/components/Button/README.md). |
+| Molecule | A small group of elements that serves one purpose. | The shared storefront [StorefrontPageHeading](../src/storefront/shell/components/StorefrontPageHeading/README.md) groups heading, intro and metadata. |
+| Organism | A complete section of an interface, composed of controls or smaller groups. | The shared storefront [StorefrontHeader](../src/storefront/shell/components/StorefrontHeader/README.md) groups brand, navigation and tools. |
+| Template | A layout that places sections in slots and owns their order and structure. | The checkout-owned [StorefrontCheckoutLayout](../src/storefront/checkout/order-checkout/components/StorefrontCheckoutLayout/README.md) places checkout notices, delivery, payment and summary content. |
+
+## Working with components
+
 Keep implementation, declarations, styles, fixture, spec and README together in the component's folder. Use `npm run new:component -- Name` to scaffold a reusable component.
 
 Reusable UI composes other reusable components and takes storefront data through props or the provider. Shared storefront UI keeps route logic in the owning route and receives the values and callbacks it needs. The import checker enforces these boundaries and detects cycles.
