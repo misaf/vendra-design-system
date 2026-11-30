@@ -1,47 +1,9 @@
 // @ts-check
 
-import {currentProductPrice} from '../../../storefront/catalog/laravel/price.js';
 import {decodeLineConfiguration} from '../../../storefront/cart/laravel/selection-metadata.js';
 import {decodePurchasedOrderLine} from '../../../storefront/orders/laravel/order-line.js';
-import {isRecord, VendraApiError} from './errors.mjs';
-
-/** @param {unknown} value */
-function record(value) {
-  if (!isRecord(value)) throw new VendraApiError('invalid-response');
-  return value;
-}
-
-/** @param {unknown} value */
-function list(value) {
-  if (!Array.isArray(value)) throw new VendraApiError('invalid-response');
-  return /** @type {unknown[]} */ (value);
-}
-
-/** @param {unknown} value */
-function string(value) {
-  if (typeof value !== 'string') throw new VendraApiError('invalid-response');
-  return value;
-}
-
-/** @param {unknown} value */
-function integer(value) {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
-    throw new VendraApiError('invalid-response');
-  }
-  return value;
-}
-
-/** @param {unknown} value */
-function boolean(value) {
-  if (typeof value !== 'boolean') throw new VendraApiError('invalid-response');
-  return value;
-}
-
-/** @param {unknown} value */
-function translations(value) {
-  const entries = Array.isArray(value) && value.length === 0 ? [] : Object.entries(record(value));
-  return Object.fromEntries(entries.map(([language, text]) => [language, string(text)]));
-}
+import {VendraApiError} from './errors.mjs';
+import {boolean, integer, list, record, string, translations} from './response-fields.mjs';
 
 /** @param {unknown} value */
 export function collection(value) {
@@ -49,32 +11,6 @@ export function collection(value) {
   const members = list(data.member ?? data['hydra:member']);
   const total = integer(data.totalItems ?? data['hydra:totalItems']);
   return {members, total};
-}
-
-/**
- * @param {unknown} value
- * @param {unknown} [resolvedPrice]
- * @returns {import('../../../storefront/catalog/product.js').CatalogProduct}
- */
-export function productFromApi(value, resolvedPrice) {
-  const data = record(value);
-  /** @satisfies {import('./openapi.generated').ProductResource} */
-  const product = {
-    id: integer(data.id),
-    token: string(data.token),
-    name: translations(data.name),
-    slug: translations(data.slug),
-    inStock: boolean(data.inStock)
-  };
-  if (!product.token) throw new VendraApiError('invalid-response');
-  return {
-    id: product.id,
-    code: product.token,
-    name: product.name,
-    slug: product.slug,
-    inStock: product.inStock,
-    price: currentProductPrice(resolvedPrice ?? data.latestProductPrice)
-  };
 }
 
 /**
