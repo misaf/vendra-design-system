@@ -10,7 +10,7 @@ npm run dev                             # Next.js storefront at http://localhost
 npm run dev:gallery                     # storefront and previews under /guidelines/
 ```
 
-Use Node.js 22 (22.22.2 or later). Local browser tests use Google Chrome, and CI uses Playwright's Linux image.
+Use Node.js 22 (22.22.2 or later). The storefront browser suite uses Playwright's bundled Chromium by default. Install it with `npm exec -- playwright install chromium`. To use a local Google Chrome installation, run `VF_BROWSER_CHANNEL=chrome npm run test:e2e`. CI uses Playwright's Linux image.
 
 ### Verify a development dependency advisory
 
