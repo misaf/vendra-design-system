@@ -9,6 +9,11 @@ import {createCheckoutMethods} from './checkout.js';
 import {submitInquiry} from './inquiries.js';
 import {subscribeToNewsletter} from './newsletter.js';
 
+async function acknowledgeDemoSubmission() {
+  await new Promise(resolve => setTimeout(resolve, 600));
+  return null;
+}
+
 /** @returns {import('../runtime.js').VfApi} */
 export function vfCreateApi() {
   const client = {
@@ -30,8 +35,9 @@ export function vfCreateApi() {
     ...createSavedItems(client, request),
     loadStock: () => loadCatalogStock(client, request),
     ...createCheckoutMethods(client, request, submit),
-    inquiry: body => submitInquiry(client, submit, body),
-    newsletter: (email, name) => subscribeToNewsletter(client, request, email, name),
+    inquiry: body => (client.live ? submitInquiry(submit, body) : acknowledgeDemoSubmission()),
+    newsletter: (email, name) =>
+      client.live ? subscribeToNewsletter(request, email, name) : acknowledgeDemoSubmission(),
     // Communications use the account locale, falling back to the page language for guests.
     preferredLocale: () =>
       vfAccountLocale() || (document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'fa')

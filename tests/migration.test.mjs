@@ -68,6 +68,36 @@ function page(name, c, props = {}) {
   );
 }
 (async () => {
+  // Communications follow the selected base even when callers retain the bound actions.
+  {
+    const {c: api, timers} = environment();
+    const {inquiry, newsletter, setBase} = api.vfRuntime.api;
+    const email = 'shirin@example.test';
+    const body = {name: 'Shirin', message: 'Hello'};
+    setBase('');
+    const demoInquiry = inquiry(body);
+    const demoNewsletter = newsletter(email);
+    assert.equal(timers.length, 2);
+    for (const finish of timers.splice(0)) finish();
+    assert.deepEqual(await Promise.all([demoInquiry, demoNewsletter]), [null, null]);
+
+    const sent = [];
+    api.fetch = async (url, options) => {
+      sent.push({url, body: JSON.parse(options.body), key: options.headers['Idempotency-Key']});
+      return {ok: true, status: 204};
+    };
+    setBase('https://example.test/');
+    await newsletter(email);
+    await inquiry(body);
+    assert.deepEqual(sent[0], {
+      url: 'https://example.test/api/marketing/newsletter-subscriptions',
+      body: {email, name: null},
+      key: undefined
+    });
+    assert.equal(sent[1].url, 'https://example.test/api/support/inquiries');
+    assert.deepEqual(sent[1].body, body);
+    assert.ok(sent[1].key);
+  }
   // Remove and immediate Undo must reach the API in that order, without overwriting another
   // product's saved-id mapping while a delete is still pending.
   {
