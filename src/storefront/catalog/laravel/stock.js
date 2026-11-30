@@ -1,5 +1,5 @@
 // GET /api/catalog/products -> {token: {inStock, quantity}}: what is in stock now, for screens that
-// stay open all day (the counter presentation). null in demo mode. Follows the collection's next
+// stay open all day (the counter presentation). Follows the collection's next
 // page (`hydra:view`/`view`) so a catalog larger than one page is read in full, up to
 // STOCK_PAGES pages; a next link that repeats a page already read ends the walk.
 const STOCK_PAGES = 50;
@@ -18,11 +18,9 @@ const nextPath = r => {
 };
 
 /**
- * @param {{live: boolean}} client
- * @param {ReturnType<typeof import('./request.js').createRequest>} request
+ * @param {ReturnType<typeof import('../../../platform/browser/integrations/request.js').createRequest>} request
  */
-export async function loadCatalogStock(client, request) {
-  if (!client.live) return null;
+export async function loadCatalogStock(request) {
   const products = [];
   const seen = new Set();
   let path = '/api/catalog/products?itemsPerPage=200';

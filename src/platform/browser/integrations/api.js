@@ -1,10 +1,10 @@
 // Vendra browser API client. An empty base enables demo mode.
+import {loadCatalogStock} from '../../../storefront/catalog/laravel/stock.js';
 import {vfAccountLocale} from '../../../storefront/customer/account-data.js';
 import {VF_STORE} from '../../../storefront/store/store-config.js';
 import {createRequest} from './request.js';
 import {createIdempotentSubmission} from './idempotency.js';
 import {createSavedItems} from './saved-items.js';
-import {loadCatalogStock} from './catalog-stock.js';
 import {createCheckoutMethods} from './checkout.js';
 import {submitInquiry} from './inquiries.js';
 import {subscribeToNewsletter} from './newsletter.js';
@@ -33,7 +33,7 @@ export function vfCreateApi() {
   return Object.assign(client, {
     idempotencyKey,
     ...createSavedItems(client, request),
-    loadStock: () => loadCatalogStock(client, request),
+    loadStock: () => (client.live ? loadCatalogStock(request) : Promise.resolve(null)),
     ...createCheckoutMethods(client, request, submit),
     inquiry: body => (client.live ? submitInquiry(submit, body) : acknowledgeDemoSubmission()),
     newsletter: (email, name) =>
