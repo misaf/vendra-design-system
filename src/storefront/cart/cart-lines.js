@@ -275,6 +275,19 @@ export function vfMergePriceChanges(previous, changes, lines) {
   return Object.fromEntries(Object.entries(next).filter(([id]) => ids.has(id)));
 }
 
+// A handover replaces matching configurations and leaves other lines in the customer's bag.
+export function vfReceiveBag({bag, priceChanges}, packedLines, sampleBag = []) {
+  const received = vfLinesFromParam(packedLines);
+  const existing = Array.isArray(bag) ? bag : received.length ? [] : sampleBag;
+  const receivedIds = new Set(received.map(line => line.id));
+  const merged = received.length
+    ? [...existing.filter(line => !receivedIds.has(line.id)), ...received]
+    : existing;
+  const {lines, changes} = vfRepriceLines(merged);
+  const previous = priceChanges && typeof priceChanges === 'object' ? priceChanges : {};
+  return {bag: lines, priceChanges: vfMergePriceChanges(previous, changes, lines)};
+}
+
 export function vfLineAvailable(line) {
   const p = vfFindProduct(vfLineProductId(line));
   return !!p && p.inStock !== false;

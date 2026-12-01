@@ -12,7 +12,6 @@ import {
   vfLineToken,
   vfAddCard,
   vfUndoCardAddition,
-  vfLinesFromParam,
   vfSampleBag
 } from '../cart/cart-lines.js';
 import {
@@ -20,7 +19,8 @@ import {
   vfSetBagLineQuantity,
   vfMergePriceChanges,
   vfReorderBag,
-  vfRepriceLines
+  vfRepriceLines,
+  vfReceiveBag
 } from '../cart/cart-lines.js';
 import {VF_DELIVERY} from '../delivery/delivery-draft.js';
 import {mobile as vfMobile} from '../../design-system/utils/input.js';
@@ -75,12 +75,6 @@ function vfReportPageView(page) {
     page_path: location.pathname
   });
 }
-// A bag with handed-over lines added; a line with the same product, size and extras is replaced.
-function vfJoinLines(bag, lines) {
-  if (!lines.length) return bag;
-  const ids = new Set(lines.map(line => line.id));
-  return [...bag.filter(line => !ids.has(line.id)), ...lines];
-}
 // The return page belongs to this search history entry, so Back/Forward and reloads keep its
 // original context. Only an internal, validated route can be used as the close destination.
 function vfSearchReturnRoute() {
@@ -96,16 +90,13 @@ function vfSiteInitial(props, address = props.initialUrl) {
   const privateState = vfRestoreCustomer(vfSessionCustomer(saved, customerId));
   let route = vfReadRoute(address);
   if (route.view === 'home' && props.start) route = {...route, view: props.start};
-  const handedLines = route.lines ? vfLinesFromParam(route.lines) : [];
+  const bag = vfReceiveBag(
+    {bag: saved.bag, priceChanges: saved.priceChanges},
+    route.lines,
+    VF_BAG0
+  );
   const handedIds = route.ids ? vfProductIds(route.ids.split(',')) : [];
   route = {...route, lines: undefined, ids: undefined};
-  // A bag kept from an earlier visit is priced again from the current catalog; changed lines say so.
-  const bag = vfRepriceLines(
-    vfJoinLines(
-      Array.isArray(saved.bag) ? saved.bag : handedLines.length ? [] : VF_BAG0,
-      handedLines
-    )
-  );
   const initial = {
     ...privateState,
     customerId,
@@ -116,13 +107,7 @@ function vfSiteInitial(props, address = props.initialUrl) {
     lang: route.lang
       ? route.lang
       : vfLanguage(vfAccountLocale() || props.lang || VF_STORE.languages[0]),
-    // The demo's sample bag and saved items stand in only when nothing was handed over.
-    bag: bag.lines,
-    priceChanges: vfMergePriceChanges(
-      saved.priceChanges && typeof saved.priceChanges === 'object' ? saved.priceChanges : {},
-      bag.changes,
-      bag.lines
-    ),
+    ...bag,
     saved: [
       ...new Set([
         ...(Array.isArray(privateState.saved)
@@ -278,16 +263,7 @@ export function useStorefrontSession(props) {
         );
         page._pendingSearch = null;
       }
-      let handover = {};
-      if (route.lines) {
-        const {lines, changes} = vfRepriceLines(
-          vfJoinLines(page.state.bag, vfLinesFromParam(route.lines))
-        );
-        handover = {
-          bag: lines,
-          priceChanges: vfMergePriceChanges(page.state.priceChanges, changes, lines)
-        };
-      }
+      const handover = route.lines ? vfReceiveBag(page.state, route.lines) : {};
       if (route.ids)
         page.savedSync.setSaved([
           ...new Set([...page.state.saved, ...vfProductIds(route.ids.split(','))])
