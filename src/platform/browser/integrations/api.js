@@ -1,11 +1,11 @@
 // Vendra browser API client. An empty base enables demo mode.
 import {loadCatalogStock} from '../../../storefront/catalog/laravel/stock.js';
+import {createLiveCheckoutMethods} from '../../../storefront/checkout/laravel/checkout.js';
 import {vfAccountLocale} from '../../../storefront/customer/account-data.js';
 import {VF_STORE} from '../../../storefront/store/store-config.js';
 import {createRequest} from './request.js';
 import {createIdempotentSubmission} from './idempotency.js';
 import {createSavedItems} from './saved-items.js';
-import {createLiveCheckoutMethods} from './checkout.js';
 import {submitInquiry} from './inquiries.js';
 import {subscribeToNewsletter} from './newsletter.js';
 
