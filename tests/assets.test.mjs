@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import {test} from 'node:test';
 import playwrightPackage from '@playwright/test/package.json' with {type: 'json'};
 
+import {fixtureOutput, fixtureSource} from '../tools/next/fixture-paths.mjs';
 import {customCss, tailwindCss} from '../tools/next/fixture-styles.mjs';
 import {featureFiles, routeFolders} from './storefront-sources.mjs';
 
@@ -51,3 +53,39 @@ for (const name of fs.readdirSync(workflows)) {
     );
 }
 console.log('Passed: the CI Playwright image matches @playwright/test ' + playwright + '.');
+
+test('relocated design-system cards resolve their local assets', () => {
+  assert.equal(fs.existsSync(path.join(root, 'ui_kits')), false);
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  const htmlFiles = dir =>
+    fs
+      .readdirSync(path.join(root, dir), {withFileTypes: true})
+      .flatMap(e =>
+        e.isDirectory()
+          ? ['node_modules', 'e2e'].includes(e.name)
+            ? []
+            : htmlFiles(dir + '/' + e.name)
+          : e.name.endsWith('.html')
+            ? [dir + '/' + e.name]
+            : []
+      );
+  const cards = [
+    'src/design-system/components',
+    'src/design-system/gallery',
+    'src/communications/previews',
+    'e2e/fixtures'
+  ]
+    .flatMap(htmlFiles)
+    .filter(f => read(f).startsWith('<!-- @dsCard'));
+  assert.ok(cards.length >= 30, 'found ' + cards.length + ' cards');
+  for (const card of cards)
+    for (const [, url] of read(card).matchAll(
+      /<(?:script|link)\b[^>]*?(?:src|href)="([^"#:]+?)(?:[?#][^"]*)?"/g
+    ))
+      assert.ok(
+        fs.existsSync(
+          path.join(root, fixtureSource(path.join(path.dirname(fixtureOutput(card)), url)))
+        ),
+        card + ' → ' + url
+      );
+});
