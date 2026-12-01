@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {test} from 'node:test';
 import {
   vfAddBagLine,
   vfBagLine,
@@ -8,10 +9,20 @@ import {
   vfLinesParam,
   vfLineWithCard,
   vfReceiveBag,
+  vfReorderLines,
   vfSampleBag,
   vfSetBagLineQuantity
 } from './cart-lines.js';
 import {vfProduct} from '../catalog/catalog.js';
+
+test('reordering legacy lines uses current catalog prices and skips unavailable products', () => {
+  const lines = vfReorderLines([
+    {id: 'ivory-classic-card', unit: 1, qty: 1},
+    {id: 'bridal', unit: 1, qty: 1}
+  ]);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].unit, 5050000);
+});
 
 // A bag made at the shop counter travels in a link and comes back as the same lines, priced from
 // the catalog; unknown and sold-out products, bad sizes and extras the product can't take drop out.
