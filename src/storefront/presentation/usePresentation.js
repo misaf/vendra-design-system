@@ -52,7 +52,7 @@ import {vfSeparator} from '../pricing/formatting.js';
 import {vfReadRoute, vfRouteUrl} from '../shell/routing.js';
 import {VF_CATEGORY_COPY} from '../catalog/categories.js';
 import {usePageLogic} from '../shell/page-state.js';
-import {vfLocation, vfOnServer, vfStoredValue} from '../../platform/browser/environment.js';
+import {vfLocation, vfStoredValue} from '../../platform/browser/environment.js';
 import {useStorefrontPage} from '../shell/page-lifecycle.js';
 import {vfRuntime} from '../../platform/browser/runtime.js';
 
@@ -82,6 +82,23 @@ function vfSaveSettings(settings) {
 const VF_SEARCH_SETTLE_MS = 1000;
 // How often an open presentation asks the API what is in stock.
 const VF_STOCK_MS = 120_000;
+
+function subscribeConnection(onChange) {
+  window.addEventListener('online', onChange);
+  window.addEventListener('offline', onChange);
+  return () => {
+    window.removeEventListener('online', onChange);
+    window.removeEventListener('offline', onChange);
+  };
+}
+
+function onlineSnapshot() {
+  return navigator.onLine !== false;
+}
+
+function serverOnlineSnapshot() {
+  return true;
+}
 
 function subscribeFullscreen(onChange) {
   document.addEventListener('fullscreenchange', onChange);
@@ -224,7 +241,6 @@ export function usePresentation(props) {
       preloadVersion: 0,
       displayIssue: false,
       failedImageKeys: [],
-      online: vfOnServer() || typeof navigator === 'undefined' || navigator.onLine !== false,
       stockIssue: false,
       displayLandscape: false,
       settings: vfReadSettings(),
@@ -282,17 +298,15 @@ export function usePresentation(props) {
         mounted: true,
         setupDone: !!vfStoredValue('vf-display-setup-done'),
         collections: vfReadCollections(),
-        settings: vfReadSettings(),
-        online: navigator.onLine !== false
+        settings: vfReadSettings()
       });
       page.display.mount();
-      const onConnection = () => {
-        const online = navigator.onLine !== false;
-        page.setState({online, ...(online ? {preloadVersion: page.state.preloadVersion + 1} : {})});
-        if (online && vfRuntime.api.live) vfRefreshStock(page);
+      const onReconnect = () => {
+        if (!onlineSnapshot()) return;
+        page.setState({preloadVersion: page.state.preloadVersion + 1});
+        if (vfRuntime.api.live) vfRefreshStock(page);
       };
-      window.addEventListener('online', onConnection);
-      window.addEventListener('offline', onConnection);
+      window.addEventListener('online', onReconnect);
       const onVisibility = () => {
         page.display.sync();
       };
@@ -389,8 +403,7 @@ export function usePresentation(props) {
       }
       return () => {
         page.setUnmounted(true);
-        window.removeEventListener('online', onConnection);
-        window.removeEventListener('offline', onConnection);
+        window.removeEventListener('online', onReconnect);
         clearTimeout(page._searchTimer);
         clearTimeout(page._copiedTimer);
         clearTimeout(page._addedTimer);
@@ -412,6 +425,11 @@ export function usePresentation(props) {
   const [collectionName, setCollectionName] = React.useState('');
   const [collectionQuery, setCollectionQuery] = React.useState('');
   const [setupFullscreen, setSetupFullscreen] = React.useState(false);
+  const online = React.useSyncExternalStore(
+    subscribeConnection,
+    onlineSnapshot,
+    serverOnlineSnapshot
+  );
   const fullscreen = React.useSyncExternalStore(
     subscribeFullscreen,
     fullscreenSnapshot,
@@ -423,6 +441,7 @@ export function usePresentation(props) {
     error: false
   }));
   return vals(page, {
+    online,
     fullscreen,
     wakeLock,
     collectionName,
@@ -439,6 +458,7 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    online,
     fullscreen,
     wakeLock,
     collectionName,
@@ -705,7 +725,7 @@ function vals(
     displayProducts: vfDisplayItems(st, st.displayIndex).map(card),
     preloadProducts: page.display.preloadProducts().map(card),
     preloadVersion: st.preloadVersion,
-    online: st.online,
+    online,
     displayIssue: st.displayIssue,
     stockIssue: st.stockIssue,
     stockUpdated: st.stockAt

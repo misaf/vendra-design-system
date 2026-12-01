@@ -211,8 +211,14 @@ test.describe('photo recovery', () => {
     await page.locator('.vf-display').press('Enter');
     await page.getByRole('button', {name: 'Seller tools', exact: true}).click();
     await expect(page.getByRole('alert')).toContainText('Some photos could not load.');
+    const retry = page.getByRole('button', {name: 'Retry photos', exact: true});
+    await expect(retry).toBeEnabled();
+    await page.context().setOffline(true);
+    await expect(retry).toBeDisabled();
+    await page.context().setOffline(false);
+    await expect(retry).toBeEnabled();
     await page.unroute('**/assets/products/**');
-    await page.getByRole('button', {name: 'Retry photos', exact: true}).click();
+    await retry.click();
     await page.keyboard.press('Escape');
     await expect(page.locator('.vf-display-photo')).toBeVisible();
     await expect(page.locator('.vf-display-photo-fallback')).toHaveCount(0);
