@@ -1,4 +1,4 @@
-import {decodePurchasedOrderLine} from '../orders/laravel/order-line.js';
+import {decodePurchasedOrderLine} from '../../orders/laravel/order-line.js';
 
 // Convert the API's online payment records for checkout (docs/API.md B3, B30).
 // Where a payment gateway expects the browser, as the backend gives it: {url, method, fields}, with
