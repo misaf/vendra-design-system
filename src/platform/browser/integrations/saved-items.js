@@ -12,10 +12,9 @@ function currentSavedScope() {
 }
 
 /**
- * @param {{live: boolean}} client
- * @param {ReturnType<typeof import('./request.js').createRequest>} request
+ * @param {() => ReturnType<typeof import('./request.js').createRequest> | null} getLiveRequest
  */
-export function createSavedItems(client, request) {
+export function createSavedItems(getLiveRequest) {
   const map = ({customerId}) => {
     try {
       const owner = localStorage.getItem(OWNER_KEY);
@@ -54,7 +53,8 @@ export function createSavedItems(client, request) {
   const saveItem = (slug, scope = currentSavedScope()) =>
     writeSaved(slug, scope, async () => {
       const id = pid(slug);
-      if (!client.live || id == null) return null;
+      const request = getLiveRequest();
+      if (!request || id == null) return null;
       map(scope);
       const r = await request('POST', '/api/customers/saved-items', {
         sellableType: 'product',
@@ -74,7 +74,8 @@ export function createSavedItems(client, request) {
   // DELETE /api/customers/saved-items/{id}
   const unsaveItem = (slug, scope = currentSavedScope()) =>
     writeSaved(slug, scope, async () => {
-      if (!client.live) return null;
+      const request = getLiveRequest();
+      if (!request) return null;
       const m = map(scope);
       const sid = m[slug];
       if (sid == null) return null;
@@ -87,7 +88,8 @@ export function createSavedItems(client, request) {
     });
   // GET /api/customers/wishlists -> default list's items -> product slugs
   const loadSaved = async (scope = currentSavedScope()) => {
-    if (!client.live || !scope.owns()) return null;
+    const request = getLiveRequest();
+    if (!request || !scope.owns()) return null;
     map(scope);
     const r = await request('GET', '/api/customers/wishlists');
     if (!scope.owns()) return null;
