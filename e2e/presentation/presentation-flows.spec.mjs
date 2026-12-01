@@ -13,6 +13,35 @@ async function openCounter(page, lang) {
     .click();
 }
 
+test('presentation search reports settled typing and cancels pending searches', async ({page}) => {
+  const start = new Date('2026-10-05T09:00:00+03:30');
+  await page.clock.install({time: start});
+  await openCounter(page, 'en');
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+  const search = page.getByLabel('Find a design');
+  const searches = () =>
+    page.evaluate(() => window.__vfRuntime.track.log.filter(event => event.event === 'search'));
+
+  await search.fill('7k');
+  await search.fill('7k2');
+  await page.clock.runFor(999);
+  expect(await searches()).toEqual([]);
+  await page.clock.runFor(1);
+  const settled = [{search_term: '7k2', results: 1}];
+  expect(await searches()).toMatchObject(settled);
+
+  await search.fill('rose');
+  await search.fill('');
+  await page.clock.runFor(1000);
+  expect(await searches()).toMatchObject(settled);
+
+  await search.fill('rose');
+  await page.evaluate(() => window.__vfSite.navigate({view: 'home'}));
+  await expect(page.locator('.vf-home-top')).toBeVisible();
+  await page.clock.runFor(1000);
+  expect(await searches()).toMatchObject(settled);
+});
+
 test('the counter presentation finds, quotes, shortlists and hands over an order', async ({
   page
 }) => {
