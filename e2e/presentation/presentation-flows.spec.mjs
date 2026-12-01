@@ -123,6 +123,46 @@ test('presentation wake-lock rejection waits for a visibility change before retr
   expect(await page.evaluate(() => window.__vfWakeRequests)).toBe(2);
 });
 
+test('presentation releases a wake lock granted after the setting is turned off', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    window.__vfWakeGrants = [];
+    window.__vfWakeReleases = [];
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: {
+        request: () =>
+          new Promise(resolve => {
+            const request = window.__vfWakeGrants.length;
+            const lock = new EventTarget();
+            lock.release = async () => {
+              window.__vfWakeReleases.push(request);
+              lock.dispatchEvent(new Event('release'));
+            };
+            window.__vfWakeGrants.push(() => resolve(lock));
+          })
+      }
+    });
+  });
+  await openCounter(page, 'en');
+  await page.getByRole('button', {name: 'Presentation settings'}).click();
+  const keepAwake = page.getByRole('switch', {name: 'Keep the screen on'});
+  const grants = () => page.evaluate(() => window.__vfWakeGrants.length);
+  const releases = () => page.evaluate(() => window.__vfWakeReleases);
+  await expect.poll(grants).toBe(1);
+  await keepAwake.press('Space');
+  await expect(keepAwake).not.toBeChecked();
+  await page.evaluate(() => window.__vfWakeGrants[0]());
+  await expect.poll(releases).toEqual([0]);
+  await expect.poll(grants).toBe(1);
+
+  await keepAwake.press('Space');
+  await expect.poll(grants).toBe(2);
+  await page.evaluate(() => window.__vfWakeGrants[1]());
+  await keepAwake.press('Space');
+  await expect.poll(releases).toEqual([0, 1]);
+});
+
 for (const lang of ['en', 'fa']) {
   const labels =
     lang === 'en'

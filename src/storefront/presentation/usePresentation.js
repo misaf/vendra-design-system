@@ -85,38 +85,70 @@ const VF_STOCK_MS = 120_000;
 // Holds the screen awake while the setting is on and the page is visible (the browser lets go of
 // the lock whenever the page is hidden, so it is asked for again on return). One request at a time;
 // a lock granted after the setting went off or the page went away is let go at once.
-async function vfSyncWakeLock(page) {
-  const wanted =
-    !page._unmounted && page.state.settings.keepAwake && document.visibilityState === 'visible';
-  if (!wanted) {
-    if (page._wakeLock) page._wakeLock.release().catch(() => {});
-    page._wakeLock = null;
-    if (!page._unmounted && page.state.wakeStatus !== 'inactive')
-      page.setState({wakeStatus: 'inactive'});
-    return;
-  }
-  if (!('wakeLock' in navigator)) return;
-  if (page._wakeLock || page._wakeLockPending) return;
-  page.setState({wakeStatus: 'requesting'});
-  page._wakeLockPending = true;
-  try {
-    const lock = await navigator.wakeLock.request('screen');
-    lock.addEventListener('release', () => {
-      if (page._wakeLock === lock) {
-        page._wakeLock = null;
-        if (!page._unmounted) page.setState({wakeStatus: 'inactive'});
+function useScreenWakeLock(mounted, enabled) {
+  const [wakeStatus, setWakeStatus] = React.useState('unsupported');
+  const canWake = mounted && 'wakeLock' in navigator;
+
+  React.useEffect(() => {
+    if (!canWake) return;
+    if (!enabled) {
+      setWakeStatus('inactive');
+      return;
+    }
+
+    let active = true;
+    let pending = false;
+    /** @type {WakeLockSentinel | null} */
+    let lock = null;
+    const visible = () => document.visibilityState === 'visible';
+    const release = () => {
+      const current = lock;
+      lock = null;
+      current?.release().catch(() => {});
+    };
+
+    async function sync() {
+      if (!visible()) {
+        release();
+        setWakeStatus('inactive');
+        return;
       }
-    });
-    page._wakeLock = lock;
-    if (!page._unmounted) page.setState({wakeStatus: 'active'});
-  } catch {
-    page._wakeLock = null;
-    if (!page._unmounted) page.setState({wakeStatus: 'denied'});
-  }
-  page._wakeLockPending = false;
-  // Reconcile a granted lock with settings/visibility that changed while it was pending.
-  // A rejection waits for the next visibility change or setting toggle instead of retrying.
-  if (page._wakeLock) vfSyncWakeLock(page);
+      if (lock || pending) return;
+
+      pending = true;
+      setWakeStatus('requesting');
+      try {
+        const granted = await navigator.wakeLock.request('screen');
+        // A request can resolve after cleanup or after the tab is hidden.
+        if (!active || !visible()) {
+          granted.release().catch(() => {});
+          return;
+        }
+        lock = granted;
+        granted.addEventListener('release', () => {
+          if (lock !== granted) return;
+          lock = null;
+          setWakeStatus('inactive');
+        });
+        setWakeStatus('active');
+      } catch {
+        // Retry only when visibility changes or the setting is re-enabled.
+        if (active && visible()) setWakeStatus('denied');
+      } finally {
+        pending = false;
+      }
+    }
+
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', sync);
+      release();
+    };
+  }, [canWake, enabled]);
+
+  return {canWake, wakeStatus};
 }
 
 // Asks the API what is in stock and marks the catalog's products, so a design that sells out
@@ -162,7 +194,6 @@ export function usePresentation(props) {
       setupDone: !!vfStoredValue('vf-display-setup-done'),
       collections: vfReadCollections(),
       activeCollection: '',
-      wakeStatus: 'unsupported',
       browsing: false,
       displayIndex: 0,
       pendingIndex: null,
@@ -240,7 +271,6 @@ export function usePresentation(props) {
       window.addEventListener('online', onConnection);
       window.addEventListener('offline', onConnection);
       const onVisibility = () => {
-        vfSyncWakeLock(page);
         page.display.sync();
       };
       const onFullscreen = () => page.setState({fullscreen: !!document.fullscreenElement});
@@ -329,7 +359,6 @@ export function usePresentation(props) {
       document.addEventListener('visibilitychange', onVisibility);
       document.addEventListener('fullscreenchange', onFullscreen);
       document.addEventListener('keydown', onKey);
-      vfSyncWakeLock(page);
       page.browsingViewer.mount();
       page.display.sync();
       let stockTimer;
@@ -352,7 +381,6 @@ export function usePresentation(props) {
         document.removeEventListener('fullscreenchange', onFullscreen);
         document.removeEventListener('keydown', onKey);
         page.toasts.clear();
-        if (page._wakeLock) page._wakeLock.release().catch(() => {});
       };
     },
     [page]
@@ -364,11 +392,13 @@ export function usePresentation(props) {
   const [collectionName, setCollectionName] = React.useState('');
   const [collectionQuery, setCollectionQuery] = React.useState('');
   const [setupFullscreen, setSetupFullscreen] = React.useState(false);
+  const wakeLock = useScreenWakeLock(!!page.state.mounted, page.state.settings.keepAwake);
   const [transfer, setTransfer] = React.useState(() => ({
     text: vfSharedSetup(typeof location === 'undefined' ? '' : location.href),
     error: false
   }));
   return vals(page, {
+    wakeLock,
     collectionName,
     setCollectionName,
     collectionQuery,
@@ -383,6 +413,7 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    wakeLock,
     collectionName,
     setCollectionName,
     collectionQuery,
@@ -409,7 +440,6 @@ function vals(
       ...vfViewerClosed(),
       ...(collectionChanged ? {displayIndex: 0, pendingIndex: null} : {})
     });
-    if (key === 'keepAwake') vfSyncWakeLock(page);
     if (key === 'slideshow') page.browsingViewer.restartIdle();
     page.display.sync();
   };
@@ -523,8 +553,7 @@ function vals(
       page.setState({setupDone: true, panel: null, browsing: false});
     },
     canStartDisplay: !!displayPool.length,
-    wakeStatus: st.wakeStatus,
-    canWake: !!st.mounted && 'wakeLock' in navigator,
+    ...wakeLock,
     collectionName,
     setCollectionName: value => setCollectionName(value.slice(0, VF_COLLECTION_NAME_LIMIT)),
     savedCollections: st.collections.map(item => ({value: item.name, label: item.name})),
