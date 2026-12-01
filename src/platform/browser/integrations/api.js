@@ -5,7 +5,7 @@ import {VF_STORE} from '../../../storefront/store/store-config.js';
 import {createRequest} from './request.js';
 import {createIdempotentSubmission} from './idempotency.js';
 import {createSavedItems} from './saved-items.js';
-import {createCheckoutMethods} from './checkout.js';
+import {createLiveCheckoutMethods} from './checkout.js';
 import {submitInquiry} from './inquiries.js';
 import {subscribeToNewsletter} from './newsletter.js';
 
@@ -29,12 +29,16 @@ export function vfCreateApi() {
   };
   const request = createRequest(client);
   const {idempotencyKey, submit} = createIdempotentSubmission(request);
+  const liveCheckout = createLiveCheckoutMethods(request, submit);
 
   return Object.assign(client, {
     idempotencyKey,
     ...createSavedItems(client, request),
     loadStock: () => (client.live ? loadCatalogStock(request) : Promise.resolve(null)),
-    ...createCheckoutMethods(client, request, submit),
+    checkout: body => (client.live ? liveCheckout.checkout(body) : Promise.resolve(null)),
+    orderPayment: number =>
+      client.live ? liveCheckout.orderPayment(number) : Promise.resolve(null),
+    payAgain: number => (client.live ? liveCheckout.payAgain(number) : Promise.resolve(null)),
     inquiry: body => (client.live ? submitInquiry(submit, body) : acknowledgeDemoSubmission()),
     newsletter: (email, name) =>
       client.live ? subscribeToNewsletter(request, email, name) : acknowledgeDemoSubmission(),
