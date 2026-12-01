@@ -142,6 +142,42 @@ function page(name, c, props = {}) {
     await retry;
     assert.equal(JSON.parse(storage.get('vendra-saved-map'))['VF-8RD5WN'], 803);
   }
+  // A queued write checks whether live requests are still enabled after the preceding write.
+  {
+    const {c: api, storage} = environment();
+    const {setBase, saveItem, unsaveItem, loadSaved} = api.vfRuntime.api;
+    const product = 'VF-8RD5WN';
+    const calls = [];
+    let releaseDelete;
+    const deleting = new Promise(resolve => {
+      releaseDelete = resolve;
+    });
+    api.fetch = async (url, options) => {
+      calls.push([options.method, url]);
+      if (options.method === 'DELETE') {
+        await deleting;
+        return {ok: true, status: 204};
+      }
+      return {ok: true, status: 200, json: async () => ({id: 802})};
+    };
+    setBase('https://example.test');
+    storage.set('vendra-saved-map', JSON.stringify({[product]: 701}));
+    const removing = unsaveItem(product);
+    const undo = saveItem(product);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(calls, [['DELETE', 'https://example.test/api/customers/saved-items/701']]);
+
+    setBase('');
+    releaseDelete();
+    await removing;
+    assert.equal(await undo, null);
+    assert.equal(await loadSaved(), null);
+    assert.deepEqual(calls, [['DELETE', 'https://example.test/api/customers/saved-items/701']]);
+
+    setBase('https://example.test');
+    assert.equal((await saveItem(product)).id, 802);
+    assert.deepEqual(calls.at(-1), ['POST', 'https://example.test/api/customers/saved-items']);
+  }
   // The real wishlist adapter and session must both drop responses for an earlier customer.
   {
     const {c, storage, session} = environment();

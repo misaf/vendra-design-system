@@ -33,7 +33,7 @@ export function vfCreateApi() {
 
   return Object.assign(client, {
     idempotencyKey,
-    ...createSavedItems(client, request),
+    ...createSavedItems(() => (client.live ? request : null)),
     loadStock: () => (client.live ? loadCatalogStock(request) : Promise.resolve(null)),
     checkout: body => (client.live ? liveCheckout.checkout(body) : Promise.resolve(null)),
     orderPayment: number =>
