@@ -3,7 +3,7 @@
 // The Next.js client entry installs the API client, analytics, asset base and tenant loader before
 // the first render. During static export the integrations stay null.
 
-/** @typedef {import('./integrations/saved-items.js').SavedRequestScope} SavedRequestScope */
+/** @typedef {import('../../storefront/customer/laravel/saved-items.js').SavedRequestScope} SavedRequestScope */
 
 /**
  * @typedef {object} VfApi The Vendra API client (src/platform/browser/integrations/api.js).

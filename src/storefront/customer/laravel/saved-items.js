@@ -1,5 +1,5 @@
-import {VF_PRODUCTS, vfProductId} from '../../../storefront/catalog/catalog.js';
-import {vfCustomerId} from '../../../storefront/customer/account-data.js';
+import {VF_PRODUCTS, vfProductId} from '../../catalog/catalog.js';
+import {vfCustomerId} from '../account-data.js';
 
 const KEY = 'vendra-saved-map';
 const OWNER_KEY = 'vendra-saved-map-owner';
@@ -12,7 +12,7 @@ function currentSavedScope() {
 }
 
 /**
- * @param {() => ReturnType<typeof import('./request.js').createRequest> | null} getLiveRequest
+ * @param {() => ReturnType<typeof import('../../../platform/browser/integrations/request.js').createRequest> | null} getLiveRequest
  */
 export function createSavedItems(getLiveRequest) {
   const map = ({customerId}) => {
