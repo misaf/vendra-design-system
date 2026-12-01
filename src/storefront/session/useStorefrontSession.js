@@ -313,9 +313,10 @@ export function useStorefrontSession(props) {
     },
     [page]
   );
-  const {ready, lang, route} = page.state;
   const lastPageView = React.useRef(null);
   React.useEffect(function reportPageView() {
+    // The address layout effect can update the session before this effect runs.
+    const {ready, lang, route} = page.state;
     if (!ready) return;
     // Read the committed browser path, including the base path. Query-only changes can
     // contain private inputs and do not count as another view.

@@ -171,6 +171,19 @@ test('product and recent-list analytics follow navigation across configuration c
     .toMatchObject([pageView(initialPath), pageView(nextPath), pageView(initialPath)]);
 });
 
+test('page views use the synchronized route after client navigation', async ({page}) => {
+  await openSite(page, 'home', 'en');
+  const views = () =>
+    page.evaluate(() => window.__vfRuntime.track.log.filter(event => event.event === 'page_view'));
+  const home = {language: 'en', page_type: 'home', page_path: new URL(page.url()).pathname};
+  await expect.poll(views).toMatchObject([home]);
+
+  await page.evaluate(() => window.__vfSite.navigate({lang: 'fa', view: 'shop'}));
+  await expect(page).toHaveURL(/\/fa\/shop\/?$/);
+  const shop = {language: 'fa', page_type: 'shop', page_path: new URL(page.url()).pathname};
+  await expect.poll(views).toMatchObject([home, shop]);
+});
+
 test('the storefront reports the contract’s events, and nothing personal', async ({page}, info) => {
   // On phones the shop's filters are in a dialog; the events are the same.
   test.skip(info.project.name !== 'desktop', 'desktop only');
