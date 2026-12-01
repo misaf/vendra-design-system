@@ -257,7 +257,6 @@ export function usePresentation(props) {
       panel: null,
       // What the send dialog hands over: {kind: 'product' | 'shortlist' | 'order', id}.
       send: null,
-      copied: false,
       pinEntry: '',
       pinError: false,
       pinDraft: '',
@@ -406,7 +405,6 @@ export function usePresentation(props) {
       return () => {
         page.setUnmounted(true);
         window.removeEventListener('online', onReconnect);
-        clearTimeout(page._copiedTimer);
         clearTimeout(page._addedTimer);
         page.browsingViewer.dispose();
         clearInterval(stockTimer);
@@ -852,8 +850,7 @@ function vals(
         },
         sendIt: () =>
           page.setState({
-            send: {kind: 'product', id: product.id, size: line.size, addons: line.addons},
-            copied: false
+            send: {kind: 'product', id: product.id, size: line.size, addons: line.addons}
           })
       };
     }),
@@ -864,18 +861,9 @@ function vals(
           whatsapp:
             'https://wa.me/?text=' +
             encodeURIComponent((sendInfo.code ? sendInfo.code + '\n' : '') + sendInfo.url),
-          copied: st.copied,
           // The clipboard is there only on a secure (https) page.
           canCopy: !!st.mounted && !!navigator.clipboard,
-          copy: () =>
-            navigator.clipboard?.writeText(sendInfo.url).then(
-              () => {
-                page.setState({copied: true});
-                clearTimeout(page._copiedTimer);
-                page._copiedTimer = setTimeout(() => page.setState({copied: false}), 2000);
-              },
-              () => {}
-            ),
+          copy: () => navigator.clipboard.writeText(sendInfo.url),
           print: () => window.print()
         }
       : null,
@@ -898,7 +886,6 @@ function vals(
       page.setState({
         panel: null,
         send: {kind: 'shortlist', id: ''},
-        copied: false,
         handed: {...st.handed, shortlist: st.shortlist}
       }),
     // The order built at the counter.
@@ -927,7 +914,6 @@ function vals(
       page.setState({
         panel: null,
         send: {kind: 'order', id: ''},
-        copied: false,
         handed: {...st.handed, order: st.order}
       }),
     closePanel: () => page.setState({panel: null, pinEntry: '', pinError: false, scanError: ''}),

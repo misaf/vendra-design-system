@@ -33,12 +33,7 @@ const copy = {
 export function Fixture({lang}) {
   const t = copy[lang];
   const [mode, setMode] = React.useState(null);
-  const [copied, setCopied] = React.useState(false);
   const [prints, setPrints] = React.useState(0);
-  const open = mode => {
-    setCopied(false);
-    setMode(mode);
-  };
   const send = mode
     ? {
         title: t.title,
@@ -50,21 +45,20 @@ export function Fixture({lang}) {
         tooLong: mode === 'large',
         tooLongBody: t.warning,
         canCopy: mode !== 'link',
-        copied,
-        copy: () => setCopied(true),
+        copy: async () => {},
         tag: mode !== 'link',
         print: () => setPrints(count => count + 1)
       }
     : null;
   return (
     <>
-      <button type="button" onClick={() => open('product')}>
+      <button type="button" onClick={() => setMode('product')}>
         {t.open}
       </button>
-      <button type="button" onClick={() => open('link')}>
+      <button type="button" onClick={() => setMode('link')}>
         {t.link}
       </button>
-      <button type="button" onClick={() => open('large')}>
+      <button type="button" onClick={() => setMode('large')}>
         {t.large}
       </button>
       <span data-test="prints">{prints}</span>
