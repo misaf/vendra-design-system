@@ -15,15 +15,8 @@ export function vfCreateCamera(page, findProduct) {
     }
   }
 
-  async function start() {
-    if (active || page._unmounted || page.state.panel !== 'scan') return;
-    const video = /** @type {HTMLVideoElement} */ (
-      document.getElementById('vf-presentation-camera')
-    );
-    if (!video) return;
-
-    const session = {video, stream: null, timer: undefined};
-    active = session;
+  async function start(session) {
+    const {video} = session;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {facingMode: 'environment'},
@@ -73,5 +66,14 @@ export function vfCreateCamera(page, findProduct) {
     }
   }
 
-  return {start, stop};
+  return function attachCamera(/** @type {HTMLVideoElement | null} */ video) {
+    if (!video) return;
+    stop();
+    const session = {video, stream: null, timer: undefined};
+    active = session;
+    start(session);
+    return () => {
+      if (active === session) stop();
+    };
+  };
 }

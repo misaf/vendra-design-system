@@ -2,7 +2,14 @@ import React from 'react';
 import {Alert} from '../../../../design-system/components/Alert/Alert.jsx';
 import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
 
-export function StorefrontPresentationScan({open, labels, message, videoId, onClose}) {
+export function StorefrontPresentationScan({
+  open,
+  labels,
+  message,
+  videoId,
+  videoRef = undefined,
+  onClose
+}) {
   return (
     <Dialog open={open} onClose={onClose} title={labels.title} maxWidth={480}>
       <div className="tw:flex tw:flex-col tw:gap-3">
@@ -11,6 +18,7 @@ export function StorefrontPresentationScan({open, labels, message, videoId, onCl
         </p>
         <video
           id={videoId}
+          ref={videoRef}
           muted={true}
           playsInline={true}
           className="tw:w-full tw:rounded-md tw:bg-inverse tw:[aspect-ratio:4/3] tw:object-cover"

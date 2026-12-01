@@ -281,6 +281,7 @@ export function View({v}) {
                   labels={{title: v.t?.scanTitle, body: v.t?.scanBody}}
                   message={v.scanMessage}
                   videoId="vf-presentation-camera"
+                  videoRef={v.scanVideoRef}
                   onClose={v.closePanel}
                 />
                 <StorefrontPresentationUnlock
