@@ -135,3 +135,96 @@ test('caps stock pagination and skips requests in demo mode', async t => {
   assert.equal(await loadStock(), null);
   assert.equal(pages, 50);
 });
+
+function seedSavedItems(t, entries) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const key = 'vendra-saved-map';
+  const storage = new Map([[key, JSON.stringify(entries)]]);
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: name => storage.get(name) ?? null,
+      setItem: (name, value) => storage.set(name, String(value)),
+      removeItem: name => storage.delete(name)
+    }
+  });
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  });
+  return () => JSON.parse(storage.get(key));
+}
+
+test('queues saved-item Undo per product and continues after a failed delete', async t => {
+  const {setBase, saveItem, unsaveItem} = vfCreateApi();
+  setBase('https://example.test');
+  const product = 'VF-8RD5WN';
+  const other = 'VF-4CJ6ZB';
+  const savedIds = seedSavedItems(t, {[product]: 701, [other]: 702});
+  const calls = [];
+  const deleting = Promise.withResolvers();
+  let failDelete = false;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const slug = options.body && JSON.parse(options.body).metadata.slug;
+    calls.push([options.method, slug || url.split('/').at(-1)]);
+    if (options.method === 'DELETE') {
+      if (failDelete) throw new Error('Temporary failure');
+      await deleting.promise;
+      return new Response(null, {status: 204});
+    }
+    return Response.json({id: slug === other ? 802 : failDelete ? 803 : 801});
+  });
+
+  const remove = unsaveItem(product);
+  const undo = saveItem(product);
+  try {
+    await saveItem(other);
+    assert.deepEqual(calls, [
+      ['DELETE', '701'],
+      ['POST', other]
+    ]);
+  } finally {
+    deleting.resolve();
+  }
+  await Promise.all([remove, undo]);
+  assert.deepEqual(calls.at(-1), ['POST', product]);
+  assert.deepEqual(savedIds(), {[product]: 801, [other]: 802});
+
+  failDelete = true;
+  const failed = unsaveItem(product);
+  const retry = saveItem(product);
+  await assert.rejects(failed, /Temporary failure/);
+  await retry;
+  assert.equal(savedIds()[product], 803);
+});
+
+test('queued saved-item writes recheck the active API base', async t => {
+  const {setBase, saveItem, unsaveItem, loadSaved} = vfCreateApi();
+  const product = 'VF-8RD5WN';
+  seedSavedItems(t, {[product]: 701});
+  const calls = [];
+  const deleting = Promise.withResolvers();
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push([options.method, url]);
+    if (options.method === 'DELETE') {
+      await deleting.promise;
+      return new Response(null, {status: 204});
+    }
+    return Response.json({id: 802});
+  });
+
+  setBase('https://example.test');
+  const removing = unsaveItem(product);
+  const undo = saveItem(product);
+  await new Promise(resolve => setImmediate(resolve));
+  setBase('');
+  deleting.resolve();
+  await removing;
+  assert.equal(await undo, null);
+  assert.equal(await loadSaved(), null);
+  assert.deepEqual(calls, [['DELETE', 'https://example.test/api/customers/saved-items/701']]);
+
+  setBase('https://example.test');
+  assert.equal((await saveItem(product)).id, 802);
+  assert.deepEqual(calls.at(-1), ['POST', 'https://example.test/api/customers/saved-items']);
+});
