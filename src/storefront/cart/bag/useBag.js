@@ -19,7 +19,8 @@ import {
   vfLineQuantityMax,
   vfLineQuantityValid,
   vfMergePriceChanges,
-  vfRepriceLines
+  vfRepriceLines,
+  vfSetBagLineQuantity
 } from '../cart-lines.js';
 import {VF_DELIVERY} from '../../delivery/delivery-draft.js';
 import {
@@ -465,15 +466,7 @@ export function useBag(props) {
             .replace('{new}', m(priceChanges[l.id].to))
         : '',
       setQty: q =>
-        st
-          ? st.setQty(l.id, q)
-          : page._lines(lines =>
-              lines.map(x =>
-                x.id === l.id
-                  ? {...x, qty: Math.max(1, Math.min(q, vfLineQuantityMax(x, lines)))}
-                  : x
-              )
-            ),
+        st ? st.setQty(l.id, q) : page._lines(lines => vfSetBagLineQuantity(lines, l.id, q)),
       remove: () => {
         recordRemoval(l, i);
         if (st) st.remove(l.id);
