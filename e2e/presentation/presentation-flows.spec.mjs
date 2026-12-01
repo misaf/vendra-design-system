@@ -42,6 +42,47 @@ test('presentation search reports settled typing and cancels pending searches', 
   expect(await searches()).toMatchObject(settled);
 });
 
+test('presentation copy feedback expires and ignores writes from a closed dialog', async ({
+  page
+}) => {
+  const start = new Date('2026-10-05T09:00:00+03:30');
+  await page.clock.install({time: start});
+  await page.addInitScript(() => {
+    window.clipboardWrites = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: url => new Promise(resolve => window.clipboardWrites.push({url, resolve}))
+      }
+    });
+  });
+  await openCounter(page, 'en');
+  await page.getByRole('button', {name: /^VF-7K2M4Q /}).click();
+  const send = page.getByRole('button', {name: 'Send to customer'});
+  const copy = page.getByRole('button', {name: 'Copy link', exact: true});
+  const copied = page.getByRole('button', {name: 'Link copied', exact: true});
+  await send.click();
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
+  await copy.click();
+  await expect(copy).toBeVisible();
+  const writes = await page.evaluate(() => window.clipboardWrites.map(write => write.url));
+  const share = await page.getByRole('link', {name: 'Share on WhatsApp'}).getAttribute('href');
+  expect(writes).toEqual([new URL(share).searchParams.get('text').split('\n').at(-1)]);
+  await page.evaluate(() => window.clipboardWrites[0].resolve());
+  await expect(copied).toBeVisible();
+  await page.clock.runFor(1999);
+  await expect(copied).toBeVisible();
+  await page.clock.runFor(1);
+  await expect(copy).toBeVisible();
+
+  await copy.click();
+  await page.keyboard.press('Escape');
+  await expect(copy).toHaveCount(0);
+  await send.click();
+  await page.evaluate(() => window.clipboardWrites[1].resolve());
+  await expect(copy).toBeVisible();
+  await expect(copied).toHaveCount(0);
+});
+
 test('the counter presentation finds, quotes, shortlists and hands over an order', async ({
   page
 }) => {

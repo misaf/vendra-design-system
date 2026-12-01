@@ -19,6 +19,38 @@ function Qr({text, label}) {
   );
 }
 
+function CopyLinkButton({copy, labels}) {
+  const [copied, setCopied] = React.useState(false);
+  const timer = React.useRef(/** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined));
+  const generation = React.useRef(0);
+  React.useEffect(
+    () => () => {
+      generation.current += 1;
+      clearTimeout(timer.current);
+    },
+    []
+  );
+
+  const copyLink = async () => {
+    const currentGeneration = generation.current;
+    try {
+      await copy();
+    } catch {
+      return;
+    }
+    if (generation.current !== currentGeneration) return;
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <Button variant="secondary" iconStart="copy" onClick={copyLink}>
+      <>{copied ? labels.copied : labels.copy}</>
+    </Button>
+  );
+}
+
 export function StorefrontPresentationSend({send, labels, onClose}) {
   return (
     <Dialog open={!!send} onClose={onClose} title={send?.title} maxWidth={420}>
@@ -51,9 +83,7 @@ export function StorefrontPresentationSend({send, labels, onClose}) {
               </Button>
             )}
             {send.canCopy && !send.tooLong ? (
-              <Button variant="secondary" iconStart="copy" onClick={send.copy}>
-                <>{send.copied ? labels.copied : labels.copy}</>
-              </Button>
+              <CopyLinkButton key={send.url} copy={send.copy} labels={labels} />
             ) : null}
             {send.tag ? (
               <Button variant="secondary" iconStart="tag" onClick={send.print}>
