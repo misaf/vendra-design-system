@@ -86,10 +86,21 @@ export function vfDeliverySlots(iso, now = vfNow()) {
   return deliverySlots(iso, VF_SLOTS, VF_SLOT_LEAD_MINUTES, now, VF_DELIVERY_TIME_ZONE);
 }
 
+function matchingOpenSlot(date, slot, now) {
+  return vfDeliverySlots(date, now).find(
+    candidate => !candidate.closed && String(candidate.start) === String(slot)
+  )?.start;
+}
+
 // A time choice belongs to its date and must still be open.
 export function vfDeliverySlot(delivery, now = vfNow(), lines = []) {
   if (!delivery.date || delivery.date !== vfDeliveryDate(delivery, now, lines)) return;
-  return vfDeliverySlots(delivery.date, now).find(
-    slot => !slot.closed && String(slot.start) === String(delivery.slot)
-  )?.start;
+  return matchingOpenSlot(delivery.date, delivery.slot, now);
+}
+
+// Recheck the date shown by the picker at click time, including when it shows the first open day.
+export function vfSelectDeliverySlot(delivery, shownDate, selectedSlot, now, lines) {
+  if (shownDate !== vfDeliveryDate(delivery, now, lines)) return;
+  const slot = matchingOpenSlot(shownDate, selectedSlot, now);
+  if (slot != null) return {date: shownDate, slot};
 }

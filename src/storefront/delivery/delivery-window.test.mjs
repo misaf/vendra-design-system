@@ -10,7 +10,8 @@ import {
   vfDeliveryDate,
   vfDeliveryDays,
   vfDeliverySlot,
-  vfDeliverySlots
+  vfDeliverySlots,
+  vfSelectDeliverySlot
 } from './delivery-schedule.js';
 import {VF_ZONES} from './delivery-zones.js';
 import {vfDeliveryChanged} from './delivery-validation.js';
@@ -130,6 +131,23 @@ if (!process.env.VENDRA_DELIVERY_TZ_TEST) {
   assert.equal(vfDeliveryChanged({...chosen, date: replacement, slot: null}, afterLastSlot), true);
   assert.equal(vfDeliveryChanged({...chosen, date: ''}, afterLastSlot), true);
   assert.equal(vfDeliveryChanged({...chosen, date: replacement}, afterLastSlot), false);
+
+  const morning = new Date('2026-10-05T05:30:00Z');
+  const draft = {zone: 'central', date: '', slot: null};
+  assert.deepEqual(vfSelectDeliverySlot(draft, today, '08', morning, []), {
+    date: today,
+    slot: '08'
+  });
+  assert.equal(
+    vfSelectDeliverySlot(draft, today, '08', new Date('2026-10-05T06:31:00Z'), []),
+    undefined,
+    'rejects a slot that closed while the displayed day remains open'
+  );
+  assert.equal(vfSelectDeliverySlot(chosen, today, '20', afterLastSlot, []), undefined);
+  assert.deepEqual(vfSelectDeliverySlot(chosen, replacement, '20', afterLastSlot, []), {
+    date: replacement,
+    slot: '20'
+  });
 
   VF_SLOTS.length = 0;
   assert.equal(vfDeliveryDate(chosen, afterLastSlot), undefined);
