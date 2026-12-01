@@ -217,7 +217,7 @@ const sharedFiles = [
   'src/platform/browser/integrations/api-errors.js',
   'src/platform/browser/integrations/request.js',
   'src/platform/browser/integrations/idempotency.js',
-  'src/platform/browser/integrations/saved-items.js',
+  'src/storefront/customer/laravel/saved-items.js',
   'src/storefront/catalog/laravel/stock.js',
   'src/storefront/checkout/laravel/checkout.js',
   'src/platform/browser/integrations/inquiries.js',
