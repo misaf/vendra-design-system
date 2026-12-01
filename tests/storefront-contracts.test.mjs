@@ -6,14 +6,13 @@ import {generate} from '../tools/build/generate.mjs';
 import {readDemoProduct} from '../src/demo/catalog.mjs';
 import {
   context,
-  featureFiles,
   loadPage,
   openDeliveryWindow,
   pageScript,
-  routeFolders,
   setAddress,
   sharedLogic
 } from './page-script.mjs';
+import {featureFiles, routeFolders} from './storefront-sources.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');

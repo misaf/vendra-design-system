@@ -5,7 +5,7 @@ import path from 'node:path';
 import playwrightPackage from '@playwright/test/package.json' with {type: 'json'};
 
 import {customCss, tailwindCss} from '../tools/next/fixture-styles.mjs';
-import {featureFiles, routeFolders} from './page-script.mjs';
+import {featureFiles, routeFolders} from './storefront-sources.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 for (const [name, folder] of Object.entries(routeFolders)) {
