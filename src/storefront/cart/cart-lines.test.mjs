@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import {
+  vfAddBagLine,
   vfBagLine,
   vfCardMessages,
   vfLineHasCard,
   vfLinesFromParam,
   vfLinesParam,
   vfLineWithCard,
-  vfSampleBag
+  vfSampleBag,
+  vfSetBagLineQuantity
 } from './cart-lines.js';
 import {vfProduct} from '../catalog/catalog.js';
 
@@ -78,3 +80,21 @@ assert.equal(
   'Old',
   'older orders keep their order-wide message'
 );
+
+// The same product shares stock across configurations, and editing one line leaves the others intact.
+{
+  const product = vfProduct('VF-7K2M4Q');
+  const existing = vfBagLine(product, 'classic', [], 3);
+  const otherSize = vfBagLine(product, 'petite', [], 7);
+  const bag = [existing, otherSize];
+  const max = product.quantity - otherSize.qty;
+  assert.equal(vfAddBagLine(bag, {...existing, qty: 9})[0].qty, max);
+  assert.equal(vfSetBagLineQuantity(bag, existing.id, 9)[0].qty, max);
+  assert.equal(vfSetBagLineQuantity(bag, existing.id, 0)[0].qty, 1);
+  assert.equal(vfSetBagLineQuantity(bag, existing.id, 9)[1], otherSize);
+  assert.equal(existing.qty, 3);
+
+  const full = [{...otherSize, qty: product.quantity}];
+  assert.equal(vfAddBagLine(full, existing), full, 'no new line when all stock is allocated');
+  assert.equal(vfAddBagLine([otherSize], {...existing, qty: 9})[1].qty, max);
+}

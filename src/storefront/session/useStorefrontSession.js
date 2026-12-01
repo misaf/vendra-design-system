@@ -16,7 +16,8 @@ import {
   vfSampleBag
 } from '../cart/cart-lines.js';
 import {
-  vfLineQuantityMax,
+  vfAddBagLine,
+  vfSetBagLineQuantity,
   vfMergePriceChanges,
   vfReorderBag,
   vfRepriceLines
@@ -544,37 +545,18 @@ function vals(page) {
               }
             ]
           });
-          const ex = p.bag.find(x => x.id === line.id);
           return {
             order: null,
             ...(date && date !== p.delivery.date
               ? {delivery: {...p.delivery, date, slot: null}}
               : {}),
-            bag: ex
-              ? p.bag.map(x =>
-                  x.id === line.id
-                    ? {
-                        ...x,
-                        qty: Math.min(x.qty + line.qty, vfLineQuantityMax(line, p.bag))
-                      }
-                    : x
-                )
-              : vfLineQuantityMax(line, p.bag) > 0
-                ? [...p.bag, {...line, qty: Math.min(line.qty, vfLineQuantityMax(line, p.bag))}]
-                : p.bag
+            bag: vfAddBagLine(p.bag, line)
           };
         }),
       setQty: (id, q) =>
         page.setState(p => ({
           order: null,
-          bag: p.bag.map(x =>
-            x.id === id
-              ? {
-                  ...x,
-                  qty: Math.max(1, Math.min(q, vfLineQuantityMax(x, p.bag)))
-                }
-              : x
-          )
+          bag: vfSetBagLineQuantity(p.bag, id, q)
         })),
       // The message for a line's handwritten card.
       setCard: (id, card) =>

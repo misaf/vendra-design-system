@@ -291,6 +291,24 @@ export function vfLineQuantityMax(line, lines = []) {
   return Math.max(0, Math.min(99, limit - others));
 }
 
+export function vfAddBagLine(lines, line) {
+  const max = vfLineQuantityMax(line, lines);
+  if (lines.some(item => item.id === line.id)) {
+    return lines.map(item =>
+      item.id === line.id ? {...item, qty: Math.min(item.qty + line.qty, max)} : item
+    );
+  }
+  return max > 0 ? [...lines, {...line, qty: Math.min(line.qty, max)}] : lines;
+}
+
+export function vfSetBagLineQuantity(lines, id, quantity) {
+  return lines.map(line =>
+    line.id === id
+      ? {...line, qty: Math.max(1, Math.min(quantity, vfLineQuantityMax(line, lines)))}
+      : line
+  );
+}
+
 export function vfLineQuantityValid(line, lines) {
   return line.qty >= 1 && line.qty <= vfLineQuantityMax(line, lines);
 }
