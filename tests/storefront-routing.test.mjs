@@ -61,6 +61,13 @@ test('storefront URLs round trip at the root and under the export base', () => {
   }
 });
 
+test('shop route ignores invalid price bounds and retains the stock filter', () => {
+  const {min, max, stock} = vfReadRoute('/fa/shop/?min=NaN&max=-5&stock=1');
+  assert.equal(min, 0);
+  assert.equal(max, 0);
+  assert.equal(stock, true);
+});
+
 test('route parsing respects the languages and features offered by the store', () => {
   const {features, languages} = VF_STORE;
   vfServerRender({url: base + 'fa/', base, origin});
