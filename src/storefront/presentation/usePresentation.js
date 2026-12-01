@@ -252,7 +252,6 @@ export function usePresentation(props) {
       optionsOpen: false,
       shortlist: [],
       order: [],
-      justAdded: '',
       // A dialog over the page: settings, unlock, shortlist, order or scan.
       panel: null,
       // What the send dialog hands over: {kind: 'product' | 'shortlist' | 'order', id}.
@@ -276,6 +275,16 @@ export function usePresentation(props) {
     page.toasts = new ToastQueue({maxVisibleToasts: 1});
   });
   useStorefrontPage(page, 'presentation');
+  const [justAdded, setJustAdded] = React.useState('');
+  const addedTimer = React.useRef(
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
+  );
+  React.useEffect(() => () => clearTimeout(addedTimer.current), []);
+  const setOrderFeedback = lineId => {
+    clearTimeout(addedTimer.current);
+    setJustAdded(lineId);
+    if (lineId) addedTimer.current = setTimeout(() => setJustAdded(''), 2000);
+  };
   const searchTimer = React.useRef(
     /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
   );
@@ -405,7 +414,6 @@ export function usePresentation(props) {
       return () => {
         page.setUnmounted(true);
         window.removeEventListener('online', onReconnect);
-        clearTimeout(page._addedTimer);
         page.browsingViewer.dispose();
         clearInterval(stockTimer);
         page.display.dispose();
@@ -438,6 +446,8 @@ export function usePresentation(props) {
     error: false
   }));
   return vals(page, {
+    justAdded,
+    setOrderFeedback,
     reportSearch,
     online,
     fullscreen,
@@ -456,6 +466,8 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    justAdded,
+    setOrderFeedback,
     reportSearch,
     online,
     fullscreen,
@@ -787,13 +799,14 @@ function vals(
     slideshowRunning: st.slideshowRunning,
     // The slideshow plays photos only, with the code and the price in the corner.
     calm: st.calm || st.slideshowRunning,
-    setOpen: index =>
+    setOpen: index => {
+      setOrderFeedback('');
       page.setState({
         open: index,
         pick: {size: VF_SIZES[0].id, addons: []},
-        optionsOpen: false,
-        justAdded: ''
-      }),
+        optionsOpen: false
+      });
+    },
     closeViewer: () => page.setState(vfViewerClosed()),
     optionsOpen: st.optionsOpen,
     toggleOptions: () => page.setState({optionsOpen: !page.state.optionsOpen}),
@@ -834,7 +847,7 @@ function vals(
           }
         })),
         quote: S.m(line.unit),
-        added: st.justAdded === line.id,
+        added: justAdded === line.id,
         addToOrder: () => {
           if (product.inStock === false) return;
           const current = page.state.order;
@@ -842,11 +855,9 @@ function vals(
           page.setState({
             order: same
               ? current.map(item => (item.id === line.id ? {...item, qty: item.qty + 1} : item))
-              : [...current, line],
-            justAdded: line.id
+              : [...current, line]
           });
-          clearTimeout(page._addedTimer);
-          page._addedTimer = setTimeout(() => page.setState({justAdded: ''}), 2000);
+          setOrderFeedback(line.id);
         },
         sendIt: () =>
           page.setState({

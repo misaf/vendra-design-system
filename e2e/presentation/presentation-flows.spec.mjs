@@ -83,6 +83,30 @@ test('presentation copy feedback expires and ignores writes from a closed dialog
   await expect(copied).toHaveCount(0);
 });
 
+test('adding the same presentation design again restarts the feedback timer', async ({page}) => {
+  await page.clock.install();
+  await openCounter(page, 'en');
+  await page.getByRole('button', {name: /^VF-7K2M4Q /}).click();
+  const viewer = page.getByRole('dialog', {name: 'Designs'});
+  const add = viewer.getByRole('button', {name: 'Add to the order', exact: true});
+  const added = viewer.getByRole('button', {name: 'Added', exact: true});
+  await expect(add).toBeVisible();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+
+  await add.click();
+  await expect(added).toBeVisible();
+  await page.clock.runFor(1000);
+  await added.click();
+  await page.clock.runFor(1999);
+  await expect(added).toBeVisible();
+  await page.clock.runFor(1);
+  await expect(add).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', {name: 'Order, 2', exact: true}).click();
+  await expect(page.getByRole('textbox', {name: 'Quantity'})).toHaveValue('2');
+});
+
 test('the counter presentation finds, quotes, shortlists and hands over an order', async ({
   page
 }) => {
