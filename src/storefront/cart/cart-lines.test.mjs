@@ -7,6 +7,7 @@ import {
   vfLinesFromParam,
   vfLinesParam,
   vfLineWithCard,
+  vfReceiveBag,
   vfSampleBag,
   vfSetBagLineQuantity
 } from './cart-lines.js';
@@ -97,4 +98,17 @@ assert.equal(
   const full = [{...otherSize, qty: product.quantity}];
   assert.equal(vfAddBagLine(full, existing), full, 'no new line when all stock is allocated');
   assert.equal(vfAddBagLine([otherSize], {...existing, qty: 9})[1].qty, max);
+}
+
+// Handover quantities replace matching configurations while untouched lines are repriced.
+{
+  const [box, orchid] = vfSampleBag();
+  const packed = vfLinesParam([{...orchid, qty: 3}]);
+  const saved = {bag: [{...box, unit: box.unit - 100}, orchid], priceChanges: {}};
+  const received = vfReceiveBag(saved, packed);
+  assert.deepEqual(received.bag, [box, {...orchid, qty: 3}]);
+  assert.deepEqual(received.priceChanges, {[box.id]: {from: box.unit - 100, to: box.unit}});
+  assert.deepEqual(vfReceiveBag({}, packed, [box]).bag, [{...orchid, qty: 3}]);
+  assert.deepEqual(vfReceiveBag({}, 'VF-NOPE00...1', [box]).bag, [box]);
+  assert.deepEqual(vfReceiveBag({bag: []}, undefined, [box]).bag, []);
 }
