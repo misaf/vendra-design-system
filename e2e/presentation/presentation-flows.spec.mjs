@@ -99,6 +99,34 @@ test('presentation sharing preserves the quoted size and extras on the customer�
   await expect(phone.getByRole('radio', {name: /کلاسیک/})).toBeChecked();
 });
 
+test('presentation settings reflect existing fullscreen and browser-initiated changes', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    let active = true;
+    const change = value => {
+      active = value;
+      document.dispatchEvent(new Event('fullscreenchange'));
+    };
+    Object.defineProperties(document, {
+      fullscreenEnabled: {value: true},
+      fullscreenElement: {get: () => (active ? document.documentElement : null)},
+      exitFullscreen: {value: async () => change(false)}
+    });
+    HTMLElement.prototype.requestFullscreen = async () => change(true);
+  });
+  await openCounter(page, 'en');
+  await page.getByRole('button', {name: 'Presentation settings'}).click();
+  const fullscreen = page.getByRole('switch', {name: 'Full screen', exact: true});
+  await expect(fullscreen).toBeChecked();
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(fullscreen).not.toBeChecked();
+  await fullscreen.press('Space');
+  await expect(fullscreen).toBeChecked();
+  await fullscreen.press('Space');
+  await expect(fullscreen).not.toBeChecked();
+});
+
 test('presentation wake-lock rejection waits for a visibility change before retrying', async ({
   page
 }) => {
