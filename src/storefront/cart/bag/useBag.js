@@ -37,7 +37,8 @@ import {
   vfBagSameDay,
   vfDeliveryDays,
   vfDeliverySlot,
-  vfDeliverySlots
+  vfDeliverySlots,
+  vfSelectDeliverySlot
 } from '../../delivery/delivery-schedule.js';
 import {vfDeliveryQuoted, vfErrors} from '../../delivery/delivery-validation.js';
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';
@@ -553,10 +554,8 @@ export function useBag(props) {
     setDate: iso => update({date: iso, slot: null}),
     slot: slot == null ? null : String(slot),
     setSlot: value => {
-      const pickedAt = vfNow();
-      if (date !== vfDeliveryDate(delivery, pickedAt, live)) return;
-      const chosen = vfDeliverySlots(date, pickedAt).find(({start}) => String(start) === value);
-      if (chosen && !chosen.closed) update({date, slot: chosen.start});
+      const selection = vfSelectDeliverySlot(delivery, date, value, vfNow(), live);
+      if (selection) update(selection);
     },
     summary: live.map(l => ({
       image: vfProductImage(l, L),
