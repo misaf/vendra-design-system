@@ -82,3 +82,56 @@ test('payment lookup and retry follow the active API base', async t => {
   setBase('');
   await demoCalls();
 });
+
+test('reads stock pages through the configured catalog origin', async t => {
+  const api = vfCreateApi();
+  api.setBase('https://store.example.test');
+  const pages = {
+    '/api/catalog/products?itemsPerPage=200': {
+      'hydra:member': [{token: 'VF-AAAAAA', inStock: true, quantity: 3}, {name: 'no token'}],
+      'hydra:view': {'hydra:next': '/api/catalog/products?itemsPerPage=200&page=2'}
+    },
+    '/api/catalog/products?itemsPerPage=200&page=2': {
+      member: [{token: 'VF-BBBBBB', inStock: false}],
+      view: {next: 'https://api.example.test/api/catalog/products?itemsPerPage=200&page=3'}
+    },
+    '/api/catalog/products?itemsPerPage=200&page=3': {
+      'hydra:member': [{token: 'VF-CCCCCC', quantity: 0}],
+      'hydra:view': {'hydra:next': '/api/catalog/products?itemsPerPage=200&page=3'}
+    }
+  };
+  const asked = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const {origin, pathname, search} = new URL(url);
+    assert.equal(origin, 'https://store.example.test');
+    assert.equal(options.method, 'GET');
+    const path = pathname + search;
+    asked.push(path);
+    return Response.json(pages[path]);
+  });
+  const stock = await api.loadStock();
+  assert.deepEqual(asked, Object.keys(pages));
+  assert.deepEqual(stock, {
+    'VF-AAAAAA': {inStock: true, quantity: 3},
+    'VF-BBBBBB': {inStock: false, quantity: null},
+    'VF-CCCCCC': {inStock: true, quantity: 0}
+  });
+});
+
+test('caps stock pagination and skips requests in demo mode', async t => {
+  const {loadStock, setBase} = vfCreateApi();
+  setBase('https://store.example.test');
+  let pages = 0;
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      member: [],
+      view: {next: '/api/catalog/products?page=' + ++pages}
+    })
+  );
+  assert.deepEqual(await loadStock(), {});
+  assert.equal(pages, 50);
+
+  setBase('');
+  assert.equal(await loadStock(), null);
+  assert.equal(pages, 50);
+});
