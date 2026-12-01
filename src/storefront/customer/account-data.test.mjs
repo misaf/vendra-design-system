@@ -6,8 +6,22 @@ import {
   vfAccountLogin,
   vfAccountPhone,
   vfAccountSave,
-  vfAccountSignOut
+  vfAccountSignOut,
+  vfNormalizeReminder,
+  vfReminderNext
 } from './account-data.js';
+
+test('legacy reminder dates normalize to Gregorian month and day', () => {
+  const reminder = vfNormalizeReminder({date: '2026-02-14', occ: 'birthday'});
+  assert.equal(reminder.cal, 'g');
+  assert.equal(reminder.m, 2);
+  assert.equal(reminder.d, 14);
+});
+
+test('a fixed occasion uses its own date over the saved selection', () => {
+  const next = vfReminderNext({occ: 'valentine', cal: 'j', m: 1, d: 1}, new Date(2026, 1, 13));
+  assert.equal(next.days, 1);
+});
 
 function installBrowserStorage(t) {
   const storage = () => {

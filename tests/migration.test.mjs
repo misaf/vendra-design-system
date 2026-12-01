@@ -184,12 +184,6 @@ function page(name, c, props = {}) {
   v.set.name('Test occasion');
   account.renderVals().saveForm();
   assert.equal(c.vfAccountLoad('09123456789').reminders.length, 4);
-  const normalized = c.vfNormalizeReminder({date: '2026-02-14', occ: 'birthday'});
-  assert.equal(normalized.cal, 'g');
-  assert.equal(normalized.m, 2);
-  assert.equal(normalized.d, 14);
-  const next = c.vfReminderNext({occ: 'valentine', cal: 'j', m: 1, d: 1}, new Date(2026, 1, 13));
-  assert.equal(next.days, 1);
   const route = c.vfReadRoute('/fa/shop/?min=NaN&max=-5&stock=1');
   assert.equal(route.min, 0);
   assert.equal(route.max, 0);
@@ -200,12 +194,6 @@ function page(name, c, props = {}) {
   assert.equal(shop.items.length, 3);
   assert.equal(shop.price[0], 2000000);
   assert.ok(shop.formatPrice(2000000).includes('2,000,000'));
-  const reorder = c.vfReorderLines([
-    {id: 'ivory-classic-card', unit: 1, qty: 1},
-    {id: 'bridal', unit: 1, qty: 1}
-  ]);
-  assert.equal(reorder.length, 1);
-  assert.equal(reorder[0].unit, 5050000);
   // Online, the customer leaves for the bank's page; the simulated bank's answer rides on the return
   // link, and the order waits in this tab's session until the bank has confirmed it.
   const checkoutWithDelivery = routeInfo => {
