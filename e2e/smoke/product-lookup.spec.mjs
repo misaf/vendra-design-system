@@ -86,6 +86,25 @@ for (const [locale, strings] of Object.entries(localized)) {
     });
   }
 
+  test('keeps commerce routes read-only in a live catalog in ' + locale, async ({page}) => {
+    for (const segment of [
+      'bag/',
+      'checkout/',
+      'checkout/?payment=return&order=DEMO1234&result=paid',
+      'signin/',
+      'account/'
+    ]) {
+      const path = base + '/' + locale + '/' + segment;
+      const response = await page.goto(path);
+      expect(response.status(), path).toBe(200);
+      await expect(page).toHaveURL(url => url.pathname + url.search === path);
+      await expect(page.getByRole('heading', {level: 1})).toHaveText(strings.catalog);
+      await expect(page.getByText(strings.orderingUnavailable, {exact: true})).toBeVisible();
+      await expect(page.locator('form')).toHaveCount(0);
+      await expect(page.getByRole('button')).toHaveCount(0);
+    }
+  });
+
   test('returns HTTP 404 for a missing product in ' + locale, async ({page}) => {
     const response = await page.goto(productPath('MISSING-' + locale));
     expect(response.status()).toBe(404);
