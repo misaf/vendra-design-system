@@ -275,20 +275,22 @@ export function usePresentation(props) {
     page.camera = vfCreateCamera(page, vfScannedProduct);
     page.browsingViewer = vfCreateBrowsingViewer(page);
     page.toasts = new ToastQueue({maxVisibleToasts: 1});
-    page._report = text => {
-      clearTimeout(page._searchTimer);
-      if (!text.trim()) return;
-      page._searchTimer = setTimeout(
-        () =>
-          vfRuntime.track.event('search', {
-            search_term: text,
-            results: vfShownProducts(page.state).length
-          }),
-        VF_SEARCH_SETTLE_MS
-      );
-    };
   });
   useStorefrontPage(page, 'presentation');
+  const searchTimer = React.useRef(
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
+  );
+  React.useEffect(() => () => clearTimeout(searchTimer.current), []);
+  const reportSearch = text => {
+    clearTimeout(searchTimer.current);
+    if (!text.trim()) return;
+    searchTimer.current = setTimeout(() => {
+      vfRuntime.track.event('search', {
+        search_term: text,
+        results: vfShownProducts(page.state).length
+      });
+    }, VF_SEARCH_SETTLE_MS);
+  };
   React.useEffect(
     function mountPresentation() {
       page.setUnmounted(false);
@@ -404,7 +406,6 @@ export function usePresentation(props) {
       return () => {
         page.setUnmounted(true);
         window.removeEventListener('online', onReconnect);
-        clearTimeout(page._searchTimer);
         clearTimeout(page._copiedTimer);
         clearTimeout(page._addedTimer);
         page.browsingViewer.dispose();
@@ -439,6 +440,7 @@ export function usePresentation(props) {
     error: false
   }));
   return vals(page, {
+    reportSearch,
     online,
     fullscreen,
     wakeLock,
@@ -456,6 +458,7 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    reportSearch,
     online,
     fullscreen,
     wakeLock,
@@ -750,7 +753,7 @@ function vals(
     q: st.q,
     setQ: value => {
       page.setState({q: value, open: null, source: 'shown'});
-      page._report(value);
+      reportSearch(value);
     },
     // Enter opens the design straight away when the search found exactly one.
     submitQ: () => {
