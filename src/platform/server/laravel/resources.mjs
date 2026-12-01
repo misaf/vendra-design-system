@@ -1,7 +1,5 @@
 // @ts-check
 
-import {decodeLineConfiguration} from '../../../storefront/cart/laravel/selection-metadata.js';
-import {decodePurchasedOrderLine} from '../../../storefront/orders/laravel/order-line.js';
 import {VendraApiError} from './errors.mjs';
 import {boolean, integer, list, record, string, translations} from './response-fields.mjs';
 
@@ -11,33 +9,6 @@ export function collection(value) {
   const members = list(data.member ?? data['hydra:member']);
   const total = integer(data.totalItems ?? data['hydra:totalItems']);
   return {members, total};
-}
-
-/**
- * @param {unknown} value
- * @returns {import('../../../storefront/cart/selection.js').CartSelection}
- */
-function decodeCartSelection(value) {
-  const data = record(value);
-  return {
-    id: integer(data.id),
-    sellableType: string(data.sellableType),
-    sellableId: integer(data.sellableId),
-    quantity: integer(data.quantity),
-    ...decodeLineConfiguration(data.metadata)
-  };
-}
-
-/** @param {unknown} value */
-export function cartFromApi(value) {
-  const data = record(value);
-  /** @satisfies {Omit<import('./openapi.generated').CartResource, 'lines'>} */
-  const cart = {
-    id: integer(data.id),
-    token: string(data.token),
-    expiresAt: data.expiresAt == null ? null : string(data.expiresAt)
-  };
-  return {...cart, lines: list(data.lines).map(decodeCartSelection)};
 }
 
 /** @param {unknown} value */
@@ -69,31 +40,6 @@ export function scheduleFromApi(value) {
         startsAt: string(slot.startsAt),
         endsAt: string(slot.endsAt)
       };
-    })
-  };
-}
-
-/** @param {unknown} value */
-export function orderFromApi(value) {
-  const data = record(value);
-  /** @satisfies {Omit<import('./openapi.generated').OrderResource, 'lines'>} */
-  const order = {
-    id: integer(data.id),
-    number: string(data.number),
-    status: string(data.status),
-    currencyCode: string(data.currencyCode),
-    itemsAmount: integer(data.itemsAmount),
-    deliveryAmount: integer(data.deliveryAmount),
-    totalAmount: integer(data.totalAmount),
-    placedAt: data.placedAt == null ? null : string(data.placedAt)
-  };
-  if (!order.number) throw new VendraApiError('invalid-response');
-  return {
-    ...order,
-    lines: list(data.lines).map(value => {
-      const line = decodePurchasedOrderLine(value);
-      if (!line) throw new VendraApiError('invalid-response');
-      return line;
     })
   };
 }

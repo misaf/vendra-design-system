@@ -13,7 +13,7 @@ const laravel = 'src/platform/server/laravel/';
 const isResourceDecoder = file =>
   /^src\/storefront\/(catalog|cart|orders)\/laravel\/[^/]+\.js$/.test(file);
 const isServerResourceDecoder = file =>
-  /^src\/storefront\/catalog\/laravel\/[^/]+-resource\.mjs$/.test(file);
+  /^src\/storefront\/(catalog|cart|orders)\/laravel\/[^/]+-resource\.mjs$/.test(file);
 const gallery = uiFolder + '/gallery/';
 const cardCompatibility = gallery + 'card-runtime.js';
 const isReusableUi = file => file.startsWith(uiFolder + '/') && !file.startsWith(gallery);

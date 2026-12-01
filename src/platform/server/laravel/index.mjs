@@ -2,16 +2,12 @@
 
 import {productPriceReferenceId} from '../../../storefront/catalog/laravel/price.js';
 import {productFromApi} from '../../../storefront/catalog/laravel/product-resource.mjs';
+import {cartFromApi} from '../../../storefront/cart/laravel/cart-resource.mjs';
 import {reviewCartSelection} from '../../../storefront/cart/review.js';
+import {orderFromApi} from '../../../storefront/orders/laravel/order-resource.mjs';
 import {createLaravelHttp} from '../laravel-http.ts';
 import {isRecord, VendraApiError} from './errors.mjs';
-import {
-  cartFromApi,
-  collection,
-  orderFromApi,
-  quoteFromApi,
-  scheduleFromApi
-} from './resources.mjs';
+import {collection, quoteFromApi, scheduleFromApi} from './resources.mjs';
 
 export {VendraApiError};
 
