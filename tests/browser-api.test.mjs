@@ -136,10 +136,9 @@ test('caps stock pagination and skips requests in demo mode', async t => {
   assert.equal(pages, 50);
 });
 
-function seedSavedItems(t, entries) {
+function mockStorage(t, entries = {}) {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-  const key = 'vendra-saved-map';
-  const storage = new Map([[key, JSON.stringify(entries)]]);
+  const storage = new Map(Object.entries(entries));
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: {
@@ -152,8 +151,124 @@ function seedSavedItems(t, entries) {
     if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
     else delete globalThis.localStorage;
   });
+  return storage;
+}
+
+function seedSavedItems(t, entries) {
+  const key = 'vendra-saved-map';
+  const storage = mockStorage(t, {[key]: JSON.stringify(entries)});
   return () => JSON.parse(storage.get(key));
 }
+
+test('checkout reuses a stored key after timeout and failed responses', async t => {
+  const storage = mockStorage(t);
+  const api = vfCreateApi();
+  api.setBase('https://example.test');
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const order = {cartToken: '', gateway: 'card', paymentReference: '1234 77'};
+  const keys = [];
+  let respond = signal =>
+    new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), {once: true});
+    });
+  const fetch = t.mock.method(globalThis, 'fetch', (url, options) => {
+    assert.equal(url, 'https://example.test/api/sales/checkout');
+    keys.push(options.headers['Idempotency-Key']);
+    return respond(options.signal);
+  });
+
+  const stalled = api.checkout(order);
+  const {signal} = fetch.mock.calls[0].arguments[1];
+  t.mock.timers.tick(api.timeouts.write - 1);
+  assert.equal(signal.aborted, false);
+  t.mock.timers.tick(1);
+  assert.equal(signal.aborted, true);
+  await assert.rejects(stalled, {kind: 'timeout'});
+  const [originalKey] = keys;
+  assert.match(
+    originalKey,
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+  );
+  assert.ok(!storage.get('vendra-idempotency').includes(order.paymentReference));
+
+  // A new client uses the persisted key, as after a reload.
+  const reloaded = vfCreateApi();
+  reloaded.setBase('https://example.test');
+  respond = () => Promise.reject(new TypeError('Failed to fetch'));
+  await assert.rejects(reloaded.checkout({...order}), {kind: 'network'});
+  assert.equal(keys.at(-1), originalKey);
+
+  Object.defineProperty(navigator, 'onLine', {configurable: true, value: false});
+  try {
+    await assert.rejects(reloaded.checkout(order), {kind: 'offline'});
+    assert.equal(keys.at(-1), originalKey);
+  } finally {
+    delete navigator.onLine;
+  }
+
+  respond = async () => Response.json({detail: 'busy'}, {status: 503});
+  await assert.rejects(reloaded.checkout(order), {
+    kind: 'server',
+    status: 503,
+    body: {detail: 'busy'}
+  });
+  assert.equal(keys.at(-1), originalKey);
+
+  const changedOrder = {...order, paymentReference: '1234 78'};
+  await assert.rejects(reloaded.checkout(changedOrder), {kind: 'server'});
+  const changedKey = keys.at(-1);
+  assert.notEqual(changedKey, originalKey);
+
+  respond = async () => Response.json({number: 'VN-1'});
+  assert.equal((await reloaded.checkout(order)).number, 'VN-1');
+  const confirmedKey = keys.at(-1);
+  assert.notEqual(confirmedKey, changedKey);
+  assert.equal(JSON.parse(storage.get('vendra-idempotency'))['checkout:guest'], undefined);
+  await reloaded.checkout(order);
+  assert.notEqual(keys.at(-1), confirmedKey);
+});
+
+test('checkout retries retain their key when browser storage is full', async t => {
+  mockStorage(t);
+  t.mock.method(localStorage, 'setItem', () => {
+    throw new DOMException('Storage is full', 'QuotaExceededError');
+  });
+  const api = vfCreateApi();
+  api.setBase('https://example.test');
+  const fetch = t.mock.method(globalThis, 'fetch', async () => {
+    throw new TypeError('Failed to fetch');
+  });
+  const order = {cartToken: '', gateway: 'card', paymentReference: '9999 01'};
+  await assert.rejects(api.checkout(order), {kind: 'network'});
+  await assert.rejects(api.checkout({...order}), {kind: 'network'});
+  const keys = fetch.mock.calls.map(call => call.arguments[1].headers['Idempotency-Key']);
+  assert.ok(keys[0]);
+  assert.deepEqual(keys, [keys[0], keys[0]]);
+});
+
+test('catalog stock uses the read timeout and sends no idempotency key', async t => {
+  const api = vfCreateApi();
+  api.setBase('https://example.test');
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const fetch = t.mock.method(
+    globalThis,
+    'fetch',
+    (url, {signal}) =>
+      new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), {once: true});
+      })
+  );
+
+  const stalled = api.loadStock();
+  const {signal, headers, method} = fetch.mock.calls[0].arguments[1];
+  assert.equal(method, 'GET');
+  assert.equal(headers['Idempotency-Key'], undefined);
+  t.mock.timers.tick(api.timeouts.read - 1);
+  assert.equal(signal.aborted, false);
+  t.mock.timers.tick(1);
+  assert.equal(signal.aborted, true);
+  await assert.rejects(stalled, {kind: 'timeout'});
+});
 
 test('queues saved-item Undo per product and continues after a failed delete', async t => {
   const {setBase, saveItem, unsaveItem} = vfCreateApi();
