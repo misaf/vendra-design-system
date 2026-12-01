@@ -82,6 +82,30 @@ function vfSaveSettings(settings) {
 const VF_SEARCH_SETTLE_MS = 1000;
 // How often an open presentation asks the API what is in stock.
 const VF_STOCK_MS = 120_000;
+
+function subscribeFullscreen(onChange) {
+  document.addEventListener('fullscreenchange', onChange);
+  return () => document.removeEventListener('fullscreenchange', onChange);
+}
+
+function fullscreenSnapshot() {
+  if (!document.fullscreenEnabled) return 'unsupported';
+  return document.fullscreenElement ? 'active' : 'windowed';
+}
+
+function serverFullscreenSnapshot() {
+  return 'unsupported';
+}
+
+function setFullscreen(on) {
+  const request = on
+    ? document.documentElement.requestFullscreen()
+    : document.fullscreenElement
+      ? document.exitFullscreen()
+      : null;
+  if (request) request.catch(() => {});
+}
+
 // Holds the screen awake while the setting is on and the page is visible (the browser lets go of
 // the lock whenever the page is hidden, so it is asked for again on return). One request at a time;
 // a lock granted after the setting went off or the page went away is let go at once.
@@ -226,7 +250,6 @@ export function usePresentation(props) {
       calm: false,
       // The shortlist and order last handed over to a customer's phone.
       handed: {shortlist: null, order: null},
-      fullscreen: false,
       stockAt: 0
     };
     page.setUnmounted = unmounted => {
@@ -273,7 +296,6 @@ export function usePresentation(props) {
       const onVisibility = () => {
         page.display.sync();
       };
-      const onFullscreen = () => page.setState({fullscreen: !!document.fullscreenElement});
       // "/" jumps to the search, unless the seller is typing or a dialog is open.
       const onKey = event => {
         const target = /** @type {HTMLElement} */ (event.target);
@@ -357,7 +379,6 @@ export function usePresentation(props) {
         );
       };
       document.addEventListener('visibilitychange', onVisibility);
-      document.addEventListener('fullscreenchange', onFullscreen);
       document.addEventListener('keydown', onKey);
       page.browsingViewer.mount();
       page.display.sync();
@@ -378,7 +399,6 @@ export function usePresentation(props) {
         page.display.dispose();
         page.camera.stop();
         document.removeEventListener('visibilitychange', onVisibility);
-        document.removeEventListener('fullscreenchange', onFullscreen);
         document.removeEventListener('keydown', onKey);
         page.toasts.clear();
       };
@@ -392,12 +412,18 @@ export function usePresentation(props) {
   const [collectionName, setCollectionName] = React.useState('');
   const [collectionQuery, setCollectionQuery] = React.useState('');
   const [setupFullscreen, setSetupFullscreen] = React.useState(false);
+  const fullscreen = React.useSyncExternalStore(
+    subscribeFullscreen,
+    fullscreenSnapshot,
+    serverFullscreenSnapshot
+  );
   const wakeLock = useScreenWakeLock(!!page.state.mounted, page.state.settings.keepAwake);
   const [transfer, setTransfer] = React.useState(() => ({
     text: vfSharedSetup(typeof location === 'undefined' ? '' : location.href),
     error: false
   }));
   return vals(page, {
+    fullscreen,
     wakeLock,
     collectionName,
     setCollectionName,
@@ -413,6 +439,7 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    fullscreen,
     wakeLock,
     collectionName,
     setCollectionName,
@@ -545,8 +572,7 @@ function vals(
     setSetupFullscreen,
     startDisplay: () => {
       if (!vfDisplayProducts(page.state).length) return;
-      if (setupFullscreen && document.fullscreenEnabled)
-        document.documentElement.requestFullscreen().catch(() => {});
+      if (setupFullscreen && document.fullscreenEnabled) setFullscreen(true);
       try {
         localStorage.setItem('vf-display-setup-done', '1');
       } catch {}
@@ -913,16 +939,9 @@ function vals(
       page.setState({pinDraft: ''});
     },
     removePin: () => setting('pin')(''),
-    canFullscreen: typeof document !== 'undefined' && !!document.fullscreenEnabled,
-    fullscreen: st.fullscreen,
-    setFullscreen: on => {
-      const request = on
-        ? document.documentElement.requestFullscreen()
-        : document.fullscreenElement
-          ? document.exitFullscreen()
-          : null;
-      if (request) request.catch(() => {});
-    },
+    canFullscreen: fullscreen !== 'unsupported',
+    fullscreen: fullscreen === 'active',
+    setFullscreen,
     // Scanning a design's tag (where the browser can read QR codes from the camera).
     canScan: !!st.mounted && 'BarcodeDetector' in window,
     scanOpen: st.panel === 'scan',
