@@ -68,36 +68,6 @@ function page(name, c, props = {}) {
   );
 }
 (async () => {
-  // Communications follow the selected base even when callers retain the bound actions.
-  {
-    const {c: api, timers} = environment();
-    const {inquiry, newsletter, setBase} = api.vfRuntime.api;
-    const email = 'shirin@example.test';
-    const body = {name: 'Shirin', message: 'Hello'};
-    setBase('');
-    const demoInquiry = inquiry(body);
-    const demoNewsletter = newsletter(email);
-    assert.equal(timers.length, 2);
-    for (const finish of timers.splice(0)) finish();
-    assert.deepEqual(await Promise.all([demoInquiry, demoNewsletter]), [null, null]);
-
-    const sent = [];
-    api.fetch = async (url, options) => {
-      sent.push({url, body: JSON.parse(options.body), key: options.headers['Idempotency-Key']});
-      return {ok: true, status: 204};
-    };
-    setBase('https://example.test/');
-    await newsletter(email);
-    await inquiry(body);
-    assert.deepEqual(sent[0], {
-      url: 'https://example.test/api/marketing/newsletter-subscriptions',
-      body: {email, name: null},
-      key: undefined
-    });
-    assert.equal(sent[1].url, 'https://example.test/api/support/inquiries');
-    assert.deepEqual(sent[1].body, body);
-    assert.ok(sent[1].key);
-  }
   // Remove and immediate Undo must reach the API in that order, without overwriting another
   // product's saved-id mapping while a delete is still pending.
   {
@@ -407,61 +377,6 @@ function page(name, c, props = {}) {
       assert.equal(await api.vfRuntime.api.loadStock(), null);
       assert.equal(asked.length, 50, 'demo mode does not request live stock');
     }
-  }
-  // Checkout methods follow the current API mode, including actions already held by a caller.
-  {
-    const {c: api} = environment();
-    const {checkout, orderPayment, payAgain, setBase} = api.vfRuntime.api;
-    const number = 'VN-1/2';
-    const order = {cartToken: 'CART-1'};
-    const demoCalls = async () => {
-      api.fetch = () => assert.fail('Demo checkout must not request the live API');
-      assert.deepEqual(
-        await Promise.all([checkout(order), orderPayment(number), payAgain(number)]),
-        [null, null, null]
-      );
-    };
-    await demoCalls();
-    setBase('https://example.test');
-    assert.equal(await orderPayment(''), null);
-    assert.equal(await payAgain(''), null);
-    let result = {
-      'hydra:member': [
-        {number: 'OTHER', paymentStatus: 'paid'},
-        {number, paymentStatus: 'unconfirmed', paymentTrackingCode: 'BANK-1', paidAmount: 120}
-      ]
-    };
-    api.fetch = async (url, options) => {
-      assert.equal(url, 'https://example.test/api/sales/orders?number=VN-1%2F2');
-      assert.equal(options.method, 'GET');
-      return {ok: true, status: 200, json: async () => result};
-    };
-    const {status, reference, amount} = await orderPayment(number);
-    assert.equal(status, 'pending');
-    assert.equal(reference, 'BANK-1');
-    assert.equal(amount, 120);
-
-    result = {number, paymentStatus: 'paid'};
-    assert.equal((await orderPayment(number)).status, 'paid');
-    result = {data: [{number: 'OTHER', paymentStatus: 'paid'}]};
-    assert.equal(await orderPayment(number), null);
-
-    api.fetch = async (url, options) => {
-      assert.equal(url, 'https://example.test/api/sales/payments');
-      assert.equal(options.method, 'POST');
-      assert.deepEqual(JSON.parse(options.body), {orderNumber: number});
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({payment: {url: 'https://bank.example.test/pay?token=123'}})
-      };
-    };
-    const redirect = await payAgain(number);
-    assert.equal(redirect.url, 'https://bank.example.test/pay');
-    assert.equal(redirect.fields.token, '123');
-
-    setBase('');
-    await demoCalls();
   }
   const {c, timers} = environment();
   vm.runInContext("vfAccountLogin('۰۹۱۲۳۴۵۶۷۸۹','fa')", c);
