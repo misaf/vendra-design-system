@@ -313,6 +313,20 @@ test('queues saved-item Undo per product and continues after a failed delete', a
   assert.equal(savedIds()[product], 803);
 });
 
+test('saved-item methods skip transport in demo mode', async t => {
+  const api = vfCreateApi();
+  api.setBase('');
+  const fetch = t.mock.method(globalThis, 'fetch', () =>
+    assert.fail('Unexpected saved-item request')
+  );
+
+  assert.equal(api.live, false);
+  assert.equal(await api.saveItem('ivory'), null);
+  assert.equal(await api.unsaveItem('ivory'), null);
+  assert.equal(await api.loadSaved(), null);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
 test('queued saved-item writes recheck the active API base', async t => {
   const {setBase, saveItem, unsaveItem, loadSaved} = vfCreateApi();
   const product = 'VF-8RD5WN';

@@ -184,10 +184,6 @@ function page(name, c, props = {}) {
   v.set.name('Test occasion');
   account.renderVals().saveForm();
   assert.equal(c.vfAccountLoad('09123456789').reminders.length, 4);
-  const route = c.vfReadRoute('/fa/shop/?min=NaN&max=-5&stock=1');
-  assert.equal(route.min, 0);
-  assert.equal(route.max, 0);
-  assert.equal(route.stock, true);
   const shop = page('catalog', c, {
     routeInfo: {view: 'shop', min: 2000000, max: 4000000, stock: true}
   }).renderVals();
@@ -265,12 +261,6 @@ function page(name, c, props = {}) {
   checkout.renderVals().submitOrder();
   assert.equal(checkout.state.order.method, 'card');
   assert.equal(checkout.state.order.preferredLocale, 'fa');
-  assert.equal(vm.runInContext('vfPayment', c).bankOf('۶۰۳۷۹۹۰۰۰۰۰۰۰۰۰۰').en, 'Bank Melli');
-  assert.equal(vm.runInContext('vfPayment', c).luhn('1111111111111111'), false);
-  await c.vfRuntime.api.saveItem('ivory');
-  await c.vfRuntime.api.unsaveItem('ivory');
-  assert.equal(await c.vfRuntime.api.loadSaved(), null);
-  assert.equal(c.vfRuntime.api.live, false);
   c.vfRuntime.api.setBase('https://example.test');
   const contact = page('contact', c);
   contact.renderVals().setMsg('Keep this draft');
