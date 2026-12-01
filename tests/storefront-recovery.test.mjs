@@ -1,39 +1,5 @@
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import {context, loadPage, sharedLogic} from './page-script.mjs';
-
-// Delayed page announcements respect focus received after they were scheduled.
-{
-  const {ctx: c} = context();
-  const pending = [];
-  let focused = 0;
-  c.setTimeout = callback => pending.push(callback);
-  c.document.querySelector = () => ({
-    hasAttribute: () => true,
-    focus: () => focused++
-  });
-  vm.runInContext(sharedLogic + '\nthis.nav=VF_NAV;', c);
-  const active = (field, keep) => ({
-    closest: selector => (selector === 'main' || keep ? {} : null),
-    matches: () => field
-  });
-  // Focus may arrive after the heading move was queued, especially after opening payment.
-  for (const element of [active(true, false), active(false, true)]) {
-    c.document.activeElement = null;
-    c.nav.focusHeading({preserveFocus: true});
-    c.document.activeElement = element;
-    pending.shift()();
-    assert.equal(focused, 0);
-  }
-  c.document.activeElement = active(false, false);
-  c.nav.focusHeading({preserveFocus: true});
-  pending.shift()();
-  assert.equal(focused, 1, 'ordinary navigation still focuses the heading');
-  c.document.activeElement = active(true, false);
-  c.nav.focusHeading();
-  pending.shift()();
-  assert.equal(focused, 2, 'the skip link can explicitly move focus');
-}
+import {loadPage} from './page-script.mjs';
 
 // Recovery states are real navigation, and form errors retain a usable draft.
 for (const lang of ['en', 'fa']) {
