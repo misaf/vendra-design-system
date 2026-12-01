@@ -19,7 +19,11 @@ export default function config() {
           }
         }),
     // Next.js references the current build's route validators through next-env.d.ts.
-    experimental: {strictRouteTypes: true},
+    experimental: {
+      strictRouteTypes: true,
+      // Next builds both modes in .next. Keep demo exports from reusing server build cache.
+      ...(demo ? {turbopackFileSystemCacheForBuild: false} : {})
+    },
     agentRules: false,
     // Some storefront hooks read a mutable page object. Opt in where props drive rendering.
     reactCompiler: {compilationMode: 'annotation'},

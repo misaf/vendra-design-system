@@ -119,6 +119,10 @@ test('product and recent-list analytics follow navigation across configuration c
   await openSite(page, 'product', 'en');
   const events = name =>
     page.evaluate(name => window.__vfRuntime.track.log.filter(event => event.event === name), name);
+  const pageViews = () => events('page_view');
+  const initialPath = new URL(page.url()).pathname;
+  const pageView = page_path => ({language: 'en', page_type: 'product', page_path});
+  await expect.poll(pageViews).toMatchObject([pageView(initialPath)]);
   const views = () => events('view_item');
   const recentLists = async () =>
     (await events('view_item_list')).filter(event => event.item_list_id === 'recent');
@@ -137,6 +141,9 @@ test('product and recent-list analytics follow navigation across configuration c
   await expect(page).toHaveURL(/size=classic/);
   await page.locator('.vf-product-recent').getByRole('link', {name: 'VF-8RD5WN'}).click();
   await expect(page.getByRole('heading', {level: 1})).toHaveText('VF-8RD5WN');
+  const nextPath = new URL(page.url()).pathname;
+  expect(nextPath).not.toBe(initialPath);
+  await expect.poll(pageViews).toMatchObject([pageView(initialPath), pageView(nextPath)]);
   await expect.poll(views).toMatchObject([
     {items: [{item_id: 'VF-7K2M4Q'}], value: 41000000, currency: 'IRR'},
     {items: [{item_id: 'VF-8RD5WN'}], value: 34000000, currency: 'IRR'}
@@ -156,6 +163,25 @@ test('product and recent-list analytics follow navigation across configuration c
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('vendra-recently-viewed')))
   ).toEqual(['VF-8RD5WN', 'VF-7K2M4Q', 'VF-3HX9TP']);
+
+  await page.goBack();
+  await expect(page).toHaveURL(url => url.pathname === initialPath && url.searchParams.has('size'));
+  await expect
+    .poll(pageViews)
+    .toMatchObject([pageView(initialPath), pageView(nextPath), pageView(initialPath)]);
+});
+
+test('page views use the synchronized route after client navigation', async ({page}) => {
+  await openSite(page, 'home', 'en');
+  const views = () =>
+    page.evaluate(() => window.__vfRuntime.track.log.filter(event => event.event === 'page_view'));
+  const home = {language: 'en', page_type: 'home', page_path: new URL(page.url()).pathname};
+  await expect.poll(views).toMatchObject([home]);
+
+  await page.evaluate(() => window.__vfSite.navigate({lang: 'fa', view: 'shop'}));
+  await expect(page).toHaveURL(/\/fa\/shop\/?$/);
+  const shop = {language: 'fa', page_type: 'shop', page_path: new URL(page.url()).pathname};
+  await expect.poll(views).toMatchObject([home, shop]);
 });
 
 test('the storefront reports the contract’s events, and nothing personal', async ({page}, info) => {

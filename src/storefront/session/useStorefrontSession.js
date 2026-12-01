@@ -61,20 +61,6 @@ function vfGuardRoute(state, r) {
   if (r.view === 'account' && !vfAccountPhone()) return {lang: r.lang, view: 'signin'};
   return null;
 }
-// page_view for the shown route, once per address: the site changes routes in place, so a
-// collector never sees these navigations. The path only (no query), so a search term, phone number
-// or order code in the query never leaves; filters and steps within a page don't count again.
-function vfReportPageView(page) {
-  const key = page.state.route + ' ' + location.pathname;
-  if (page._vfPageView === key) return;
-  page._vfPageView = key;
-  // The page's own language: <html lang> follows only once the new page has rendered.
-  vfRuntime.track.event('page_view', {
-    language: page.state.lang,
-    page_type: page.state.route,
-    page_path: location.pathname
-  });
-}
 // The return page belongs to this search history entry, so Back/Forward and reloads keep its
 // original context. Only an internal, validated route can be used as the close destination.
 function vfSearchReturnRoute() {
@@ -327,10 +313,22 @@ export function useStorefrontSession(props) {
     },
     [page]
   );
+  const lastPageView = React.useRef(null);
+  React.useEffect(function reportPageView() {
+    // The address layout effect can update the session before this effect runs.
+    const {ready, lang, route} = page.state;
+    if (!ready) return;
+    // Read the committed browser path, including the base path. Query-only changes can
+    // contain private inputs and do not count as another view.
+    const path = location.pathname;
+    const key = route + ' ' + path;
+    if (lastPageView.current === key) return;
+    lastPageView.current = key;
+    vfRuntime.track.event('page_view', {language: lang, page_type: route, page_path: path});
+  });
   // Session state lives on the page object, so persist it after every commit.
   React.useEffect(function commitStorefrontSession() {
     if (!page._restored) return;
-    vfReportPageView(page);
     if (page.state.customerId !== vfCustomerId()) {
       page.syncCustomer();
       return;
