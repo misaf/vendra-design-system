@@ -39,3 +39,11 @@ export function translations(value) {
   const entries = Array.isArray(value) && value.length === 0 ? [] : Object.entries(record(value));
   return Object.fromEntries(entries.map(([language, text]) => [language, string(text)]));
 }
+
+/** @param {unknown} value */
+export function collection(value) {
+  const data = record(value);
+  const members = list(data.member ?? data['hydra:member']);
+  const total = integer(data.totalItems ?? data['hydra:totalItems']);
+  return {members, total};
+}

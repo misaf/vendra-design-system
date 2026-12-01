@@ -1,15 +1,14 @@
 // @ts-check
 
-import {VendraApiError} from './errors.mjs';
-import {boolean, integer, list, record, string, translations} from './response-fields.mjs';
-
-/** @param {unknown} value */
-export function collection(value) {
-  const data = record(value);
-  const members = list(data.member ?? data['hydra:member']);
-  const total = integer(data.totalItems ?? data['hydra:totalItems']);
-  return {members, total};
-}
+import {VendraApiError} from '../../../platform/server/laravel/errors.mjs';
+import {
+  boolean,
+  integer,
+  list,
+  record,
+  string,
+  translations
+} from '../../../platform/server/laravel/response-fields.mjs';
 
 /** @param {unknown} value */
 export function quoteFromApi(value) {
@@ -27,7 +26,7 @@ export function quoteFromApi(value) {
   };
 }
 
-/** @param {unknown} value @returns {import('./openapi.generated').ScheduleResource} */
+/** @param {unknown} value @returns {import('../../../platform/server/laravel/openapi.generated').ScheduleResource} */
 export function scheduleFromApi(value) {
   const data = record(value);
   return {

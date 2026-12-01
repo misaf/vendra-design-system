@@ -4,10 +4,14 @@ import {productPriceReferenceId} from '../../../storefront/catalog/laravel/price
 import {productFromApi} from '../../../storefront/catalog/laravel/product-resource.mjs';
 import {cartFromApi} from '../../../storefront/cart/laravel/cart-resource.mjs';
 import {reviewCartSelection} from '../../../storefront/cart/review.js';
+import {
+  quoteFromApi,
+  scheduleFromApi
+} from '../../../storefront/delivery/laravel/delivery-resource.mjs';
 import {orderFromApi} from '../../../storefront/orders/laravel/order-resource.mjs';
 import {createLaravelHttp} from '../laravel-http.ts';
 import {isRecord, VendraApiError} from './errors.mjs';
-import {collection, quoteFromApi, scheduleFromApi} from './resources.mjs';
+import {collection} from './response-fields.mjs';
 
 export {VendraApiError};
 
