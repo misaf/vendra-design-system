@@ -502,3 +502,77 @@ test('scanning a design’s tag opens it full screen', async ({page}) => {
   await expect(viewer.getByText('VF-8RD5WN')).toBeVisible();
   await expect(viewer.getByText('1 of 1')).toBeVisible();
 });
+
+test('closing the scanner releases its video and ignores late camera results', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('vf-presentation', JSON.stringify({displayMode: 'tv'}));
+    const canvas = document.createElement('canvas');
+    const camera = {
+      streams: [],
+      reads: [],
+      grantFirstPermission: null,
+      resolveOldRead: null
+    };
+    window.testCamera = camera;
+    navigator.mediaDevices.getUserMedia = () => {
+      const stream = canvas.captureStream();
+      camera.streams.push(stream);
+      if (camera.streams.length === 1) {
+        return new Promise(resolve => {
+          camera.grantFirstPermission = () => resolve(stream);
+        });
+      }
+      return Promise.resolve(stream);
+    };
+    window.BarcodeDetector = class {
+      detect(video) {
+        const index = camera.streams.indexOf(video.srcObject);
+        camera.reads.push(index);
+        if (index === 1) {
+          return new Promise(resolve => {
+            camera.resolveOldRead = () => resolve([{rawValue: 'VF-8RD5WN'}]);
+          });
+        }
+        return Promise.resolve([]);
+      }
+    };
+  });
+  await openSite(page, 'presentation', 'en');
+  await page.locator('.vf-display').press('Enter');
+  const tools = page.getByRole('dialog', {name: 'Seller tools'});
+  await tools.getByRole('button', {name: 'Browse designs', exact: true}).click();
+  await page.clock.install();
+  const scan = page
+    .locator('.vf-presentation-bar')
+    .getByRole('button', {name: 'Scan a tag', exact: true});
+  const dialog = page.getByRole('dialog', {name: 'Scan a design’s tag'});
+  const video = dialog.locator('video');
+  const tracks = () =>
+    page.evaluate(() => window.testCamera.streams.map(stream => stream.getTracks()[0].readyState));
+
+  await scan.click();
+  await expect.poll(tracks).toEqual(['live']);
+  await dialog.getByRole('button', {name: 'Close'}).click();
+  await scan.click();
+  await expect.poll(() => page.evaluate(() => window.testCamera.reads)).toEqual([1]);
+  await page.evaluate(() => window.testCamera.grantFirstPermission());
+  await expect.poll(tracks).toEqual(['ended', 'live']);
+  expect(await video.evaluate(el => el.srcObject === window.testCamera.streams[1])).toBe(true);
+
+  await dialog.dispatchEvent('keydown', {key: 'BrowserBack'});
+  await expect(tools).toBeVisible();
+  await expect.poll(tracks).toEqual(['ended', 'ended']);
+  await tools.getByRole('button', {name: 'Scan a tag', exact: true}).click();
+  await expect.poll(() => page.evaluate(() => window.testCamera.reads[1])).toBe(2);
+  await page.evaluate(() => window.testCamera.resolveOldRead());
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole('dialog', {name: 'Designs'})).toHaveCount(0);
+  expect(await video.evaluate(el => el.srcObject === window.testCamera.streams[2])).toBe(true);
+
+  await dialog.getByRole('button', {name: 'Close'}).click();
+  await expect(video).toHaveCount(0);
+  await expect.poll(tracks).toEqual(['ended', 'ended', 'ended']);
+  const reads = await page.evaluate(() => window.testCamera.reads);
+  await page.clock.runFor(500);
+  expect(await page.evaluate(() => window.testCamera.reads)).toEqual(reads);
+});

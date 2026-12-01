@@ -410,7 +410,6 @@ export function usePresentation(props) {
         page.browsingViewer.dispose();
         clearInterval(stockTimer);
         page.display.dispose();
-        page.camera.stop();
         document.removeEventListener('visibilitychange', onVisibility);
         document.removeEventListener('keydown', onKey);
         page.toasts.clear();
@@ -419,7 +418,6 @@ export function usePresentation(props) {
     [page]
   );
   React.useEffect(function syncPresentation() {
-    if (page.state.panel !== 'scan') page.camera.stop();
     page.display.sync();
   });
   const [collectionName, setCollectionName] = React.useState('');
@@ -929,10 +927,7 @@ function vals(
         copied: false,
         handed: {...st.handed, order: st.order}
       }),
-    closePanel: () => {
-      page.camera.stop();
-      page.setState({panel: null, pinEntry: '', pinError: false, scanError: ''});
-    },
+    closePanel: () => page.setState({panel: null, pinEntry: '', pinError: false, scanError: ''}),
     // Settings, behind the PIN when one is set.
     settingsOpen: ['settings', 'setup'].includes(st.panel),
     unlockOpen: st.panel === 'unlock',
@@ -965,7 +960,8 @@ function vals(
     // Scanning a design's tag (where the browser can read QR codes from the camera).
     canScan: !!st.mounted && 'BarcodeDetector' in window,
     scanOpen: st.panel === 'scan',
-    openScan: () => page.setState({panel: 'scan', scanError: ''}, page.camera.start),
+    openScan: () => page.setState({panel: 'scan', scanError: ''}),
+    scanVideoRef: page.camera,
     scanMessage:
       st.scanError === 'unknown' ? C.scanUnknown : st.scanError === 'blocked' ? C.scanBlocked : ''
   };
