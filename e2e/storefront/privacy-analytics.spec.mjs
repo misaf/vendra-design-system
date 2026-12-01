@@ -253,6 +253,33 @@ test('the storefront reports the contract’s events, and nothing personal', asy
   expect(warnings).toEqual([]);
 });
 
+test('store WhatsApp clicks are tracked once across client navigation', async ({page}) => {
+  await openSite(page, 'contact', 'en');
+  const contactClicks = () =>
+    page.evaluate(
+      () => window.__vfRuntime.track.log.filter(event => event.event === 'contact_whatsapp').length
+    );
+  const clickWhatsApp = async () => {
+    const link = page.getByRole('main').getByRole('link', {name: 'WhatsApp', exact: true});
+    // Keep the click in this page so the test never contacts WhatsApp.
+    await link.evaluate(element =>
+      element.addEventListener('click', event => event.preventDefault(), {once: true})
+    );
+    await link.click();
+  };
+  await clickWhatsApp();
+  await expect.poll(contactClicks).toBe(1);
+
+  const navigate = view => page.evaluate(view => window.__vfSite.navigate({view}), view);
+  await navigate('home');
+  await expect(page).toHaveURL(/\/en\/$/);
+  await navigate('contact');
+  await expect(page).toHaveURL(/\/en\/contact\/$/);
+  expect(await contactClicks()).toBe(1);
+  await clickWhatsApp();
+  await expect.poll(contactClicks).toBe(2);
+});
+
 test.describe('a first visit', () => {
   test.use({storageState: NO_CONSENT});
 

@@ -296,18 +296,11 @@ export function useStorefrontSession(props) {
       const customerChanged = event => {
         if (event.key === 'vf-account-phone' || event.key == null) page.syncCustomer();
       };
-      const trackContactClick = event => {
-        const chat = event.target.closest?.('a[href]');
-        if (chat && VF_STORE.whatsapp && chat.href.startsWith(VF_STORE.whatsapp))
-          vfRuntime.track.event('contact_whatsapp');
-      };
       window.addEventListener('storage', customerChanged);
-      document.addEventListener('click', trackContactClick);
       return () => {
         page.setMounted(false);
         page.savedSync.reset();
         window.removeEventListener('storage', customerChanged);
-        document.removeEventListener('click', trackContactClick);
         if (window.__vfSite === page) delete window.__vfSite;
       };
     },

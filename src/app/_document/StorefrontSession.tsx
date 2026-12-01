@@ -1,4 +1,4 @@
-import {createContext, Suspense, useLayoutEffect} from 'react';
+import {createContext, Suspense, useEffect, useLayoutEffect} from 'react';
 import type {ComponentPropsWithoutRef, ReactNode} from 'react';
 import Link from 'next/link';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
@@ -63,6 +63,17 @@ export function StorefrontSession({children, lang}: {children: ReactNode; lang: 
     }
   });
   const {restoreAddress} = values;
+  useEffect(function trackWhatsAppClicks() {
+    const whatsapp = VF_STORE.whatsapp;
+    if (!whatsapp) return;
+    const trackContactClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href]');
+      if (link?.href.startsWith(whatsapp)) vfRuntime.track?.event('contact_whatsapp');
+    };
+    document.addEventListener('click', trackContactClick);
+    return () => document.removeEventListener('click', trackContactClick);
+  }, []);
   useLayoutEffect(() => {
     const restore = () => {
       vfSetHydrating(false);
