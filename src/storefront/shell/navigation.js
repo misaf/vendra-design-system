@@ -5,7 +5,7 @@ import {VF_FREE_DELIVERY_THRESHOLD} from '../pricing/order-totals.js';
 import {VF_ZONES} from '../delivery/delivery-zones.js';
 import {vfDeliveryCutoff} from '../delivery/delivery-copy.js';
 import {vfDeliveryDays} from '../delivery/delivery-schedule.js';
-import {VF_FA_DIGITS, VF_MONEY} from '../pricing/formatting.js';
+import {VF_MONEY} from '../pricing/formatting.js';
 import {vfDirections} from '../delivery/location.js';
 import {vfPageTenant} from '../../platform/tenant/tenant.js';
 import {VF_POLICIES} from '../content/policy-documents.js';
@@ -177,13 +177,15 @@ export function vfShellNavigation(self, page) {
       : null
   };
   const count = store ? store.count : 2;
-  const bagCount =
-    count && locale.digits !== 'latn'
-      ? new Intl.NumberFormat(locale.tag, {
-          numberingSystem: locale.digits,
-          useGrouping: false
-        }).format(count)
-      : count || undefined;
+  const numbers =
+    locale.digits !== 'latn'
+      ? new Intl.NumberFormat(locale.tag, {numberingSystem: locale.digits, useGrouping: false})
+      : null;
+  // Keep the text intact around each digit, including phone prefixes and card suffix zeros.
+  const n = numbers
+    ? value => String(value).replace(/[0-9]/g, digit => numbers.format(Number(digit)))
+    : value => String(value);
+  const bagCount = count ? (numbers ? numbers.format(count) : count) : undefined;
   return {
     href,
     policyLink,
@@ -298,7 +300,7 @@ export function vfShellNavigation(self, page) {
         current: tab === 'bag'
       }
     ],
-    n: v => (fa ? VF_FA_DIGITS(v) : String(v)),
+    n,
     m: v => VF_MONEY(v, fa),
     shellText: T,
     t: T
