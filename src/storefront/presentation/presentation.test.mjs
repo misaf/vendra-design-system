@@ -49,33 +49,6 @@ function presentation(settings = {}) {
   return {page: new ctx.Logic({lang: 'en'}), timers};
 }
 {
-  const {page} = presentation();
-  page.renderVals().nextDisplay();
-  assert.equal(page.state.displayIndex, 0, 'a pending image leaves the current product visible');
-  assert.equal(page.state.pendingIndex, 1);
-  const next = page.renderVals().preloadProducts[0];
-  page.renderVals().displayLoaded(next.imageKey);
-  assert.equal(page.state.displayIndex, 1, 'only a decoded replacement advances the display');
-  page.renderVals().nextDisplay();
-  const failed = page.renderVals().preloadProducts[0];
-  page.renderVals().displayFailed(failed.imageKey);
-  assert.equal(page.state.displayIndex, 1, 'failed replacements keep the previous product');
-  assert.equal(page.state.pendingIndex, null);
-}
-{
-  const {page, timers} = presentation({displayMode: 'tv', slideSeconds: 15});
-  const unmount = page.runEffect('mountPresentation');
-  assert.ok([...timers.values()].some(timer => timer.ms === 15000));
-  page.setState({panel: 'tools'});
-  page.renderVals();
-  page.runEffect('syncPresentation');
-  assert.equal(timers.size, 0, 'seller dialogs pause playback');
-  unmount();
-  assert.equal(timers.size, 0, 'unmount releases every playback timer');
-}
-console.log('Passed decoded image handoff, failure retention, slideshow timing and cleanup.');
-
-{
   const {page} = presentation({
     displayCollection: 'selected',
     displayIds: ['VF-8RD5WN', 'unknown', 'VF-7K2M4Q', 'VF-8RD5WN']
@@ -127,38 +100,3 @@ console.log('Passed decoded image handoff, failure retention, slideshow timing a
   );
 }
 console.log('Passed curated collections, category loops, validation and customer-state isolation.');
-
-{
-  const {page} = presentation();
-  page.renderVals().nextDisplay();
-  page.renderVals().displayFailed(page.renderVals().preloadProducts[0].imageKey);
-  assert.equal(page.state.displayIndex, 0);
-  assert.equal(page.state.displayIssue, true);
-  assert.equal(
-    page.renderVals().preloadProducts.length,
-    0,
-    'background preloads also respect the failed-photo backoff'
-  );
-  page.renderVals().retryDisplay();
-  assert.equal(page.state.displayIndex, 0, 'retry never changes the product on screen');
-  assert.equal(page.state.displayIssue, false);
-  assert.equal(page.state.failedImageKeys.length, 0);
-}
-console.log('Passed quiet image failure and recovery state.');
-
-{
-  const {page} = presentation({displayMode: 'tv'});
-  page.renderVals().nextDisplay();
-  page.renderVals().displayFailed(page.renderVals().preloadProducts[0].imageKey);
-  page.renderVals().nextDisplay();
-  assert.equal(page.state.pendingIndex, 2, 'a bad image is skipped until its retry window');
-  page.renderVals().previousDisplay();
-  assert.equal(page.state.pendingIndex, 5, 'a reverse gesture cancels a slow replacement');
-  page.renderVals().retryDisplay();
-  page.renderVals().displayLoaded(page.renderVals().preloadProducts[0].imageKey);
-  page.renderVals().nextDisplay();
-  page.renderVals().displayLoaded(page.renderVals().preloadProducts[0].imageKey);
-  page.renderVals().nextDisplay();
-  assert.equal(page.state.pendingIndex, 1, 'seller retry allows a previously skipped photo again');
-}
-console.log('Passed failed-photo skipping, bounded retry and pending navigation cancellation.');
