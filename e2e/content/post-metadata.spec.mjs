@@ -1,6 +1,7 @@
 // Keep the established locale separators in article metadata and related-story cards.
 import {test, expect} from '@playwright/test';
-import {openSite} from '../helpers.mjs';
+import {VF_POSTS} from '../../src/storefront/content/journal-content.js';
+import {openSite, siteUrl} from '../helpers.mjs';
 
 const articles = [
   {
@@ -62,16 +63,44 @@ for (const lang of ['en', 'fa']) {
     await expect(button(labels.copy)).toBeVisible();
   });
 
-  for (const article of articles) {
-    test(`localized post metadata: ${article.id} (${lang})`, async ({page}) => {
-      await openSite(page, 'post', lang, {post: article.id});
-      await expect(page.locator('.vf-post-eyebrow')).toHaveText(article[lang]);
-      await expect(page.locator('.vf-post-related .ag-blog__meta')).toHaveText(
-        lang === 'fa' ? article.relatedFa : article.relatedEn
-      );
+  for (const post of VF_POSTS) {
+    test(`journal renders ${post.id} (${lang})`, async ({page}) => {
+      await openSite(page, 'post', lang, {post: post.id});
+      const article = page
+        .getByRole('article')
+        .filter({has: page.getByRole('heading', {level: 1})});
+      await expect(article.getByRole('heading', {level: 1})).toHaveText(post[lang][0]);
+
+      const metadata = articles.find(item => item.id === post.id);
+      if (metadata) {
+        await expect(page.locator('.vf-post-eyebrow')).toHaveText(metadata[lang]);
+        await expect(page.locator('.vf-post-related .ag-blog__meta')).toHaveText(
+          lang === 'fa' ? metadata.relatedFa : metadata.relatedEn
+        );
+      }
+
+      if (post.id === 'morning-at-the-studio') {
+        const caption =
+          lang === 'fa'
+            ? 'روزهایی که هوا ملایم است، میز کار را به حیاط می‌بریم.'
+            : 'On mild days we take the workbench outside into the courtyard.';
+        const tip =
+          lang === 'fa'
+            ? 'سفارش همان‌روز برای مرکز کرج تا ساعت ۱۸ ثبت می‌شود'
+            : 'Same-day orders close at 18:00 for central Karaj';
+        await expect(article.getByRole('img', {name: caption, exact: true})).toBeVisible();
+        await expect(article.getByRole('listitem').filter({hasText: tip})).toBeVisible();
+      }
     });
   }
 }
+
+test('an unknown journal article returns the storefront 404', async ({page}) => {
+  const response = await page.goto(siteUrl('post', 'en', {post: 'missing'}));
+  expect(response.status()).toBe(404);
+  await expect(page.getByRole('heading', {level: 1})).toHaveText(/^This page has\s*wilted\.$/);
+  await expect(page.locator('.vf-post-article')).toHaveCount(0);
+});
 
 // A retired article's address opens the post that replaced it and writes that address back (#197).
 for (const [old, next, title] of [

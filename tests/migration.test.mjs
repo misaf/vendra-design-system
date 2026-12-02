@@ -1,7 +1,6 @@
 // Regression coverage for features consolidated into the maintained templates.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {VF_POSTS} from '../src/storefront/content/journal-content.js';
 import {readDemoProduct} from '../src/demo/catalog.mjs';
 import {pageScript, sharedLogic} from './page-script.mjs';
 function environment() {
@@ -332,22 +331,6 @@ function page(name, c, props = {}) {
   const codOption = cod.renderVals().methodOptions.find(o => o.value === 'cod');
   assert.equal(codOption.disabled, true);
   assert.ok(codOption.description);
-  const post = page('post', c, {
-    routeInfo: {view: 'post', post: 'morning-at-the-studio'}
-  }).renderVals();
-  assert.equal(post.hasBlocks, true);
-  assert.ok(post.blocks.some(b => b.tips));
-  assert.ok(post.blocks.some(b => b.image));
-  assert.equal(
-    page('post', c, {routeInfo: {view: 'post', post: 'missing'}}).renderVals().missing,
-    true
-  );
-  for (const {id} of VF_POSTS)
-    for (const lang of ['en', 'fa'])
-      assert.equal(
-        page('post', c, {lang, routeInfo: {view: 'post', post: id}}).renderVals().hasPost,
-        true
-      );
   // Each payment method is a feature the store turns on by listing it (VF_STORE.paymentMethods).
   {
     const {c: store} = environment();
