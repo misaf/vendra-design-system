@@ -39,7 +39,7 @@ export function vfDisplayImageKey(product, lang) {
   return JSON.stringify([product.id, image.src, image.srcSet, image.sources]);
 }
 // Owns the TV rotation, decoded images, and the pending replacement deadline.
-export function vfCreateDisplay(page) {
+export function vfCreateDisplay(page, restartPreload) {
   const ready = new Set();
   const failures = new Map();
   let waitTimer;
@@ -122,7 +122,8 @@ export function vfCreateDisplay(page) {
       page.setState({pendingIndex: null});
       return;
     }
-    page.setState({pendingIndex: index, preloadVersion: page.state.preloadVersion + 1});
+    page.setState({pendingIndex: index});
+    restartPreload();
     commit();
     if (page.state.pendingIndex != null)
       waitTimer = setTimeout(() => {
@@ -168,9 +169,9 @@ export function vfCreateDisplay(page) {
     failures.clear();
     page.setState({
       failedImageKeys: [],
-      displayIssue: false,
-      preloadVersion: page.state.preloadVersion + 1
+      displayIssue: false
     });
+    restartPreload();
   }
   function loaded(key) {
     if (page._unmounted) return;

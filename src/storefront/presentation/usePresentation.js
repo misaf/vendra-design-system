@@ -251,6 +251,8 @@ function vfScannedProduct(text) {
 
 export function usePresentation(props) {
   const [scanError, setScanError] = React.useState('');
+  const [preloadVersion, setPreloadVersion] = React.useState(0);
+  const restartPreload = React.useCallback(() => setPreloadVersion(version => version + 1), []);
   const page = usePageLogic(props, page => {
     page.state = {
       q: '',
@@ -261,7 +263,6 @@ export function usePresentation(props) {
       browsing: false,
       displayIndex: 0,
       pendingIndex: null,
-      preloadVersion: 0,
       displayIssue: false,
       failedImageKeys: [],
       displayLandscape: false,
@@ -286,7 +287,7 @@ export function usePresentation(props) {
     page.setUnmounted = unmounted => {
       page._unmounted = unmounted;
     };
-    page.display = vfCreateDisplay(page);
+    page.display = vfCreateDisplay(page, restartPreload);
     page.camera = vfCreateCamera(page, vfScannedProduct, setScanError);
     page.browsingViewer = vfCreateBrowsingViewer(page);
     page.toasts = new ToastQueue({maxVisibleToasts: 1});
@@ -330,7 +331,7 @@ export function usePresentation(props) {
       page.display.mount();
       const onReconnect = () => {
         if (!onlineSnapshot()) return;
-        page.setState({preloadVersion: page.state.preloadVersion + 1});
+        restartPreload();
       };
       window.addEventListener('online', onReconnect);
       const onVisibility = () => {
@@ -432,7 +433,7 @@ export function usePresentation(props) {
         page.toasts.clear();
       };
     },
-    [page]
+    [page, restartPreload]
   );
   const stock = usePresentationStock(page);
   React.useEffect(function syncPresentation() {
@@ -459,6 +460,7 @@ export function usePresentation(props) {
   return vals(page, {
     scanError,
     setScanError,
+    preloadVersion,
     justAdded,
     setOrderFeedback,
     reportSearch,
@@ -482,6 +484,7 @@ function vals(
   {
     scanError,
     setScanError,
+    preloadVersion,
     justAdded,
     setOrderFeedback,
     reportSearch,
@@ -752,7 +755,7 @@ function vals(
     setDisplayLayout: setting('displayLayout'),
     displayProducts: vfDisplayItems(st, st.displayIndex).map(card),
     preloadProducts: page.display.preloadProducts().map(card),
-    preloadVersion: st.preloadVersion,
+    preloadVersion,
     online,
     displayIssue: st.displayIssue,
     stockIssue: stock.issue,
