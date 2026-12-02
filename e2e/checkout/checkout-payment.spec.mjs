@@ -115,6 +115,8 @@ test('a payment the bank refuses keeps the bag and can be paid again', async ({p
     .first()
     .click();
   await refusedReturn;
+  const orderNumber = new URL(page.url()).searchParams.get('order');
+  expect(orderNumber).toMatch(/^VN-/);
   const heading = page.getByRole('heading', {level: 1});
   await expect(heading).toHaveText('The payment didn’t go through');
   await expect(page.locator('.ag-announce, .ag-tabbar')).toHaveCount(0);
@@ -125,7 +127,9 @@ test('a payment the bank refuses keeps the bag and can be paid again', async ({p
   expect(await scanAxe(page)).toEqual([]);
   const paidReturn = page.waitForURL(
     url =>
-      url.searchParams.get('payment') === 'return' && url.searchParams.get('result') === 'paid',
+      url.searchParams.get('payment') === 'return' &&
+      url.searchParams.get('result') === 'paid' &&
+      url.searchParams.get('order') === orderNumber,
     {waitUntil: 'load', timeout: 20_000}
   );
   await page.getByRole('button', {name: 'Pay again'}).click();
