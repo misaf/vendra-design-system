@@ -71,6 +71,80 @@ test('a guest can sign in from checkout and come back to it', async ({page}) => 
   await expect(page.locator('.vf-bag-signin')).toHaveCount(0);
 });
 
+for (const [lang, copy] of Object.entries({
+  en: {
+    send: 'Send code',
+    newGuest: 'You’re signed in.',
+    returning: 'Welcome back.',
+    named: 'Welcome back, Dariush.',
+    checkout: 'Welcome, Mina.',
+    addName: 'Add your name'
+  },
+  fa: {
+    send: 'ارسال کد',
+    newGuest: 'وارد شدید.',
+    returning: 'خوش برگشتید.',
+    named: 'خوش برگشتید، Dariush.',
+    checkout: 'خوش آمدید، Mina.',
+    addName: 'افزودن نام'
+  }
+})) {
+  const submitCode = async page => {
+    await page.getByRole('main').getByRole('button', {name: copy.send}).click();
+    await page.locator('#vf-code').fill('12345');
+  };
+
+  test(`sign-in greets new, returning and named customers (${lang})`, async ({page}) => {
+    const phone = '09121112233';
+    const heading = page.getByRole('main').getByRole('heading', {level: 1});
+    const namePrompt = page.getByRole('link', {name: copy.addName});
+    const signIn = async () => {
+      await openSite(page, 'signin', lang);
+      await page.locator('#vf-phone').fill(phone);
+      await submitCode(page);
+    };
+
+    await signIn();
+    await expect(heading).toHaveAccessibleName(copy.newGuest);
+    await expect(namePrompt).toHaveAttribute('href', `/${lang}/account/?tab=profile`);
+
+    await signIn();
+    await expect(heading).toHaveAccessibleName(copy.returning);
+    await expect(namePrompt).toBeVisible();
+    await page.evaluate(phone => {
+      const key = 'vf-account:' + phone;
+      const account = JSON.parse(localStorage.getItem(key));
+      account.profile.name = 'Dariush Kamali';
+      localStorage.setItem(key, JSON.stringify(account));
+    }, phone);
+
+    await signIn();
+    await expect(heading).toHaveAccessibleName(copy.named);
+    await expect(namePrompt).toHaveCount(0);
+  });
+
+  test(`first sign-in welcomes the named checkout sender (${lang})`, async ({page}) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem(
+        'vendra-template:/',
+        JSON.stringify({
+          lastOrder: {
+            id: 'VN-GREETING',
+            delivery: {sender: 'Mina Rad', senderPhone: '09124445566'}
+          }
+        })
+      );
+    });
+    await openSite(page, 'signin', lang, {next: 'delivery'});
+    await expect(page.locator('#vf-phone')).toHaveValue('09124445566');
+    await submitCode(page);
+    await expect(page.getByRole('main').getByRole('heading', {level: 1})).toHaveAccessibleName(
+      copy.checkout
+    );
+    await expect(page.getByRole('link', {name: copy.addName})).toHaveCount(0);
+  });
+}
+
 test('a new code can be sent once the countdown ends', async ({page}) => {
   await page.clock.install();
   await openSite(page, 'signin', 'en');
