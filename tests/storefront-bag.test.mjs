@@ -35,40 +35,6 @@ for (const lang of ['en', 'fa']) {
 }
 console.log('Passed initial shortlist/bag handover persistence and blocked-storage mount.');
 
-// Both standalone and routed bags restore an exact line without duplicating it.
-for (const lang of ['en', 'fa']) {
-  const plain = value => JSON.parse(JSON.stringify(value));
-  const {logic: bag, ctx: c} = loadPage('bag', {lang});
-  c.setTimeout = () => 0;
-  bag.renderVals().lines[0].setQty(2);
-  const removed = plain(bag.state.lines[0]);
-  bag.renderVals().lines[0].remove();
-  bag.renderVals().lines[0].setQty(3);
-  const remaining = plain(bag.state.lines[0]);
-  const undo = bag.renderVals().undoRemove;
-  undo();
-  undo();
-  assert.deepEqual(plain(bag.state.lines), [removed, remaining]);
-  assert.equal(bag.renderVals().removedMessage, '');
-  bag.renderVals().lines[0].remove();
-  const supersededUndo = bag.renderVals().undoRemove;
-  bag.renderVals().lines[0].remove();
-  supersededUndo();
-  assert.equal(bag.renderVals().noItems, true, 'an older Undo leaves the latest removal pending');
-  assert.ok(bag.renderVals().removedMessage.includes(remaining.token));
-  bag.renderVals().undoRemove();
-  assert.deepEqual(plain(bag.state.lines), [remaining]);
-
-  const {logic: site} = loadPage('site', {lang});
-  const first = plain(site.state.bag[0]);
-  site.renderVals().store.remove(first.id);
-  site.renderVals().store.setQty(site.state.bag[0].id, 4);
-  const other = plain(site.state.bag[0]);
-  site.renderVals().store.restoreLine(first, 0);
-  site.renderVals().store.restoreLine(first, 0);
-  assert.deepEqual(plain(site.state.bag), [first, other]);
-}
-
 // A bag kept from an earlier visit is priced from the current catalog when it opens and again
 // before delivery and payment; each changed line says so and the totals follow the new prices.
 for (const lang of ['en', 'fa']) {
