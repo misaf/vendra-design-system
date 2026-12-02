@@ -277,8 +277,6 @@ export function usePresentation(props) {
       panel: null,
       // What the send dialog hands over: {kind: 'product' | 'shortlist' | 'order', id}.
       send: null,
-      pinEntry: '',
-      pinError: false,
       pinDraft: '',
       scanError: '',
       slideshowRunning: false,
@@ -943,19 +941,17 @@ function vals(
         send: {kind: 'order', id: ''},
         handed: {...st.handed, order: st.order}
       }),
-    closePanel: () => page.setState({panel: null, pinEntry: '', pinError: false, scanError: ''}),
+    closePanel: () => page.setState({panel: null, scanError: ''}),
     // Settings, behind the PIN when one is set.
     settingsOpen: ['settings', 'setup'].includes(st.panel),
     unlockOpen: st.panel === 'unlock',
     openSettings: () =>
       page.setState({panel: st.settings.pin ? 'unlock' : 'settings', pinDraft: ''}),
-    pinEntry: st.pinEntry,
-    pinError: st.pinError,
-    setPinEntry: value => page.setState({pinEntry: value, pinError: false}),
-    checkPin: value =>
-      value === page.state.settings.pin
-        ? page.setState({panel: 'settings', pinEntry: ''})
-        : page.setState({pinEntry: '', pinError: true}),
+    unlockSettings: value => {
+      if (value !== page.state.settings.pin) return false;
+      page.setState({panel: 'settings'});
+      return true;
+    },
     settings: st.settings,
     setShowPrices: setting('showPrices'),
     setReadyOnly: setting('readyOnly'),
