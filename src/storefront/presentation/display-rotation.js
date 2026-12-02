@@ -22,14 +22,14 @@ export function vfDisplayProducts(state) {
 }
 
 // Display playback is separate from the seller's full-screen quote viewer.
-function vfDisplayPair(state) {
-  return state.settings.displayLayout === 'pair' && state.displayLandscape;
+function vfDisplayPair(state, landscape) {
+  return state.settings.displayLayout === 'pair' && landscape;
 }
-export function vfDisplayItems(state, index) {
+export function vfDisplayItems(state, index, landscape) {
   const products = vfDisplayProducts(state);
   return products.length
     ? Array.from(
-        {length: vfDisplayPair(state) && products.length > 1 ? 2 : 1},
+        {length: vfDisplayPair(state, landscape) && products.length > 1 ? 2 : 1},
         (_, offset) => products[(index + offset) % products.length]
       )
     : [];
@@ -39,25 +39,16 @@ export function vfDisplayImageKey(product, lang) {
   return JSON.stringify([product.id, image.src, image.srcSet, image.sources]);
 }
 // Owns the TV rotation, decoded images, and the pending replacement deadline.
-export function vfCreateDisplay(page, restartPreload) {
+export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
   const ready = new Set();
   const failures = new Map();
   let waitTimer;
   let rotationTimer;
   let contextKey;
   let timerKey;
-  let media;
-
-  const onMedia = () => page.setState({displayLandscape: media.matches});
-
-  function mount() {
-    media = window.matchMedia('(min-width: 768px) and (min-aspect-ratio: 4/3)');
-    media.addEventListener('change', onMedia);
-    onMedia();
-  }
+  const itemsAt = index => vfDisplayItems(page.state, index, landscapeSnapshot());
 
   function dispose() {
-    media.removeEventListener('change', onMedia);
     clearInterval(rotationTimer);
     clearTimeout(waitTimer);
     contextKey = timerKey = undefined;
@@ -66,7 +57,7 @@ export function vfCreateDisplay(page, restartPreload) {
   function commit() {
     const {pendingIndex} = page.state;
     if (pendingIndex == null) return;
-    const items = vfDisplayItems(page.state, pendingIndex);
+    const items = itemsAt(pendingIndex);
     if (
       !items.length ||
       !items.every(product => ready.has(vfDisplayImageKey(product, page.props.lang)))
@@ -93,7 +84,7 @@ export function vfCreateDisplay(page, restartPreload) {
     const failedImageKeys = [...new Set([...page.state.failedImageKeys, key])];
     const pending =
       page.state.pendingIndex != null &&
-      vfDisplayItems(page.state, page.state.pendingIndex).some(
+      itemsAt(page.state.pendingIndex).some(
         product => vfDisplayImageKey(product, page.props.lang) === key
       );
     if (pending) clearTimeout(waitTimer);
@@ -104,12 +95,12 @@ export function vfCreateDisplay(page, restartPreload) {
     if (!count || (automatic && page.state.pendingIndex != null)) return;
     clearTimeout(waitTimer);
     // A new gesture replaces a slow request. Never let one bad photo block the whole collection.
-    const stride = vfDisplayPair(page.state) ? 2 : 1;
+    const stride = vfDisplayPair(page.state, landscapeSnapshot()) ? 2 : 1;
     let index = null;
     for (let offset = 0; offset < count; offset++) {
       const candidate = (page.state.displayIndex + delta * (stride + offset) + count * 3) % count;
       if (
-        vfDisplayItems(page.state, candidate).every(
+        itemsAt(candidate).every(
           product =>
             (failures.get(vfDisplayImageKey(product, page.props.lang))?.retryAt || 0) <= Date.now()
         )
@@ -128,7 +119,7 @@ export function vfCreateDisplay(page, restartPreload) {
     if (page.state.pendingIndex != null)
       waitTimer = setTimeout(() => {
         if (page.state.pendingIndex !== index) return;
-        for (const product of vfDisplayItems(page.state, index)) {
+        for (const product of itemsAt(index)) {
           const key = vfDisplayImageKey(product, page.props.lang);
           if (!ready.has(key)) failed(key);
         }
@@ -142,7 +133,7 @@ export function vfCreateDisplay(page, restartPreload) {
       page.state.send?.kind,
       page.state.settings.displayMode,
       page.state.settings.displayLayout,
-      page.state.displayLandscape,
+      landscapeSnapshot(),
       vfDisplayProducts(page.state).map(product => product.id)
     ]);
     if (contextKey !== context) {
@@ -184,11 +175,12 @@ export function vfCreateDisplay(page, restartPreload) {
     commit();
   }
 
-  function preloadProducts() {
+  function preloadProducts(landscape) {
     const st = page.state;
     return vfDisplayItems(
       st,
-      st.pendingIndex ?? st.displayIndex + (vfDisplayPair(st) ? 2 : 1)
+      st.pendingIndex ?? st.displayIndex + (vfDisplayPair(st, landscape) ? 2 : 1),
+      landscape
     ).filter(
       product =>
         st.pendingIndex != null ||
@@ -196,5 +188,5 @@ export function vfCreateDisplay(page, restartPreload) {
     );
   }
 
-  return {mount, dispose, sync, step, preloadProducts, retry, loaded, failed};
+  return {dispose, sync, step, preloadProducts, retry, loaded, failed};
 }

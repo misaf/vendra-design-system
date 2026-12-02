@@ -249,6 +249,10 @@ function vfScannedProduct(text) {
   return vfFindProduct(text.trim());
 }
 
+const VF_DISPLAY_LANDSCAPE = '(min-width: 768px) and (min-aspect-ratio: 4/3)';
+const displayLandscapeSnapshot = () => window.matchMedia(VF_DISPLAY_LANDSCAPE).matches;
+const serverDisplayLandscapeSnapshot = () => false;
+
 export function usePresentation(props) {
   const [scanError, setScanError] = React.useState('');
   const [preloadVersion, setPreloadVersion] = React.useState(0);
@@ -265,7 +269,6 @@ export function usePresentation(props) {
       pendingIndex: null,
       displayIssue: false,
       failedImageKeys: [],
-      displayLandscape: false,
       settings: vfReadSettings(),
       source: 'shown',
       only: '',
@@ -287,7 +290,7 @@ export function usePresentation(props) {
     page.setUnmounted = unmounted => {
       page._unmounted = unmounted;
     };
-    page.display = vfCreateDisplay(page, restartPreload);
+    page.display = vfCreateDisplay(page, restartPreload, displayLandscapeSnapshot);
     page.camera = vfCreateCamera(page, vfScannedProduct, setScanError);
     page.browsingViewer = vfCreateBrowsingViewer(page);
     page.toasts = new ToastQueue({maxVisibleToasts: 1});
@@ -328,7 +331,6 @@ export function usePresentation(props) {
         collections: vfReadCollections(),
         settings: vfReadSettings()
       });
-      page.display.mount();
       const onReconnect = () => {
         if (!onlineSnapshot()) return;
         restartPreload();
@@ -452,6 +454,23 @@ export function usePresentation(props) {
     fullscreenSnapshot,
     serverFullscreenSnapshot
   );
+  const subscribeDisplayLandscape = React.useCallback(
+    onChange => {
+      const media = window.matchMedia(VF_DISPLAY_LANDSCAPE);
+      const onMedia = () => {
+        page.display.sync();
+        onChange();
+      };
+      media.addEventListener('change', onMedia);
+      return () => media.removeEventListener('change', onMedia);
+    },
+    [page]
+  );
+  const displayLandscape = React.useSyncExternalStore(
+    subscribeDisplayLandscape,
+    displayLandscapeSnapshot,
+    serverDisplayLandscapeSnapshot
+  );
   const wakeLock = useScreenWakeLock(!!page.state.mounted, page.state.settings.keepAwake);
   const [transfer, setTransfer] = React.useState(() => ({
     text: vfSharedSetup(typeof location === 'undefined' ? '' : location.href),
@@ -461,6 +480,7 @@ export function usePresentation(props) {
     scanError,
     setScanError,
     preloadVersion,
+    displayLandscape,
     justAdded,
     setOrderFeedback,
     reportSearch,
@@ -485,6 +505,7 @@ function vals(
     scanError,
     setScanError,
     preloadVersion,
+    displayLandscape,
     justAdded,
     setOrderFeedback,
     reportSearch,
@@ -753,8 +774,8 @@ function vals(
     setCaptionMode: setting('captionMode'),
     displayLayout: st.settings.displayLayout,
     setDisplayLayout: setting('displayLayout'),
-    displayProducts: vfDisplayItems(st, st.displayIndex).map(card),
-    preloadProducts: page.display.preloadProducts().map(card),
+    displayProducts: vfDisplayItems(st, st.displayIndex, displayLandscape).map(card),
+    preloadProducts: page.display.preloadProducts(displayLandscape).map(card),
     preloadVersion,
     online,
     displayIssue: st.displayIssue,
