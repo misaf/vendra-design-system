@@ -94,8 +94,18 @@ function matchingOpenSlot(date, slot, now) {
 
 // A time choice belongs to its date and must still be open.
 export function vfDeliverySlot(delivery, now = vfNow(), lines = []) {
-  if (!delivery.date || delivery.date !== vfDeliveryDate(delivery, now, lines)) return;
-  return matchingOpenSlot(delivery.date, delivery.slot, now);
+  return vfReviewDeliverySelection(delivery, now, lines).slot;
+}
+
+// The picker may suggest an open date. Require review when a chosen date or slot is lost.
+export function vfReviewDeliverySelection(delivery, now, lines) {
+  const date = vfDeliveryDate(delivery, now, lines);
+  const slot =
+    date && date === delivery.date ? matchingOpenSlot(date, delivery.slot, now) : undefined;
+  const changed =
+    !date ||
+    (!!delivery.date && (delivery.date !== date || (delivery.slot != null && slot == null)));
+  return {date, slot, changed};
 }
 
 // Recheck the date shown by the picker at click time, including when it shows the first open day.

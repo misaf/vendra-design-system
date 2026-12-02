@@ -33,11 +33,10 @@ import {
 import {VF_ZONES, vfZone, vfZoneAt} from '../../delivery/delivery-zones.js';
 import {vfDeliveryCutoff, vfDeliveryHint} from '../../delivery/delivery-copy.js';
 import {
-  vfDeliveryDate,
   vfBagSameDay,
   vfDeliveryDays,
-  vfDeliverySlot,
   vfDeliverySlots,
+  vfReviewDeliverySelection,
   vfSelectDeliverySlot
 } from '../../delivery/delivery-schedule.js';
 import {vfDeliveryQuoted, vfErrors} from '../../delivery/delivery-validation.js';
@@ -215,8 +214,7 @@ export function useBag(props) {
   const {sub, total} = totals;
   const z = vfZone(delivery.zone);
   const now = vfNow();
-  const date = vfDeliveryDate(delivery, now, live);
-  const slot = vfDeliverySlot(delivery, now, live);
+  const {date, slot, changed: scheduleChanged} = vfReviewDeliverySelection(delivery, now, live);
   const quoted = vfDeliveryQuoted(delivery);
   const deliveryHint = vfBagSameDay(live) ? vfDeliveryHint(z, fa) : '';
   const displayedTotal = quoted ? total : total - totals.fee;
@@ -395,11 +393,7 @@ export function useBag(props) {
         : [])
     ],
     checkoutBagError: st?.checkoutErrors?.bag,
-    deliveryReview: !date
-      ? C.noDelivery
-      : deliverySelectionChanged(delivery, date, slot)
-        ? C.deliveryChanged
-        : '',
+    deliveryReview: !date ? C.noDelivery : scheduleChanged ? C.deliveryChanged : '',
     preparationNotice: !vfBagSameDay(live) ? C.preparationNotice : '',
     dateError: serverErrors.date,
     slotError: fieldError('slot'),
@@ -658,12 +652,6 @@ function vfOpenBag(page, step) {
     });
 }
 
-function deliverySelectionChanged(delivery, day, slot) {
-  return (
-    !day || (!!delivery.date && (delivery.date !== day || (delivery.slot != null && slot == null)))
-  );
-}
-
 function continueToPayment(
   page,
   {
@@ -687,12 +675,14 @@ function continueToPayment(
   }
 
   // Recheck at click time too: the customer may have left this form open past the cutoff.
-  const clickTime = vfNow();
-  const currentDate = vfDeliveryDate(delivery, clickTime, live);
-  const currentSlot = vfDeliverySlot(delivery, clickTime, live);
+  const {
+    date: currentDate,
+    slot: currentSlot,
+    changed
+  } = vfReviewDeliverySelection(delivery, vfNow(), live);
   // Refresh the rendered schedule even if an earlier attempt already showed validation errors.
   recordSubmissionAttempt();
-  if (deliverySelectionChanged(delivery, currentDate, currentSlot)) {
+  if (changed) {
     VF_NAV.focusById('vf-delivery-changed');
     return;
   }
