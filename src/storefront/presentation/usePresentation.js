@@ -254,6 +254,7 @@ const displayLandscapeSnapshot = () => window.matchMedia(VF_DISPLAY_LANDSCAPE).m
 const serverDisplayLandscapeSnapshot = () => false;
 
 export function usePresentation(props) {
+  const [browserReady, setBrowserReady] = React.useState(false);
   const [scanError, setScanError] = React.useState('');
   const [preloadVersion, setPreloadVersion] = React.useState(0);
   const restartPreload = React.useCallback(() => setPreloadVersion(version => version + 1), []);
@@ -325,8 +326,8 @@ export function usePresentation(props) {
       page.setUnmounted(false);
       // What this browser can do (wake lock, clipboard, QR scanning) and its own address are read
       // from here on: the build's prerender knows neither, and hydration renders as it did.
+      setBrowserReady(true);
       page.setState({
-        mounted: true,
         setupDone: !!vfStoredValue('vf-display-setup-done'),
         collections: vfReadCollections(),
         settings: vfReadSettings()
@@ -471,12 +472,13 @@ export function usePresentation(props) {
     displayLandscapeSnapshot,
     serverDisplayLandscapeSnapshot
   );
-  const wakeLock = useScreenWakeLock(!!page.state.mounted, page.state.settings.keepAwake);
+  const wakeLock = useScreenWakeLock(browserReady, page.state.settings.keepAwake);
   const [transfer, setTransfer] = React.useState(() => ({
     text: vfSharedSetup(typeof location === 'undefined' ? '' : location.href),
     error: false
   }));
   return vals(page, {
+    browserReady,
     scanError,
     setScanError,
     preloadVersion,
@@ -502,6 +504,7 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    browserReady,
     scanError,
     setScanError,
     preloadVersion,
@@ -711,7 +714,7 @@ function vals(
       setTransfer(current => ({...current, text}));
     },
     setupLink: vfSetupLink(
-      st.mounted ? location.href : 'http://localhost' + vfLocation().pathname,
+      browserReady ? location.href : 'http://localhost' + vfLocation().pathname,
       L,
       st.settings,
       VF_PRODUCTS
@@ -914,7 +917,7 @@ function vals(
             'https://wa.me/?text=' +
             encodeURIComponent((sendInfo.code ? sendInfo.code + '\n' : '') + sendInfo.url),
           // The clipboard is there only on a secure (https) page.
-          canCopy: !!st.mounted && !!navigator.clipboard,
+          canCopy: browserReady && !!navigator.clipboard,
           copy: () => navigator.clipboard.writeText(sendInfo.url),
           print: () => window.print()
         }
@@ -991,7 +994,7 @@ function vals(
     fullscreen: fullscreen === 'active',
     setFullscreen,
     // Scanning a design's tag (where the browser can read QR codes from the camera).
-    canScan: !!st.mounted && 'BarcodeDetector' in window,
+    canScan: browserReady && 'BarcodeDetector' in window,
     scanOpen: st.panel === 'scan',
     openScan: () => {
       setScanError('');
