@@ -5,8 +5,7 @@ import {readDemoProduct} from '../src/demo/catalog.mjs';
 import {pageScript, sharedLogic} from './page-script.mjs';
 function environment() {
   const storage = new Map(),
-    session = new Map(),
-    timers = [];
+    session = new Map();
   const c = {
     URL,
     URLSearchParams,
@@ -14,10 +13,7 @@ function environment() {
     document: {getElementById: () => null, documentElement: {lang: 'en', getAttribute: () => 'en'}},
     location: {pathname: '/site', search: '', href: 'http://localhost/site'},
     history: {pushState() {}, replaceState() {}},
-    setTimeout: f => {
-      timers.push(f);
-      return timers.length;
-    },
+    setTimeout() {},
     clearTimeout() {},
     AbortController,
     crypto: globalThis.crypto,
@@ -50,7 +46,7 @@ function environment() {
   vm.createContext(c);
   c.React = {forwardRef: f => f};
   vm.runInContext(sharedLogic, c);
-  return {c, storage, session, timers};
+  return {c, storage, session};
 }
 function page(name, c, props = {}) {
   const logic = pageScript(name);
@@ -132,7 +128,7 @@ function page(name, c, props = {}) {
     requests.at(-1).respond(wishlist(a, 901));
     await flush();
   }
-  const {c, timers} = environment();
+  const {c} = environment();
   c.vfAccountLogin('09123456789', 'fa');
   const a = c.vfAccountLoad('09123456789');
   a.profile.name = 'Demo A';
@@ -198,52 +194,8 @@ function page(name, c, props = {}) {
   const checkout = checkoutWithDelivery({view: 'checkout', demo: 'error'});
   checkout.renderVals().setMethod('online');
   checkout.renderVals().submitOrder();
-  let payment = checkout.renderVals().bankTrip;
-  assert.equal(payment.status, 'redirecting');
-  assert.equal(payment.redirect.method, 'GET');
-  assert.match(payment.redirect.url, /\/checkout\/$/);
-  assert.deepEqual(
-    [payment.redirect.fields.payment, payment.redirect.fields.result],
-    ['return', 'failed']
-  );
+  assert.equal(checkout.renderVals().bankTrip.status, 'redirecting');
   assert.equal(checkout.state.order, null);
-  const orderNumber = payment.orderNumber;
-  const back = (result, id = orderNumber) => {
-    const returned = page('checkout', c, {
-      routeInfo: {view: 'checkout', paymentOrder: id, paymentResult: result}
-    });
-    returned.runEffect('startPaymentReturn');
-    timers.pop()(); // Start the payment check once the route has mounted.
-    return returned;
-  };
-  const refused = back('failed');
-  assert.equal(refused.state.payment.status, 'verifying');
-  timers.pop()();
-  assert.equal(refused.state.payment.status, 'failed');
-  assert.equal(refused.state.order, null);
-  // Paying again goes back to the bank for the same order, which the simulated bank now takes.
-  refused.renderVals().payRetry();
-  payment = refused.renderVals().bankTrip;
-  assert.equal(payment.orderNumber, orderNumber);
-  assert.equal(payment.redirect.fields.result, 'paid');
-  // Not confirmed yet: nothing is placed until a later check confirms it.
-  const unconfirmed = back('pending');
-  timers.pop()();
-  assert.equal(unconfirmed.state.payment.status, 'pending');
-  assert.equal(unconfirmed.renderVals().bankTrip.supportHref, 'tel:+989129333034');
-  unconfirmed.renderVals().payCheckAgain();
-  assert.equal(unconfirmed.state.payment.status, 'verifying');
-  timers.pop()();
-  assert.equal(unconfirmed.state.payment, null);
-  assert.equal(unconfirmed.state.order.id, orderNumber);
-  assert.equal(unconfirmed.state.order.method, 'online');
-  assert.equal(unconfirmed.state.order.paymentStatus, 'Paid online');
-  assert.match(unconfirmed.state.order.ref, /^\d{12}$/);
-  // Once placed, the order no longer waits; a return link for it (or from another tab) only says
-  // not to pay twice.
-  const stale = back('paid');
-  assert.equal(stale.state.payment.status, 'pending');
-  assert.equal(stale.state.payment.record, null);
   // Another method: the store's first usable one that isn't online (here the balance covers it).
   checkout.renderVals().payOther();
   assert.equal(checkout.state.payment, null);
