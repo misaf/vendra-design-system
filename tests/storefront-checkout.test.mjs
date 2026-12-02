@@ -495,11 +495,13 @@ for (const lang of ['en', 'fa']) {
   assert.equal(checkout.state.payment, null);
   assert.ok(checkout.renderVals().paymentSaveError);
   c.vfRuntime.api.live = false;
+  c.localStorage = {getItem: key => (key === 'vf-account-phone' ? '09120000000' : null)};
   let saved;
   c.sessionStorage.setItem = (_, value) => (saved = JSON.parse(value));
   checkout.renderVals().submitOrder();
   assert.equal(checkout.state.payment.status, 'redirecting');
   assert.equal(saved.id, checkout.state.payment.record.id);
+  assert.equal(saved.preferredLocale, lang);
   assert.equal(checkout.renderVals().paymentSaveError, '');
   checkout.setState({payment: {...checkout.state.payment, status: 'failed'}});
   c.sessionStorage.setItem = () => {

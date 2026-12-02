@@ -145,7 +145,7 @@ export function useBag(props) {
       const phone = vfAccountPhone(),
         d = page._delivery();
       if (!phone || d.sender || d.senderPhone) return;
-      const profile = vfAccountLoad(phone, page.props.lang === 'fa' ? 'fa' : 'en').profile || {};
+      const profile = vfAccountLoad(phone, page.props.lang).profile || {};
       page._update({sender: profile.name || '', senderPhone: phone});
     };
   });

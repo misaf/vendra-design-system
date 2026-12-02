@@ -3,7 +3,7 @@ import {loadCatalogStock} from '../../../storefront/catalog/laravel/stock.js';
 import {createLiveCheckoutMethods} from '../../../storefront/checkout/laravel/checkout.js';
 import {vfAccountLocale} from '../../../storefront/customer/account-data.js';
 import {createSavedItems} from '../../../storefront/customer/laravel/saved-items.js';
-import {VF_STORE} from '../../../storefront/store/store-config.js';
+import {vfDefaultLanguage, VF_STORE} from '../../../storefront/store/store-config.js';
 import {createRequest} from './request.js';
 import {createIdempotentSubmission} from './idempotency.js';
 import {submitInquiry} from './inquiries.js';
@@ -42,8 +42,8 @@ export function vfCreateApi() {
     inquiry: body => (client.live ? submitInquiry(submit, body) : acknowledgeDemoSubmission()),
     newsletter: (email, name) =>
       client.live ? subscribeToNewsletter(request, email, name) : acknowledgeDemoSubmission(),
-    // Communications use the account locale, falling back to the page language for guests.
+    // Communications use the saved preference or the active storefront language.
     preferredLocale: () =>
-      vfAccountLocale() || (document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'fa')
+      vfAccountLocale() || document.documentElement.getAttribute('lang') || vfDefaultLanguage()
   });
 }
