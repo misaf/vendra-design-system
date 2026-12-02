@@ -20,6 +20,7 @@ import {
   vfMergePriceChanges,
   vfReorderBag,
   vfRepriceLines,
+  vfRestoreBagLine,
   vfReceiveBag
 } from '../cart/cart-lines.js';
 import {VF_DELIVERY} from '../delivery/delivery-draft.js';
@@ -559,14 +560,15 @@ function vals(page) {
       // Undo restores the captured configuration and its original position, without repricing it.
       restoreLine: (line, index) =>
         page.setState(p => {
-          if (p.bag.some(item => item.id === line.id)) return null;
+          const bag = vfRestoreBagLine(p.bag, line, index);
+          if (bag === p.bag) return null;
           vfRuntime.track.event('add_to_cart', {
             items: vfLineItems([line]),
             value: line.unit * line.qty
           });
           return {
             order: null,
-            bag: [...p.bag.slice(0, index), line, ...p.bag.slice(index)]
+            bag
           };
         }),
       reset: () =>
