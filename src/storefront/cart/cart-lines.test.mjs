@@ -11,11 +11,24 @@ import {
   vfLineWithCard,
   vfReceiveBag,
   vfReorderLines,
+  vfRestoreBagLine,
   vfSampleBag,
   vfSetBagLineQuantity,
   vfUndoCardAddition
 } from './cart-lines.js';
 import {vfProduct} from '../catalog/catalog.js';
+
+test('restoring a bag line preserves position, configuration and subsequent changes', () => {
+  const [box, orchid] = vfSampleBag();
+  const edited = {...orchid, qty: 2};
+  const restored = vfRestoreBagLine([edited], box, 0);
+  assert.deepEqual(restored, [box, edited]);
+  assert.equal(restored[0], box);
+
+  const readded = [{...box, card: 'New message'}, edited];
+  assert.equal(vfRestoreBagLine(readded, box, 0), readded);
+  assert.deepEqual(vfRestoreBagLine([], orchid, 1), [orchid]);
+});
 
 test('undoing a merged card addition preserves the earlier message and unrelated edits', () => {
   const product = vfProduct('VF-7K2M4Q');

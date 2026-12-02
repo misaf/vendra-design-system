@@ -322,6 +322,12 @@ export function vfSetBagLineQuantity(lines, id, quantity) {
   );
 }
 
+// Restore the captured configuration at its previous position without replacing a newer line.
+export function vfRestoreBagLine(lines, line, index) {
+  if (lines.some(item => item.id === line.id)) return lines;
+  return [...lines.slice(0, index), line, ...lines.slice(index)];
+}
+
 export function vfLineQuantityValid(line, lines) {
   return line.qty >= 1 && line.qty <= vfLineQuantityMax(line, lines);
 }

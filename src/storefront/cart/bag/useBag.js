@@ -20,6 +20,7 @@ import {
   vfLineQuantityValid,
   vfMergePriceChanges,
   vfRepriceLines,
+  vfRestoreBagLine,
   vfSetBagLineQuantity
 } from '../cart-lines.js';
 import {VF_DELIVERY} from '../../delivery/delivery-draft.js';
@@ -193,7 +194,7 @@ export function useBag(props) {
     const {line, index} = removal;
     // Restore only this line so any other bag edits are preserved.
     if (props.store) props.store.restoreLine(line, index);
-    else page._lines(lines => [...lines.slice(0, index), line, ...lines.slice(index)]);
+    else page._lines(lines => vfRestoreBagLine(lines, line, index));
     setRemoval({index});
   };
 
