@@ -255,7 +255,7 @@ for (const lang of ['en', 'fa']) {
     await expect(link).toHaveAttribute('rel', 'noopener');
   });
 
-  test(`${lang}: four-digit PIN completes/removes through callbacks without Web OTP`, async ({
+  test(`${lang}: PIN draft resets on close and completion saves the normalized code`, async ({
     page
   }) => {
     await page.addInitScript(() => {
@@ -277,10 +277,16 @@ for (const lang of ['en', 'fa']) {
     await expect(pin).toHaveValue('12');
     await expect(page.locator('[data-test="action"]')).toBeEmpty();
     expect(await page.evaluate(() => window.__otpRequests)).toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    const opener = page.getByRole('button', {name: t.open, exact: true});
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await expect(pin).toHaveValue('');
     await pin.fill(lang === 'fa' ? '۱۲۳۴' : '1234');
     await expect(pin).toHaveCount(0);
     await expect(dialog.getByText(t.pinSet, {exact: true})).toBeVisible();
-    await expect(page.locator('[data-test="action"]')).toHaveText('pin-save');
+    await expect(page.locator('[data-test="action"]')).toHaveText('pin-save:1234');
     await dialog.getByRole('button', {name: t.removePin, exact: true}).click();
     await expect(pin).toHaveValue('');
     await expect(page.locator('[data-test="action"]')).toHaveText('pin-remove');

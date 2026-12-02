@@ -401,8 +401,6 @@ export function View({v}) {
                   }}
                   pin={{
                     isSet: v.hasPin,
-                    value: v.pinDraft,
-                    onChange: v.setPinDraft,
                     onSave: v.savePin,
                     onRemove: v.removePin
                   }}

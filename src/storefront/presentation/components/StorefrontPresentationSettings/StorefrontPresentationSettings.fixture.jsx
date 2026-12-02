@@ -152,7 +152,6 @@ export function Fixture({lang}) {
   const [name, setName] = React.useState('');
   const [text, setText] = React.useState('');
   const [error, setError] = React.useState(false);
-  const [pin, setPin] = React.useState('');
   const [pinSet, setPinSet] = React.useState(false);
   const [action, setAction] = React.useState('');
   const limited = profile === 'limited';
@@ -276,15 +275,12 @@ export function Fixture({lang}) {
         }}
         pin={{
           isSet: pinSet,
-          value: pin,
-          onChange: setPin,
-          onSave: () => {
+          onSave: value => {
             setPinSet(true);
-            setAction('pin-save');
+            setAction('pin-save:' + value);
           },
           onRemove: () => {
             setPinSet(false);
-            setPin('');
             setAction('pin-remove');
           }
         }}

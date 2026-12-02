@@ -10,6 +10,22 @@ import {SearchField} from '../../../../design-system/components/SearchField/Sear
 import {Select} from '../../../../design-system/components/Select/Select.jsx';
 import {Switch} from '../../../../design-system/components/Switch/Switch.jsx';
 
+function PinInput({label, hint, onSave}) {
+  const [value, setValue] = React.useState('');
+  return (
+    <CodeInput
+      id="vf-presentation-pin"
+      label={label}
+      hint={hint}
+      length={4}
+      webOtp={false}
+      value={value}
+      onChange={setValue}
+      onComplete={onSave}
+    />
+  );
+}
+
 export function StorefrontPresentationSettings({
   open,
   isSetup,
@@ -258,18 +274,9 @@ export function StorefrontPresentationSettings({
               <>{labels.removePin}</>
             </Button>
           </div>
-        ) : (
-          <CodeInput
-            id="vf-presentation-pin"
-            label={labels.pin}
-            hint={labels.pinHint}
-            length={4}
-            webOtp={false}
-            value={pin.value}
-            onChange={pin.onChange}
-            onComplete={pin.onSave}
-          />
-        )}
+        ) : open ? (
+          <PinInput label={labels.pin} hint={labels.pinHint} onSave={pin.onSave} />
+        ) : null}
       </div>
     </Dialog>
   );
