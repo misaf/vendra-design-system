@@ -203,6 +203,23 @@ test.describe('photo recovery', () => {
   // The production service worker precaches product photos and bypasses page.route.
   test.use({serviceWorkers: 'block'});
 
+  test('reconnecting restarts the pending photo preload', async ({page}) => {
+    await page.clock.install();
+    await page.addInitScript(() =>
+      localStorage.setItem('vf-presentation', JSON.stringify({displayMode: 'tv'}))
+    );
+    await openSite(page, 'presentation', 'en');
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    const preload = page.locator('.vf-display-preload img').first();
+    await expect(preload).toBeAttached();
+    await preload.evaluate(img => img.setAttribute('data-before-reconnect', ''));
+    await page.context().setOffline(true);
+    await page.context().setOffline(false);
+    await expect(preload).toBeAttached();
+    await expect(page.locator('[data-before-reconnect]')).toHaveCount(0);
+    await expect(page.locator('.vf-display-code')).toHaveText('VF-7K2M4Q');
+  });
+
   test('failed photos use a quiet fallback and can be retried by the seller', async ({page}) => {
     await page.route('**/assets/products/**', route => route.abort());
     await openSite(page, 'presentation', 'en');
