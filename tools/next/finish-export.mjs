@@ -1,7 +1,7 @@
 // Adapt the exported pages to the static host's root URLs and 404 fallback.
 import {copyFile, readdir, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {VF_STORE} from '../../src/storefront/store/store-config.js';
+import {VF_STORE, vfDefaultLanguage} from '../../src/storefront/store/store-config.js';
 import {vfServerRender} from '../../src/platform/browser/environment.js';
 import {precompress} from '../build/compress.mjs';
 import {storefrontSitemap} from '../build/routes.mjs';
@@ -9,7 +9,7 @@ import {storefrontSitemap} from '../build/routes.mjs';
 const out = join(import.meta.dirname, '../../.generated/export');
 const base = (process.env.VF_BASE_PATH || '') + '/';
 const origin = process.env.VF_ORIGIN || '';
-const lang = VF_STORE.languages[0];
+const lang = vfDefaultLanguage();
 await copyFile(join(out, lang, '_fallback', 'index.html'), join(out, '404.html'));
 
 const destination = base + lang + '/';

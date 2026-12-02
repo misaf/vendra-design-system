@@ -5,7 +5,7 @@ import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {vfReadRoute} from '../routing.js';
-import {VF_STORE, vfLocale} from '../../store/store-config.js';
+import {VF_STORE, vfDefaultLanguage, vfLocale} from '../../store/store-config.js';
 
 const COPY = {
   en: {
@@ -21,7 +21,7 @@ const COPY = {
 };
 
 export function PageError() {
-  const locale = vfLocale(vfReadRoute().lang || VF_STORE.languages[0]);
+  const locale = vfLocale(vfReadRoute().lang || vfDefaultLanguage());
   const lang = locale.code;
   const copy = COPY[lang];
   React.useEffect(() => {
