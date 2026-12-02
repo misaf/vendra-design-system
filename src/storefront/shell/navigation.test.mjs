@@ -49,3 +49,21 @@ test('the footer year uses the selected locale calendar and digits', t => {
   VF_LOCALES.fa = {...persian, calendar: 'gregory', digits: 'arab'};
   assert.match(copyright('fa'), /^© ٢٠٢٦ /);
 });
+
+test('the header and tab use the same ungrouped bag count in the configured digits', t => {
+  const shell = (lang, count) => vfShellNavigation({props: {lang, store: {count}}}, 'home');
+  const expectCount = (values, count, label) => {
+    assert.equal(values.bagCount, count);
+    assert.equal(values.tabs.find(tab => tab.id === 'bag').count, count);
+    assert.equal(values.bagLabel, label);
+  };
+  expectCount(shell('en', 0), undefined, 'Bag');
+  expectCount(shell('en', 1), 1, 'Bag, 1 item');
+  expectCount(shell('en', 1234), 1234, 'Bag, 1234 items');
+  expectCount(shell('fa', 1234), '۱۲۳۴', 'سبد، ۱۲۳۴ کالا');
+
+  const persian = VF_LOCALES.fa;
+  t.after(() => (VF_LOCALES.fa = persian));
+  VF_LOCALES.fa = {...persian, digits: 'arab'};
+  expectCount(shell('fa', 1234), '١٢٣٤', 'سبد، ١٢٣٤ کالا');
+});

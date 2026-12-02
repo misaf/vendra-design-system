@@ -177,6 +177,13 @@ export function vfShellNavigation(self, page) {
       : null
   };
   const count = store ? store.count : 2;
+  const bagCount =
+    count && locale.digits !== 'latn'
+      ? new Intl.NumberFormat(locale.tag, {
+          numberingSystem: locale.digits,
+          useGrouping: false
+        }).format(count)
+      : count || undefined;
   return {
     href,
     policyLink,
@@ -209,12 +216,12 @@ export function vfShellNavigation(self, page) {
       weddings: isCurrent.weddings,
       journal: isCurrent.journal
     },
-    bagCount: count ? (fa ? VF_FA_DIGITS(count) : count) : undefined,
+    bagCount,
     bagLabel: !count
       ? T.bag
       : count === 1
         ? T.bagOne
-        : T.bagMany.replace('{count}', fa ? VF_FA_DIGITS(count) : count),
+        : T.bagMany.replace('{count}', String(bagCount)),
     skipGo: e => {
       e.preventDefault();
       VF_NAV.focusHeading();
@@ -287,7 +294,7 @@ export function vfShellNavigation(self, page) {
         icon: 'shopping-bag',
         label: T.bag,
         href: href.bag,
-        count: count ? (fa ? VF_FA_DIGITS(count) : count) : undefined,
+        count: bagCount,
         current: tab === 'bag'
       }
     ],
