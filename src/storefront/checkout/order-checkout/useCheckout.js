@@ -402,7 +402,7 @@ function checkoutViewProps(page) {
         usable: options.some(option => option.id === method && option.available),
         receiptChanged,
         paymentStatus: P.statuses[method],
-        lang: L,
+        lang: page.props.lang ?? L,
         completeOrder
       }),
     bankTrip: s.payment && {

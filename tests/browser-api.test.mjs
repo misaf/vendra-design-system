@@ -160,6 +160,35 @@ function seedSavedItems(t, entries) {
   return () => JSON.parse(storage.get(key));
 }
 
+test('communications keep the page locale until the customer has a saved preference', t => {
+  let pageLocale = 'pt-BR';
+  const browser = {window: {}, document: {documentElement: {getAttribute: () => pageLocale}}};
+  for (const [name, value] of Object.entries(browser)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, {value, configurable: true});
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, name, original);
+      else delete globalThis[name];
+    });
+  }
+  const storage = mockStorage(t);
+  const {preferredLocale} = vfCreateApi();
+  assert.equal(preferredLocale(), 'pt-BR');
+
+  const phone = '09120000000';
+  storage.set('vf-account-phone', phone);
+  assert.equal(preferredLocale(), 'pt-BR');
+  storage.set(
+    'vf-account:' + phone,
+    JSON.stringify({profile: {locale: 'pt-PT'}, addresses: [], reminders: []})
+  );
+  assert.equal(preferredLocale(), 'pt-PT');
+
+  storage.delete('vf-account-phone');
+  pageLocale = null;
+  assert.equal(preferredLocale(), 'en');
+});
+
 test('checkout reuses a stored key after timeout and failed responses', async t => {
   const storage = mockStorage(t);
   const api = vfCreateApi();

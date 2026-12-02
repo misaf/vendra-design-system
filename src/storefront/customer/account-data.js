@@ -199,7 +199,7 @@ export function vfClearPrivateSession(phone = '') {
 }
 export function vfAccountLocale() {
   const phone = vfAccountPhone();
-  return phone ? vfAccountLoad(phone).profile.locale : null;
+  return phone ? vfAccountLoad(phone, '').profile.locale || null : null;
 }
 export const VF_OCCASIONS = [
   {
