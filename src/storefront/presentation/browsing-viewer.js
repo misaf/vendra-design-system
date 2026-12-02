@@ -56,7 +56,7 @@ export function vfViewerClosed() {
   };
 }
 
-export function vfCreateBrowsingViewer(page, setCalm) {
+export function vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning) {
   let idleTimer;
   let slideTimer;
   let calmTimer;
@@ -66,7 +66,7 @@ export function vfCreateBrowsingViewer(page, setCalm) {
   function restartIdle() {
     clearTimeout(idleTimer);
     clearInterval(slideTimer);
-    if (page.state.slideshowRunning) page.setState({slideshowRunning: false});
+    setSlideshowRunning(false);
     if (!page.state.browsing || !page.state.settings.slideshow) return;
     idleTimer = setTimeout(() => {
       if (page.state.panel || page.state.send) return restartIdle();
@@ -74,7 +74,8 @@ export function vfCreateBrowsingViewer(page, setCalm) {
       if (!count) return;
       vfForgetHandedOver(page);
       // The slideshow shows each design at its own price, whatever was last chosen on screen.
-      page.setState({...vfViewerClosed(), slideshowRunning: true, open: 0});
+      page.setState({...vfViewerClosed(), open: 0});
+      setSlideshowRunning(true);
       slideTimer = setInterval(
         () =>
           page.setState({
