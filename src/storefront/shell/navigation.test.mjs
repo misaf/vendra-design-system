@@ -90,3 +90,17 @@ test('the header and tab use the same ungrouped bag count in the configured digi
   VF_LOCALES.fa = {...persian, digits: 'arab'};
   expectCount(shell('fa', 1234), '١٢٣٤', 'سبد، ١٢٣٤ کالا');
 });
+
+test('shell display digits preserve leading zeros, punctuation, and directional marks', t => {
+  const numberText = lang => vfShellNavigation({props: {lang}}, 'home').n;
+  const phone = '\u2068+98 (021) 004-5678\u2069';
+  assert.equal(numberText('en')(phone), phone);
+  assert.equal(numberText('fa')(phone), '\u2068+۹۸ (۰۲۱) ۰۰۴-۵۶۷۸\u2069');
+  assert.equal(numberText('fa')('0007'), '۰۰۰۷');
+
+  const persian = VF_LOCALES.fa;
+  t.after(() => (VF_LOCALES.fa = persian));
+  VF_LOCALES.fa = {...persian, digits: 'arab'};
+  assert.equal(numberText('fa')(phone), '\u2068+٩٨ (٠٢١) ٠٠٤-٥٦٧٨\u2069');
+  assert.equal(numberText('fa')(-1.25), '-١.٢٥');
+});
