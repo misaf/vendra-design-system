@@ -4,6 +4,62 @@ import {openSite, scanAxe} from '../helpers.mjs';
 test.use({hasTouch: true});
 
 for (const lang of ['en', 'fa']) {
+  test(`preview saved removal and Undo ignore repeated clicks (${lang})`, async ({page}) => {
+    await page.goto(`/?page=saved&lang=${lang}`);
+    await page.waitForFunction(
+      () => window.__vfRuntime?.rendered && !document.getElementById('root')?.inert
+    );
+    const names = page.locator('main .ag-product__name');
+    await expect(names).toHaveCount(3);
+    const initial = await names.allTextContents();
+    const favorite = id =>
+      page.locator('main .vf-saved-card', {hasText: id}).locator('.ag-product__fav');
+    await favorite(initial[0]).evaluate(button => {
+      button.click();
+      button.click();
+    });
+    await expect(names).toHaveText(initial.slice(1));
+    await favorite(initial[1]).evaluate(button => {
+      const previousUndo = document.getElementById('vf-saved-undo');
+      button.click();
+      previousUndo.click();
+    });
+    await expect(names).toHaveText(initial.slice(2));
+    await page.locator('#vf-saved-undo').evaluate(button => {
+      button.click();
+      button.click();
+    });
+    await expect(names).toHaveText(initial.slice(1));
+    await expect(page.locator('#vf-saved-undo')).toHaveCount(0);
+  });
+
+  test(`saved Undo preserves intervening session changes (${lang})`, async ({page}) => {
+    await openSite(page, 'saved', lang);
+    const names = page.locator('main .ag-product__name');
+    const original = await names.allTextContents();
+    const [removed] = original;
+    const added = 'VF-3HX9TP';
+    const remove = id =>
+      page.locator('main .vf-saved-card', {hasText: id}).locator('.ag-product__fav').click();
+    const toggleSaved = id => page.evaluate(code => window.__vfSite.savedSync.toggle(code), id);
+    const undo = page.locator('#vf-saved-undo');
+
+    expect(original).not.toContain(added);
+    await remove(removed);
+    await toggleSaved(added);
+    await expect(names).toHaveCount(original.length);
+    await undo.click();
+    await expect(names).toHaveCount(original.length + 1);
+    expect(await names.allTextContents()).toEqual(expect.arrayContaining([...original, added]));
+
+    await remove(removed);
+    await toggleSaved(removed);
+    await expect(names).toHaveCount(original.length + 1);
+    await undo.click();
+    await expect(names).toHaveCount(original.length + 1);
+    expect(await names.allTextContents()).toEqual(expect.arrayContaining([...original, added]));
+  });
+
   test(`saved removal can be undone without reverting other removals (${lang})`, async ({
     page
   }, info) => {

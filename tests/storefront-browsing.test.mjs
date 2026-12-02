@@ -3,60 +3,6 @@ import vm from 'node:vm';
 import {readDemoProduct} from '../src/demo/catalog.mjs';
 import {loadPage, openDeliveryWindow} from './page-script.mjs';
 
-// Saved-products Undo preserves other changes, recovers the final item and ignores duplicates.
-for (const lang of ['en', 'fa']) {
-  const {logic: saved, ctx: c} = loadPage('saved', {lang});
-  c.setTimeout = () => 0;
-  const original = Array.from(saved.renderVals().items, item => item.name);
-  const [first, second] = saved.renderVals().items;
-  first.remove();
-  first.remove();
-  second.remove();
-  const undo = saved.renderVals().undoRemove;
-  undo();
-  undo();
-  assert.deepEqual(
-    Array.from(saved.renderVals().items, item => item.name),
-    original.slice(1)
-  );
-  saved.renderVals().items[0].remove();
-  const supersededUndo = saved.renderVals().undoRemove;
-  saved.renderVals().items[0].remove();
-  supersededUndo();
-  assert.equal(
-    saved.renderVals().noItems,
-    true,
-    'an outdated Undo leaves the latest removal alone'
-  );
-  saved.renderVals().undoRemove();
-  assert.deepEqual(
-    Array.from(saved.renderVals().items, item => item.name),
-    original.slice(-1)
-  );
-
-  let ids = [...original];
-  const store = {
-    get saved() {
-      return ids;
-    },
-    toggleSave(id) {
-      ids = ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id];
-    }
-  };
-  const {logic: routed, ctx: rc} = loadPage('saved', {lang, store});
-  rc.setTimeout = () => 0;
-  routed.renderVals().items[0].remove();
-  ids.push('VF-7K2M4Q');
-  routed.renderVals().undoRemove();
-  assert.equal(new Set(ids).size, 4);
-  assert.ok(ids.includes('VF-7K2M4Q'));
-  assert.ok(ids.includes(original[0]));
-  routed.renderVals().items[0].remove();
-  ids.push('VF-7K2M4Q');
-  routed.renderVals().undoRemove();
-  assert.equal(ids.filter(id => id === 'VF-7K2M4Q').length, 1);
-}
-
 for (const lang of ['en', 'fa']) {
   for (const id of ['VF-7K2M4Q', 'VF-3HX9TP', 'VF-8RD5WN', 'VF-4CJ6ZB', 'VF-9FA2KE', 'VF-6MT3VY']) {
     let added;
