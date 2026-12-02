@@ -35,6 +35,29 @@ test('a single enabled language supplies the shell fallback and hides the switch
   assert.equal(shell.href.shop, '/fa/shop/');
 });
 
+test('the mobile language shortcut uses the alternate locale name or short label', t => {
+  const {languages} = VF_STORE;
+  t.after(() => {
+    VF_STORE.languages = languages;
+    delete VF_LOCALES.ar;
+  });
+  VF_STORE.languages = ['en', 'ar', 'fa'];
+  VF_LOCALES.ar = {
+    code: 'ar',
+    tag: 'ar-AE',
+    label: 'ع',
+    dir: 'rtl',
+    digits: 'arab',
+    calendar: 'gregory',
+    font: 'arabic'
+  };
+  const shortcut = () => vfShellNavigation({props: {lang: 'en'}}, 'shop').otherLang;
+  assert.equal(shortcut().lang, 'ar');
+  assert.equal(shortcut().name, 'ع');
+  VF_LOCALES.ar.switchName = 'ع، العربية';
+  assert.equal(shortcut().name, 'ع، العربية');
+});
+
 test('the footer year uses the selected locale calendar and digits', t => {
   const persian = VF_LOCALES.fa;
   vfServerRender({url: '/fa/', time: Date.parse('2026-07-14T12:00:00Z')});
