@@ -31,10 +31,12 @@ export function localeConfig(locale, locales = LOCALES, defaultLocale = 'en') {
   const entries = Object.entries(locales);
   const lookup = code => entries.find(([key]) => key.toLowerCase() === code)?.[1];
   const tag = String(locale || '').toLowerCase();
+  const fallback = defaultLocale.toLowerCase();
   return (
     lookup(tag) ||
     lookup(tag.split('-')[0]) ||
-    lookup(defaultLocale.toLowerCase()) ||
+    lookup(fallback) ||
+    lookup(fallback.split('-')[0]) ||
     entries[0]?.[1] ||
     LOCALES.en
   );
