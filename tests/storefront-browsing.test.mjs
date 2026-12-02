@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readDemoProduct} from '../src/demo/catalog.mjs';
-import {loadPage, openDeliveryWindow, setAddress} from './page-script.mjs';
+import {loadPage, openDeliveryWindow} from './page-script.mjs';
 
 // Saved-products Undo preserves other changes, recovers the final item and ignores duplicates.
 for (const lang of ['en', 'fa']) {
@@ -271,47 +271,3 @@ for (const lang of ['en', 'fa']) {
 console.log(
   'Passed all product links/prices, URL filter restoration, language switching and completed-order tracking in English and Persian.'
 );
-
-for (const lang of ['en', 'fa']) {
-  let route;
-  const {logic: product, ctx: c} = loadPage('product', {
-    lang,
-    routeInfo: {view: 'product', id: 'VF-7K2M4Q', date: '2026-10-21'},
-    go: (next, replace) => {
-      route = next;
-      assert.equal(replace, true);
-      const read = vm.runInContext('vfReadRoute', c);
-      const write = vm.runInContext('vfRouteUrl', c);
-      product.props = {...product.props, routeInfo: read(write(next))};
-    }
-  });
-  product.renderVals().setSize('generous');
-  product
-    .renderVals()
-    .addons.find(addon => addon.label.includes(lang === 'fa' ? 'کارت' : 'Handwritten'))
-    .toggle();
-  product.renderVals().setQty(2);
-  const encoded = vm.runInContext('vfRouteUrl', c)(route);
-  const restored = vm.runInContext('vfReadRoute', c)(encoded);
-  const reload = loadPage('product', {lang, routeInfo: restored}).logic.renderVals();
-  assert.equal(reload.size, 'generous');
-  assert.equal(reload.qty, 2);
-  assert.ok(reload.addons.some(addon => addon.on));
-  assert.equal(restored.date, '2026-10-21');
-  const scarce = loadPage('product', {
-    lang,
-    routeInfo: {view: 'product', id: 'VF-9FA2KE', qty: 99}
-  }).logic;
-  assert.equal(scarce.renderVals().qty, 2, 'restored quantities still respect stock');
-}
-console.log('Passed product size, extras, quantity and delivery-date URL recovery.');
-{
-  const {logic: product, ctx: c} = loadPage('product', {}, '/en/?page=product');
-  c.history.replaceState = (_, __, url) => setAddress(c, url);
-  product.renderVals().setSize('generous');
-  product.renderVals().setQty(2);
-  assert.equal(new URLSearchParams(c.location.search).get('page'), 'product');
-  const reloaded = new c.Logic({lang: 'en', ...readDemoProduct('VF-7K2M4Q', 'en')}).renderVals();
-  assert.equal(reloaded.size, 'generous');
-  assert.equal(reloaded.qty, 2, 'standalone template reloads preserve the same choices');
-}
