@@ -1,4 +1,4 @@
-export function vfCreateCamera(page, findProduct) {
+export function vfCreateCamera(page, findProduct, setScanError) {
   let active;
 
   const isCurrent = session =>
@@ -44,14 +44,13 @@ export function vfCreateCamera(page, findProduct) {
               stop();
               page.setState({
                 panel: null,
-                scanError: '',
                 source: 'only',
                 only: product.id,
                 open: 0
               });
               return;
             }
-            page.setState({scanError: 'unknown'});
+            setScanError('unknown');
           }
         } catch {
           // A detector may reject while video frames are unavailable.
@@ -62,7 +61,7 @@ export function vfCreateCamera(page, findProduct) {
     } catch {
       if (!isCurrent(session)) return;
       stop();
-      page.setState({scanError: 'blocked'});
+      setScanError('blocked');
     }
   }
 
