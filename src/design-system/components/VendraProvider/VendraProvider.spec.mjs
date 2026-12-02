@@ -14,6 +14,22 @@ test('locale picks the built-in wording, and messages override it', async ({page
   await expect(page.getByRole('button', {name: 'بستن پیام'})).toBeVisible();
 });
 
+test('messages prefer the exact locale, then the base language and English', async ({page}) => {
+  await openComponent(page, 'VendraProvider');
+  for (const [notice, closeLabel] of [
+    ['pt-BR', 'Fechar aviso'],
+    ['pt-PT', 'Fechar mensagem'],
+    ['pt-AO', 'Fechar'],
+    ['it-IT', 'Dismiss'],
+    ['Aviso', 'Dispensar']
+  ]) {
+    const alert = page.getByRole('status').filter({hasText: notice});
+    await expect(alert.getByRole('button', {name: closeLabel, exact: true})).toBeVisible();
+  }
+  await expect(page.getByRole('button', {name: 'Retirar disponíveis'})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Limpar filtros'})).toBeVisible();
+});
+
 test('onEvent receives the events the components report, in the contract’s shape', async ({
   page
 }) => {
