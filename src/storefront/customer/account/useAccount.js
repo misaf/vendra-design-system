@@ -18,7 +18,7 @@ import {vfLocationText, vfValidLocation} from '../../delivery/location.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {VF_ACCOUNT_TABS} from '../account-tabs.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {VF_STORE, vfFeatures} from '../../store/store-config.js';
+import {VF_STORE, vfFeatures, vfLocale} from '../../store/store-config.js';
 import {vfBalanceDiscountOn, vfWalletOf} from '../wallet.js';
 import {vfAmountInputMode} from '../../pricing/formatting.js';
 import {dates} from '../../../design-system/utils/dates.js';
@@ -164,8 +164,12 @@ export function useAccount(props) {
       .replace('{left}', S.m(Math.max(0, rules.discountFrom - wallet.balance)))
       .replace('{min}', S.m(rules.minTopUp))
       .replace('{max}', S.m(rules.maxTopUp));
+  const {tag, calendar, digits} = vfLocale(S.lang);
+  const dateTag = S.lang === 'en' && tag === 'en-US' ? 'en-GB' : tag;
   const when = iso =>
-    new Intl.DateTimeFormat(S.fa ? 'fa-IR-u-ca-persian' : 'en-GB', {
+    new Intl.DateTimeFormat(dateTag, {
+      calendar,
+      numberingSystem: digits,
       day: 'numeric',
       month: 'short',
       year: 'numeric'
