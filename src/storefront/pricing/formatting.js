@@ -31,9 +31,11 @@ export const vfAmountToInput = toman => {
   const currency = vfCurrency();
   return String(+(toman * currency.rate).toFixed(currency.decimals));
 };
-export const VF_MONEY = (n, fa) =>
+export const vfMoney = (n, lang, locale) =>
   format.money(n, {
-    lang: fa ? 'fa' : 'en',
+    lang,
+    locale,
     currency: VF_STORE.currency,
     currencies: VF_STORE.currencies
   });
+export const VF_MONEY = (n, fa) => vfMoney(n, fa ? 'fa' : 'en');

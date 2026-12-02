@@ -9,22 +9,22 @@ const CURRENCIES = {
 // en and fa keep their fixed regions; any other language (a tenant's `locales`) formats by its own code.
 const loc = l => (l === 'fa' ? 'fa-IR' : !l || l === 'en' ? 'en-US' : l);
 // Normalize separators explicitly so Persian output is stable across browser locale data.
-const formatNumber = (n, lang, options = {}) => {
-  const formatter = new Intl.NumberFormat(loc(lang), {
+const formatNumber = (n, lang, options = {}, locale) => {
+  const numberingSystem = locale?.digits ?? (lang === 'fa' ? 'arabext' : undefined);
+  const formatter = new Intl.NumberFormat(locale?.tag ?? loc(lang), {
     ...options,
-    ...(lang === 'fa' ? {numberingSystem: 'arabext'} : {})
+    numberingSystem
   });
+  if (lang !== 'fa' || numberingSystem !== 'arabext') return formatter.format(Number(n));
   return formatter
     .formatToParts(Number(n))
-    .map(p =>
-      lang === 'fa' ? (p.type === 'group' ? '٬' : p.type === 'decimal' ? '٫' : p.value) : p.value
-    )
+    .map(p => (p.type === 'group' ? '٬' : p.type === 'decimal' ? '٫' : p.value))
     .join('');
 };
 const number = (n, lang = 'en') => formatNumber(n, lang);
 // fa (and any language the currency names): number then label (۴٬۲۰۰٬۰۰۰ تومان) · en: symbol first
 // ($42.00), words after (4,200,000 Toman)
-const money = (n, {currency = 'IRT', lang = 'en', currencies = CURRENCIES} = {}) => {
+const money = (n, {currency = 'IRT', lang = 'en', currencies = CURRENCIES, locale} = {}) => {
   const c = currencies[currency];
   // A price in the wrong currency is worse than none: refuse instead of falling back to Toman.
   if (!c || !(c.rate > 0))
@@ -33,10 +33,12 @@ const money = (n, {currency = 'IRT', lang = 'en', currencies = CURRENCIES} = {})
         JSON.stringify(currency) +
         " — pass the tenant's currencies table"
     );
-  const s = formatNumber(Number(n) * c.rate, lang, {
-    minimumFractionDigits: c.decimals,
-    maximumFractionDigits: c.decimals
-  });
+  const s = formatNumber(
+    Number(n) * c.rate,
+    lang,
+    {minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals},
+    locale
+  );
   if (lang !== 'en' && c[lang]) return s + ' ' + c[lang];
   return c.symbol ? c.symbol + s : s + ' ' + c.en;
 };

@@ -104,3 +104,24 @@ test('shell display digits preserve leading zeros, punctuation, and directional 
   assert.equal(numberText('fa')(phone), '\u2068+٩٨ (٠٢١) ٠٠٤-٥٦٧٨\u2069');
   assert.equal(numberText('fa')(-1.25), '-١.٢٥');
 });
+
+test('shell currency and the delivery threshold use the configured number format', t => {
+  const {en, fa} = VF_LOCALES;
+  const {currency} = VF_STORE;
+  t.after(() => {
+    VF_LOCALES.en = en;
+    VF_LOCALES.fa = fa;
+    VF_STORE.currency = currency;
+  });
+  const shell = lang => vfShellNavigation({props: {lang}}, 'home');
+  assert.equal(shell('en').m(1234), '1,234 Toman');
+  assert.equal(shell('fa').m(1234), '۱٬۲۳۴ تومان');
+
+  VF_LOCALES.fa = {...fa, digits: 'arab'};
+  assert.equal(shell('fa').m(1234), '١٬٢٣٤ تومان');
+  assert.match(shell('fa').announcement, /٥٬٠٠٠٬٠٠٠ تومان/);
+
+  VF_LOCALES.en = {...en, tag: 'de-DE'};
+  VF_STORE.currency = 'USD';
+  assert.equal(shell('en').m(1230000), '$12,30');
+});
