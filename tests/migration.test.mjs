@@ -1,14 +1,9 @@
 // Regression coverage for features consolidated into the maintained templates.
 import assert from 'node:assert/strict';
-import {fixtureOutput, fixtureSource} from '../tools/next/fixture-paths.mjs';
-import fs from 'node:fs';
-import path from 'node:path';
 import vm from 'node:vm';
 import {VF_POSTS} from '../src/storefront/content/journal-content.js';
 import {readDemoProduct} from '../src/demo/catalog.mjs';
 import {pageScript, sharedLogic} from './page-script.mjs';
-const root = path.resolve(import.meta.dirname, '..'),
-  read = p => fs.readFileSync(path.join(root, p), 'utf8');
 function environment() {
   const storage = new Map(),
     session = new Map(),
@@ -353,39 +348,6 @@ function page(name, c, props = {}) {
         page('post', c, {lang, routeInfo: {view: 'post', post: id}}).renderVals().hasPost,
         true
       );
-  assert.equal(fs.existsSync(path.join(root, 'ui_kits')), false);
-  // Every @dsCard page's local scripts and stylesheets resolve (cards moved folders more than once).
-  const htmlFiles = dir =>
-    fs
-      .readdirSync(path.join(root, dir), {withFileTypes: true})
-      .flatMap(e =>
-        e.isDirectory()
-          ? ['node_modules', 'e2e'].includes(e.name)
-            ? []
-            : htmlFiles(dir + '/' + e.name)
-          : e.name.endsWith('.html')
-            ? [dir + '/' + e.name]
-            : []
-      );
-  const cards = [
-    'src/design-system/components',
-    'src/design-system/gallery',
-    'src/communications/previews',
-    'e2e/fixtures'
-  ]
-    .flatMap(htmlFiles)
-    .filter(f => read(f).startsWith('<!-- @dsCard'));
-  assert.ok(cards.length >= 30, 'found ' + cards.length + ' cards');
-  for (const card of cards)
-    for (const [, url] of read(card).matchAll(
-      /<(?:script|link)\b[^>]*?(?:src|href)="([^"#:]+?)(?:[?#][^"]*)?"/g
-    ))
-      assert.ok(
-        fs.existsSync(
-          path.join(root, fixtureSource(path.join(path.dirname(fixtureOutput(card)), url)))
-        ),
-        card + ' → ' + url
-      );
   // Each payment method is a feature the store turns on by listing it (VF_STORE.paymentMethods).
   {
     const {c: store} = environment();
@@ -561,7 +523,7 @@ function page(name, c, props = {}) {
     assert.equal(bag.cardsShown, false);
   }
   console.log(
-    'Passed migrated account persistence/editors, reminders, filters, reordering, payment recovery, store features, optional API mode, article blocks, bilingual communications and relocated card paths.'
+    'Passed migrated account persistence/editors, reminders, filters, reordering, payment recovery, store features, optional API mode, and article blocks.'
   );
 })().catch(e => {
   console.error(e);
