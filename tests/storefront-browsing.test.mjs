@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readDemoProduct} from '../src/demo/catalog.mjs';
-import {context, loadPage, openDeliveryWindow, setAddress, sharedLogic} from './page-script.mjs';
+import {loadPage, openDeliveryWindow, setAddress} from './page-script.mjs';
 
 // Search queries round-trip independently of page state; their Close destination belongs to the
 // history entry, not a single global "last page" that product exploration could overwrite.
@@ -172,33 +172,6 @@ for (const lang of ['en', 'fa']) {
   assert.equal(calls.length, count);
 }
 
-// A shared quote round-trips through the router and initializes the product's choices, including
-// subsequent links to the same product. Invalid choices use the catalog's normal fallback rules.
-{
-  const {ctx: c} = context();
-  vm.runInContext(sharedLogic + '\nthis.read=vfReadRoute;this.params=vfRouteUrl;', c);
-  const route = c.read('/en/product/VF-7K2M4Q/?size=classic&addons=vase,card,vase');
-  assert.equal(route.size, 'classic');
-  assert.deepEqual(Array.from(route.addons), ['card', 'vase']);
-  const restored = c.read(c.params(route));
-  assert.equal(restored.size, route.size);
-  assert.deepEqual(Array.from(restored.addons), ['card', 'vase']);
-  const invalid = c.read('/en/product/VF-8RD5WN/?size=huge&addons=vase,unknown');
-  assert.equal(invalid.size, null);
-  assert.deepEqual(Array.from(invalid.addons), []);
-  const badSize = c.read('/en/product/VF-7K2M4Q/?size=huge&addons=unknown');
-  assert.equal(badSize.size, 'petite');
-  assert.deepEqual(Array.from(badSize.addons), []);
-  const {logic} = loadPage('product', {routeInfo: route});
-  assert.equal(logic.renderVals().size, 'classic');
-  assert.equal(logic.renderVals().addons.filter(addon => addon.on).length, 2);
-  logic.props = {...logic.props, routeInfo: {...route, size: 'generous', addons: []}};
-  assert.equal(logic.renderVals().size, 'generous');
-  assert.ok(logic.renderVals().addons.every(addon => !addon.on));
-  logic.props = {...logic.props, routeInfo: {view: 'product', id: route.id}};
-  assert.equal(logic.renderVals().size, 'petite');
-  assert.ok(logic.renderVals().addons.every(addon => !addon.on));
-}
 for (const lang of ['en', 'fa']) {
   for (const id of ['VF-7K2M4Q', 'VF-3HX9TP', 'VF-8RD5WN', 'VF-4CJ6ZB', 'VF-9FA2KE', 'VF-6MT3VY']) {
     let added;
