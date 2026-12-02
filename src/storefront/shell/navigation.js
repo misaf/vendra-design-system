@@ -10,7 +10,7 @@ import {vfDirections} from '../delivery/location.js';
 import {vfPageTenant} from '../../platform/tenant/tenant.js';
 import {VF_POLICIES} from '../content/policy-documents.js';
 import {VF_ROUTES, VF_ROUTE_EXTRA, vfPageRoute, vfRoutePath, vfRouteUrl} from './routing.js';
-import {VF_STORE, vfFeatures, vfLocale} from '../store/store-config.js';
+import {VF_STORE, vfFeatures, vfLanguage, vfLocale} from '../store/store-config.js';
 import {VF_CATEGORY_COPY} from '../catalog/categories.js';
 import {VF_SHELL} from './shell.js';
 import {vfDayMonth, vfDayName} from '../delivery/time.js';
@@ -56,12 +56,11 @@ export function vfShellNavigation(self, page) {
   const props = self.props,
     st = self.state || {},
     store = props.store;
-  const fa = props.lang === 'fa';
+  const L = vfLanguage(props.lang);
+  const fa = L === 'fa';
   const features = vfFeatures();
   // Pages a store can turn off, and their links with them.
   const offered = route => features[route] !== false;
-  /** @type {'en' | 'fa'} */
-  const L = fa ? 'fa' : 'en';
   const T = VF_SHELL[L];
   const tab =
     page === 'home'
@@ -119,6 +118,8 @@ export function vfShellNavigation(self, page) {
         lang
       });
     });
+  const langOpts = VF_STORE.languages.map(id => ({id, label: vfLocale(id).label}));
+  const alternative = langOpts.find(option => option.id !== L);
   const shopLink = cat => ({
     href: vfRouteUrl({lang: L, view: 'shop', cat})
   });
@@ -237,26 +238,16 @@ export function vfShellNavigation(self, page) {
     footer,
     menuItems,
     features,
-    hasLang: VF_STORE.languages.length > 1,
+    hasLang: langOpts.length > 1,
     setLang,
-    // Mobile headers have room for one button: it switches to the other language. Its name starts
-    // with the visible abbreviation, so voice control can activate it by what it shows.
-    otherLang: {
-      label: fa ? 'EN' : 'فا',
-      name: fa ? 'EN, English' : 'فا، فارسی',
-      lang: fa ? 'en' : 'fa',
-      pick: () => setLang(fa ? 'en' : 'fa')
+    // The mobile header has room for one shortcut. The menu shows the full list.
+    otherLang: alternative && {
+      label: alternative.label,
+      name: alternative.id === 'en' ? 'EN, English' : 'فا، فارسی',
+      lang: alternative.id,
+      pick: () => setLang(alternative.id)
     },
-    langOpts: [
-      {
-        id: 'en',
-        label: 'EN'
-      },
-      {
-        id: 'fa',
-        label: 'فا'
-      }
-    ],
+    langOpts,
     waHref: VF_STORE.whatsapp || '',
     checkoutHelp: VF_STORE.whatsapp
       ? {href: VF_STORE.whatsapp, label: T.wa, target: '_blank'}
