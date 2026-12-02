@@ -8,7 +8,8 @@ function amount(text) {
 for (const lang of ['en', 'fa']) {
   test(`product price stays distinct from the configured total (${lang})`, async ({page}, info) => {
     const fa = lang === 'fa';
-    await openSite(page, 'product', lang);
+    await openSite(page, 'product', lang, {date: '2026-10-21'});
+    const historyLength = await page.evaluate(() => history.length);
     const unit = page.locator('.vf-product-price .ag-price__now');
     const total = page.locator(
       info.project.name === 'mobile' ? '.vf-product-mobile-total' : '.vf-product-selection-total'
@@ -36,7 +37,13 @@ for (const lang of ['en', 'fa']) {
     const params = await page.evaluate(() =>
       Object.fromEntries(new URLSearchParams(location.search))
     );
-    expect(params).toMatchObject({size: 'classic', addons: 'card,vase', qty: '2'});
+    expect(params).toMatchObject({
+      date: '2026-10-21',
+      size: 'classic',
+      addons: 'card,vase',
+      qty: '2'
+    });
+    expect(await page.evaluate(() => history.length)).toBe(historyLength);
     await page.reload();
     await expectAmounts(4900000, 11400000);
     await expect(card).toBeChecked();
@@ -136,6 +143,12 @@ for (const lang of ['en', 'fa']) {
     await expect(page.locator('.vf-product-total-hint')).toHaveText(
       fa ? 'هزینه ارسال هنگام ثبت سفارش محاسبه می‌شود.' : 'Delivery calculated at checkout.'
     );
+
+    await openSite(page, 'product', lang, {id: 'VF-9FA2KE', qty: 99});
+    await expect(total).toContainText(fa ? 'جمع ۲ عدد' : 'Total · 2 items');
+    await expect(
+      page.getByRole('button', {name: fa ? 'بیشتر' : 'More', exact: true})
+    ).toBeDisabled();
   });
 }
 
@@ -156,10 +169,13 @@ test('the standalone product preview keeps its URL choices and saves locally', a
   await expect(save).toHaveAttribute('aria-pressed', 'false');
   await save.click();
   await expect(save).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', {name: 'More', exact: true}).click();
   const params = new URL(page.url()).searchParams;
   expect(params.get('page')).toBe('product');
   expect(params.get('size')).toBe('classic');
+  expect(params.get('qty')).toBe('2');
   await page.reload();
   await expect.poll(async () => amount(await unit.textContent())).toBe(4900000);
+  await expect(page.locator('.vf-product-selection-total')).toContainText('Total · 2 items');
   await expect(save).toHaveAttribute('aria-pressed', 'false');
 });
