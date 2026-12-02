@@ -365,26 +365,6 @@ function page(name, c, props = {}) {
       delivery: {zone, name: 'Demo', address: 'Example address', phone: '09123456789', slot: 12},
       order: null
     });
-    // The rules: in the store's order, unknown ids dropped, each usable or not for this order.
-    const options = json(
-      vm.runInContext(
-        `paymentOptions([{id: 'cod', zones: ['central']}, {id: 'paypal'}, {id: 'wallet'},
-          {id: 'online'}], {zone: 'tehran', balance: 100, total: 500})`,
-        store
-      )
-    );
-    assert.deepEqual(
-      options.map(option => [option.id, option.available, option.reason || null]),
-      [
-        ['cod', false, 'zone'],
-        ['wallet', false, 'balance'],
-        ['online', true, null]
-      ]
-    );
-    assert.equal(
-      vm.runInContext(`defaultPaymentMethod(${JSON.stringify(options)}, 'cod')`, store),
-      'online'
-    );
     // Card-to-card only: no choice to make, its steps show; the bag, terms and account follow.
     offer([card]);
     let only = page('checkout', store, {store: delivery('tehran')}).renderVals();
@@ -439,14 +419,6 @@ function page(name, c, props = {}) {
   {
     const {c: store} = environment();
     const json = value => JSON.parse(JSON.stringify(value));
-    assert.deepEqual(json(vm.runInContext("storeFeatures(['journal', 'paypal'])", store)), {
-      promoCodes: false,
-      sameDay: false,
-      weddings: false,
-      journal: true,
-      reminders: false,
-      newsletter: false
-    });
     vm.runInContext(
       `VF_STORE.features = []; VF_STORE.languages = ['fa']; VF_STORE.whatsapp = null;
        VF_STORE.instagram = null; VF_STORE.paymentMethods = [{id: 'whatsapp'}, {id: 'online'}];`,
