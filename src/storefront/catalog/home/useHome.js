@@ -3,7 +3,7 @@ import {useSavedItems} from '../../customer/useSavedItems.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
 import {VF_PRODUCTS, vfProductBadge, vfProductImage, vfProductSub} from '../catalog.js';
-import {VF_MONEY, vfSeparator} from '../../pricing/formatting.js';
+import {vfSeparator} from '../../pricing/formatting.js';
 import {vfAccountLoad, vfAccountPhone} from '../../customer/account-data.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfRouteUrl} from '../../shell/routing.js';
@@ -48,7 +48,7 @@ export function useHome(props) {
     name: p.id,
     sub: vfProductSub(p, L),
     badge: vfProductBadge(p, L),
-    price: VF_MONEY(p.price, fa),
+    price: S.m(p.price),
     stock: p.stock
   });
   return {

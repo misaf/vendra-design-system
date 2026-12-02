@@ -7,7 +7,7 @@ import {VF_CHIPS, VF_UNDER_PRICE} from '../shop-filters.js';
 import {VF_PRODUCTS, vfProductBadge, vfProductImage, vfProductSub} from '../catalog.js';
 import {VF_ZONES} from '../../delivery/delivery-zones.js';
 import {vfDeliverableOn, vfDeliveryDays} from '../../delivery/delivery-schedule.js';
-import {VF_FA_DIGITS, VF_MONEY, vfSeparator} from '../../pricing/formatting.js';
+import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {VF_STORE, vfFeatures} from '../../store/store-config.js';
@@ -341,7 +341,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
         name: p.id,
         sub: vfProductSub(p, L),
         badge: vfProductBadge(p, L),
-        price: VF_MONEY(p.price, fa),
+        price: S.m(p.price),
         stock: p.stock,
         fav,
         toggleFav: () => savedItems.toggle(p.id),

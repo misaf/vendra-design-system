@@ -6,6 +6,20 @@ function amount(text) {
 }
 
 for (const lang of ['en', 'fa']) {
+  test(`home, shop, and product use the same localized catalog price (${lang})`, async ({page}) => {
+    const code = 'VF-8RD5WN';
+    const card = page.locator('main .ag-product').filter({
+      has: page.locator('.ag-product__name').filter({hasText: code})
+    });
+    await openSite(page, 'home', lang);
+    const price = await card.first().locator('.ag-price__now').textContent();
+    expect(price).toMatch(lang === 'fa' ? /[۰-۹]+٬[۰-۹]+.*تومان/ : /\d+,\d+.*Toman/);
+    await openSite(page, 'shop', lang);
+    await expect(card.locator('.ag-price__now')).toHaveText(price);
+    await openSite(page, 'product', lang, {id: code});
+    await expect(page.locator('.vf-product-price .ag-price__now')).toHaveText(price);
+  });
+
   test(`product price stays distinct from the configured total (${lang})`, async ({page}, info) => {
     const fa = lang === 'fa';
     await openSite(page, 'product', lang, {date: '2026-10-21'});

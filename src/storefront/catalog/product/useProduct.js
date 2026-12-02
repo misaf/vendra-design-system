@@ -15,7 +15,7 @@ import {
 import {vfRecentlyViewed, vfRememberViewed} from '../recently-viewed.js';
 import {vfTokenText} from '../catalog.js';
 import {vfProductQuote} from './quote.js';
-import {VF_FA_DIGITS, VF_MONEY, vfSeparator} from '../../pricing/formatting.js';
+import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {vfFeatures} from '../../store/store-config.js';
@@ -127,7 +127,7 @@ function vals(
 ) {
   const fa = lang === 'fa';
   const L = fa ? 'fa' : 'en';
-  const m = v => VF_MONEY(v, fa);
+  const {m} = S;
   const C = vfCopy(S);
   const base = product.price;
   const availableAddons = VF_ADDONS.filter(addon => !(product.noAddons || []).includes(addon.id));
@@ -212,7 +212,7 @@ function vals(
     unavailable: product.inStock === false || remaining === 0,
     category: S.shopLink(product.cat),
     productImages: vfProductImages(product, L),
-    details: size?.price ? {...details, price: m(base + size.price)} : details,
+    details: {...details, price: m(base + (size?.price ?? 0))},
     unitPriceLabel: availableAddons.length ? C.priceBeforeExtras : C.priceEach,
     selectionTotalLabel: C.selectionTotal(quantity),
     totalHint: line.addons.length ? C.totalWithExtras : C.totalDelivery,
