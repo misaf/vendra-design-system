@@ -64,6 +64,40 @@ for (const lang of ['en', 'fa']) {
     await dialog.getByRole('button', {name: fa ? 'ادامه خرید' : 'Keep shopping'}).click();
     await expect(dialog).toHaveCount(0);
     await expect.poll(bagLine).toMatchObject({qty: 1});
+
+    await add.click();
+    await expect(dialog).toBeVisible();
+    await expect.poll(bagLine).toMatchObject({qty: 2});
+    await dialog.getByRole('button', {name: fa ? 'بازگردانی' : 'Undo', exact: true}).click();
+    await expect(dialog).toHaveCount(0);
+    await expect.poll(bagLine).toMatchObject({qty: 1});
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  });
+
+  test(`saved-card Undo is hidden after a customer switch (${lang})`, async ({page, context}) => {
+    const owner = '09120000000';
+    const other = '09121111111';
+    await page.addInitScript(phone => localStorage.setItem('vf-account-phone', phone), owner);
+    await openSite(page, 'saved', lang, {ids: 'VF-3HX9TP'});
+    await page
+      .locator('main .vf-saved-card', {hasText: 'VF-3HX9TP'})
+      .locator('.vf-saved-bag-action')
+      .click();
+    const dialog = page.getByRole('dialog', {
+      name: lang === 'fa' ? 'به سبد شما اضافه شد' : 'Added to your bag'
+    });
+    await expect(dialog).toBeVisible();
+    const readBag = () => page.evaluate(() => window.__vfSite.state.bag);
+    const addedBag = await readBag();
+    expect(addedBag).toEqual(
+      expect.arrayContaining([expect.objectContaining({id: 'VF-3HX9TP', qty: 1})])
+    );
+
+    const otherTab = await context.newPage();
+    await openSite(otherTab, 'home', lang);
+    await otherTab.evaluate(phone => localStorage.setItem('vf-account-phone', phone), other);
+    await expect.poll(() => page.evaluate(() => window.__vfSite.state.customerId)).toBe(other);
+    await expect(dialog).toHaveCount(0);
+    expect(await readBag()).toEqual(addedBag);
   });
 }
