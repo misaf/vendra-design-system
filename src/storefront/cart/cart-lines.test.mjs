@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {
   vfAddBagLine,
+  vfAddCard,
   vfBagLine,
   vfCardMessages,
   vfLineHasCard,
@@ -11,9 +12,23 @@ import {
   vfReceiveBag,
   vfReorderLines,
   vfSampleBag,
-  vfSetBagLineQuantity
+  vfSetBagLineQuantity,
+  vfUndoCardAddition
 } from './cart-lines.js';
 import {vfProduct} from '../catalog/catalog.js';
+
+test('undoing a merged card addition preserves the earlier message and unrelated edits', () => {
+  const product = vfProduct('VF-7K2M4Q');
+  const withCard = {...vfBagLine(product, 'petite', ['card'], 2), card: 'Keep this message'};
+  const withoutCard = vfBagLine(product, 'petite', [], 1);
+  const other = vfBagLine(vfProduct('VF-8RD5WN'));
+  const addition = vfAddCard([withCard, withoutCard, other], withoutCard.id);
+  assert.deepEqual(addition.lines, [{...withCard, qty: 3}, other]);
+
+  const edited = {...other, qty: 3};
+  const restored = vfUndoCardAddition([addition.lines[0], edited], addition.cardAddition);
+  assert.deepEqual(restored, [withCard, withoutCard, edited]);
+});
 
 test('reordering legacy lines uses current catalog prices and skips unavailable products', () => {
   const lines = vfReorderLines([
