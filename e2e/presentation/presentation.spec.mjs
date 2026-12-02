@@ -287,9 +287,23 @@ test('seller setup saves named collections and exports only display preferences'
   page
 }) => {
   await openSite(page, 'presentation', 'en');
-  await page.keyboard.press('Enter');
+  await page.locator('.vf-display').press('Enter');
+  await page.getByRole('button', {name: 'Seller tools', exact: true}).click();
+  await page.getByRole('button', {name: 'Browse designs', exact: true}).click();
+  await page.getByRole('button', {name: /^VF-7K2M4Q /}).click();
+  const viewer = page.getByRole('dialog', {name: 'Designs'});
+  await viewer.getByRole('button', {name: 'Add to the order', exact: true}).click();
+  await viewer.getByRole('button', {name: 'Add VF-7K2M4Q to the shortlist'}).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', {name: 'Order, 1', exact: true})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Shortlist, 1', exact: true})).toBeVisible();
+  await page.getByRole('button', {name: 'Return to display', exact: true}).click();
+  await page.locator('.vf-display').press('Enter');
+  await page.getByRole('button', {name: 'Seller tools', exact: true}).click();
   await page.getByRole('button', {name: 'Set up this display', exact: true}).click();
   await expect(page.getByRole('dialog', {name: 'Set up this display', exact: true})).toBeVisible();
+  await page.getByLabel('Settings PIN', {exact: true}).fill('1234');
+  await expect(page.getByText('PIN set', {exact: true})).toBeVisible();
   await page.getByRole('textbox', {name: 'Collection name', exact: true}).fill('Window display');
   await page.getByRole('button', {name: 'Save collection', exact: true}).click();
   await expect(page.getByRole('button', {name: /Saved display collections$/})).toContainText(
@@ -304,23 +318,51 @@ test('seller setup saves named collections and exports only display preferences'
   expect(exported.settings).not.toHaveProperty('shortlist');
   expect(exported.settings).not.toHaveProperty('order');
   const applySetup = page.getByRole('button', {name: 'Apply setup', exact: true});
-  const invalidSetup = '{"version":99}';
+  const preset = page.getByRole('button', {name: /Display preset$/});
+  const invalidSetup = JSON.stringify({version: 1, settings: {displayMode: 'invalid'}});
   await transfer.fill(invalidSetup);
   await applySetup.click();
   await expect(transfer).toHaveValue(invalidSetup);
   await expect(transfer).toHaveAccessibleDescription(/Enter valid version 1 display setup data/);
-  await transfer.fill(setupText);
+  await expect(preset).toContainText('Manual (phone / tablet)');
+  await transfer.fill('{"version":99}');
   await expect(transfer).not.toHaveAttribute('aria-invalid', 'true');
   await applySetup.click();
+  await expect(transfer).toHaveAttribute('aria-invalid', 'true');
+  await transfer.fill(
+    JSON.stringify({version: 1, settings: {displayMode: 'tv', pin: '0000', order: ['private']}})
+  );
+  await applySetup.click();
   await expect(transfer).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(preset).toContainText('Automatic (TV)');
   await page.getByRole('button', {name: 'Start display', exact: true}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.reload();
-  expect(
-    await page.evaluate(
-      () => JSON.parse(localStorage.getItem('vf-presentation-collections'))[0].name
-    )
-  ).toBe('Window display');
+  await expect(page.locator('.vf-display')).toHaveAttribute('data-mode', 'tv');
+  const storedCollections = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('vf-presentation-collections')));
+  const savedCollections = await storedCollections();
+  expect(savedCollections).toHaveLength(1);
+  const [saved] = savedCollections;
+  expect(saved.name).toBe('Window display');
+  expect(saved.settings).not.toHaveProperty('pin');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', {name: 'Presentation settings', exact: true}).click();
+  await page.getByLabel('The settings are locked.', {exact: true}).fill('1234');
+  await expect(
+    page.getByRole('dialog', {name: 'Presentation settings', exact: true})
+  ).toBeVisible();
+  await expect(preset).toContainText('Automatic (TV)');
+  const collections = page.getByRole('button', {name: /Saved display collections$/});
+  await collections.click();
+  await page.getByRole('option', {name: 'Window display', exact: true}).click();
+  await expect(preset).toContainText('Manual (phone / tablet)');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vf-presentation')).pin)).toBe(
+    '1234'
+  );
+  await page.getByRole('button', {name: 'Delete saved collection', exact: true}).click();
+  await expect(collections).toHaveCount(0);
+  expect(await storedCollections()).toEqual([]);
 });
 
 for (const lang of ['en', 'fa']) {
