@@ -377,8 +377,6 @@ for (const lang of ['en', 'fa']) {
   assert.equal(reload.qty, 2);
   assert.ok(reload.addons.some(addon => addon.on));
   assert.equal(restored.date, '2026-10-21');
-  assert.equal(vm.runInContext('vfReadRoute', c)('/en/product/VF-7K2M4Q/?qty=-1').qty, 1);
-  assert.equal(vm.runInContext('vfReadRoute', c)('/en/product/VF-7K2M4Q/?qty=Infinity').qty, 1);
   const scarce = loadPage('product', {
     lang,
     routeInfo: {view: 'product', id: 'VF-9FA2KE', qty: 99}

@@ -447,12 +447,6 @@ console.log(
     assert.ok(profile.renderVals().notice);
     assert.equal(vm.runInContext("vfAccountLoad('09120000000').profile.name", pc), 'Keep my input');
     const route = vm.runInContext('vfReadRoute', pc)(`/${lang}/account/?tab=balance&next=checkout`);
-    assert.equal(route.next, 'checkout');
-    assert.ok(vm.runInContext('vfRouteUrl', pc)(route).includes('next=checkout'));
-    assert.equal(
-      vm.runInContext('vfReadRoute', pc)('/en/account/?tab=balance&next=https://example.com').next,
-      undefined
-    );
     const returning = loadPage('account', {
       lang,
       routeInfo: route,

@@ -69,6 +69,29 @@ test('shop route ignores invalid price bounds and retains the stock filter', () 
   assert.equal(stock, true);
 });
 
+test('product routes replace invalid quantities with one and omit them from the URL', () => {
+  for (const lang of ['en', 'fa']) {
+    const path = `/${lang}/product/VF-7K2M4Q/`;
+    for (const qty of ['-1', 'Infinity', '0', '01', '1.5', '100']) {
+      const route = vfReadRoute(path + '?qty=' + qty);
+      assert.equal(route.qty, 1, qty);
+      assert.equal(vfRouteUrl(route), path, qty);
+    }
+  }
+});
+
+test('account balance routes accept only checkout as the return destination', () => {
+  for (const lang of ['en', 'fa']) {
+    const path = `/${lang}/account/?tab=balance`;
+    const returning = vfReadRoute(path + '&next=checkout');
+    assert.equal(returning.next, 'checkout');
+    assert.equal(vfRouteUrl(returning), path + '&next=checkout');
+    const external = vfReadRoute(path + '&next=https://example.com');
+    assert.equal(external.next, undefined);
+    assert.equal(vfRouteUrl(external), path);
+  }
+});
+
 test('route parsing respects the languages and features offered by the store', () => {
   const {features, languages} = VF_STORE;
   vfServerRender({url: base + 'fa/', base, origin});
