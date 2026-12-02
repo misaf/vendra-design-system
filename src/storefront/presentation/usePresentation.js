@@ -203,23 +203,23 @@ function applyPresentationStock(page, stock) {
     if (stock[product.id]) product.inStock = stock[product.id].inStock;
   });
   const index = onScreen ? vfViewerProducts(page.state).indexOf(onScreen) : -1;
-  page.setState({
-    stockAt: Date.now(),
-    stockIssue: false,
-    ...(onScreen ? (index >= 0 ? {open: index} : vfViewerClosed()) : {})
-  });
+  if (onScreen) page.setState(index >= 0 ? {open: index} : vfViewerClosed());
 }
 
 function usePresentationStock(page) {
+  const [status, setStatus] = React.useState({updatedAt: 0, issue: false});
   React.useEffect(() => {
     let latestRequest = 0;
     const refresh = async () => {
       const request = ++latestRequest;
       try {
         const stock = await vfRuntime.api.loadStock();
-        if (request === latestRequest && stock) applyPresentationStock(page, stock);
+        if (request === latestRequest && stock) {
+          applyPresentationStock(page, stock);
+          setStatus({updatedAt: Date.now(), issue: false});
+        }
       } catch {
-        if (request === latestRequest) page.setState({stockIssue: true});
+        if (request === latestRequest) setStatus(current => ({...current, issue: true}));
       }
     };
     const onReconnect = () => {
@@ -237,6 +237,7 @@ function usePresentationStock(page) {
       window.removeEventListener('online', onReconnect);
     };
   }, [page]);
+  return status;
 }
 
 // A tag contains either the product page address or the design code.
@@ -262,7 +263,6 @@ export function usePresentation(props) {
       preloadVersion: 0,
       displayIssue: false,
       failedImageKeys: [],
-      stockIssue: false,
       displayLandscape: false,
       settings: vfReadSettings(),
       source: 'shown',
@@ -284,8 +284,7 @@ export function usePresentation(props) {
       slideshowRunning: false,
       calm: false,
       // The shortlist and order last handed over to a customer's phone.
-      handed: {shortlist: null, order: null},
-      stockAt: 0
+      handed: {shortlist: null, order: null}
     };
     page.setUnmounted = unmounted => {
       page._unmounted = unmounted;
@@ -438,7 +437,7 @@ export function usePresentation(props) {
     },
     [page]
   );
-  usePresentationStock(page);
+  const stock = usePresentationStock(page);
   React.useEffect(function syncPresentation() {
     page.display.sync();
   });
@@ -466,6 +465,7 @@ export function usePresentation(props) {
     reportSearch,
     online,
     fullscreen,
+    stock,
     wakeLock,
     collectionName,
     setCollectionName,
@@ -486,6 +486,7 @@ function vals(
     reportSearch,
     online,
     fullscreen,
+    stock,
     wakeLock,
     collectionName,
     setCollectionName,
@@ -753,10 +754,10 @@ function vals(
     preloadVersion: st.preloadVersion,
     online,
     displayIssue: st.displayIssue,
-    stockIssue: st.stockIssue,
-    stockUpdated: st.stockAt
+    stockIssue: stock.issue,
+    stockUpdated: stock.updatedAt
       ? new Intl.DateTimeFormat(L, {hour: '2-digit', minute: '2-digit'}).format(
-          new Date(st.stockAt)
+          new Date(stock.updatedAt)
         )
       : '',
     retryDisplay: page.display.retry,

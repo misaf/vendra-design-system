@@ -509,7 +509,8 @@ test('presentation keeps stock from the latest reconnect and stops polling after
       set: value => {
         runtime = value;
         value.api.setBase('https://api.test');
-        value.api.loadStock = () => new Promise(resolve => window.stockRequests.push(resolve));
+        value.api.loadStock = () =>
+          new Promise((resolve, reject) => window.stockRequests.push({resolve, reject}));
       }
     });
   });
@@ -524,7 +525,7 @@ test('presentation keeps stock from the latest reconnect and stops polling after
   const reply = (index, inStock) =>
     page.evaluate(
       async ([index, inStock]) => {
-        window.stockRequests[index]({'VF-7K2M4Q': {inStock}});
+        window.stockRequests[index].resolve({'VF-7K2M4Q': {inStock}});
         await Promise.resolve();
       },
       [index, inStock]
@@ -536,11 +537,31 @@ test('presentation keeps stock from the latest reconnect and stops polling after
   await page.clock.runFor(100);
   await expect(soldOut).toBeVisible();
 
+  await page.getByRole('button', {name: 'Return to display', exact: true}).click();
+  await page.locator('.vf-display').press('Enter');
+  await page.getByRole('button', {name: 'Seller tools', exact: true}).click();
+  const tools = page.getByRole('dialog', {name: 'Seller tools', exact: true});
+  const warning = tools.getByText('Stock updates are unavailable.', {exact: true});
+  const updated = tools.getByText(/Stock last updated:/);
+  await expect(updated).toBeVisible();
+  const previousUpdate = await updated.textContent();
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('online'));
+    window.stockRequests[2].reject(new Error('Stock unavailable'));
+  });
+  await expect(warning).toBeVisible();
+  await expect(updated).toHaveText(previousUpdate);
+  await page.clock.runFor(60_000);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await reply(3, false);
+  await expect(warning).toHaveCount(0);
+  await expect(updated).not.toHaveText(previousUpdate);
+
   await page.evaluate(() => window.__vfSite.navigate({view: 'home'}));
   await expect(page.locator('.vf-home-top')).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await page.clock.runFor(121_000);
-  expect(await requestCount()).toBe(2);
+  expect(await requestCount()).toBe(4);
 });
 
 test('clearing the presentation’s shortlist can be undone', async ({page}) => {
