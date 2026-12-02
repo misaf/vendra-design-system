@@ -61,4 +61,43 @@ for (const lang of ['en', 'fa']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     expect(await scanAxe(page)).toEqual([]);
   });
+
+  test(`standalone bag only restores the latest removed line once (${lang})`, async ({page}) => {
+    const fa = lang === 'fa';
+    await page.goto(`/?page=bag&lang=${lang}`);
+    const rows = page.locator('.vf-bag-line');
+    const remove = () =>
+      rows.first().getByRole('button', {name: fa ? 'حذف' : 'Remove', exact: true});
+    const more = () => rows.first().getByRole('button', {name: fa ? 'بیشتر' : 'More', exact: true});
+    const undo = page.getByRole('button', {name: fa ? 'بازگردانی' : 'Undo', exact: true});
+    await more().click();
+    const removed = await rows.first().textContent();
+    await remove().click();
+    await more().click();
+    const remaining = await rows.first().textContent();
+    const remainingCode = await rows.first().locator('.ag-line__name').textContent();
+    await expect(undo).toBeVisible();
+    await undo.evaluate(button => {
+      button.click();
+      button.click();
+    });
+    await expect(rows).toHaveText([removed, remaining]);
+    await expect(undo).toHaveCount(0);
+
+    await remove().click();
+    await expect(rows).toHaveText([remaining]);
+    await expect(undo).toBeVisible();
+    await undo.evaluate(
+      (previousUndo, latestRemove) => {
+        latestRemove.click();
+        previousUndo.click();
+      },
+      await remove().elementHandle()
+    );
+    await expect(rows).toHaveCount(0);
+    await expect(page.locator('.vf-bag-undo')).toContainText(remainingCode);
+    await undo.click();
+    await expect(rows).toHaveText([remaining]);
+    await expect(undo).toHaveCount(0);
+  });
 }
