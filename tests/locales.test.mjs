@@ -7,6 +7,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {LOCALES, localeConfig, plural} from '../src/design-system/utils/locales.js';
 import {format} from '../src/design-system/utils/format.js';
+import {VF_STORE, vfLocale} from '../src/storefront/store/store-config.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const components = path.join(root, 'src/design-system/components');
@@ -39,6 +40,26 @@ const withArabic = {
 };
 assert.equal(localeConfig('ar-AE', withArabic).dir, 'rtl', 'a tenant locale is looked up');
 assert.equal(localeConfig('ar').code, 'en', 'a language is offered only when configured');
+
+const portuguese = {...LOCALES.en, code: 'pt', tag: 'pt'};
+const brazil = {...portuguese, code: 'pt-BR', tag: 'pt-BR'};
+const portugal = {...portuguese, code: 'pt-PT', tag: 'pt-PT'};
+const withPortuguese = {...LOCALES, pt: portuguese, 'pt-BR': brazil, 'pt-PT': portugal};
+assert.equal(localeConfig('pt-br', withPortuguese), brazil);
+assert.equal(localeConfig('PT-PT', withPortuguese), portugal);
+assert.equal(localeConfig('pt-AO', withPortuguese), portuguese);
+assert.equal(localeConfig('pt-AO', LOCALES, 'fa'), LOCALES.fa);
+assert.equal(localeConfig('constructor'), LOCALES.en);
+assert.equal(localeConfig('xx', {'pt-BR': brazil}), brazil);
+
+const {defaultLanguage} = VF_STORE;
+try {
+  VF_STORE.defaultLanguage = 'fa';
+  assert.equal(vfLocale('en-US'), LOCALES.en);
+  assert.equal(vfLocale('xx'), LOCALES.fa);
+} finally {
+  VF_STORE.defaultLanguage = defaultLanguage;
+}
 
 // Plurals follow Intl.PluralRules, not `count === 1`.
 const designs = {one: ' design', other: ' designs'};

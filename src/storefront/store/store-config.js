@@ -156,9 +156,9 @@ export function vfFeatures() {
 // switch label (the package's LOCALES). A new language adds its entry here, its code to
 // VF_STORE.languages and its copy beside every page's English (tests/storefront.test.mjs checks).
 export const VF_LOCALES = LOCALES;
-// The settings of `lang` (English for an unknown language): vfLocale('fa').dir → 'rtl'.
+// The settings of `lang`, with the store's configured language as the fallback.
 export function vfLocale(lang) {
-  return localeConfig(lang, VF_LOCALES);
+  return localeConfig(lang, VF_LOCALES, vfDefaultLanguage());
 }
 // A count's word in `lang` by Intl.PluralRules: vfPlural(2, {one: ' design', other: ' designs'}).
 export function vfPlural(count, forms, lang = 'en') {

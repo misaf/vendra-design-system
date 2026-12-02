@@ -26,13 +26,18 @@ export const LOCALES = {
   }
 };
 
-// A locale's settings: 'fa-IR' or 'fa' → the fa entry; an unknown language → English (or the
-// table's first entry when it has no English).
-export function localeConfig(locale, locales = LOCALES) {
-  const code = String(locale || '')
-    .split('-')[0]
-    .toLowerCase();
-  return locales[code] || locales.en || Object.values(locales)[0] || LOCALES.en;
+// Look up the full locale tag before its base language, then use the configured default.
+export function localeConfig(locale, locales = LOCALES, defaultLocale = 'en') {
+  const entries = Object.entries(locales);
+  const lookup = code => entries.find(([key]) => key.toLowerCase() === code)?.[1];
+  const tag = String(locale || '').toLowerCase();
+  return (
+    lookup(tag) ||
+    lookup(tag.split('-')[0]) ||
+    lookup(defaultLocale.toLowerCase()) ||
+    entries[0]?.[1] ||
+    LOCALES.en
+  );
 }
 
 // A count's plural form in a language, by Intl.PluralRules: plural(2, {one: ' design', other: '
