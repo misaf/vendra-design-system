@@ -257,6 +257,7 @@ export function usePresentation(props) {
   const [browserReady, setBrowserReady] = React.useState(false);
   const [setupDone, setSetupDone] = React.useState(false);
   const [scanError, setScanError] = React.useState('');
+  const [calm, setCalm] = React.useState(false);
   const [preloadVersion, setPreloadVersion] = React.useState(0);
   const [collections, setCollections] = React.useState(
     /** @type {ReturnType<typeof vfReadCollections>} */ ([])
@@ -286,7 +287,6 @@ export function usePresentation(props) {
       // What the send dialog hands over: {kind: 'product' | 'shortlist' | 'order', id}.
       send: null,
       slideshowRunning: false,
-      calm: false,
       // The shortlist and order last handed over to a customer's phone.
       handed: {shortlist: null, order: null}
     };
@@ -295,7 +295,7 @@ export function usePresentation(props) {
     };
     page.display = vfCreateDisplay(page, restartPreload, displayLandscapeSnapshot);
     page.camera = vfCreateCamera(page, vfScannedProduct, setScanError);
-    page.browsingViewer = vfCreateBrowsingViewer(page);
+    page.browsingViewer = vfCreateBrowsingViewer(page, setCalm);
     page.toasts = new ToastQueue({maxVisibleToasts: 1});
   });
   useStorefrontPage(page, 'presentation');
@@ -478,6 +478,7 @@ export function usePresentation(props) {
     error: false
   }));
   return vals(page, {
+    calm,
     browserReady,
     setupDone,
     setSetupDone,
@@ -510,6 +511,7 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    calm,
     browserReady,
     setupDone,
     setSetupDone,
@@ -855,7 +857,7 @@ function vals(
     open: st.open,
     slideshowRunning: st.slideshowRunning,
     // The slideshow plays photos only, with the code and the price in the corner.
-    calm: st.calm || st.slideshowRunning,
+    calm: calm || st.slideshowRunning,
     setOpen: index => {
       setOrderFeedback('');
       page.setState({

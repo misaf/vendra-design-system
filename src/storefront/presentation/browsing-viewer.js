@@ -56,7 +56,7 @@ export function vfViewerClosed() {
   };
 }
 
-export function vfCreateBrowsingViewer(page) {
+export function vfCreateBrowsingViewer(page, setCalm) {
   let idleTimer;
   let slideTimer;
   let calmTimer;
@@ -89,10 +89,10 @@ export function vfCreateBrowsingViewer(page) {
   // again (not while the seller is choosing a size or extras, or a dialog is open over it).
   function restartCalm() {
     clearTimeout(calmTimer);
-    if (page.state.calm) page.setState({calm: false});
+    setCalm(false);
     calmTimer = setTimeout(() => {
       const {open, optionsOpen, send, panel} = page.state;
-      if (open != null && !optionsOpen && !send && !panel) page.setState({calm: true});
+      if (open != null && !optionsOpen && !send && !panel) setCalm(true);
     }, VF_CALM_MS);
   }
 
