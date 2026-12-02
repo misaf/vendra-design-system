@@ -1,3 +1,5 @@
+import type {LocaleConfig} from './locales.js';
+
 export interface Currency {
   /** Units per 1 Toman (prices are stored in Toman). */
   rate: number;
@@ -15,6 +17,8 @@ export interface MoneyOptions {
   currency?: string;
   /** Language code; 'en' and 'fa' have fixed regions, any other formats by its own code. */
   lang?: string;
+  /** Number formatting overrides. The currency label still follows `lang`. */
+  locale?: Pick<LocaleConfig, 'tag' | 'digits'>;
   /** The tenant's currency table. Defaults to CURRENCIES, which has only Toman and Rial; any other
    * currency needs the tenant's own rate. */
   currencies?: Record<string, Currency>;

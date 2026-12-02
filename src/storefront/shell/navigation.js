@@ -5,7 +5,7 @@ import {VF_FREE_DELIVERY_THRESHOLD} from '../pricing/order-totals.js';
 import {VF_ZONES} from '../delivery/delivery-zones.js';
 import {vfDeliveryCutoff} from '../delivery/delivery-copy.js';
 import {vfDeliveryDays} from '../delivery/delivery-schedule.js';
-import {VF_MONEY} from '../pricing/formatting.js';
+import {vfMoney} from '../pricing/formatting.js';
 import {vfDirections} from '../delivery/location.js';
 import {vfPageTenant} from '../../platform/tenant/tenant.js';
 import {VF_POLICIES} from '../content/policy-documents.js';
@@ -43,12 +43,12 @@ export function vfAnnouncementSource(lang, phone) {
   const announcement = VF_STORE.announcement;
   return (announcement && ((phone && announcement.mobile?.[lang]) || announcement[lang])) || '';
 }
-function vfAnnouncementText(lang, phone = false) {
+function vfAnnouncementText(lang, money, phone = false) {
   const text = vfAnnouncementSource(lang, phone);
   if (!text) return '';
   return text
     .replace('{delivery}', vfNextDelivery(lang).text)
-    .replace('{freeDelivery}', VF_MONEY(VF_FREE_DELIVERY_THRESHOLD, lang === 'fa'))
+    .replace('{freeDelivery}', money(VF_FREE_DELIVERY_THRESHOLD))
     .trim();
 }
 // Assemble the shell's routes, links, and navigation controls for this page.
@@ -59,6 +59,7 @@ export function vfShellNavigation(self, page) {
   const L = vfLanguage(props.lang);
   const fa = L === 'fa';
   const locale = vfLocale(L);
+  const m = value => vfMoney(value, L, locale);
   const features = vfFeatures();
   // Pages a store can turn off, and their links with them.
   const offered = route => features[route] !== false;
@@ -230,8 +231,8 @@ export function vfShellNavigation(self, page) {
     },
     standalone: !props.store,
     // Both versions render; CSS shows the phone one below 768px.
-    announcement: vfAnnouncementText(L),
-    announcementPhone: vfAnnouncementText(L, true),
+    announcement: vfAnnouncementText(L, m),
+    announcementPhone: vfAnnouncementText(L, m, true),
     announcementKey: VF_STORE.announcement?.en,
     // While same-day delivery is open, a delivery announcement links to the same-day designs.
     announcementLink:
@@ -301,7 +302,7 @@ export function vfShellNavigation(self, page) {
       }
     ],
     n,
-    m: v => VF_MONEY(v, fa),
+    m,
     shellText: T,
     t: T
   };
