@@ -39,14 +39,27 @@ for (const lang of ['en', 'fa']) {
     expect(params).toMatchObject({size: 'classic', addons: 'card,vase', qty: '2'});
     await page.reload();
     await expectAmounts(4900000, 11400000);
+    await expect(card).toBeChecked();
+    await expect(vase).toBeChecked();
     await page.evaluate(() => {
       const url = new URL(location.href);
       url.searchParams.set('size', 'generous');
+      url.searchParams.delete('addons');
       history.pushState(null, '', url);
     });
-    await expectAmounts(6000000, 13600000);
+    await expectAmounts(6000000, 12000000);
+    await expect(card).not.toBeChecked();
+    await expect(vase).not.toBeChecked();
+    await page.evaluate(() => history.pushState(null, '', location.pathname));
+    await expectAmounts(4100000, 4100000);
+    await expect(card).not.toBeChecked();
+    await expect(vase).not.toBeChecked();
+    await page.goBack();
+    await expectAmounts(6000000, 12000000);
     await page.goBack();
     await expectAmounts(4900000, 11400000);
+    await expect(card).toBeChecked();
+    await expect(vase).toBeChecked();
     await expect(total).toContainText(fa ? 'جمع ۲ عدد' : 'Total · 2 items');
     await expect(page.locator('.vf-product-total-hint')).toHaveText(
       fa

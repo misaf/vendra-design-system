@@ -80,6 +80,24 @@ test('product routes replace invalid quantities with one and omit them from the 
   }
 });
 
+test('shared quote routes canonicalize extras and use the catalog size fallback', () => {
+  for (const lang of ['en', 'fa']) {
+    const sized = `/${lang}/product/VF-7K2M4Q/`;
+    const route = vfReadRoute(sized + '?size=classic&addons=vase,card,vase');
+    assert.equal(route.size, 'classic');
+    assert.deepEqual(route.addons, ['card', 'vase']);
+    assert.deepEqual(vfReadRoute(vfRouteUrl(route)), route);
+
+    const invalid = vfReadRoute(sized + '?size=huge&addons=unknown');
+    assert.equal(invalid.size, 'petite');
+    assert.deepEqual(invalid.addons, []);
+
+    const unsized = vfReadRoute(`/${lang}/product/VF-8RD5WN/?size=huge&addons=vase,unknown`);
+    assert.equal(unsized.size, null);
+    assert.deepEqual(unsized.addons, []);
+  }
+});
+
 test('account balance routes accept only checkout as the return destination', () => {
   for (const lang of ['en', 'fa']) {
     const path = `/${lang}/account/?tab=balance`;
