@@ -58,6 +58,7 @@ export function vfShellNavigation(self, page) {
     store = props.store;
   const L = vfLanguage(props.lang);
   const fa = L === 'fa';
+  const locale = vfLocale(L);
   const features = vfFeatures();
   // Pages a store can turn off, and their links with them.
   const offered = route => features[route] !== false;
@@ -125,6 +126,11 @@ export function vfShellNavigation(self, page) {
   });
   // Footer link columns, social links, contact lines and the bottom line.
   const F = T.footer;
+  const year = new Intl.DateTimeFormat(locale.tag, {
+    year: 'numeric',
+    calendar: locale.calendar,
+    numberingSystem: locale.digits
+  }).format(vfNow());
   const footerLink = (r, label) => ({
     label,
     href: href[r],
@@ -165,15 +171,7 @@ export function vfShellNavigation(self, page) {
     email: VF_STORE.email || '',
     emailHref: VF_STORE.email ? 'mailto:' + VF_STORE.email : '',
     seals: VF_STORE.trustSeals || [],
-    copyright:
-      '© ' +
-      (fa
-        ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', {year: 'numeric'}).format(vfNow())
-        : vfNow().getFullYear()) +
-      ' ' +
-      T.brand +
-      '. ' +
-      F.rights,
+    copyright: '© ' + year + ' ' + T.brand + '. ' + F.rights,
     credit: VF_STORE.credit
       ? {before: F.credit, name: VF_STORE.credit.name, url: VF_STORE.credit.url}
       : null
@@ -203,7 +201,7 @@ export function vfShellNavigation(self, page) {
     shopLink,
     lang: L,
     fa,
-    dir: vfLocale(L).dir,
+    dir: locale.dir,
     tenant: vfPageTenant(props),
     brandAssets: vfBrand(vfPageTenant(props)),
     nav: {
