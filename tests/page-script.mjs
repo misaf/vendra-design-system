@@ -36,6 +36,7 @@ const React = (() => {
       index++;
       if (effect.name) effects.set(effect.name, effect);
     },
+    useEffectEvent: fn => { index++; return fn; },
     useLayoutEffect: () => { index++; },
     useSyncExternalStore: (_subscribe, _getSnapshot, getServerSnapshot) => {
       index++;
