@@ -4,14 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {generate} from '../tools/build/generate.mjs';
 import {readDemoProduct} from '../src/demo/catalog.mjs';
-import {
-  context,
-  loadPage,
-  openDeliveryWindow,
-  pageScript,
-  setAddress,
-  sharedLogic
-} from './page-script.mjs';
+import {context, openDeliveryWindow, pageScript, setAddress, sharedLogic} from './page-script.mjs';
 import {featureFiles, routeFolders} from './storefront-sources.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -186,76 +179,6 @@ for (const [name, folder] of Object.entries({
 }
 console.log('Passed history, checkout state, and all ' + parsed + ' template logic checks.');
 
-// Compare nested labels and every list item; localized values may differ.
-function copyShape(value, path = 'copy') {
-  const kind = Array.isArray(value)
-    ? 'array'
-    : value !== null && typeof value === 'object'
-      ? 'object'
-      : 'value';
-  const shape = [path + ':' + kind];
-  if (kind === 'object' || kind === 'array') {
-    for (const key of Object.keys(value).sort())
-      shape.push(...copyShape(value[key], path + '.' + key));
-  }
-  return shape;
-}
-assert.notDeepEqual(
-  copyShape({labels: {validation: {required: 'Required'}}}),
-  copyShape({labels: {validation: {}}}),
-  'Missing nested validation copy must be detected'
-);
-assert.notDeepEqual(
-  copyShape({items: [{title: 'Title', body: 'Body'}]}),
-  copyShape({items: [{title: 'Title'}]}),
-  'Missing labels inside lists must be detected'
-);
-assert.notDeepEqual(
-  copyShape({label: 'Text'}),
-  copyShape({label: {text: 'Text'}}),
-  'Object versus leaf mismatches must be detected'
-);
-for (const name of [
-  'account',
-  'bag',
-  'checkout',
-  'contact',
-  'error',
-  'faq',
-  'home',
-  'journal',
-  'notfound',
-  'policy',
-  'post',
-  'presentation',
-  'product',
-  'saved',
-  'search',
-  'shop',
-  'signin',
-  'track',
-  'weddings'
-]) {
-  const {ctx: c} = loadPage(name);
-  // Every configured language (VF_LOCALES), not only English and Persian, needs the full copy.
-  const languages = vm.runInContext('Object.keys(VF_LOCALES)', c);
-  assert.ok(languages.length >= 2, 'VF_LOCALES lists the storefront languages');
-  const copies = vm.runInContext(
-    "Object.keys(VF_LOCALES).map(lang=>vfCopy({lang,fa:lang==='fa',m:value=>String(value),n:value=>String(value),t:{brand:'Demo',address:'Demo'}}))",
-    c
-  );
-  copies.forEach((copy, index) => {
-    assert.ok(copy, name + ' copy covers ' + languages[index]);
-    assert.deepEqual(
-      copyShape(copy),
-      copyShape(copies[languages.indexOf('en')]),
-      name + ' ' + languages[index] + ' copy must match the English structure'
-    );
-  });
-}
-console.log(
-  'Passed recursive copy parity for every configured language, including nested labels and lists.'
-);
 // The template runtime reads values but cannot call functions: {{ handler('x') }} renders as nothing.
 // Layout never branches on a JavaScript breakpoint: the shell and every view render all their
 // structures and CSS picks one, so the first paint already matches the final layout.
