@@ -286,9 +286,7 @@ export function usePresentation(props) {
       // A dialog over the page: settings, unlock, shortlist, order or scan.
       panel: null,
       // What the send dialog hands over: {kind: 'product' | 'shortlist' | 'order', id}.
-      send: null,
-      // The shortlist and order last handed over to a customer's phone.
-      handed: {shortlist: null, order: null}
+      send: null
     };
     page.display = vfCreateDisplay(page, restartPreload, displayLandscapeSnapshot);
     page.camera = vfCreateCamera(page, vfScannedProduct, setScanError);
@@ -949,12 +947,10 @@ function vals(
     shortlistOpen: st.panel === 'shortlist',
     openShortlist: () => page.setState({panel: 'shortlist'}),
     clearShortlist: () => clearWithUndo({shortlist: []}, C.shortlistCleared),
-    sendShortlist: () =>
-      page.setState({
-        panel: null,
-        send: {kind: 'shortlist', id: ''},
-        handed: {...st.handed, shortlist: st.shortlist}
-      }),
+    sendShortlist: () => {
+      page.browsingViewer.rememberHandoff('shortlist', st.shortlist);
+      page.setState({panel: null, send: {kind: 'shortlist', id: ''}});
+    },
     // The order built at the counter.
     orderCount: st.order.reduce((sum, line) => sum + line.qty, 0),
     orderLabel: C.orderCount(st.order.reduce((sum, line) => sum + line.qty, 0)),
@@ -977,12 +973,10 @@ function vals(
     // "Next customer" clears what the last one left, with an Undo.
     canStartOver: !!st.shortlist.length || !!st.order.length || !!st.q.trim() || st.cat !== 'all',
     startOver: () => clearWithUndo(VF_CUSTOMER, C.startedOver),
-    handOver: () =>
-      page.setState({
-        panel: null,
-        send: {kind: 'order', id: ''},
-        handed: {...st.handed, order: st.order}
-      }),
+    handOver: () => {
+      page.browsingViewer.rememberHandoff('order', st.order);
+      page.setState({panel: null, send: {kind: 'order', id: ''}});
+    },
     closePanel: () => page.setState({panel: null}),
     // Settings, behind the PIN when one is set.
     settingsOpen: ['settings', 'setup'].includes(st.panel),
