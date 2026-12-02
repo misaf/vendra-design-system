@@ -4,7 +4,7 @@ import type {VF_SEO} from '../shell/seo.js';
 
 type StorefrontPageProps = Pick<
   ReturnType<typeof useStorefrontSession>,
-  'routeInfo' | 'lang' | 'tenant' | 'go' | 'store' | 'ready' | 'setLang'
+  'routeInfo' | 'lang' | 'tenant' | 'go' | 'store' | 'bagCount' | 'ready' | 'setLang'
 > & {
   updateHead: (head: Parameters<typeof VF_SEO.headTags>[0]) => void;
 };

@@ -146,13 +146,23 @@ test('the bag icon shows and announces how many items are in the bag', async ({p
     .locator('visible=true');
   await expect(bag).toHaveCount(1);
   await expect(bag.locator('.ag-iconbtn__count')).toHaveText('2');
+  await bag.click();
+  await page
+    .locator('.vf-bag-line')
+    .first()
+    .getByRole('button', {name: 'More', exact: true})
+    .click();
+  const updated = page.locator('header').getByRole('link', {name: 'Bag, 3 items'});
+  await expect(updated.locator('.ag-iconbtn__count')).toHaveText('3');
+  await page.reload();
+  await expect(updated.locator('.ag-iconbtn__count')).toHaveText('3');
   await openSite(page, 'home', 'fa');
   const sabad = page
     .locator('header')
-    .getByRole('link', {name: 'سبد، ۲ کالا'})
+    .getByRole('link', {name: 'سبد، ۳ کالا'})
     .locator('visible=true');
   await expect(sabad).toHaveCount(1);
-  await expect(sabad.locator('.ag-iconbtn__count')).toHaveText('۲');
+  await expect(sabad.locator('.ag-iconbtn__count')).toHaveText('۳');
 });
 
 test('the header switches language and keeps the page', async ({page}, info) => {

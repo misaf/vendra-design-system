@@ -74,6 +74,7 @@ export function StorefrontScreen({
     tenant,
     go,
     store,
+    bagCount: values.bagCount,
     ready: values.ready,
     setLang,
     updateHead
