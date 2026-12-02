@@ -99,7 +99,9 @@ test('the worker revalidates fixed URLs and keeps hashed build files cache first
     buildRequests++;
     return route.fulfill({body: 'hashed stylesheet'});
   });
-  await openSite(page, 'presentation', 'en');
+  // Presentation prepares its offline collection through the same file write queue.
+  await openSite(page, 'home', 'en');
+  await page.evaluate(() => navigator.serviceWorker.register('/sw.js').then(() => undefined));
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   const read = path => page.evaluate(url => fetch(url).then(response => response.text()), path);
   const cached = path =>
