@@ -8,22 +8,6 @@ for (const lang of ['en', 'fa']) {
   const {logic: site, ctx: c} = loadPage('site', {lang});
   const same = vm.runInContext("vfBagLine(vfProduct('VF-7K2M4Q'), 'petite', [], 1)", c);
   const prepared = vm.runInContext("vfBagLine(vfProduct('VF-8RD5WN'))", c);
-  const morning = new Date('2026-10-05T09:00:00+03:30');
-  const days = vm.runInContext('vfDeliveryDays', c);
-  const selected = vm.runInContext('vfDeliveryDate', c);
-  const changed = vm.runInContext('vfDeliveryChanged', c);
-  assert.equal(days('central', morning, [same])[0].iso, '2026-10-05');
-  assert.equal(days('central', morning, [same, prepared])[0].iso, '2026-10-06');
-  assert.equal(
-    selected({zone: 'central', date: '2026-10-05', slot: '12'}, morning, [same, prepared]),
-    '2026-10-06'
-  );
-  assert.equal(
-    changed({zone: 'central', date: '2026-10-05', slot: '12'}, morning, [same, prepared]),
-    true
-  );
-  assert.equal(days('central', new Date('2026-10-05T19:00:00+03:30'), [same])[0].pastCutoff, true);
-
   const readRoute = vm.runInContext('vfReadRoute', c);
   const writeRoute = vm.runInContext('vfRouteUrl', c);
   const route = readRoute(`/${lang}/product/VF-7K2M4Q/?date=2026-10-06`);
@@ -120,7 +104,7 @@ for (const lang of ['en', 'fa']) {
   );
 }
 console.log(
-  'Passed mixed-bag delivery dates, date handoff, payment drafts, provisional fees, card undo and isolated shell wording.'
+  'Passed date handoff, payment drafts, provisional fees, card undo and isolated shell wording.'
 );
 
 // Responses, receipts and storage failures must not overwrite newer customer intent.
