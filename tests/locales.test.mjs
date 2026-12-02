@@ -49,6 +49,10 @@ assert.equal(localeConfig('pt-br', withPortuguese), brazil);
 assert.equal(localeConfig('PT-PT', withPortuguese), portugal);
 assert.equal(localeConfig('pt-AO', withPortuguese), portuguese);
 assert.equal(localeConfig('pt-AO', LOCALES, 'fa'), LOCALES.fa);
+assert.equal(localeConfig('xx', withPortuguese, 'PT-BR'), brazil);
+assert.equal(localeConfig('xx', withPortuguese, 'pt-AO'), portuguese);
+assert.equal(localeConfig('pt-AO', withPortuguese, 'pt-BR'), portuguese);
+assert.equal(localeConfig('xx', LOCALES, 'ar-AE'), LOCALES.en);
 assert.equal(localeConfig('constructor'), LOCALES.en);
 assert.equal(localeConfig('xx', {'pt-BR': brazil}), brazil);
 
