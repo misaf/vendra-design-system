@@ -16,13 +16,14 @@ const products = [
 
 test('older device settings keep valid preferences and fill missing defaults', () => {
   const saved = vfParseSettings(
-    '{"pin":"1234","showPrices":false,"captionMode":"old","displayIds":["second","missing","first","second"]}',
+    '{"pin":"1234","showPrices":false,"captionMode":"old","displayCollection":"selected","displayIds":["second","missing","first","second"]}',
     products
   );
   assert.equal(saved.pin, '1234');
   assert.equal(saved.showPrices, false);
   assert.equal(saved.captionMode, 'code');
   assert.equal(saved.displayMode, 'tablet');
+  assert.equal(saved.displayCollection, 'selected');
   assert.deepEqual(saved.displayIds, ['second', 'first']);
   assert.deepEqual(vfParseSettings('broken JSON', products), vfParseSettings('null', products));
 });

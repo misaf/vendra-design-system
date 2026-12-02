@@ -108,15 +108,6 @@ function pageScript(name) {
   if (name === 'account')
     parts.push(read(folder + '/account-editor-actions.js'), read(folder + '/useAccountWallet.js'));
   if (name === 'product') parts.push(read(folder + '/quote.js'));
-  if (name === 'counter')
-    parts.push(
-      ...[
-        'presentation-settings.js',
-        'display-rotation.js',
-        'browsing-viewer.js',
-        'camera-scanner.js'
-      ].map(file => read(folder + '/' + file))
-    );
   const files = featureFiles(name);
   const logic = read(folder + '/' + files.logic);
   // Pages that queue toasts get a minimal queue (the component's is React Aria's).
@@ -303,7 +294,7 @@ function loadPage(name, props = {}, search = '') {
   const {ctx: c, history} = context();
   setAddress(c, search);
   vm.runInContext(sharedLogic, c);
-  const feature = {bag: 'cart', shop: 'catalog', presentation: 'counter', track: 'tracking'}[name];
+  const feature = {bag: 'cart', shop: 'catalog', track: 'tracking'}[name];
   vm.runInContext(pageScript(feature || name) + '\nthis.Logic=Component;', c);
   let pageProps = {lang: 'en', ...props};
   if (name === 'product') {
