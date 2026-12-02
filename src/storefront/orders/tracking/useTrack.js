@@ -126,7 +126,7 @@ export function useTrack(props) {
     C.orderNo = C.labels.order + '\u2068' + order.id + '\u2069';
     C.rows = [
       ['map-pin', C.labels.deliverTo, d.address + vfSeparator(L) + zone[L]],
-      ['calendar', C.labels.delivery, vfDeliveryWhen(d, fa)],
+      ['calendar', C.labels.delivery, vfDeliveryWhen(d, L)],
       [
         'user',
         C.labels.recipient,

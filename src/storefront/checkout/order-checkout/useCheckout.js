@@ -159,7 +159,7 @@ function checkoutViewProps(page) {
     !methodLocked && method === 'card' && !!(s.last4 || s.ref) && s.receiptAmount !== totals.total;
   const slotLabel = vfDeliveryWhen(
     {...delivery, date: delivery.date || vfDeliveryDate(delivery, vfNow(), items)},
-    fa
+    L
   );
   const fillWallet = (text, amount) =>
     text

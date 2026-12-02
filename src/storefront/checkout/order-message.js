@@ -36,7 +36,7 @@ export function vfOrderMessage(lines, delivery, total, lang, {deliveryPending = 
     [text.phone, delivery.phone],
     [text.address, delivery.address && vfZone(delivery.zone)[lang] + ' · ' + delivery.address],
     [text.pin, delivery.location && `${delivery.location.lat}, ${delivery.location.lng}`],
-    [text.when, delivery.date && vfDeliveryWhen(delivery, fa)],
+    [text.when, delivery.date && vfDeliveryWhen(delivery, lang)],
     [text.from, delivery.sender],
     [text.senderPhone, delivery.senderPhone],
     [text.card, vfCardMessages(lines, delivery, lang)],

@@ -74,7 +74,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
   // Delivery days use the main zone's cut-off; a closed or unknown day in the URL is ignored.
   const days = vfDeliveryDays(VF_ZONES[0].id);
   const date = days.some(d => d.iso === s.date && !d.soldOut && !d.pastCutoff) ? s.date : '';
-  const dayLabel = d => vfDayName(d, fa) + vfSeparator(fa) + vfDayMonth(d.date, fa);
+  const dayLabel = d => vfDayName(d, S.lang) + vfSeparator(fa) + vfDayMonth(d.date, S.lang);
   const change = patch => {
     const next = {
       ...route,
