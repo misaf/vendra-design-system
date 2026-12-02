@@ -250,6 +250,7 @@ function vfScannedProduct(text) {
 }
 
 export function usePresentation(props) {
+  const [scanError, setScanError] = React.useState('');
   const page = usePageLogic(props, page => {
     page.state = {
       q: '',
@@ -277,7 +278,6 @@ export function usePresentation(props) {
       panel: null,
       // What the send dialog hands over: {kind: 'product' | 'shortlist' | 'order', id}.
       send: null,
-      scanError: '',
       slideshowRunning: false,
       calm: false,
       // The shortlist and order last handed over to a customer's phone.
@@ -287,7 +287,7 @@ export function usePresentation(props) {
       page._unmounted = unmounted;
     };
     page.display = vfCreateDisplay(page);
-    page.camera = vfCreateCamera(page, vfScannedProduct);
+    page.camera = vfCreateCamera(page, vfScannedProduct, setScanError);
     page.browsingViewer = vfCreateBrowsingViewer(page);
     page.toasts = new ToastQueue({maxVisibleToasts: 1});
   });
@@ -457,6 +457,8 @@ export function usePresentation(props) {
     error: false
   }));
   return vals(page, {
+    scanError,
+    setScanError,
     justAdded,
     setOrderFeedback,
     reportSearch,
@@ -478,6 +480,8 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    scanError,
+    setScanError,
     justAdded,
     setOrderFeedback,
     reportSearch,
@@ -940,7 +944,7 @@ function vals(
         send: {kind: 'order', id: ''},
         handed: {...st.handed, order: st.order}
       }),
-    closePanel: () => page.setState({panel: null, scanError: ''}),
+    closePanel: () => page.setState({panel: null}),
     // Settings, behind the PIN when one is set.
     settingsOpen: ['settings', 'setup'].includes(st.panel),
     unlockOpen: st.panel === 'unlock',
@@ -965,9 +969,12 @@ function vals(
     // Scanning a design's tag (where the browser can read QR codes from the camera).
     canScan: !!st.mounted && 'BarcodeDetector' in window,
     scanOpen: st.panel === 'scan',
-    openScan: () => page.setState({panel: 'scan', scanError: ''}),
+    openScan: () => {
+      setScanError('');
+      page.setState({panel: 'scan'});
+    },
     scanVideoRef: page.camera,
     scanMessage:
-      st.scanError === 'unknown' ? C.scanUnknown : st.scanError === 'blocked' ? C.scanBlocked : ''
+      scanError === 'unknown' ? C.scanUnknown : scanError === 'blocked' ? C.scanBlocked : ''
   };
 }

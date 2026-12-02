@@ -679,6 +679,40 @@ test('scanning a design’s tag opens it full screen', async ({page}) => {
   await expect(viewer.getByText('1 of 1')).toBeVisible();
 });
 
+test('scanner feedback resets between camera sessions', async ({page}) => {
+  await page.addInitScript(() => {
+    let attempts = 0;
+    navigator.mediaDevices.getUserMedia = async () => {
+      attempts++;
+      if (attempts === 1) throw new DOMException('Permission denied', 'NotAllowedError');
+      return document.createElement('canvas').captureStream();
+    };
+    window.BarcodeDetector = class {
+      async detect() {
+        return attempts === 2 ? [{rawValue: 'VF-NOPE00'}] : [];
+      }
+    };
+  });
+  await openCounter(page, 'en');
+  const scan = page
+    .locator('.vf-presentation-bar')
+    .getByRole('button', {name: 'Scan a tag', exact: true});
+  const dialog = page.getByRole('dialog', {name: 'Scan a design’s tag'});
+  const blocked = dialog.getByText('The camera isn’t available.', {exact: false});
+  const unknown = dialog.getByText('This code isn’t one of the shop’s designs.');
+
+  await scan.click();
+  await expect(blocked).toBeVisible();
+  await dialog.getByRole('button', {name: 'Close'}).click();
+  await scan.click();
+  await expect(unknown).toBeVisible();
+  await expect(blocked).toHaveCount(0);
+  await dialog.getByRole('button', {name: 'Close'}).click();
+  await scan.click();
+  await expect(dialog).toBeVisible();
+  await expect(unknown).toHaveCount(0);
+});
+
 test('closing the scanner releases its video and ignores late camera results', async ({page}) => {
   await page.addInitScript(() => {
     localStorage.setItem('vf-presentation', JSON.stringify({displayMode: 'tv'}));
