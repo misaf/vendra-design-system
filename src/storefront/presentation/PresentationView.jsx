@@ -286,11 +286,8 @@ export function View({v}) {
                 />
                 <StorefrontPresentationUnlock
                   open={v.unlockOpen}
-                  value={v.pinEntry}
-                  error={v.pinError ? v.t?.wrongPin : undefined}
-                  labels={{title: v.t?.unlock, hint: v.t?.unlockHint}}
-                  onChange={v.setPinEntry}
-                  onComplete={v.checkPin}
+                  labels={{title: v.t?.unlock, hint: v.t?.unlockHint, wrongPin: v.t?.wrongPin}}
+                  onUnlock={v.unlockSettings}
                   onClose={v.closePanel}
                 />
                 <StorefrontPresentationSettings

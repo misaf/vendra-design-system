@@ -401,14 +401,28 @@ for (const lang of ['en', 'fa']) {
 
 test('the presentation settings sit behind their PIN once one is set', async ({page}) => {
   await openCounter(page, 'fa');
-  await page.getByRole('button', {name: 'تنظیمات نمایش'}).click();
+  const settings = page.getByRole('button', {name: 'تنظیمات نمایش'});
+  const pin = page.getByLabel('تنظیمات قفل است.');
+  const wrongPin = page.getByText('رمز درست نیست.');
+  await settings.click();
   await page.getByLabel('رمز تنظیمات').fill('2468');
   await expect(page.getByText('رمز تعیین شد')).toBeVisible();
   await page.getByRole('button', {name: 'انجام شد', exact: true}).click();
-  await page.getByRole('button', {name: 'تنظیمات نمایش'}).click();
-  await page.getByLabel('تنظیمات قفل است.').fill('1111');
-  await expect(page.getByText('رمز درست نیست.')).toBeVisible();
-  await page.getByLabel('تنظیمات قفل است.').fill('2468');
+  await settings.click();
+  await expect(pin).toBeFocused();
+  await pin.fill('1111');
+  await expect(wrongPin).toBeVisible();
+  await expect(pin).toHaveValue('');
+  await pin.fill('۲۴');
+  await expect(pin).toHaveValue('24');
+  await expect(wrongPin).toBeHidden();
+  await pin.press('Escape');
+  await expect(pin).toBeHidden();
+  await expect(settings).toBeFocused();
+  await settings.click();
+  await expect(pin).toHaveValue('');
+  await expect(wrongPin).toBeHidden();
+  await pin.fill('۲۴۶۸');
   await expect(page.getByRole('dialog', {name: 'تنظیمات نمایش'})).toBeVisible();
 });
 
