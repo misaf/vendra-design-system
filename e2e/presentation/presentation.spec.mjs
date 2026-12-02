@@ -170,6 +170,7 @@ test('a seller saves a category collection that survives reload', async ({page})
   await page.getByRole('button', {name: /Display category$/}).click();
   await page.getByRole('option', {name: 'Flower boxes', exact: true}).click();
   await page.getByRole('button', {name: 'Done', exact: true}).click();
+  await expect(page.locator('.vf-display-code')).toHaveText('VF-7K2M4Q');
   await page.locator('.vf-display').press('ArrowRight');
   await expect(page.locator('.vf-display-code')).toHaveText('VF-4CJ6ZB');
   await page.reload();
@@ -177,6 +178,49 @@ test('a seller saves a category collection that survives reload', async ({page})
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('vf-presentation')))
   ).toMatchObject({displayCollection: 'category', displayCategory: 'boxes'});
+});
+
+test('customer browsing changes a selected display only when the seller uses the shortlist', async ({
+  page
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'vf-presentation',
+      JSON.stringify({
+        displayCollection: 'selected',
+        displayIds: ['VF-6MT3VY', 'VF-8RD5WN', 'VF-7K2M4Q'],
+        readyOnly: true,
+        hideSoldOut: true
+      })
+    )
+  );
+  await openSite(page, 'presentation', 'en');
+  const code = page.locator('.vf-display-code');
+  const openSellerTools = async () => {
+    await page.locator('.vf-display').press('Enter');
+    await page.getByRole('button', {name: 'Seller tools', exact: true}).click();
+  };
+  await expect(code).toHaveText('VF-8RD5WN');
+  await openSellerTools();
+  await page.getByRole('button', {name: 'Browse designs', exact: true}).click();
+  await page.getByRole('searchbox', {name: 'Find a design'}).fill('3hx9');
+  await page.getByRole('button', {name: 'Add VF-3HX9TP to the shortlist'}).click();
+  await expect(page.getByRole('button', {name: 'Shortlist, 1', exact: true})).toBeVisible();
+  await page.getByRole('button', {name: 'Return to display', exact: true}).click();
+  await expect(code).toHaveText('VF-8RD5WN');
+  await openSellerTools();
+  await page.getByRole('button', {name: 'Presentation settings', exact: true}).click();
+  const selected = page.getByRole('group', {name: 'Selected designs', exact: true});
+  await selected.getByText('VF-8RD5WN', {exact: true}).click();
+  await page.getByRole('button', {name: 'Done', exact: true}).click();
+  await expect(
+    page.getByText('No designs available for this display', {exact: true})
+  ).toBeVisible();
+  await openSellerTools();
+  await page.getByRole('button', {name: 'Presentation settings', exact: true}).click();
+  await page.getByRole('button', {name: 'Use shortlist for this display', exact: true}).click();
+  await page.getByRole('button', {name: 'Done', exact: true}).click();
+  await expect(code).toHaveText('VF-3HX9TP');
 });
 
 for (const lang of ['en', 'fa']) {

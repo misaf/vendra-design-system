@@ -41,12 +41,14 @@ for (const [name, folder] of Object.entries({
   ...routeFolders,
   site: 'src/storefront/session'
 })) {
-  const script = pageScript(name);
   if (name !== 'site')
     assert.ok(
       exposesMain(path.join(root, folder, featureFiles(name).view)),
       folder + ' must expose the skip-link destination'
     );
+  // The presentation hook is exercised by the mounted presentation browser suites.
+  if (name === 'counter') continue;
+  const script = pageScript(name);
   const {ctx: c, history} = context();
   vm.runInContext(sharedLogic, c);
   vm.runInContext(script + '\nthis.Logic=Component;', c);
