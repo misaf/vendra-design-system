@@ -255,6 +255,7 @@ const serverDisplayLandscapeSnapshot = () => false;
 
 export function usePresentation(props) {
   const [browserReady, setBrowserReady] = React.useState(false);
+  const [setupDone, setSetupDone] = React.useState(false);
   const [scanError, setScanError] = React.useState('');
   const [preloadVersion, setPreloadVersion] = React.useState(0);
   const [collections, setCollections] = React.useState(
@@ -266,7 +267,6 @@ export function usePresentation(props) {
     page.state = {
       q: '',
       cat: 'all',
-      setupDone: !!vfStoredValue('vf-display-setup-done'),
       browsing: false,
       displayIndex: 0,
       pendingIndex: null,
@@ -330,10 +330,8 @@ export function usePresentation(props) {
       // from here on: the build's prerender knows neither, and hydration renders as it did.
       setBrowserReady(true);
       setCollections(vfReadCollections());
-      page.setState({
-        setupDone: !!vfStoredValue('vf-display-setup-done'),
-        settings: vfReadSettings()
-      });
+      setSetupDone(!!vfStoredValue('vf-display-setup-done'));
+      page.setState({settings: vfReadSettings()});
       const onReconnect = () => {
         if (!onlineSnapshot()) return;
         restartPreload();
@@ -481,6 +479,8 @@ export function usePresentation(props) {
   }));
   return vals(page, {
     browserReady,
+    setupDone,
+    setSetupDone,
     scanError,
     setScanError,
     preloadVersion,
@@ -511,6 +511,8 @@ function vals(
   page,
   {
     browserReady,
+    setupDone,
+    setSetupDone,
     scanError,
     setScanError,
     preloadVersion,
@@ -650,7 +652,7 @@ function vals(
     ...S,
     t: {...S.t, ...C},
     toasts: page.toasts,
-    setupDone: st.setupDone,
+    setupDone,
     isSetup: st.panel === 'setup',
     openSetup: () => page.setState({panel: st.settings.pin ? 'unlock' : 'setup'}),
     setupFullscreen,
@@ -661,7 +663,8 @@ function vals(
       try {
         localStorage.setItem('vf-display-setup-done', '1');
       } catch {}
-      page.setState({setupDone: true, panel: null, browsing: false});
+      setSetupDone(true);
+      page.setState({panel: null, browsing: false});
     },
     canStartDisplay: !!displayPool.length,
     ...wakeLock,
