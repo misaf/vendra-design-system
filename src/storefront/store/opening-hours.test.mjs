@@ -3,7 +3,25 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import test from 'node:test';
 import {hoursExceptions, hoursSummary, openingStatus} from './opening-hours.js';
-import {vfOpeningStatus} from './store-hours.js';
+import {VF_LOCALES} from './store-config.js';
+import {vfHoursNotices, vfHoursText, vfOpeningStatus} from './store-hours.js';
+
+test('opening-hours dates use the calendar and digits of the resolved locale tag', t => {
+  const now = new Date('2027-03-20T12:00:00Z');
+  const hours = {
+    week: [{days: [0], opens: '08:00', closes: '22:00'}],
+    exceptions: [{date: '2027-03-21', closed: true, label: {en: 'Nowruz', fa: 'نوروز'}}]
+  };
+  assert.match(vfHoursText('en', hours), /Sun 08:00–22:00/);
+  assert.match(vfHoursText('fa', hours), /یکشنبه/);
+  assert.deepEqual(vfHoursNotices('en', now, 2, hours), ['Nowruz, Sun 21 March: closed']);
+  assert.deepEqual(vfHoursNotices('fa', now, 2, hours), ['نوروز، یکشنبه ۱ فروردین: تعطیل']);
+  assert.deepEqual(vfHoursNotices('fa-AF', now, 2, hours), vfHoursNotices('fa', now, 2, hours));
+
+  VF_LOCALES['fa-AF'] = {...VF_LOCALES.fa, tag: 'fa-AF', calendar: 'gregory', digits: 'latn'};
+  t.after(() => delete VF_LOCALES['fa-AF']);
+  assert.deepEqual(vfHoursNotices('fa-AF', now, 2, hours), ['نوروز، یکشنبه 21 مارچ: تعطیل']);
+});
 
 if (!process.env.VENDRA_OPENING_TZ_TEST) {
   for (const TZ of ['America/Los_Angeles', 'Pacific/Kiritimati', 'UTC']) {
