@@ -532,14 +532,14 @@ export function useBag(props) {
     days: vfDeliveryDays(delivery.zone, now, live).map(day => {
       const off = day.soldOut || day.pastCutoff || day.noOpenSlots;
       return {
-        label: vfDayName(day, fa),
+        label: vfDayName(day, S.lang),
         desc: day.soldOut
           ? C.soldOut
           : day.pastCutoff
             ? C.pastCutoff.replace('{time}', vfDeliveryCutoff(z, fa))
             : day.noOpenSlots
               ? C.slotClosed
-              : vfDayMonth(day.date, fa),
+              : vfDayMonth(day.date, S.lang),
         value: day.iso,
         off
       };

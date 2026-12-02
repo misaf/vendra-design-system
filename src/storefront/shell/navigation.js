@@ -31,8 +31,8 @@ export function vfNextDelivery(lang) {
     return {text: T.sameDay.replace('{time}', vfDeliveryCutoff(zone, fa)), sameDay: true};
   return {
     text: T.nextDay
-      .replace('{day}', vfDayName(next, fa))
-      .replace('{date}', vfDayMonth(next.date, fa)),
+      .replace('{day}', vfDayName(next, lang))
+      .replace('{date}', vfDayMonth(next.date, lang)),
     sameDay: false
   };
 }

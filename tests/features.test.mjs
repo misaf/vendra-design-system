@@ -98,12 +98,12 @@ test('delivery dates respect sold-out days and zone cutoffs', () => {
   );
   assert.equal(vfDeliveryDate({zone: 'central', date: '2026-10-08'}, morning), '2026-10-08');
   assert.equal(
-    vfDeliveryWhen({date: '2026-10-06', slot: '12'}, false),
+    vfDeliveryWhen({date: '2026-10-06', slot: '12'}, 'en'),
     'Tue 6 October · 12:00–16:00'
   );
-  assert.match(vfDeliveryWhen({date: '2026-10-06', slot: '12'}, true), /^سه‌شنبه، ۱۴ مهر، /);
+  assert.match(vfDeliveryWhen({date: '2026-10-06', slot: '12'}, 'fa'), /^سه‌شنبه، ۱۴ مهر، /);
   assert.equal(
-    vfDeliveryWhen({slot: '08'}, false),
+    vfDeliveryWhen({slot: '08'}, 'en'),
     '08:00–12:00',
     'orders without a date show the slot'
   );
