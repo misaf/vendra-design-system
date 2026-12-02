@@ -34,18 +34,6 @@ export const VF_CUSTOMER = {q: '', cat: 'all', shortlist: [], order: []};
 export function vfCustomerKept(state, keys = Object.keys(VF_CUSTOMER)) {
   return Object.fromEntries(keys.map(key => [key, state[key]]));
 }
-// When the slideshow starts, the customer has gone: what was handed over to their phone (and not
-// changed since) leaves the tablet, with the search. An order or shortlist not handed over stays,
-// as the seller may only have stepped away.
-function vfForgetHandedOver(page) {
-  const {handed, shortlist, order} = page.state;
-  const patch = {};
-  if (shortlist.length && handed.shortlist === shortlist) patch.shortlist = [];
-  if (order.length && handed.order === order) patch.order = [];
-  if (!Object.keys(patch).length) return;
-  page.setState({...patch, q: '', cat: 'all', handed: {shortlist: null, order: null}});
-}
-
 // The full-screen view closed, with no size or extras chosen.
 export function vfViewerClosed() {
   return {
@@ -60,6 +48,19 @@ export function vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning) {
   let idleTimer;
   let slideTimer;
   let calmTimer;
+  const handed = {shortlist: null, order: null};
+
+  // When the slideshow starts, clear the handed-over lists that the seller has not edited.
+  function forgetHandedOver() {
+    const {shortlist, order} = page.state;
+    const patch = {};
+    if (shortlist.length && handed.shortlist === shortlist) patch.shortlist = [];
+    if (order.length && handed.order === order) patch.order = [];
+    if (!Object.keys(patch).length) return;
+    handed.shortlist = null;
+    handed.order = null;
+    page.setState({...patch, q: '', cat: 'all'});
+  }
 
   // The slideshow: after VF_IDLE_MS without a touch or key it opens the first design and moves on
   // every VF_SLIDE_MS. A touch stops it and leaves the design on screen, as the customer may want it.
@@ -72,7 +73,7 @@ export function vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning) {
       if (page.state.panel || page.state.send) return restartIdle();
       const count = vfShownProducts(page.state).length;
       if (!count) return;
-      vfForgetHandedOver(page);
+      forgetHandedOver();
       // The slideshow shows each design at its own price, whatever was last chosen on screen.
       page.setState({...vfViewerClosed(), open: 0});
       setSlideshowRunning(true);
@@ -103,6 +104,9 @@ export function vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning) {
   };
 
   return {
+    rememberHandoff(kind, entries) {
+      handed[kind] = entries;
+    },
     mount() {
       for (const type of VF_ACTIVITY)
         document.addEventListener(type, onActivity, {capture: true, passive: true});

@@ -603,7 +603,7 @@ test('“Next customer” clears the last one’s search and shortlist, with an 
   await expect(page.getByLabel('Find a design')).toHaveValue('orchid');
 });
 
-test('the slideshow clears a shortlist handed over, and keeps one that wasn’t', async ({page}) => {
+test('the slideshow clears only an unchanged shortlist that was handed over', async ({page}) => {
   await page.clock.install();
   await page.addInitScript(() =>
     localStorage.setItem('vf-presentation', JSON.stringify({slideshow: true}))
@@ -614,8 +614,16 @@ test('the slideshow clears a shortlist handed over, and keeps one that wasn’t'
   await page.clock.runFor(61_000);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', {name: 'Shortlist, 1'})).toBeVisible();
-  // Handed over: it is on the customer's phone now.
+  // The seller adds another design after the first handoff.
   await page.getByRole('button', {name: 'Shortlist, 1'}).click();
+  await page.getByRole('button', {name: 'Send the shortlist'}).click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', {name: 'Add VF-8RD5WN to the shortlist'}).click();
+  await page.clock.runFor(61_000);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', {name: 'Shortlist, 2'})).toBeVisible();
+  // The updated shortlist has been handed over and has no further edits.
+  await page.getByRole('button', {name: 'Shortlist, 2'}).click();
   await page.getByRole('button', {name: 'Send the shortlist'}).click();
   await page.keyboard.press('Escape');
   await page.clock.runFor(61_000);
