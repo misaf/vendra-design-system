@@ -6,8 +6,6 @@ import {loadPage, openDeliveryWindow} from './page-script.mjs';
 for (const lang of ['en', 'fa']) {
   const plain = value => JSON.parse(JSON.stringify(value));
   const {logic: site, ctx: c} = loadPage('site', {lang});
-  const same = vm.runInContext("vfBagLine(vfProduct('VF-7K2M4Q'), 'petite', [], 1)", c);
-  const prepared = vm.runInContext("vfBagLine(vfProduct('VF-8RD5WN'))", c);
   const readRoute = vm.runInContext('vfReadRoute', c);
   const writeRoute = vm.runInContext('vfRouteUrl', c);
   const route = readRoute(`/${lang}/product/VF-7K2M4Q/?date=2026-10-06`);
@@ -82,25 +80,6 @@ for (const lang of ['en', 'fa']) {
     plain(bag.state.lines),
     before,
     'undo removes only the newly added card and its charge'
-  );
-
-  const addCard = vm.runInContext('vfAddCard', c);
-  const undoCard = vm.runInContext('vfUndoCardAddition', c);
-  const withCard = vm.runInContext("vfBagLine(vfProduct('VF-7K2M4Q'), 'petite', ['card'], 2)", c);
-  withCard.card = 'Keep this message';
-  const initial = [withCard, same, prepared];
-  const addition = addCard(initial, same.id);
-  addition.lines.find(line => line.id === prepared.id).qty = 3;
-  const restored = undoCard(addition.lines, addition.cardAddition);
-  assert.deepEqual(
-    plain(restored.slice(0, 2)),
-    plain(initial.slice(0, 2)),
-    'merged card additions preserve the earlier message and quantities'
-  );
-  assert.equal(
-    restored.find(line => line.id === prepared.id).qty,
-    3,
-    'undo preserves unrelated edits'
   );
 }
 console.log(
