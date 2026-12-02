@@ -6,12 +6,14 @@ import {vfCustomerId} from '../account-data.js';
 // by the same customer. The storage check covers identity changes before the page sees them.
 export function createSavedSync(page) {
   let active;
+  // Layout effects may apply shared saved items before the first passive effect mounts.
+  let mounted;
   function scope() {
     if (!active) {
       const customerId = page.state.customerId;
       const current = {
         customerId,
-        owns: () => active === current && page._mounted !== false && customerId === vfCustomerId(),
+        owns: () => active === current && mounted !== false && customerId === vfCustomerId(),
         started: false,
         loading: false,
         edits: new Map(),
@@ -43,7 +45,7 @@ export function createSavedSync(page) {
   }
 
   function load() {
-    if (!page._mounted || !page._restored || !vfRuntime.api?.live) return;
+    if (!mounted || !page.state.ready || !vfRuntime.api?.live) return;
     const current = scope();
     if (current.started || !current.owns()) return;
     current.started = true;
@@ -108,6 +110,14 @@ export function createSavedSync(page) {
   }
 
   return {
+    mount() {
+      mounted = true;
+      load();
+    },
+    unmount() {
+      mounted = false;
+      active = undefined;
+    },
     load,
     toggle,
     setSaved,

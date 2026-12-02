@@ -131,9 +131,6 @@ export function useStorefrontSession(props) {
     page.state = vfSiteInitial(page.props);
     // Customers who signed out while this page was open.
     page._signedOut = new Set();
-    page.setMounted = mounted => {
-      page._mounted = mounted;
-    };
     page.savedSync = createSavedSync(page);
 
     page.syncCustomer = ({continueCheckout = false} = {}) => {
@@ -289,15 +286,13 @@ export function useStorefrontSession(props) {
   React.useEffect(
     function mountStorefrontSession() {
       window.__vfSite = page;
-      page.setMounted(true);
-      page.savedSync.load();
+      page.savedSync.mount();
       const customerChanged = event => {
         if (event.key === 'vf-account-phone' || event.key == null) page.syncCustomer();
       };
       window.addEventListener('storage', customerChanged);
       return () => {
-        page.setMounted(false);
-        page.savedSync.reset();
+        page.savedSync.unmount();
         window.removeEventListener('storage', customerChanged);
         if (window.__vfSite === page) delete window.__vfSite;
       };
