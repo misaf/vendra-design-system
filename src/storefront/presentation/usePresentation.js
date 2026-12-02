@@ -290,9 +290,6 @@ export function usePresentation(props) {
       // The shortlist and order last handed over to a customer's phone.
       handed: {shortlist: null, order: null}
     };
-    page.setUnmounted = unmounted => {
-      page._unmounted = unmounted;
-    };
     page.display = vfCreateDisplay(page, restartPreload, displayLandscapeSnapshot);
     page.camera = vfCreateCamera(page, vfScannedProduct, setScanError);
     page.browsingViewer = vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning);
@@ -325,7 +322,6 @@ export function usePresentation(props) {
   };
   React.useEffect(
     function mountPresentation() {
-      page.setUnmounted(false);
       // What this browser can do (wake lock, clipboard, QR scanning) and its own address are read
       // from here on: the build's prerender knows neither, and hydration renders as it did.
       setBrowserReady(true);
@@ -425,9 +421,8 @@ export function usePresentation(props) {
       document.addEventListener('visibilitychange', onVisibility);
       document.addEventListener('keydown', onKey);
       page.browsingViewer.mount();
-      page.display.sync();
+      page.display.mount();
       return () => {
-        page.setUnmounted(true);
         window.removeEventListener('online', onReconnect);
         page.browsingViewer.dispose();
         page.display.dispose();
