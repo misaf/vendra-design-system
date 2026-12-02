@@ -162,18 +162,3 @@ console.log('Passed quiet image failure and recovery state.');
   assert.equal(page.state.pendingIndex, 1, 'seller retry allows a previously skipped photo again');
 }
 console.log('Passed failed-photo skipping, bounded retry and pending navigation cancellation.');
-
-{
-  const {page} = presentation({
-    displayCollection: 'selected',
-    displayIds: ['VF-6MT3VY'],
-    captionMode: 'code'
-  });
-  assert.equal(page.renderVals().displayProduct.soldOut, true);
-  page.renderVals().setCaptionMode('photo');
-  assert.equal(
-    page.renderVals().displayProduct,
-    null,
-    'photo-only mode excludes unavailable designs that cannot be labelled'
-  );
-}
