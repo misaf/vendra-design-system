@@ -65,7 +65,6 @@ export function useBag(props) {
       lines: vfSampleBag(),
       priceChanges: {},
       cardAddition: null,
-      step: null,
       delivery: {
         ...VF_DELIVERY
       }
@@ -150,6 +149,7 @@ export function useBag(props) {
     };
   });
   useStorefrontPage(page, 'bag');
+  const [previewStep, setPreviewStep] = React.useState(null);
   const [submissionAttempts, setSubmissionAttempts] = React.useState(0);
   const submitted = submissionAttempts > 0;
   const [mapFailed, setMapFailed] = React.useState(false);
@@ -169,10 +169,13 @@ export function useBag(props) {
     else VF_NAV.focusAfterRemoval('.ag-line__remove', removal.index);
   }, [removal]);
   const ready = props.ready !== false;
+  const openBag = React.useEffectEvent(() =>
+    vfOpenBag(page, previewStep || vfPageRoute(page.props).step || 'bag')
+  );
   React.useEffect(() => {
     // The exported bag mounts before the browser's saved bag has been restored.
-    if (ready) vfOpenBag(page);
-  }, [page, ready]);
+    if (ready) openBag();
+  }, [ready]);
   React.useEffect(
     () => () => {
       clearTimeout(priceTimer.current);
@@ -203,7 +206,7 @@ export function useBag(props) {
   const n = v => (fa ? VF_FA_DIGITS(v) : String(v));
   const C = vfCopy(S);
   const st = page.props.store;
-  const step = s.step || vfPageRoute(page.props).step || 'bag';
+  const step = previewStep || vfPageRoute(page.props).step || 'bag';
   const onDelivery = step === 'delivery';
   const live = st ? st.bag : s.lines;
   const priceChanges = (st ? st.priceChanges : s.priceChanges) || {};
@@ -270,7 +273,7 @@ export function useBag(props) {
     .map(([, target, text]) => ({text, target}));
   const stepTo = next => {
     if (page.props.go) page.props.go({view: 'bag', step: next});
-    else page.setState({step: next});
+    else setPreviewStep(next);
   };
   const waOrder = vfOrderMessage(live, {...delivery, date, slot}, displayedTotal, L, {
     deliveryPending: !quoted
@@ -638,7 +641,7 @@ export function useBag(props) {
   };
 }
 
-function vfOpenBag(page) {
+function vfOpenBag(page, step) {
   page._prefillSender();
   const st = page.props.store;
   // Prices repriced before opening, during session restore or checkout, are announced too.
@@ -648,7 +651,7 @@ function vfOpenBag(page) {
     if (changes.length) page._announcePrices(changes);
   }
   const lines = vfRepriceLines(st ? st.bag : page.state.lines).lines;
-  if ((page.state.step || vfPageRoute(page.props).step || 'bag') === 'bag')
+  if (step === 'bag')
     vfRuntime.track.event('view_cart', {
       items: vfLineItems(lines),
       value: lines.reduce((sum, line) => sum + line.unit * line.qty, 0)

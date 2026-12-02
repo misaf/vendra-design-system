@@ -66,6 +66,27 @@ test('the bag and delivery details are separate steps', async ({page}) => {
   await expect(page.locator('main h1')).toHaveText('Your bag.');
 });
 
+test('the standalone bag preview changes steps without changing the address', async ({page}) => {
+  await page.goto('/?page=bag&lang=en');
+  const address = page.url();
+  const heading = page.locator('main h1');
+  await expect(heading).toHaveText('Your bag.');
+  await page
+    .getByRole('button', {name: 'Continue to delivery', exact: true})
+    .filter({visible: true})
+    .first()
+    .click();
+  await expect(heading).toHaveText('Delivery details.');
+  await expect(page).toHaveURL(address);
+  await page.getByRole('link', {name: 'Back to bag', exact: true}).first().click();
+  await expect(heading).toHaveText('Your bag.');
+  await expect(page).toHaveURL(address);
+  const cartViews = await page.evaluate(
+    () => window.__vfRuntime.track.log.filter(event => event.event === 'view_cart').length
+  );
+  expect(cartViews).toBe(1);
+});
+
 test('a bought card needs its message, and any item can add one', async ({page}) => {
   await openSite(page, 'bag', 'en', {step: 'delivery'});
   const ivory = page.getByRole('textbox', {name: /^Card for \u2066?VF-7K2M4Q/});
