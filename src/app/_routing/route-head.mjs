@@ -6,7 +6,7 @@ import {vfPageHead} from '../../storefront/shell/page-metadata.js';
 import {vfReadRoute} from '../../storefront/shell/routing.js';
 import {VF_SEO} from '../../storefront/shell/seo.js';
 import {vfFaqData, vfFloristData} from '../../storefront/shell/structured-data.js';
-import {VF_STORE} from '../../storefront/store/store-config.js';
+import {VF_STORE, vfDefaultLanguage} from '../../storefront/store/store-config.js';
 import {VF_POSTS} from '../../storefront/content/journal-content.js';
 import theme from '../../design-system/tokens/tenant-theme.js';
 import {vfCopy as bag} from '../../storefront/cart/bag/copy.js';
@@ -71,7 +71,7 @@ export function routeHead(path, {base = '/', origin = '', lang: fallbackLang} = 
     const post =
       route.view === 'post' ? VF_POSTS.find(entry => entry.id === route.post) : undefined;
     if (route.view === 'post' && !post) route.view = 'notfound';
-    const lang = route.lang || fallbackLang || VF_STORE.languages[0];
+    const lang = route.lang || fallbackLang || vfDefaultLanguage();
     const fa = lang === 'fa';
     const copy = {
       lang,

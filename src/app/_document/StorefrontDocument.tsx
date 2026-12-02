@@ -4,7 +4,7 @@ import {usePathname} from 'next/navigation';
 import type {ReactNode} from 'react';
 import {VF_TENANT_SLUGS} from '../../../.generated/tenant-slugs.js';
 import {vfReadRoute} from '../../storefront/shell/routing.js';
-import {VF_STORE, vfLocale} from '../../storefront/store/store-config.js';
+import {vfDefaultLanguage, vfLocale} from '../../storefront/store/store-config.js';
 import {base} from './browser-runtime';
 import {StorefrontSession} from './StorefrontSession';
 
@@ -14,7 +14,7 @@ export function StorefrontDocument({children, tenant}: {children: ReactNode; ten
   const pathname = usePathname();
   const route = vfReadRoute(base + pathname);
   const lang = 'lang' in route && typeof route.lang === 'string' ? route.lang : '';
-  const locale = vfLocale(lang || VF_STORE.languages[0]);
+  const locale = vfLocale(lang || vfDefaultLanguage());
   return (
     <html lang={locale.code} dir={locale.dir} data-lang={locale.code} suppressHydrationWarning>
       <head>

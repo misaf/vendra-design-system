@@ -25,8 +25,8 @@ export const VF_SEO = (() => {
   // The head tags for a page: <title>, description, og:*, twitter:*, canonical, hreflang en/fa/
   // x-default and robots, as {title, meta: [{key, name, content}], links: [{rel, hreflang?, href}]}.
   // Pure: the browser applies them (syncHead) and the build writes them into each page (headHtml).
-  // `alternates` holds the page in each language the store offers; x-default is the English one, or
-  // the only one. URLs are read against the page's address. `imageAlt`, `imageWidth` and
+  // `alternates` holds the page in each enabled language and can specify the default. URLs are
+  // read against the page's address. `imageAlt`, `imageWidth` and
   // `imageHeight` describe the preview image; `price` ({price, priceCurrency}, ISO 4217, as
   // structured-data.js vfOfferPrice) adds a product's product:price:* tags. `structuredData` lists the
   // page's schema.org objects (structured-data.js); they come back as one JSON-LD @graph, or null.

@@ -7,10 +7,12 @@ import {vfRuntime} from '../../platform/browser/runtime.js';
 
 export const VF_STORE = {
   tenant: 'default', // This store's theme: a slug from tokens/tenants/ (e.g. 'clay') or 'default'.
-  // The storefront's languages; the first is the default. With one, the language switch is hidden and
+  // The storefront's enabled languages in switch order. With one, the language switch is hidden and
   // links in the other language open in this one.
   /** @type {('en' | 'fa')[]} */
   languages: ['en', 'fa'],
+  /** @type {'en' | 'fa'} */
+  defaultLanguage: 'en',
   // Optional parts of the storefront: each id turns one on; leave one out to turn it off (its page,
   // links and fields go with it). The ids: STORE_FEATURES in store-features.js.
   // Add-ons and the handwritten card's message follow VF_ADDONS in catalog.js.
@@ -162,9 +164,14 @@ export function vfLocale(lang) {
 export function vfPlural(count, forms, lang = 'en') {
   return plural(count, forms, lang, VF_LOCALES);
 }
+// An enabled default takes precedence over the language switch order.
+export function vfDefaultLanguage() {
+  const {defaultLanguage, languages} = VF_STORE;
+  return languages.includes(defaultLanguage) ? defaultLanguage : languages[0];
+}
 // `lang` when the storefront offers it, otherwise its default language.
 export function vfLanguage(lang) {
-  return VF_STORE.languages.includes(lang) ? lang : VF_STORE.languages[0];
+  return VF_STORE.languages.includes(lang) ? lang : vfDefaultLanguage();
 }
 // Whether orders go to the store's API (VF_STORE.apiBase or vfRuntime.api.setBase), not the local demo.
 // The build's prerender has no API client: there the configured apiBase decides, as on first load.

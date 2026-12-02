@@ -24,7 +24,7 @@ import {
 } from '../cart/cart-lines.js';
 import {VF_DELIVERY} from '../delivery/delivery-draft.js';
 import {mobile as vfMobile} from '../../design-system/utils/input.js';
-import {VF_STORE, vfLanguage} from '../store/store-config.js';
+import {vfLanguage} from '../store/store-config.js';
 import {vfCheckoutBlocked, vfCheckoutFallback} from '../checkout/checkout-guard.js';
 import {
   vfCustomerState,
@@ -90,9 +90,7 @@ function vfSiteInitial(props, address = props.initialUrl) {
     route: route.view,
     routeInfo: route,
     searchReturn: route.view === 'search' ? vfSearchReturnRoute() : null,
-    lang: route.lang
-      ? route.lang
-      : vfLanguage(vfAccountLocale() || props.lang || VF_STORE.languages[0]),
+    lang: route.lang ? route.lang : vfLanguage(vfAccountLocale() || props.lang),
     ...bag,
     saved: [
       ...new Set([

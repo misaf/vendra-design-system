@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import nextConfig from '../next.config.mjs';
 import {routeHead} from '../src/app/_routing/route-head.mjs';
 import {vfServerRender} from '../src/platform/browser/environment.js';
 import {vfInApp, vfReadRoute, vfRouteUrl} from '../src/storefront/shell/routing.js';
 import {VF_STORE} from '../src/storefront/store/store-config.js';
-import {storefrontRoutes} from '../tools/build/routes.mjs';
+import {storefrontRoutes, storefrontSitemap} from '../tools/build/routes.mjs';
 
 const origin = 'https://shop.example';
 const base = '/vendra-design-system/';
@@ -85,6 +86,43 @@ test('route parsing respects the languages and features offered by the store', (
   } finally {
     VF_STORE.features = features;
     VF_STORE.languages = languages;
+    vfServerRender(null);
+  }
+});
+
+test('the storefront default can be the second enabled language', async () => {
+  const {defaultLanguage} = VF_STORE;
+  const exportMode = process.env.VF_NEXT_EXPORT;
+  delete process.env.VF_NEXT_EXPORT;
+  VF_STORE.defaultLanguage = 'fa';
+  try {
+    assert.deepEqual(await nextConfig().redirects(), [
+      {source: '/', destination: '/fa/', permanent: false}
+    ]);
+    assert.deepEqual(
+      storefrontRoutes()
+        .filter(({page}) => !page)
+        .map(({lang}) => lang),
+      ['en', 'fa']
+    );
+    assert.equal(
+      routeHead('', {base, origin}).tags.links.find(link => link.rel === 'canonical')?.href,
+      origin + base + 'fa/'
+    );
+    assert.equal(
+      routeHead('en/shop/', {base, origin}).tags.links.find(link => link.hreflang === 'x-default')
+        ?.href,
+      origin + base + 'fa/shop/'
+    );
+    vfServerRender({url: base, base, origin});
+    assert.ok(
+      storefrontSitemap(origin).includes(
+        'hreflang="x-default" href="' + origin + base + 'fa/shop/"'
+      )
+    );
+  } finally {
+    VF_STORE.defaultLanguage = defaultLanguage;
+    if (exportMode !== undefined) process.env.VF_NEXT_EXPORT = exportMode;
     vfServerRender(null);
   }
 });

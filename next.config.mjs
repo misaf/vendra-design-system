@@ -1,4 +1,4 @@
-import {VF_STORE} from './src/storefront/store/store-config.js';
+import {VF_STORE, vfDefaultLanguage} from './src/storefront/store/store-config.js';
 
 const basePath = process.env.VF_BASE_PATH || '';
 
@@ -13,9 +13,7 @@ export default function config() {
       ? {output: 'export', distDir: '.generated/export'}
       : {
           async redirects() {
-            return [
-              {source: '/', destination: '/' + VF_STORE.languages[0] + '/', permanent: false}
-            ];
+            return [{source: '/', destination: '/' + vfDefaultLanguage() + '/', permanent: false}];
           }
         }),
     // Next.js references the current build's route validators through next-env.d.ts.

@@ -13,7 +13,7 @@ import {
 import {VF_PRODUCTS} from '../../src/storefront/catalog/catalog.js';
 import {VF_POSTS} from '../../src/storefront/content/journal-content.js';
 import {VF_CATEGORY_SLUGS} from '../../src/storefront/catalog/product-categories.js';
-import {VF_STORE, vfFeatures} from '../../src/storefront/store/store-config.js';
+import {VF_STORE, vfDefaultLanguage, vfFeatures} from '../../src/storefront/store/store-config.js';
 import {VF_SEO} from '../../src/storefront/shell/seo.js';
 
 // Pages reached only through another page's address (product/<id>/, journal/<post>/), and the
@@ -55,8 +55,8 @@ export function storefrontRoutes() {
 }
 
 // The sitemap for a store at `origin`: every indexed address, each with the same page in every
-// language the store offers as hreflang alternates (x-default is the English one, or the only one,
-// as in the page's <head>) and its lastmod when known.
+// language the store offers as hreflang alternates (x-default is the configured default, as in
+// the page's <head>) and its lastmod when known.
 export function storefrontSitemap(origin) {
   const app = origin + vfAppBase();
   const indexed = storefrontRoutes().filter(route => route.indexed);
@@ -69,10 +69,7 @@ export function storefrontSitemap(origin) {
     const alternates = languages.get(route.page);
     const links =
       Object.keys(alternates).length > 1
-        ? [
-            ...Object.entries(alternates),
-            ['x-default', alternates.en || alternates[route.lang]]
-          ].map(
+        ? [...Object.entries(alternates), ['x-default', alternates[vfDefaultLanguage()]]].map(
             ([hreflang, href]) =>
               '\n  <xhtml:link rel="alternate" hreflang="' + hreflang + '" href="' + href + '"/>'
           )

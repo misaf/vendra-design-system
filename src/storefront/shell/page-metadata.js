@@ -1,5 +1,5 @@
 import {vfBrand, vfBrandUrl} from '../store/brand.js';
-import {VF_STORE, vfLocale} from '../store/store-config.js';
+import {VF_STORE, vfDefaultLanguage, vfLocale} from '../store/store-config.js';
 import {VF_SHELL} from './shell.js';
 import {
   VF_ROUTE_EXTRA,
@@ -39,8 +39,11 @@ export function vfPageHead(props, view, heading, head = {}) {
     type: head.type || 'website',
     structuredData: head.structuredData,
     noindex: VF_SEO.isNoindex(view) || view === 'signin' || vfRouteRefined(route),
-    alternates: Object.fromEntries(
-      VF_STORE.languages.map(language => [language, vfRouteUrl({...canonical, lang: language})])
-    )
+    alternates: {
+      ...Object.fromEntries(
+        VF_STORE.languages.map(language => [language, vfRouteUrl({...canonical, lang: language})])
+      ),
+      'x-default': vfRouteUrl({...canonical, lang: vfDefaultLanguage()})
+    }
   };
 }
