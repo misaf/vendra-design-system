@@ -303,9 +303,17 @@ test('TV directional keys navigate seller tools and Back returns to the display'
 test('seller setup saves named collections and exports only display preferences', async ({
   page
 }) => {
+  const tools = page.getByRole('dialog', {name: 'Seller tools', exact: true});
+  const setupPrompt = tools.getByText(
+    'Choose how this screen runs, then start a quiet product display.',
+    {
+      exact: true
+    }
+  );
   await openSite(page, 'presentation', 'en');
   await page.locator('.vf-display').press('Enter');
   await page.getByRole('button', {name: 'Seller tools', exact: true}).click();
+  await expect(setupPrompt).toBeVisible();
   await page.getByRole('button', {name: 'Browse designs', exact: true}).click();
   await page.getByRole('button', {name: /^VF-7K2M4Q /}).click();
   const viewer = page.getByRole('dialog', {name: 'Designs'});
@@ -364,6 +372,8 @@ test('seller setup saves named collections and exports only display preferences'
   expect(saved.name).toBe('Window display');
   expect(saved.settings).not.toHaveProperty('pin');
   await page.keyboard.press('Enter');
+  await expect(tools).toBeVisible();
+  await expect(setupPrompt).toHaveCount(0);
   await page.getByRole('button', {name: 'Presentation settings', exact: true}).click();
   await page.getByLabel('The settings are locked.', {exact: true}).fill('1234');
   await expect(
