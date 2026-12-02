@@ -10,7 +10,7 @@ Sets the language, the router and the overlays' density for every component belo
 
 - **Built-in wording:** components that name their own buttons or labels (Dialog's close button, Carousel's previous/next, QuantityInput's −/+, DatePicker's calendar, PaymentCard's copy, and so on) use the English or Persian wording in the component's own `messages.js` (`components/<Name>/messages.js`), so a Persian page never falls back to English. A component's props (`closeLabel`, `labels`, …) still win.
 - **React Aria's locale:** it wraps React Aria's `I18nProvider`, so number and date formats and keyboard direction follow `locale`. Components that follow the page's `lang` attribute (QuantityInput, RangeSlider, Select, Tabs, RadioGroup, ChoiceGroup) still do.
-- **Another language or other wording:** pass `messages`, by language then component. Missing entries fall back to the built-in catalog, then English.
+- **Another language or other wording:** pass `messages`, keyed by locale tag or base language and then component. Each label checks the exact locale (such as `pt-BR`), its base language (`pt`) and English. Provider wording takes precedence over built-in wording for the same tag.
 
 ```jsx
 <VendraProvider

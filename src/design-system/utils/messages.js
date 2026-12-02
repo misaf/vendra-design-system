@@ -3,9 +3,9 @@ import {useLocale} from 'react-aria-components';
 
 // The components' built-in wording (accessible names and small labels) lives beside each
 // component, in its folder's messages.js ({en, fa}), so a component carries only its own words. A
-// component uses its props first, then its wording in the current language, then English. The
+// component uses its props first, then wording for the full locale, its base language and English. The
 // language is React Aria's locale: VendraProvider (or any I18nProvider) sets it, otherwise it is
-// the browser's. VendraProvider's `messages` add languages or change wording, keyed by language
+// the browser's. VendraProvider's `messages` add languages or change wording, keyed by locale
 // then component name. {name} is replaced by the component.
 
 // Extra or changed wording from VendraProvider, by language then component.
@@ -17,18 +17,23 @@ export const localeLanguage = locale =>
     .split('-')[0]
     .toLowerCase();
 
-// A component's wording: the given props (undefined ones skipped), then its own `messages` in the
-// current language (or `locale`, for components that follow the page's lang), then English;
-// VendraProvider's wording for `component` overrides each language.
+const messagesFor = (table, tag) =>
+  Object.entries(table || {}).find(([key]) => key.toLowerCase() === tag)?.[1];
+
+// VendraProvider's wording for a tag overrides the built-in wording for that tag.
+// Components that follow the page's lang can supply an explicit locale.
 export function useMessages(component, messages, props, locale) {
   const current = useLocale().locale;
   const custom = React.useContext(MessagesContext);
-  const language = localeLanguage(locale || current);
+  const tag = String(locale || current || 'en').toLowerCase();
+  const language = localeLanguage(tag);
   const text = {
     ...messages.en,
-    ...(custom && custom.en && custom.en[component]),
-    ...messages[language],
-    ...(custom && custom[language] && custom[language][component])
+    ...messagesFor(custom, 'en')?.[component],
+    ...messagesFor(messages, language),
+    ...messagesFor(custom, language)?.[component],
+    ...messagesFor(messages, tag),
+    ...messagesFor(custom, tag)?.[component]
   };
   for (const key in props) if (props[key] !== undefined) text[key] = props[key];
   return text;

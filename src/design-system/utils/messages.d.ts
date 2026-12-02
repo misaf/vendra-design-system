@@ -86,7 +86,7 @@ export interface ComponentMessages {
   Toast: {close: string};
   TrustSeal: {enamad: string; samandehi: string};
 }
-/** Wording by language (e.g. "en", "fa", "ar"), then component; any part may be left out. */
+/** Wording by locale (e.g. "en", "fa", "pt-BR"), then component. Any part may be left out. */
 export type Messages = Record<
   string,
   {[C in keyof ComponentMessages]?: Partial<ComponentMessages[C]>}
@@ -94,7 +94,7 @@ export type Messages = Record<
 export declare const MessagesContext: React.Context<Messages | null>;
 /** The language part of a locale: "fa-IR" → "fa". */
 export declare function localeLanguage(locale?: string): string;
-/** A component's wording: defined values in `props`, then its own `messages` (its folder's messages.js) in the current language (or `locale`), then English; VendraProvider's wording for `component` wins over the built-in one. */
+/** A component's wording, in precedence order: defined props, exact locale, base language, English. Provider wording overrides built-in wording for the same tag. */
 export declare function useMessages<C extends keyof ComponentMessages>(
   component: C,
   messages: {en: ComponentMessages[C]; [language: string]: Partial<ComponentMessages[C]>},
