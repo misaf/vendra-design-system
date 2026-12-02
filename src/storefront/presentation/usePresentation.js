@@ -196,26 +196,47 @@ function useScreenWakeLock(mounted, enabled) {
 // during the day leaves the presentation (with "Hide sold-out designs") or shows as sold out. The
 // design on screen stays on screen as the list around it changes; if it left the list, the
 // full-screen view closes.
-function vfRefreshStock(page) {
-  vfRuntime.api
-    .loadStock()
-    .then(stock => {
-      if (page._unmounted || !stock) return;
-      const {open} = page.state;
-      const onScreen = open == null ? null : vfViewerProducts(page.state)[open];
-      VF_PRODUCTS.forEach(product => {
-        if (stock[product.id]) product.inStock = stock[product.id].inStock;
-      });
-      const index = onScreen ? vfViewerProducts(page.state).indexOf(onScreen) : -1;
-      page.setState({
-        stockAt: Date.now(),
-        stockIssue: false,
-        ...(onScreen ? (index >= 0 ? {open: index} : vfViewerClosed()) : {})
-      });
-    })
-    .catch(() => {
-      if (!page._unmounted) page.setState({stockIssue: true});
-    });
+function applyPresentationStock(page, stock) {
+  const {open} = page.state;
+  const onScreen = open == null ? null : vfViewerProducts(page.state)[open];
+  VF_PRODUCTS.forEach(product => {
+    if (stock[product.id]) product.inStock = stock[product.id].inStock;
+  });
+  const index = onScreen ? vfViewerProducts(page.state).indexOf(onScreen) : -1;
+  page.setState({
+    stockAt: Date.now(),
+    stockIssue: false,
+    ...(onScreen ? (index >= 0 ? {open: index} : vfViewerClosed()) : {})
+  });
+}
+
+function usePresentationStock(page) {
+  React.useEffect(() => {
+    let latestRequest = 0;
+    const refresh = async () => {
+      const request = ++latestRequest;
+      try {
+        const stock = await vfRuntime.api.loadStock();
+        if (request === latestRequest && stock) applyPresentationStock(page, stock);
+      } catch {
+        if (request === latestRequest) page.setState({stockIssue: true});
+      }
+    };
+    const onReconnect = () => {
+      if (onlineSnapshot() && vfRuntime.api.live) refresh();
+    };
+    let timer;
+    if (vfRuntime.api.live) {
+      refresh();
+      timer = setInterval(refresh, VF_STOCK_MS);
+    }
+    window.addEventListener('online', onReconnect);
+    return () => {
+      latestRequest++;
+      clearInterval(timer);
+      window.removeEventListener('online', onReconnect);
+    };
+  }, [page]);
 }
 
 // A tag contains either the product page address or the design code.
@@ -314,7 +335,6 @@ export function usePresentation(props) {
       const onReconnect = () => {
         if (!onlineSnapshot()) return;
         page.setState({preloadVersion: page.state.preloadVersion + 1});
-        if (vfRuntime.api.live) vfRefreshStock(page);
       };
       window.addEventListener('online', onReconnect);
       const onVisibility = () => {
@@ -406,16 +426,10 @@ export function usePresentation(props) {
       document.addEventListener('keydown', onKey);
       page.browsingViewer.mount();
       page.display.sync();
-      let stockTimer;
-      if (vfRuntime.api.live) {
-        vfRefreshStock(page);
-        stockTimer = setInterval(() => vfRefreshStock(page), VF_STOCK_MS);
-      }
       return () => {
         page.setUnmounted(true);
         window.removeEventListener('online', onReconnect);
         page.browsingViewer.dispose();
-        clearInterval(stockTimer);
         page.display.dispose();
         document.removeEventListener('visibilitychange', onVisibility);
         document.removeEventListener('keydown', onKey);
@@ -424,6 +438,7 @@ export function usePresentation(props) {
     },
     [page]
   );
+  usePresentationStock(page);
   React.useEffect(function syncPresentation() {
     page.display.sync();
   });

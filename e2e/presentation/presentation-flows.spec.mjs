@@ -496,6 +496,53 @@ test('a design that sells out after it was ordered is not handed over', async ({
   expect(handed.searchParams.get('lines')).toMatch(/^VF-8RD5WN\.[^,]*$/);
 });
 
+test('presentation keeps stock from the latest reconnect and stops polling after navigation', async ({
+  page
+}) => {
+  await page.route('https://api.test/**', route => route.fulfill({json: {}}));
+  await page.addInitScript(() => {
+    window.stockRequests = [];
+    let runtime;
+    Object.defineProperty(window, '__vfRuntime', {
+      configurable: true,
+      get: () => runtime,
+      set: value => {
+        runtime = value;
+        value.api.setBase('https://api.test');
+        value.api.loadStock = () => new Promise(resolve => window.stockRequests.push(resolve));
+      }
+    });
+  });
+  await page.clock.install();
+  await openCounter(page, 'en');
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  const requestCount = () => page.evaluate(() => window.stockRequests.length);
+  expect(await requestCount()).toBe(1);
+
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  expect(await requestCount()).toBe(2);
+  const reply = (index, inStock) =>
+    page.evaluate(
+      async ([index, inStock]) => {
+        window.stockRequests[index]({'VF-7K2M4Q': {inStock}});
+        await Promise.resolve();
+      },
+      [index, inStock]
+    );
+  const soldOut = page.getByRole('button', {name: /^VF-7K2M4Q Sold out /});
+  await reply(1, false);
+  await expect(soldOut).toBeVisible();
+  await reply(0, true);
+  await page.clock.runFor(100);
+  await expect(soldOut).toBeVisible();
+
+  await page.evaluate(() => window.__vfSite.navigate({view: 'home'}));
+  await expect(page.locator('.vf-home-top')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.clock.runFor(121_000);
+  expect(await requestCount()).toBe(2);
+});
+
 test('clearing the presentation’s shortlist can be undone', async ({page}) => {
   await openCounter(page, 'en');
   await page.getByRole('button', {name: 'Add VF-7K2M4Q to the shortlist'}).click();
