@@ -248,7 +248,7 @@ export function vfShellNavigation(self, page) {
     // The mobile header has room for one shortcut. The menu shows the full list.
     otherLang: alternative && {
       label: alternative.label,
-      name: alternative.id === 'en' ? 'EN, English' : 'فا، فارسی',
+      name: vfLocale(alternative.id).switchName ?? alternative.label,
       lang: alternative.id,
       pick: () => setLang(alternative.id)
     },

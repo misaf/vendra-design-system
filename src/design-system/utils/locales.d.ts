@@ -6,6 +6,8 @@ export interface LocaleConfig {
   tag: string;
   /** Short label for the language switch, in the language itself, e.g. "EN", "فا". */
   label: string;
+  /** Accessible name for a shortcut that switches to this language. Falls back to the label. */
+  switchName?: string;
   /** Writing direction. */
   dir: 'ltr' | 'rtl';
   /** Intl numbering system for the language's digits, e.g. "latn", "arabext", "arab". */
