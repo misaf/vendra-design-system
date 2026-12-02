@@ -19,8 +19,12 @@ export interface LocaleConfig {
 export type Locales = Record<string, LocaleConfig>;
 /** The default languages: English and Persian. */
 export declare const LOCALES: {en: LocaleConfig; fa: LocaleConfig};
-/** A locale's settings ("fa-IR" or "fa" → fa); an unknown language falls back to English. */
-export declare function localeConfig(locale?: string, locales?: Locales): LocaleConfig;
+/** Looks up the exact tag, its base language, then the default locale (English if omitted). */
+export declare function localeConfig(
+  locale?: string,
+  locales?: Locales,
+  defaultLocale?: string
+): LocaleConfig;
 /** A count's plural form by Intl.PluralRules; a missing form falls back to `other`. */
 export declare function plural<T>(
   count: number,
