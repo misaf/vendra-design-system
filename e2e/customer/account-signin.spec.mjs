@@ -1,6 +1,21 @@
 import {test, expect} from '@playwright/test';
 import {openSite, scanAxe} from '../helpers.mjs';
 
+test.describe('wallet history dates', () => {
+  test.use({timezoneId: 'UTC'});
+  const examples = [
+    {lang: 'en', date: /^28 Sep(?:t)? 2026$/},
+    {lang: 'fa', date: '۶ مهر ۱۴۰۵'}
+  ];
+  for (const {lang, date} of examples) {
+    test(`show the selected calendar and digits (${lang})`, async ({page}) => {
+      await openSite(page, 'account', lang, {tab: 'balance'});
+      const recentEntry = page.locator('.vf-account-balance-history li').first();
+      await expect(recentEntry.getByText(date, {exact: true})).toBeVisible();
+    });
+  }
+});
+
 test('the account maps saved addresses and the editor pins new ones', async ({page}) => {
   await openSite(page, 'account', 'en');
   await page.getByRole('tab', {name: 'Addresses'}).click();
