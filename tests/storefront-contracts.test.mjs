@@ -46,8 +46,8 @@ for (const [name, folder] of Object.entries({
       exposesMain(path.join(root, folder, featureFiles(name).view)),
       folder + ' must expose the skip-link destination'
     );
-  // The presentation hook is exercised by the mounted presentation browser suites.
-  if (name === 'counter') continue;
+  // The presentation and sign-in hooks are exercised by mounted browser suites.
+  if (name === 'counter' || name === 'signin') continue;
   const script = pageScript(name);
   const {ctx: c, history} = context();
   vm.runInContext(sharedLogic, c);

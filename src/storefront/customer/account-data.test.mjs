@@ -10,6 +10,8 @@ import {
   vfNormalizeReminder,
   vfReminderNext
 } from './account-data.js';
+import {createAccountEditorActions} from './account/account-editor-actions.js';
+import {vfWalletChange} from './wallet.js';
 
 test('legacy reminder dates normalize to Gregorian month and day', () => {
   const reminder = vfNormalizeReminder({date: '2026-02-14', occ: 'birthday'});
@@ -46,6 +48,43 @@ function installBrowserStorage(t) {
     });
   }
   return browser;
+}
+
+for (const lang of ['en', 'fa']) {
+  test(`account edits preserve newer wallet, profile, address and reminder data (${lang})`, t => {
+    installBrowserStorage(t);
+    const phone = '09120000000';
+    const initial = vfAccountLogin(phone, lang);
+    const {saveProfile, toggleReminder} = createAccountEditorActions({
+      phone,
+      lang,
+      profile: {...initial.profile, name: 'New name'},
+      profileChanges: {name: 'New name'},
+      editor: {saved: 'Saved'},
+      update() {}
+    });
+
+    vfWalletChange(phone, 1_000_000, {kind: 'topup'});
+    const external = vfAccountLoad(phone, lang);
+    external.profile.email = 'newer@example.com';
+    external.addresses.push({...external.addresses[0], id: 'new-address', isDefault: false});
+    assert.equal(vfAccountSave(phone, external), true);
+
+    saveProfile();
+    const saved = vfAccountLoad(phone, lang);
+    assert.deepEqual(saved.profile, {...external.profile, name: 'New name'});
+    assert.deepEqual(saved.addresses, external.addresses);
+    assert.equal(saved.wallet.balance, initial.wallet.balance + 1_000_000);
+    assert.deepEqual(saved.wallet, external.wallet);
+
+    const reminder = saved.reminders[0];
+    saved.reminders.push({...reminder, id: 'new-reminder'});
+    assert.equal(vfAccountSave(phone, saved), true);
+    toggleReminder(reminder.id, false);
+    const updated = vfAccountLoad(phone, lang);
+    assert.deepEqual(updated.reminders, [{...reminder, on: false}, ...saved.reminders.slice(1)]);
+    assert.deepEqual(updated.wallet, saved.wallet);
+  });
 }
 
 test('demo account login normalizes phone numbers and remembers each customer’s locale', t => {
