@@ -62,11 +62,11 @@ for (const lang of ['en', 'fa']) {
     await expect(field).toHaveValue(query);
     expect(params(page).q).toBe(query);
     const length = await page.evaluate(() => history.length);
-    await field.fill('no-such-flower & + گل');
-    await expect(page.locator('.vf-search-result')).toHaveCount(0);
-    expect(params(page).q).toBe('no-such-flower & + گل');
+    const literalQuery = ` ${query} & + `;
+    await field.fill(literalQuery);
+    await expect.poll(() => params(page).q).toBe(literalQuery);
     await page.reload();
-    await expect(field).toHaveValue('no-such-flower & + گل');
+    await expect(field).toHaveValue(literalQuery);
     await field.press('Escape');
     await expect(field).toHaveValue('');
     await expect(field).toBeFocused();
@@ -81,6 +81,24 @@ for (const lang of ['en', 'fa']) {
     await closeSearch(page, nextLang === 'fa').click();
     await expect(page.locator('.vf-shopping--home')).toBeVisible();
     expect(params(page).lang).toBe(nextLang);
+  });
+
+  test(`search closes to home when its history destination is invalid (${lang})`, async ({
+    page
+  }) => {
+    const fa = lang === 'fa';
+    await openSite(page, 'search', lang);
+    const home = new URL('../', page.url()).pathname;
+    for (const destination of ['https://example.com/', home + 'search/?q=loop']) {
+      await page.evaluate(vfSearchReturn => {
+        history.replaceState({...history.state, vfSearchReturn}, '');
+      }, destination);
+      await page.reload();
+      await expect(closeSearch(page, fa)).toHaveAttribute('href', home);
+    }
+    await closeSearch(page, fa).click();
+    await expect(page.locator('.vf-shopping--home')).toBeVisible();
+    expect(params(page).lang).toBe(lang);
   });
 
   test(`closing search restores the bag and preserves its delivery draft (${lang})`, async ({

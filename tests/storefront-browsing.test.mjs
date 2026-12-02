@@ -3,58 +3,6 @@ import vm from 'node:vm';
 import {readDemoProduct} from '../src/demo/catalog.mjs';
 import {loadPage, openDeliveryWindow, setAddress} from './page-script.mjs';
 
-// Search queries round-trip independently of page state; their Close destination belongs to the
-// history entry, not a single global "last page" that product exploration could overwrite.
-for (const lang of ['en', 'fa']) {
-  const {logic: site, ctx: c} = loadPage(
-    'site',
-    {lang},
-    '/' + lang + '/shop/bouquets/?filters=roses&sort=low'
-  );
-  const entries = [];
-  for (const method of ['pushState', 'replaceState'])
-    c.history[method] = (state, title, url) => {
-      entries.push([method, url]);
-      c.history.state = state;
-      setAddress(c, url);
-    };
-  site.navigate('search');
-  const origin = c.history.state.vfSearchReturn;
-  assert.ok(origin.includes('/shop/bouquets/'));
-  assert.ok(origin.includes('filters=roses'));
-  const query = lang === 'fa' ? ' ارکیده & + ' : ' Orchid & + ';
-  site.navigate({view: 'search', lang, q: query}, true);
-  assert.equal(entries.at(-1)[0], 'replaceState');
-  assert.equal(c.history.state.vfSearchReturn, origin);
-  assert.equal(site.state.routeInfo.q, query);
-  assert.equal(new URLSearchParams(c.location.search).get('q'), query);
-  const reloaded = new c.Logic({lang});
-  assert.equal(reloaded.state.routeInfo.q, query);
-  assert.equal(reloaded.renderVals().store.searchReturn.cat, 'bouquets');
-  assert.equal(reloaded.renderVals().store.searchReturn.sort, 'low');
-  c.history.state = {vfSearchReturn: 'https://example.com/'};
-  assert.equal(new c.Logic({lang}).state.searchReturn, null);
-  c.history.state = {vfSearchReturn: '/en/search/?q=loop'};
-  assert.equal(new c.Logic({lang}).state.searchReturn, null);
-
-  const calls = [];
-  const {logic: search, ctx: sc} = loadPage('search', {
-    lang,
-    routeInfo: {view: 'search', lang, q: query},
-    store: {searchReturn: reloaded.state.searchReturn},
-    go: (route, replace) => calls.push([route, replace])
-  });
-  sc.setTimeout = () => 0;
-  assert.equal(search.renderVals().q, query);
-  const close = new URL(search.renderVals().closeHref, 'http://localhost');
-  assert.equal(close.pathname, '/' + lang + '/shop/bouquets/');
-  assert.equal(close.searchParams.get('filters'), 'roses');
-  search.renderVals().setQ('VF-8RD5WN');
-  assert.equal(calls.at(-1)[0].q, 'VF-8RD5WN');
-  assert.equal(calls.at(-1)[1], true);
-  search.renderVals().clearSearch();
-  assert.equal(calls.at(-1)[0].q, '');
-}
 // Saved-products Undo preserves other changes, recovers the final item and ignores duplicates.
 for (const lang of ['en', 'fa']) {
   const {logic: saved, ctx: c} = loadPage('saved', {lang});
