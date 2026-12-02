@@ -54,8 +54,7 @@ function vfAnnouncementText(lang, money, phone = false) {
 // Assemble the shell's routes, links, and navigation controls for this page.
 export function vfShellNavigation(self, page) {
   const props = self.props,
-    st = self.state || {},
-    store = props.store;
+    st = self.state || {};
   const L = vfLanguage(props.lang);
   const fa = L === 'fa';
   const locale = vfLocale(L);
@@ -177,7 +176,7 @@ export function vfShellNavigation(self, page) {
       ? {before: F.credit, name: VF_STORE.credit.name, url: VF_STORE.credit.url}
       : null
   };
-  const count = store ? store.count : 2;
+  const count = props.bagCount ?? (props.store ? 0 : 2);
   const numbers =
     locale.digits !== 'latn'
       ? new Intl.NumberFormat(locale.tag, {numberingSystem: locale.digits, useGrouping: false})

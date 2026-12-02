@@ -74,13 +74,14 @@ test('the footer year uses the selected locale calendar and digits', t => {
 });
 
 test('the header and tab use the same ungrouped bag count in the configured digits', t => {
-  const shell = (lang, count) => vfShellNavigation({props: {lang, store: {count}}}, 'home');
+  const shell = (lang, bagCount) => vfShellNavigation({props: {lang, bagCount}}, 'home');
   const expectCount = (values, count, label) => {
     assert.equal(values.bagCount, count);
     assert.equal(values.tabs.find(tab => tab.id === 'bag').count, count);
     assert.equal(values.bagLabel, label);
   };
   expectCount(shell('en', 0), undefined, 'Bag');
+  expectCount(shell('en'), 2, 'Bag, 2 items');
   expectCount(shell('en', 1), 1, 'Bag, 1 item');
   expectCount(shell('en', 1234), 1234, 'Bag, 1234 items');
   expectCount(shell('fa', 1234), '۱۲۳۴', 'سبد، ۱۲۳۴ کالا');

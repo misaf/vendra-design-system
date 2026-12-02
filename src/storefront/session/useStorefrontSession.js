@@ -361,6 +361,7 @@ function vals(page) {
         }
       : null,
     dismissCheckoutNotice: () => page.setState({checkoutNotice: null}),
+    bagCount: s.bag.reduce((count, line) => count + line.qty, 0),
     store: {
       customerId: s.customerId,
       syncCustomer: page.syncCustomer,
@@ -409,7 +410,6 @@ function vals(page) {
       trackOrder: (id, viewer) =>
         page.setState(current => ({tracked: {...current.tracked, [id]: viewer}})),
       searchReturn: s.searchReturn,
-      count: s.bag.reduce((a, l) => a + l.qty, 0),
       announce: title => {
         if (page.state.announcement !== title)
           page.setState({
