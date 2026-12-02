@@ -371,13 +371,16 @@ test('seller setup saves named collections and exports only display preferences'
   ).toBeVisible();
   await expect(preset).toContainText('Automatic (TV)');
   const collections = page.getByRole('button', {name: /Saved display collections$/});
+  const deleteCollection = page.getByRole('button', {name: 'Delete saved collection', exact: true});
+  await expect(deleteCollection).toBeDisabled();
   await collections.click();
   await page.getByRole('option', {name: 'Window display', exact: true}).click();
   await expect(preset).toContainText('Manual (phone / tablet)');
+  await expect(deleteCollection).toBeEnabled();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('vf-presentation')).pin)).toBe(
     '1234'
   );
-  await page.getByRole('button', {name: 'Delete saved collection', exact: true}).click();
+  await deleteCollection.click();
   await expect(collections).toHaveCount(0);
   expect(await storedCollections()).toEqual([]);
 });

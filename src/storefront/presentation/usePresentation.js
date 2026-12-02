@@ -257,14 +257,16 @@ export function usePresentation(props) {
   const [browserReady, setBrowserReady] = React.useState(false);
   const [scanError, setScanError] = React.useState('');
   const [preloadVersion, setPreloadVersion] = React.useState(0);
+  const [collections, setCollections] = React.useState(
+    /** @type {ReturnType<typeof vfReadCollections>} */ ([])
+  );
+  const [activeCollection, setActiveCollection] = React.useState('');
   const restartPreload = React.useCallback(() => setPreloadVersion(version => version + 1), []);
   const page = usePageLogic(props, page => {
     page.state = {
       q: '',
       cat: 'all',
       setupDone: !!vfStoredValue('vf-display-setup-done'),
-      collections: vfReadCollections(),
-      activeCollection: '',
       browsing: false,
       displayIndex: 0,
       pendingIndex: null,
@@ -327,9 +329,9 @@ export function usePresentation(props) {
       // What this browser can do (wake lock, clipboard, QR scanning) and its own address are read
       // from here on: the build's prerender knows neither, and hydration renders as it did.
       setBrowserReady(true);
+      setCollections(vfReadCollections());
       page.setState({
         setupDone: !!vfStoredValue('vf-display-setup-done'),
-        collections: vfReadCollections(),
         settings: vfReadSettings()
       });
       const onReconnect = () => {
@@ -490,6 +492,10 @@ export function usePresentation(props) {
     fullscreen,
     stock,
     wakeLock,
+    collections,
+    setCollections,
+    activeCollection,
+    setActiveCollection,
     collectionName,
     setCollectionName,
     collectionQuery,
@@ -516,6 +522,10 @@ function vals(
     fullscreen,
     stock,
     wakeLock,
+    collections,
+    setCollections,
+    activeCollection,
+    setActiveCollection,
     collectionName,
     setCollectionName,
     collectionQuery,
@@ -657,10 +667,10 @@ function vals(
     ...wakeLock,
     collectionName,
     setCollectionName: value => setCollectionName(value.slice(0, VF_COLLECTION_NAME_LIMIT)),
-    savedCollections: st.collections.map(item => ({value: item.name, label: item.name})),
-    activeCollection: st.activeCollection,
+    savedCollections: collections.map(item => ({value: item.name, label: item.name})),
+    activeCollection,
     loadCollection: name => {
-      const saved = page.state.collections.find(item => item.name === name);
+      const saved = collections.find(item => item.name === name);
       if (!saved) return;
       const settings = {
         ...vfNormalizeSettings(saved.settings, VF_PRODUCTS),
@@ -668,9 +678,9 @@ function vals(
       };
       vfSaveSettings(settings);
       setCollectionName(name);
+      setActiveCollection(name);
       page.setState({
         settings,
-        activeCollection: name,
         displayIndex: 0,
         pendingIndex: null
       });
@@ -678,27 +688,27 @@ function vals(
     canSaveCollection:
       !!collectionName.trim() &&
       !!displayPool.length &&
-      (st.collections.length < VF_MAX_COLLECTIONS ||
-        st.collections.some(item => item.name === collectionName.trim())),
+      (collections.length < VF_MAX_COLLECTIONS ||
+        collections.some(item => item.name === collectionName.trim())),
     saveCollection: () => {
       const name = collectionName.trim();
       if (!name || !vfDisplayProducts(page.state).length) return;
-      const current = page.state.collections;
-      if (current.length >= VF_MAX_COLLECTIONS && !current.some(item => item.name === name)) return;
-      const collections = [
-        ...current.filter(item => item.name !== name),
+      if (collections.length >= VF_MAX_COLLECTIONS && !collections.some(item => item.name === name))
+        return;
+      const next = [
+        ...collections.filter(item => item.name !== name),
         {name, settings: vfPortableSettings(page.state.settings, VF_PRODUCTS)}
       ];
-      vfStoreCollections(collections);
-      page.setState({collections, activeCollection: name});
+      vfStoreCollections(next);
+      setCollections(next);
+      setActiveCollection(name);
     },
     deleteCollection: () => {
-      const collections = page.state.collections.filter(
-        item => item.name !== page.state.activeCollection
-      );
-      vfStoreCollections(collections);
+      const next = collections.filter(item => item.name !== activeCollection);
+      vfStoreCollections(next);
+      setCollections(next);
       setCollectionName('');
-      page.setState({collections, activeCollection: ''});
+      setActiveCollection('');
     },
     collectionQuery,
     setCollectionQuery,
