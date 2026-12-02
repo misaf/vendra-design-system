@@ -1,8 +1,7 @@
 export function vfCreateCamera(page, findProduct, setScanError) {
   let active;
 
-  const isCurrent = session =>
-    active === session && !page._unmounted && page.state.panel === 'scan';
+  const isCurrent = session => active === session && page.state.panel === 'scan';
 
   function stop() {
     if (!active) return;

@@ -46,9 +46,16 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
   let rotationTimer;
   let contextKey;
   let timerKey;
+  let disposed = false;
   const itemsAt = index => vfDisplayItems(page.state, index, landscapeSnapshot());
 
+  function mount() {
+    disposed = false;
+    sync();
+  }
+
   function dispose() {
+    disposed = true;
     clearInterval(rotationTimer);
     clearTimeout(waitTimer);
     contextKey = timerKey = undefined;
@@ -74,7 +81,7 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
     sync();
   }
   function failed(key) {
-    if (page._unmounted) return;
+    if (disposed) return;
     ready.delete(key);
     const attempts = (failures.get(key)?.attempts || 0) + 1;
     failures.set(key, {
@@ -126,6 +133,7 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
       }, 15000);
   }
   function sync() {
+    if (disposed) return;
     // Cancel a pending replacement if the seller changes the pool, layout, or opens another task.
     const context = JSON.stringify([
       page.state.browsing,
@@ -142,7 +150,6 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
       if (page.state.pendingIndex != null) page.setState({pendingIndex: null});
     }
     const playing =
-      !page._unmounted &&
       !page.state.browsing &&
       page.state.settings.displayMode === 'tv' &&
       !page.state.panel &&
@@ -165,7 +172,7 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
     restartPreload();
   }
   function loaded(key) {
-    if (page._unmounted) return;
+    if (disposed) return;
     ready.add(key);
     failures.delete(key);
     if (page.state.failedImageKeys.includes(key)) {
@@ -188,5 +195,5 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
     );
   }
 
-  return {dispose, sync, step, preloadProducts, retry, loaded, failed};
+  return {mount, dispose, sync, step, preloadProducts, retry, loaded, failed};
 }

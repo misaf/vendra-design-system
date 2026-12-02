@@ -74,16 +74,21 @@ test('rotation skips a failed photo and replaces a pending request on a reverse 
   assert.equal(nextKey(), failedKey);
 });
 
-test('disposing the controller cancels the pending image deadline', t => {
-  const {state, display} = setupDisplay(t);
+test('disposing the controller cancels the deadline and ignores late image callbacks', t => {
+  const {state, display, nextKey} = setupDisplay(t);
   display.step(1);
+  const key = nextKey();
   display.dispose();
+  display.loaded(key);
+  display.failed(key);
   t.mock.timers.tick(15000);
+  assert.equal(state.displayIndex, 0);
+  assert.equal(state.pendingIndex, 1);
   assert.equal(state.displayIssue, false);
   assert.deepEqual(state.failedImageKeys, []);
 });
 
-test('TV playback pauses for seller tools and stops when the controller is disposed', t => {
+test('TV playback pauses for tools and can resume after the controller is mounted again', t => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
   Object.defineProperty(globalThis, 'document', {
     configurable: true,
@@ -94,7 +99,7 @@ test('TV playback pauses for seller tools and stops when the controller is dispo
     else delete globalThis.document;
   });
   const {state, display, nextKey} = setupDisplay(t, {displayMode: 'tv', slideSeconds: 15});
-  display.sync();
+  display.mount();
   t.mock.timers.tick(15000);
   assert.equal(state.pendingIndex, 1);
   display.loaded(nextKey());
@@ -107,6 +112,10 @@ test('TV playback pauses for seller tools and stops when the controller is dispo
   state.panel = null;
   display.sync();
   display.dispose();
+  display.sync();
   t.mock.timers.tick(45000);
   assert.equal(state.pendingIndex, null);
+  display.mount();
+  t.mock.timers.tick(15000);
+  assert.equal(state.pendingIndex, 2);
 });
