@@ -115,6 +115,15 @@ for (const [locale, strings] of Object.entries(localized)) {
     expect(await page.evaluate(() => typeof window.__vfRuntime)).toBe('undefined');
   });
 
+  test('returns HTTP 404 for missing catalog routes in ' + locale, async ({page}) => {
+    for (const segment of ['shop/unknown-category/', 'unknown-route/']) {
+      const path = base + '/' + locale + '/' + segment;
+      const response = await page.goto(path);
+      expect(response.status(), path).toBe(404);
+      await expect(page.getByRole('heading', {level: 1})).toHaveText(strings.missing);
+    }
+  });
+
   for (const [failure, description] of [
     ['ERROR', 'an upstream 503'],
     ['TIMEOUT', 'a backend timeout']
