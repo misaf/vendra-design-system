@@ -1,4 +1,4 @@
-import {createContext, Suspense, useEffect, useLayoutEffect} from 'react';
+import {createContext, Suspense, useCallback, useEffect, useLayoutEffect, useRef} from 'react';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import type {ComponentPropsWithoutRef, ReactNode} from 'react';
 import Link from 'next/link';
@@ -6,6 +6,7 @@ import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {vfSetHydrating} from '../../platform/browser/environment.js';
 import {vfRuntime} from '../../platform/browser/runtime.js';
 import {useStorefrontSession} from '../../storefront/session/useStorefrontSession.js';
+import {PageSessionContext} from '../../storefront/shell/page-lifecycle.js';
 import {vfInApp} from '../../storefront/shell/routing.js';
 import {StorefrontLinkContext} from '../../storefront/shell/ui/StorefrontLink';
 import {VF_STORE} from '../../storefront/store/store-config.js';
@@ -73,6 +74,7 @@ export function StorefrontSession({
     }
   });
   const {restoreAddress} = values;
+  const viewed = useRef(false);
   useEffect(function trackWhatsAppClicks() {
     const whatsapp = VF_STORE.whatsapp;
     if (!whatsapp) return;
@@ -84,17 +86,10 @@ export function StorefrontSession({
     document.addEventListener('click', trackContactClick);
     return () => document.removeEventListener('click', trackContactClick);
   }, []);
-  useLayoutEffect(() => {
-    const restore = () => {
-      vfSetHydrating(false);
-      if (process.env.NODE_ENV === 'development') window.__vfDevStore = VF_STORE;
-      vfRuntime.restoreSession = null;
-      restoreAddress(location.pathname + location.search);
-    };
-    vfRuntime.restoreSession = restore;
-    return () => {
-      if (vfRuntime.restoreSession === restore) vfRuntime.restoreSession = null;
-    };
+  const restore = useCallback(() => {
+    vfSetHydrating(false);
+    if (process.env.NODE_ENV === 'development') window.__vfDevStore = VF_STORE;
+    restoreAddress(location.pathname + location.search);
   }, [restoreAddress]);
   return (
     <StorefrontContext.Provider value={values}>
@@ -102,7 +97,11 @@ export function StorefrontSession({
         <SearchState onAddress={values.receiveAddress} />
       </Suspense>
       <div id="root" inert={!values.ready}>
-        <StorefrontLinkContext.Provider value={AppLink}>{children}</StorefrontLinkContext.Provider>
+        <PageSessionContext.Provider value={{restore: values.ready ? undefined : restore, viewed}}>
+          <StorefrontLinkContext.Provider value={AppLink}>
+            {children}
+          </StorefrontLinkContext.Provider>
+        </PageSessionContext.Provider>
       </div>
     </StorefrontContext.Provider>
   );

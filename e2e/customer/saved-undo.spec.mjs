@@ -22,9 +22,7 @@ for (const lang of ['en', 'fa']) {
 
   test(`preview saved removal and Undo ignore repeated clicks (${lang})`, async ({page}) => {
     await page.goto(`/?page=saved&lang=${lang}`);
-    await page.waitForFunction(
-      () => window.__vfRuntime?.rendered && !document.getElementById('root')?.inert
-    );
+    await expect(page.locator('#root')).toHaveJSProperty('inert', false);
     const names = page.locator('main .ag-product__name');
     await expect(names).toHaveCount(3);
     const initial = await names.allTextContents();

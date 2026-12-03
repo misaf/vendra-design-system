@@ -53,6 +53,9 @@ async function record(page, info, phase) {
 async function focusedHeading(page, lang) {
   await expect(page.locator('#main')).toHaveCount(1);
   await expect(page.locator('main h1')).toBeFocused();
+  await expect(page.locator('#root > [role="status"]')).toHaveText(
+    (await page.locator('main h1').innerText()).trim()
+  );
   await expect(page.locator('html')).toHaveAttribute('lang', lang);
   await expect(page.locator('html')).toHaveAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
   await page.evaluate(
@@ -77,7 +80,6 @@ for (const lang of ['en', 'fa']) {
       await record(page, info, 'post-code-held');
       await gate.complete();
       await expect(page.locator('#root')).not.toHaveAttribute('inert', '');
-      await expect.poll(() => page.evaluate(() => window.__vfRuntime.viewed)).toBe(true);
       await expect(page.locator('main h1')).not.toBeFocused();
       await page.keyboard.press('Tab');
       await expect(page.locator('.ag-skip')).toBeFocused();
@@ -101,7 +103,6 @@ for (const lang of ['en', 'fa']) {
       await expect(page.locator('.vf-shop-product-grid')).toBeVisible();
       await expect(page.locator('#root')).not.toHaveAttribute('inert', '');
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
-      await expect.poll(() => page.evaluate(() => window.__vfRuntime.viewed)).toBe(true);
       await expect(page.locator('main h1')).not.toBeFocused();
       await page.keyboard.press('Tab');
       await expect(page.locator('.ag-skip')).toBeFocused();

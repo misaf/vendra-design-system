@@ -3,7 +3,7 @@
 import React from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {usePageSession} from '../page-lifecycle.js';
 import {vfReadRoute} from '../routing.js';
 import {VF_STORE, vfDefaultLanguage, vfLocale, vfLocalize} from '../../store/store-config.js';
 
@@ -28,9 +28,8 @@ export function PageError({localeSettings} = {}) {
   );
   const lang = locale.code;
   const copy = vfLocalize(COPY, lang, localeSettings);
+  usePageSession();
   React.useEffect(() => {
-    vfRuntime.restoreSession?.();
-    vfRuntime.rendered = 'hydrated';
     document.title = copy.title + ' · ' + vfLocalize(VF_STORE.brand, lang, localeSettings);
     document.documentElement.lang = lang;
     document.documentElement.dir = locale.dir;
