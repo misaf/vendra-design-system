@@ -70,16 +70,26 @@ test('the standalone bag preview changes steps without changing the address', as
   await page.goto('/?page=bag&lang=en');
   const address = page.url();
   const heading = page.locator('main h1');
+  const announcement = page.locator('.vf-shell-container > [role="status"][aria-atomic="true"]');
   await expect(heading).toHaveText('Your bag.');
+  await expect(page).toHaveTitle(/^Your bag\./);
+  await expect(heading).not.toBeFocused();
+  await expect(announcement).toBeEmpty();
   await page
     .getByRole('button', {name: 'Continue to delivery', exact: true})
     .filter({visible: true})
     .first()
     .click();
   await expect(heading).toHaveText('Delivery details.');
+  await expect(heading).toBeFocused();
+  await expect(announcement).toHaveText('Delivery details.');
+  await expect(page).toHaveTitle(/^Delivery details\./);
   await expect(page).toHaveURL(address);
   await page.getByRole('link', {name: 'Back to bag', exact: true}).first().click();
   await expect(heading).toHaveText('Your bag.');
+  await expect(heading).toBeFocused();
+  await expect(announcement).toHaveText('Your bag.');
+  await expect(page).toHaveTitle(/^Your bag\./);
   await expect(page).toHaveURL(address);
   const cartViews = await page.evaluate(
     () => window.__vfRuntime.track.log.filter(event => event.event === 'view_cart').length
