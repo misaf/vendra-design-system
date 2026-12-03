@@ -35,13 +35,8 @@ function setup(t, checkout) {
     date,
     slot
   };
-  const page = {
-    props: {store: {customerId: 'guest'}},
-    state: {},
-    setState(patch) {
-      Object.assign(this.state, patch);
-    }
-  };
+  const props = {store: {customerId: 'guest'}};
+  const submission = {};
   const options = {
     items,
     delivery,
@@ -50,11 +45,13 @@ function setup(t, checkout) {
     usable: true,
     receiptChanged: false,
     receipt: {last4: '1234', ref: 'ORIGINAL-RECEIPT'},
+    submissionLock: {current: false},
+    updateSubmission: patch => Object.assign(submission, patch),
     lang: 'fa',
     setPayment: t.mock.fn(),
     completeOrder: t.mock.fn()
   };
-  return {page, options, api, track};
+  return {props, submission, options, api, track};
 }
 
 test('a checkout retry keeps the original receipt, lines and delivery while the draft changes', async t => {
@@ -63,23 +60,23 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
   const checkout = t.mock.fn(() =>
     ++attempts === 1 ? response.promise : Promise.resolve({number: 'VN-RETRIED'})
   );
-  const {page, options, api, track} = setup(t, checkout);
-  const first = submitOrder(page, options, api, track);
-  await submitOrder(page, options, api, track);
+  const {props, submission, options, api, track} = setup(t, checkout);
+  const first = submitOrder(props, options, api, track);
+  await submitOrder(props, options, api, track);
   assert.equal(checkout.mock.callCount(), 1);
   response.reject({kind: 'timeout'});
   await first;
-  assert.ok(page.state.unconfirmedAttempt);
+  assert.ok(submission.unconfirmedAttempt);
   assert.equal(options.completeOrder.mock.callCount(), 0);
 
-  page.setState({failed: false});
   const newer = {
     ...options,
+    unconfirmedAttempt: submission.unconfirmedAttempt,
     receipt: {last4: '9999', ref: 'NEW-RECEIPT'},
     items: options.items.map(line => ({...line, qty: 2})),
     delivery: {...options.delivery, date: '2000-01-01', name: 'Another recipient'}
   };
-  await submitOrder(page, newer, api, track);
+  await submitOrder(props, newer, api, track);
   const requests = checkout.mock.calls.map(call => call.arguments[0]);
   assert.equal(requests.length, 2);
   assert.equal(requests[0].paymentReference, '1234 ORIGINAL-RECEIPT');
@@ -96,12 +93,12 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
   assert.equal(placed.lines[0].qty, 1);
   assert.equal(placed.delivery.name, 'Recipient');
   assert.equal(placed.preferredLocale, 'fa');
-  assert.equal(page.state.unconfirmedAttempt, null);
+  assert.equal(submission.unconfirmedAttempt, null);
 });
 
 test('online checkout does not send an order if its recovery record cannot be saved', async t => {
   const checkout = t.mock.fn();
-  const {page, options, api, track} = setup(t, checkout);
+  const {props, submission, options, api, track} = setup(t, checkout);
   const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
   Object.defineProperty(globalThis, 'sessionStorage', {
     configurable: true,
@@ -116,9 +113,10 @@ test('online checkout does not send an order if its recovery record cannot be sa
     else delete globalThis.sessionStorage;
   });
 
-  await submitOrder(page, {...options, method: 'online'}, api, track);
+  await submitOrder(props, {...options, method: 'online'}, api, track);
   assert.equal(checkout.mock.callCount(), 0);
   assert.equal(options.completeOrder.mock.callCount(), 0);
-  assert.equal(page.state.paymentSaveError, true);
-  assert.equal(page.state.busy, false);
+  assert.equal(submission.paymentSaveError, true);
+  assert.equal(submission.busy, false);
+  assert.equal(options.submissionLock.current, false);
 });
