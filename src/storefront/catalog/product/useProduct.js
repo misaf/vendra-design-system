@@ -16,11 +16,10 @@ import {vfRecentlyViewed, vfRememberViewed} from '../recently-viewed.js';
 import {vfTokenText} from '../catalog.js';
 import {vfProductQuote} from './quote.js';
 import {vfSeparator} from '../../pricing/formatting.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {vfFeatures, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 import {VF_CATEGORY_COPY, VF_CATEGORY_ITEM} from '../categories.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
@@ -87,8 +86,7 @@ export function useProduct(props) {
   const [toasts] = React.useState(() => new ToastQueue({maxVisibleToasts: 1}));
   React.useEffect(() => () => toasts.clear(), [routeKey, toasts]);
 
-  const page = usePageLogic(props);
-  const shell = vfShell(page, 'product');
+  const shell = vfShellNavigation(props, 'product');
   const head = vfProductHead(
     product,
     shell.lang,

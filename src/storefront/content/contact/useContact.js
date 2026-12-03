@@ -5,10 +5,9 @@ import {vfAccountLoad, vfAccountPhone} from '../../customer/account-data.js';
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {vfDirections} from '../../delivery/location.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {VF_STORE, vfLocalize} from '../../store/store-config.js';
 import {vfHoursNotices, vfHoursText, vfOpeningStatus} from '../../store/store-hours.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfFloristData} from '../../shell/structured-data.js';
@@ -31,7 +30,6 @@ const FIELDS = [
 
 export function useContact(props) {
   const getApi = useStorefrontApi();
-  const page = usePageLogic(props, () => {});
   const [form, setForm] = React.useState({
     draft: /** @type {Partial<Record<'name' | 'phone' | 'email' | 'msg', string>>} */ ({}),
     sent: false,
@@ -51,7 +49,7 @@ export function useContact(props) {
     return () => clearInterval(interval);
   }, []);
 
-  const S = vfShell(page, 'contact');
+  const S = vfShellNavigation(props, 'contact');
   const C = vfCopy(S);
   // Restore defaults from the signed-in profile once the browser session is ready.
   // A customer edit takes precedence, including an explicitly cleared field.

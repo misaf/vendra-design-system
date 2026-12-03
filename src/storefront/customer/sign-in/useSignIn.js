@@ -2,16 +2,14 @@ import React from 'react';
 import {vfCopy} from './copy.js';
 import {vfAccountExists, vfAccountLogin, vfAccountSave} from '../account-data.js';
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 // Seconds before another code can be requested (ResendCode keeps the time).
 const VF_SIGNIN_RESEND_SECONDS = 60;
 export function useSignIn(props) {
   const track = useStorefrontAnalytics();
-  const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'account');
 
   const [form, setForm] = React.useState({
@@ -31,7 +29,7 @@ export function useSignIn(props) {
   }, [focusRequest]);
 
   const updateForm = patch => setForm(current => ({...current, ...patch}));
-  const S = vfShell(page, 'account');
+  const S = vfShellNavigation(props, 'account');
   const C = vfCopy(S);
   // Signing in from checkout goes back there; the mobile from the last order fills the field.
   const fromCheckout = vfPageRoute(props).next === 'delivery';

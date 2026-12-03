@@ -1,14 +1,10 @@
 // Page behavior. Edit here, then run npm run build.
 import {vfCopy} from './copy.js';
-import {vfShell} from '../../shell/shell-props.js';
-import {usePageLogic} from '../../shell/page-state.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfFaqData} from '../../shell/structured-data.js';
-// The page: its state (applied at once, as the logic reads it back), effects and the values
-// its View renders.
 export function useFaq(props) {
-  const page = usePageLogic(props, page => {});
-  const S = vfShell(page, 'faq');
+  const S = vfShellNavigation(props, 'faq');
   const C = vfCopy(S);
   const groups = C.groups.map(([id, title, items]) => ({
     id: 'faq-' + id,

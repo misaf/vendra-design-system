@@ -45,13 +45,12 @@ import {mobile as vfMobile} from '../../../design-system/utils/input.js';
 import {VF_MONEY, vfSeparator} from '../../pricing/formatting.js';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {vfLocationText, vfValidLocation} from '../../delivery/location.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfPromoCheck, vfSummaryRows} from '../../pricing/promotions.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {VF_STORE, vfFeatures, vfPaymentMethods, vfCopyLanguage} from '../../store/store-config.js';
 import {vfDayMonth, vfDayName, vfSlotLabel} from '../../delivery/time.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPageLifecycle} from '../../shell/page-lifecycle.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
@@ -60,8 +59,6 @@ import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 export function useBag(props) {
   const track = useStorefrontAnalytics();
   const getApi = useStorefrontApi();
-  // The shell still uses the shared consent adapter. Standalone bag data belongs to this screen.
-  const shellPage = usePageLogic(props);
   const [localBag, setLocalBag] = React.useState(() => ({
     lines: vfSampleBag(),
     priceChanges: {},
@@ -114,7 +111,7 @@ export function useBag(props) {
     setRemoval({index});
   };
 
-  const S = vfShell(shellPage, 'bag');
+  const S = vfShellNavigation(props, 'bag');
   const {fa, m, n} = S;
   const L = vfCopyLanguage(S.lang, S.localeSettings);
   const C = vfCopy(S);

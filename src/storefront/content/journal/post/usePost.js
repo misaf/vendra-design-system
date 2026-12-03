@@ -6,9 +6,8 @@ import {vfJournalImage} from '../../journal-images.js';
 import {vfSeparator} from '../../../pricing/formatting.js';
 import {vfCopy, vfPostHead} from './copy.js';
 import {vfProduct, vfProductImage} from '../../../catalog/catalog.js';
-import {vfShell} from '../../../shell/shell-props.js';
+import {vfShellNavigation} from '../../../shell/navigation.js';
 import {vfPageRoute, vfRouteUrl} from '../../../shell/routing.js';
-import {usePageLogic} from '../../../shell/page-state.js';
 import {useStorefrontPage} from '../../../shell/page-lifecycle.js';
 
 // The static export doesn't know which origin will serve it. Hydrate the relative share link first.
@@ -50,8 +49,7 @@ function usePostClipboard() {
 }
 
 export function usePost(props) {
-  const page = usePageLogic(props);
-  const S = vfShell(page, 'post');
+  const S = vfShellNavigation(props, 'post');
   const L = S.lang;
   const copyLanguage = vfCopyLanguage(L, S.localeSettings);
   const fa = copyLanguage === 'fa';

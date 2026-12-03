@@ -6,15 +6,13 @@ import {VF_PRODUCTS, vfProductBadge, vfProductImage, vfProductSub} from '../../c
 import {vfBagLine, vfLineDetail} from '../../cart/cart-lines.js';
 import {vfTokenText} from '../../catalog/catalog.js';
 import {vfLineQuantityMax} from '../../cart/cart-lines.js';
-import {vfShell} from '../../shell/shell-props.js';
-import {usePageLogic} from '../../shell/page-state.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfPageRoute} from '../../shell/routing.js';
 
 const PREVIEW_SAVED = ['VF-8RD5WN', 'VF-4CJ6ZB', 'VF-9FA2KE'];
 
 export function useSaved(props) {
-  const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'saved');
   const [removal, setRemoval] = React.useState(
     /** @type {{id?: string, restoredIndex?: number} | null} */ (null)
@@ -35,8 +33,8 @@ export function useSaved(props) {
       VF_NAV.focusAfterRemoval('.ag-product__fav', removal.restoredIndex);
   }, [removal]);
 
-  const savedItems = useSavedItems(() => page.props.store, PREVIEW_SAVED);
-  const S = vfShell(page, 'saved');
+  const savedItems = useSavedItems(props.store, PREVIEW_SAVED);
+  const S = vfShellNavigation(props, 'saved');
   const L = S.lang;
   const st = props.store;
   const ids = savedItems.ids;

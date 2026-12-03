@@ -19,7 +19,7 @@ import {vfDeliveryChanged} from '../../delivery/delivery-validation.js';
 import {vfTotals} from '../../pricing/order-totals.js';
 import {vfZone} from '../../delivery/delivery-zones.js';
 import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfSummaryRows} from '../../pricing/promotions.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {VF_STORE, vfPaymentMethods, vfLocalize} from '../../store/store-config.js';
@@ -32,7 +32,6 @@ import {
   vfWalletChange,
   vfWalletOf
 } from '../../customer/wallet.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
@@ -66,9 +65,8 @@ export function useCheckout(props) {
       ...(typeof update === 'function' ? update(current) : update)
     }));
   const submissionLock = React.useRef(false);
-  const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'checkout');
-  const S = vfShell(page, 'checkout');
+  const S = vfShellNavigation(props, 'checkout');
   const fa = S.fa;
   const L = S.lang;
   const m = S.m;

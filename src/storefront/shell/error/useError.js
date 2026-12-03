@@ -3,16 +3,12 @@
 // the app shows when the API is down. It offers a retry, the way home, and the phone, so an order
 // can still be placed.
 import {vfCopy} from './copy.js';
-import {vfShell} from '../shell-props.js';
-import {usePageLogic} from '../page-state.js';
+import {vfShellNavigation} from '../navigation.js';
 import {useStorefrontPage} from '../page-lifecycle.js';
-// The page: its state (applied at once, as the logic reads it back), effects and the values
-// its View renders.
 export function useError(props) {
-  const page = usePageLogic(props, page => {});
   const vfAnnouncement = useStorefrontPage(props, 'error');
 
-  const S = vfShell(page, 'error');
+  const S = vfShellNavigation(props, 'error');
   const C = vfCopy(S);
   return {
     ...S,

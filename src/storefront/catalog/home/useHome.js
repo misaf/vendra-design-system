@@ -5,7 +5,7 @@ import {vfCopy} from './copy.js';
 import {VF_PRODUCTS, vfProductBadge, vfProductImage, vfProductSub} from '../catalog.js';
 import {vfSeparator} from '../../pricing/formatting.js';
 import {vfAccountLoad, vfAccountPhone} from '../../customer/account-data.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfRouteUrl} from '../../shell/routing.js';
 import {VF_CATEGORY_COPY, VF_SHOP_OCCASIONS, VF_SHOP_OCCASION_COPY} from '../categories.js';
 import {VF_CATEGORY_SLUGS} from '../product-categories.js';
@@ -13,7 +13,6 @@ import {vfCategoryImage} from '../category-images.js';
 import {vfJournalImage} from '../../content/journal-images.js';
 import {VF_STORE, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 import {VF_JCATS, VF_POSTS} from '../../content/journal-content.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfFloristData} from '../../shell/structured-data.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
@@ -23,12 +22,11 @@ import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 
 export function useHome(props) {
   const track = useStorefrontAnalytics();
-  const page = usePageLogic(props, () => {});
   const vfAnnouncement = useStorefrontPage(props, 'home', {
     structuredData: [vfFloristData(props.lang, undefined, props.localeSettings)]
   });
-  const savedItems = useSavedItems(() => page.props.store);
-  const S = vfShell(page, 'home');
+  const savedItems = useSavedItems(props.store);
+  const S = vfShellNavigation(props, 'home');
   const L = vfCopyLanguage(S.lang, S.localeSettings);
   const fa = L === 'fa';
   const C = vfCopy(S);
@@ -56,7 +54,7 @@ export function useHome(props) {
   return {
     ...S,
     vfAnnouncement,
-    frame: page.props.frame ?? 'soft',
+    frame: props.frame ?? 'soft',
     t: {
       ...S.t,
       ...C

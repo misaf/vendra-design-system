@@ -11,12 +11,11 @@ import {mobile as vfMobile} from '../../../design-system/utils/input.js';
 import {vfTotals} from '../../pricing/order-totals.js';
 import {vfZone} from '../../delivery/delivery-zones.js';
 import {VF_FA_DIGITS, vfLatin, vfSeparator} from '../../pricing/formatting.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfSummaryRows} from '../../pricing/promotions.js';
 import {vfPageRoute} from '../../shell/routing.js';
 import {vfDeliveryWhen} from '../../delivery/time.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 
@@ -24,7 +23,6 @@ const LOOKUP_FOCUS_KEY = 'vf-track-lookup-focus';
 
 export function useTrack(props) {
   const track = useStorefrontAnalytics();
-  const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'track');
 
   const orderId = vfPageRoute(props).id;
@@ -48,7 +46,7 @@ export function useTrack(props) {
   const updateLookup = patch => setLookup(current => ({...current, ...patch}));
   const focusLookup = id => setFocusRequest({id});
   const store = props.store;
-  const S = vfShell(page, 'track');
+  const S = vfShellNavigation(props, 'track');
   const fa = S.fa;
   const L = S.lang;
   const m = S.m;

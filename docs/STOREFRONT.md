@@ -100,7 +100,7 @@ npm run test:e2e:demo  # storefront specs and performance budgets against the st
 `npm run check` runs `npm run lint` in CI. The lint command covers `src/app/`, JavaScript under
 `src/platform/browser/` (including the integrations), `src/storefront/customer/account/`, the
 presentation browsing viewer, camera scanner, display rotation and settings modules, the storefront
-shell's consent, navigation and shell-props modules, and the design system's Button, Dialog, Input,
+shell's consent and navigation modules, and the design system's Button, Dialog, Input,
 QuantityInput and Select directories. It also covers the server Laravel transport, catalog resource
 adapters, shared product heading and screen, and checkout submission modules. The `lint` script in
 `package.json` records the exact paths for this incremental rollout.
