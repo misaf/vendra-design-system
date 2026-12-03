@@ -22,6 +22,21 @@ async function next(page, fa) {
 }
 for (const lang of ['en', 'fa']) {
   const fa = lang === 'fa';
+  test(`mobile sticky action totals match the order summary (${lang})`, async ({page}, info) => {
+    test.skip(info.project.name !== 'mobile');
+    await page.clock.install({time: MORNING});
+    await openSite(page, 'bag', lang, {step: 'delivery'});
+    await fillDelivery(page);
+    const sticky = page.locator('.vf-mobile-action .vf-action-total .ag-price__now');
+    for (const summary of ['.vf-bag-summary', '.vf-checkout-summary']) {
+      const total = page.locator(`${summary} .ag-osum__sum--strong dd`).last();
+      await expect(sticky).toBeVisible();
+      await expect(total).toHaveCount(1);
+      await expect(sticky).toHaveText(await total.textContent());
+      if (summary === '.vf-bag-summary') await next(page, fa);
+    }
+  });
+
   test(`mixed bags offer dates that work for every item (${lang})`, async ({page}) => {
     await page.clock.install({time: MORNING});
     await openSite(page, 'bag', lang, {step: 'delivery'});
@@ -73,6 +88,52 @@ for (const lang of ['en', 'fa']) {
       path: `/tmp/vendra-payment-continuity-${lang}-${info.project.name}.png`,
       fullPage: true
     });
+  });
+
+  test(`bag, delivery and payment require review of new prices (${lang})`, async ({page}) => {
+    await page.clock.install({time: MORNING});
+    await openSite(page, 'bag', lang);
+    const changeQuote = () =>
+      page.evaluate(() => {
+        const site = window.__vfSite;
+        const [first, ...rest] = site.state.bag;
+        // Model an earlier quote for the same selection without modifying the catalog.
+        site.setState({bag: [{...first, unit: first.unit - 50000}, ...rest]});
+      });
+    const continueToDelivery = page
+      .getByRole('button', {
+        name: fa ? 'ادامه و ارسال' : 'Continue to delivery',
+        exact: true
+      })
+      .filter({visible: true})
+      .first();
+    const notice = page.locator('.vf-bag-line .ag-alert--info').first();
+
+    await changeQuote();
+    await continueToDelivery.click();
+    await expect(page).not.toHaveURL(/step=delivery/);
+    await expect(notice).toBeVisible();
+    await continueToDelivery.click();
+    await expect(page).toHaveURL(/step=delivery/);
+    await fillDelivery(page);
+    await changeQuote();
+    await next(page, fa);
+    await expect(page).toHaveURL(/\/bag\/$/);
+    await expect(notice).toBeVisible();
+
+    await continueToDelivery.click();
+    await next(page, fa);
+    await expect(page).toHaveURL(/\/checkout\/$/);
+    await page.locator('#vf-last4').fill('1234');
+    await changeQuote();
+    await page
+      .getByRole('button', {name: fa ? 'پرداخت کردم — ثبت سفارش' : 'I’ve paid — place order'})
+      .filter({visible: true})
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/bag\/$/);
+    await expect(notice).toBeVisible();
+    expect(await page.evaluate(() => window.__vfSite.state.orders)).toEqual([]);
   });
 
   test(`a shop delivery date follows the product into the bag (${lang})`, async ({page}) => {

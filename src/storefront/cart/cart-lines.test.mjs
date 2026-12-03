@@ -10,6 +10,7 @@ import {
   vfLinesParam,
   vfLineWithCard,
   vfReceiveBag,
+  vfReorderBag,
   vfReorderLines,
   vfRestoreBagLine,
   vfSampleBag,
@@ -50,6 +51,19 @@ test('reordering legacy lines uses current catalog prices and skips unavailable 
   ]);
   assert.equal(lines.length, 1);
   assert.equal(lines[0].unit, 5050000);
+});
+
+test('repeat orders preserve an existing card message and overstock only when adding', () => {
+  const product = vfProduct('VF-9FA2KE');
+  const current = {...vfBagLine(product, null, ['card']), card: 'Current message'};
+  const earlier = {...current, unit: 1, card: 'Earlier message'};
+  assert.deepEqual(vfReorderBag([earlier], [current], 'add'), [{...current, qty: 2}]);
+  assert.deepEqual(vfReorderBag([earlier], [current], 'replace'), [
+    {...current, card: earlier.card}
+  ]);
+
+  const overstocked = {...current, qty: 99};
+  assert.deepEqual(vfReorderBag([earlier], [overstocked], 'add'), [overstocked]);
 });
 
 // A bag made at the shop counter travels in a link and comes back as the same lines, priced from
