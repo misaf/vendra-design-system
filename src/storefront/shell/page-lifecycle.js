@@ -19,6 +19,11 @@ export function usePageSession() {
 
 export function useStorefrontPage(props, view, pageHead) {
   const [announcement, setAnnouncement] = React.useState('');
+  useStorefrontPageLifecycle(props, view, pageHead, props.store?.announce || setAnnouncement);
+  return announcement;
+}
+
+export function useStorefrontPageLifecycle(props, view, pageHead, announce) {
   const previousHeading = React.useRef(null);
   const standaloneViewed = React.useRef(false);
   const viewed = usePageSession()?.viewed ?? standaloneViewed;
@@ -26,14 +31,10 @@ export function useStorefrontPage(props, view, pageHead) {
   // Metadata and focus wait for the latest committed DOM.
   React.useEffect(() => {
     const timer = setTimeout(() => {
-      syncPage(props, view, pageHead, previousHeading, viewed, title => {
-        if (props.store?.announce) props.store.announce(title);
-        else setAnnouncement(title);
-      });
+      syncPage(props, view, pageHead, previousHeading, viewed, announce);
     }, 40);
     return () => clearTimeout(timer);
   });
-  return announcement;
 }
 
 function syncPage(props, view, pageHead, previousHeading, viewed, announce) {
