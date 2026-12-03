@@ -26,7 +26,7 @@ import {
 import {VF_DELIVERY} from '../delivery/delivery-draft.js';
 import {vfLanguage} from '../store/store-config.js';
 import {vfCheckoutBlocked, vfCheckoutFallback} from '../checkout/checkout-guard.js';
-import {vfEmptyCustomer, vfGuestCustomers, vfRestoreCustomer} from '../customer/customer-draft.js';
+import {vfGuestCustomers, vfRestoreCustomer} from '../customer/customer-draft.js';
 import {vfTenant} from '../../platform/tenant/tenant.js';
 import {
   VF_ROUTES,
@@ -37,7 +37,11 @@ import {
   vfRouteUrl
 } from '../shell/routing.js';
 import {vfOnServer} from '../../platform/browser/environment.js';
-import {vfSwitchSessionCustomer} from './customer-transitions.js';
+import {
+  vfCheckoutSnapshot,
+  vfCompleteSessionOrder,
+  vfSwitchSessionCustomer
+} from './customer-transitions.js';
 import {usePageLogic} from '../shell/page-state.js';
 import {createSavedSync} from '../customer/saved/saved-sync.js';
 import {vfPersistSession, vfReadSession, vfSessionCustomer} from './session-storage.js';
@@ -46,7 +50,6 @@ const VF_BAG0 = vfSampleBag();
 // One session for the whole site, whichever page it was opened on.
 const VF_SESSION = 'vendra-template:' + vfAppBase();
 
-const vfCheckoutSnapshot = ({bag, delivery}) => JSON.stringify({bag, delivery});
 // The account needs a signed-in phone; signed-out customers see sign-in instead.
 function vfGuardRoute(state, r) {
   // Back from the bank, checkout always opens: it says what happened to the payment, even in a tab
@@ -413,49 +416,7 @@ function vals(page) {
           };
         }),
       complete: order =>
-        page.setState(current => {
-          const ownerId = order.customerId;
-          if (ownerId && ownerId !== current.customerId) {
-            // After sign-out nothing of that customer stays here, even once someone else signs
-            // in; the order is the server's.
-            if (current.customerId === 'guest' || page._signedOut.has(ownerId)) return null;
-            const owner = current.customers[ownerId] || vfEmptyCustomer();
-            if (owner.orders.some(previous => previous.id === order.id)) return null;
-            return {
-              customers: {
-                ...current.customers,
-                [ownerId]: {
-                  ...owner,
-                  order: null,
-                  lastOrder: order,
-                  orders: [order, ...owner.orders]
-                }
-              }
-            };
-          }
-          // A late response belongs to the submitted checkout, not a bag edited since then.
-          if (current.orders.some(previous => previous.id === order.id)) return null;
-          const unchanged =
-            !order.checkoutSnapshot || order.checkoutSnapshot === vfCheckoutSnapshot(current);
-          return {
-            lastOrder: order,
-            orders: [order, ...current.orders],
-            ...(unchanged
-              ? {
-                  order,
-                  checkoutNotice: null,
-                  bag: [],
-                  priceChanges: {},
-                  paymentDraft: {method: null, last4: '', ref: '', receiptAmount: null},
-                  cardAddition: null,
-                  delivery: {...VF_DELIVERY}
-                }
-              : {
-                  order: null,
-                  checkoutNotice: order
-                })
-          };
-        }),
+        page.setState(current => vfCompleteSessionOrder(current, order, page._signedOut)),
       // listName names the list the line was added from (e.g. 'saved') for analytics.
       add: (line, date, listName) =>
         page.setState(p => {

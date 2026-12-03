@@ -1,6 +1,7 @@
 import {mobile as vfMobile} from '../../design-system/utils/input.js';
 import {vfProductIds} from '../catalog/catalog.js';
 import {
+  VF_EMPTY_PAYMENT_DRAFT,
   vfCustomerState,
   vfEmptyCustomer,
   vfGuestCustomers,
@@ -62,5 +63,51 @@ export function vfSwitchSessionCustomer(current, customerId, continueCheckout) {
       checkoutErrors: null,
       announcement: ''
     }
+  };
+}
+
+export const vfCheckoutSnapshot = ({bag, delivery}) => JSON.stringify({bag, delivery});
+
+export function vfCompleteSessionOrder(current, order, signedOut) {
+  const ownerId = order.customerId;
+  if (ownerId && ownerId !== current.customerId) {
+    // After sign-out nothing of that customer stays here, even once someone else signs
+    // in; the order is the server's.
+    if (current.customerId === 'guest' || signedOut.has(ownerId)) return null;
+    const owner = current.customers[ownerId] || vfEmptyCustomer();
+    if (owner.orders.some(previous => previous.id === order.id)) return null;
+    return {
+      customers: {
+        ...current.customers,
+        [ownerId]: {
+          ...owner,
+          order: null,
+          lastOrder: order,
+          orders: [order, ...owner.orders]
+        }
+      }
+    };
+  }
+  // A late response belongs to the submitted checkout, not a bag edited since then.
+  if (current.orders.some(previous => previous.id === order.id)) return null;
+  const unchanged =
+    !order.checkoutSnapshot || order.checkoutSnapshot === vfCheckoutSnapshot(current);
+  return {
+    lastOrder: order,
+    orders: [order, ...current.orders],
+    ...(unchanged
+      ? {
+          order,
+          checkoutNotice: null,
+          bag: [],
+          priceChanges: {},
+          paymentDraft: {...VF_EMPTY_PAYMENT_DRAFT},
+          cardAddition: null,
+          delivery: {...VF_DELIVERY}
+        }
+      : {
+          order: null,
+          checkoutNotice: order
+        })
   };
 }

@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {vfEmptyCustomer} from '../customer/customer-draft.js';
-import {vfSwitchSessionCustomer} from './customer-transitions.js';
+import {
+  vfCheckoutSnapshot,
+  vfCompleteSessionOrder,
+  vfSwitchSessionCustomer
+} from './customer-transitions.js';
 
 const buyer = '09121112233';
 const anotherBuyer = '09120000000';
@@ -46,4 +50,42 @@ test('signing out restores guest history and marks signed-in customers for late-
   assert.deepEqual(new Set(signedOut), new Set([buyer, anotherBuyer]));
   assert.deepEqual(patch.orders, [guestOrder]);
   assert.deepEqual(patch.customers, {guest});
+});
+
+test('checkout completion clears only the bag and draft that were submitted', () => {
+  const submitted = {
+    ...vfEmptyCustomer(),
+    customerId: buyer,
+    bag: [{id: 'VF-7K2M4Q', qty: 1}],
+    paymentDraft: {last4: '1234'}
+  };
+  const accepted = {
+    ...order('VN-A', buyer),
+    customerId: buyer,
+    checkoutSnapshot: vfCheckoutSnapshot(submitted)
+  };
+  const completed = vfCompleteSessionOrder(submitted, accepted, new Set());
+  assert.deepEqual(completed.bag, []);
+  assert.deepEqual(completed.paymentDraft, vfEmptyCustomer().paymentDraft);
+  assert.equal(completed.order, accepted);
+
+  const changed = {...submitted, bag: [{id: 'VF-7K2M4Q', qty: 2}]};
+  const late = vfCompleteSessionOrder(changed, accepted, new Set());
+  assert.equal(late.order, null);
+  assert.equal(late.checkoutNotice, accepted);
+  assert.deepEqual(late.orders, [accepted]);
+  assert.equal('bag' in late, false);
+  assert.equal('paymentDraft' in late, false);
+  assert.equal(vfCompleteSessionOrder({...changed, ...late}, accepted, new Set()), null);
+});
+
+test('a late order can update another signed-in customer only while that account is retained', () => {
+  const accepted = {...order('VN-B', buyer), customerId: buyer};
+  const active = {...vfEmptyCustomer(), customerId: anotherBuyer, customers: {}};
+  const patch = vfCompleteSessionOrder(active, accepted, new Set());
+  assert.deepEqual(Object.keys(patch), ['customers']);
+  assert.deepEqual(patch.customers[buyer].orders, [accepted]);
+  assert.equal(vfCompleteSessionOrder({...active, ...patch}, accepted, new Set()), null);
+  assert.equal(vfCompleteSessionOrder(active, accepted, new Set([buyer])), null);
+  assert.equal(vfCompleteSessionOrder({...active, customerId: 'guest'}, accepted, new Set()), null);
 });
