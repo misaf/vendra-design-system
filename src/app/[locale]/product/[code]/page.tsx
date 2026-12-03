@@ -1,6 +1,7 @@
+import {notFound} from 'next/navigation';
 import {renderDemoScreen} from '@storefront/src/app/_routing/route-page';
 import {liveCatalogBase} from '@storefront/src/app/_live-catalog/catalog-mode';
-import {liveProductPage} from '@storefront/src/app/_live-catalog/live-catalog-page';
+import {liveProductPage} from '@storefront/src/storefront/catalog/LiveCatalogPage';
 import {loadLocaleSettings} from '@storefront/src/platform/locale/server-settings';
 import {VF_STORE} from '@storefront/src/storefront/store/store-config.js';
 import {requireLocale} from '@storefront/src/platform/locale/route-locale';
@@ -17,7 +18,10 @@ export default async function Page({params}: {params: Promise<{locale: string; c
   const lang = requireLocale(locale, settings);
   const segment = encodeURIComponent(code);
   const apiBase = await liveCatalogBase();
-  if (apiBase) return liveProductPage(apiBase, lang, segment, settings);
+  if (apiBase) {
+    const screen = await liveProductPage(apiBase, lang, segment, settings);
+    return screen ?? notFound();
+  }
   const fixture = readDemoProduct(code, lang, settings);
   return renderDemoScreen(
     lang,

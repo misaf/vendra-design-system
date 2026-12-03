@@ -1,16 +1,15 @@
 import 'server-only';
-import {notFound} from 'next/navigation';
-import type {ReactNode} from 'react';
-import {localized, liveProductDetails} from '../../storefront/catalog/laravel/product-details';
-import {ProductDetails} from '../../storefront/catalog/product/components/StorefrontProductHeading/ProductDetails';
+import React, {type ReactNode} from 'react';
+import {localized, liveProductDetails} from './laravel/product-details';
+import {ProductDetails} from './product/components/StorefrontProductHeading/ProductDetails';
 import {
   currentProductPrice,
   loadLiveCategories,
   loadLiveProducts,
   lookupLiveProduct
-} from '../../storefront/catalog/laravel/catalog.mjs';
-import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
-import {vfLocale, vfLocalize} from '../../storefront/store/store-config.js';
+} from './laravel/catalog.mjs';
+import type {StorefrontLocaleSettings} from '../store/locale-settings.js';
+import {vfLocale, vfLocalize} from '../store/store-config.js';
 import {createLaravelHttp} from '../../platform/server/laravel-http';
 
 const copy = {
@@ -141,7 +140,7 @@ export async function liveProductPage(
   const catalog = liveCatalogHttp(transport);
   if (!catalog) return unavailable();
   const result = await lookupLiveProduct(catalog, liveRouteKey(code));
-  if (result.kind === 'missing') notFound();
+  if (result.kind === 'missing') return null;
   if (result.kind === 'unavailable') return unavailable();
   const {product, price} = result;
   const details = liveProductDetails(product, productPrice(price, lang, settings), lang, settings);
@@ -164,10 +163,8 @@ export async function liveCatalogPage(
   base: string,
   lang: string,
   segment: string,
-  fallback: boolean,
   settings: StorefrontLocaleSettings
 ) {
-  if (fallback) notFound();
   const {strings, storePath, shell, unavailable, transport} = liveCatalogRequest(
     base,
     lang,
@@ -185,7 +182,7 @@ export async function liveCatalogPage(
   const slug = liveRouteKey(key);
   const category =
     slug && categories.find(record => [record.slug.en, record.slug.fa].includes(slug));
-  if (key && !category) notFound();
+  if (key && !category) return null;
   const products = await loadLiveProducts(
     catalog,
     category ? {categoryId: String(category.id)} : {}
