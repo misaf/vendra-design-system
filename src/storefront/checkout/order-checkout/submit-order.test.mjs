@@ -40,7 +40,7 @@ function setup(t, checkout) {
   };
   const page = {
     props: {store: {customerId: 'guest'}},
-    state: {last4: '1234', ref: 'ORIGINAL-RECEIPT'},
+    state: {},
     setState(patch) {
       Object.assign(this.state, patch);
     }
@@ -52,6 +52,7 @@ function setup(t, checkout) {
     method: 'card',
     usable: true,
     receiptChanged: false,
+    receipt: {last4: '1234', ref: 'ORIGINAL-RECEIPT'},
     lang: 'fa',
     completeOrder: t.mock.fn()
   };
@@ -73,9 +74,10 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
   assert.ok(page.state.unconfirmedAttempt);
   assert.equal(options.completeOrder.mock.callCount(), 0);
 
-  page.setState({failed: false, last4: '9999', ref: 'NEW-RECEIPT'});
+  page.setState({failed: false});
   const newer = {
     ...options,
+    receipt: {last4: '9999', ref: 'NEW-RECEIPT'},
     items: options.items.map(line => ({...line, qty: 2})),
     delivery: {...options.delivery, date: '2000-01-01', name: 'Another recipient'}
   };
