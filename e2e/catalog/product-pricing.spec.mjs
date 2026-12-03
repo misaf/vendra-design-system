@@ -20,6 +20,38 @@ for (const lang of ['en', 'fa']) {
     await expect(page.locator('.vf-product-price .ag-price__now')).toHaveText(price);
   });
 
+  test(`demo catalog listings agree with every product’s starting price (${lang})`, async ({
+    page
+  }) => {
+    await openSite(page, 'shop', lang, {page: '2'});
+    const cards = page.locator('main .ag-product');
+    const prices = new Map([
+      ['VF-7K2M4Q', 4100000],
+      ['VF-3HX9TP', 2800000],
+      ['VF-8RD5WN', 3400000],
+      ['VF-4CJ6ZB', 5200000],
+      ['VF-9FA2KE', 2200000]
+    ]);
+    await expect(cards).toHaveCount(6);
+    for (const [code, price] of prices) {
+      const card = cards.filter({has: page.locator('.ag-product__name').filter({hasText: code})});
+      expect(amount(await card.locator('.ag-price__now').textContent())).toBe(price);
+    }
+    for (const [id, price] of prices) {
+      await openSite(page, 'product', lang, {id});
+      await expect(page.getByRole('heading', {level: 1})).toHaveText(id);
+      expect(amount(await page.locator('.vf-product-price .ag-price__now').textContent())).toBe(
+        price
+      );
+      const care = await page
+        .getByRole('region', {name: lang === 'fa' ? 'نگهداری' : 'Care', exact: true})
+        .textContent();
+      const description = await page.locator('.vf-product-description').textContent();
+      expect(care.trim()).not.toBe('');
+      expect(care.trim()).not.toBe(description.trim());
+    }
+  });
+
   test(`product price stays distinct from the configured total (${lang})`, async ({page}, info) => {
     const fa = lang === 'fa';
     await openSite(page, 'product', lang, {date: '2026-10-21'});

@@ -16,6 +16,7 @@ const cases = [
     'fa/shop/boxes/?demo=loading&min=100000&max=500000&stock=1&sort=high&filters=ready%2Croses&occasion=birthday&date=2028-02-29&page=2'
   ],
   ['en/shop/?date=2027-02-29&page=001&sort=featured', 'en/shop/'],
+  ['en/product/VF-7K2M4Q/?date=2026-02-31', 'en/product/VF-7K2M4Q/'],
   [
     'en/product/ivory/?qty=2&size=generous&addons=invalid&date=2028-02-29',
     'en/product/VF-7K2M4Q/?date=2028-02-29&qty=2&size=generous'

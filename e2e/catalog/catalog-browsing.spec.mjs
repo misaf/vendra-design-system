@@ -30,6 +30,32 @@ test('the shop filters by occasion', async ({page}, info) => {
   await expect(page.locator('main .ag-product')).toHaveCount(2);
 });
 
+for (const lang of ['en', 'fa']) {
+  test(`shared shop filters keep their category when changing language (${lang})`, async ({
+    page
+  }) => {
+    await openSite(page, 'shop', lang, {cat: 'bouquets', sort: 'low', filters: 'under3,same'});
+    const names = page.locator('main .ag-product__name');
+    await expect(names).toHaveText(['VF-9FA2KE', 'VF-3HX9TP']);
+    const next = lang === 'fa' ? 'en' : 'fa';
+    await page
+      .locator(
+        `.vf-shell-mobile-lang:visible, .vf-shell-header .ag-lang:visible button[lang="${next}"]`
+      )
+      .click();
+    await expect(page).toHaveURL(url => url.pathname.endsWith(`/${next}/shop/bouquets/`));
+    await expect(names).toHaveText(['VF-9FA2KE', 'VF-3HX9TP']);
+    const sameDay = page.locator('.vf-shop-quick-filters').getByRole('button', {
+      name: next === 'fa' ? 'ارسال همان روز' : 'Same day',
+      exact: true
+    });
+    await expect(sameDay).toHaveAttribute('aria-pressed', 'true');
+    await sameDay.click();
+    await expect(page).not.toHaveURL(/same/);
+    await expect(page).toHaveURL(/under3/);
+  });
+}
+
 test('the product page lists recently viewed products', async ({page}) => {
   await openSite(page, 'product', 'en', {id: 'VF-8RD5WN'});
   await expect(page.getByRole('heading', {name: /Recently viewed/})).toHaveCount(0);
