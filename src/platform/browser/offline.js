@@ -1,4 +1,3 @@
-import {vfRuntime} from './runtime.js';
 import {vfAppBase} from '../../storefront/shell/routing.js';
 
 function mapPhotoSources(photo, map) {
@@ -48,7 +47,7 @@ export function vfKeepOffline(
     void state;
   }
 ) {
-  if (!vfRuntime.offlineDisplay || !('serviceWorker' in navigator)) {
+  if (process.env.NEXT_PUBLIC_VF_NEXT_EXPORT !== 'true' || !('serviceWorker' in navigator)) {
     update({status: 'unsupported', completed: 0, total: 0});
     return () => {};
   }

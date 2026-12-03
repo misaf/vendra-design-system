@@ -1,7 +1,7 @@
 // The storefront's runtime: the browser integrations and page-wide state every page, the shell and
 // the shared logic use, in one object that modules import instead of reading window globals.
-// The Next.js client entry installs the API client, analytics, asset base and tenant loader before
-// the first render. During static export the integrations stay null.
+// The Next.js client entry installs the API client and analytics before the first render.
+// During static export the integrations stay null.
 
 /** @typedef {import('../../storefront/customer/laravel/saved-items.js').SavedRequestScope} SavedRequestScope */
 
@@ -42,21 +42,11 @@
  * @property {VfTracker | null} track Analytics; null until installed (and on the server).
  * @property {any} payment Card helpers (src/storefront/checkout/payments.js: bankOf, luhn, setPayCard); null
  *   until installed (and on the server).
- * @property {string} assetBase Where product images, map scripts and tenant themes are served
- *   from (the build's base path); '' until components/storefront/tenant-theme.js sets it.
- * @property {(tenant: string) => void} useTenant Loads a tenant's theme stylesheet; a no-op until
- *   components/storefront/tenant-theme.js installs the loader.
- * @property {boolean} offlineDisplay Whether this build ships the offline display worker and manifest.
- * @property {string} tenant The tenant whose theme this document shows ('' before the first).
  */
 
 /** @type {VfRuntime} */
 export const vfRuntime = {
   api: null,
   track: null,
-  payment: null,
-  assetBase: '',
-  useTenant: () => {},
-  offlineDisplay: false,
-  tenant: ''
+  payment: null
 };

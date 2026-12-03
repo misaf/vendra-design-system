@@ -8,6 +8,7 @@ import {vfReadRoute} from '../../storefront/shell/routing.js';
 import {vfDefaultLanguage, vfLocale} from '../../storefront/store/store-config.js';
 import {base} from './browser-runtime';
 import {StorefrontSession} from './StorefrontSession';
+import {tenantThemeBase} from './tenant-theme';
 
 // Keep the session above the language segment so pending checkout and navigation state
 // survive switching languages through the App Router.
@@ -38,21 +39,35 @@ export function StorefrontDocument({
   } catch {}
   const tenant = new URLSearchParams(location.search).get('tenant');
   if (tenant === ${JSON.stringify(tenant)} || !${JSON.stringify(VF_TENANT_SLUGS)}.includes(tenant)) return;
-  root.setAttribute('data-vf-tenant-loading', '');
-  setTimeout(() => root.removeAttribute('data-vf-tenant-loading'), 2500);
+  root.setAttribute('data-vf-tenant-loading', 'initial');
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'style';
+  preload.href = ${JSON.stringify(tenantThemeBase)} + tenant + '.css';
+  document.head.appendChild(preload);
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if (root.getAttribute('data-vf-tenant-loading') === 'initial')
+        root.removeAttribute('data-vf-tenant-loading');
+    }, 2500);
+  }, {once: true});
 })();`
           }}
         />
         {tenant !== 'default' && (
           <link
-            id="vf-tenant-css"
+            id="vf-configured-tenant-css"
             rel="stylesheet"
-            href={base + '/apps/storefront/design-system/tokens/tenants/' + tenant + '.css'}
+            href={tenantThemeBase + tenant + '.css'}
           />
         )}
       </head>
       <body>
-        <StorefrontSession lang={locale.code} localeSettings={localeSettings}>
+        <StorefrontSession
+          lang={locale.code}
+          localeSettings={localeSettings}
+          configuredTenant={tenant}
+        >
           {children}
         </StorefrontSession>
       </body>

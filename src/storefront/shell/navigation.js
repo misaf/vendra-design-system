@@ -7,7 +7,7 @@ import {vfDeliveryCutoff} from '../delivery/delivery-copy.js';
 import {vfDeliveryDays} from '../delivery/delivery-schedule.js';
 import {vfMoney} from '../pricing/formatting.js';
 import {vfDirections} from '../delivery/location.js';
-import {vfPageTenant} from '../../platform/tenant/tenant.js';
+import {vfTenant} from '../../platform/tenant/tenant.js';
 import {VF_POLICIES} from '../content/policy-documents.js';
 import {VF_ROUTES, VF_ROUTE_EXTRA, vfPageRoute, vfRoutePath, vfRouteUrl} from './routing.js';
 import {VF_STORE, vfFeatures, vfLanguage, vfLocale, vfLocalize} from '../store/store-config.js';
@@ -58,6 +58,7 @@ export function vfShellNavigation(self, page) {
   const props = self.props,
     st = self.state || {};
   const settings = props.localeSettings || VF_STORE;
+  const tenant = vfTenant(props.tenant);
   const L = vfLanguage(props.lang, settings);
   const fa = L.split('-')[0] === 'fa';
   const locale = vfLocale(L, settings);
@@ -216,8 +217,8 @@ export function vfShellNavigation(self, page) {
     localeSettings: settings,
     fa,
     dir: locale.dir,
-    tenant: vfPageTenant(props),
-    brandAssets: vfBrand(vfPageTenant(props)),
+    tenant,
+    brandAssets: vfBrand(tenant),
     nav: {
       shop: isCurrent.shop,
       weddings: isCurrent.weddings,

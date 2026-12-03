@@ -71,3 +71,30 @@ for (const tenant of TENANTS) {
     await expectNoThemeFlash(page);
   });
 }
+
+test('switching tenants discards the previous preview stylesheet', async ({page}) => {
+  const [first, second] = TENANTS;
+  await openSite(page, 'home', 'en', {tenant: first});
+  const shell = page.locator('.vf-shell-container');
+  const stylesheet = page.locator('#vf-tenant-css');
+  await expect(page.locator('body')).toBeVisible();
+  await expect(shell).toHaveAttribute('data-tenant', first);
+  await expect(stylesheet).toHaveAttribute('href', new RegExp(`/tenants/${first}\\.css$`));
+
+  await page.evaluate(tenant => {
+    history.pushState(null, '', '?tenant=' + tenant);
+  }, second);
+  await expect(shell).toHaveAttribute('data-tenant', second);
+  await expect(stylesheet).toHaveAttribute('href', new RegExp(`/tenants/${second}\\.css$`));
+  await expect(page.locator('body')).toBeVisible();
+
+  await page.evaluate(() => history.pushState(null, '', '?tenant=default'));
+  await expect(shell).toHaveAttribute('data-tenant', 'default');
+  await expect(stylesheet).toHaveCount(0);
+  await expect(page.locator('body')).toBeVisible();
+
+  await page.goBack();
+  await expect(shell).toHaveAttribute('data-tenant', second);
+  await expect(stylesheet).toHaveAttribute('href', new RegExp(`/tenants/${second}\\.css$`));
+  await expect(page.locator('body')).toBeVisible();
+});
