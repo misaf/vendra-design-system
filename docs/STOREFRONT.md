@@ -165,6 +165,8 @@ share metadata, and JSON-LD. The shared React renderer provides the initial view
 export. The browser hydrates the same markup for a first visit. Returning visitors and query-driven
 flows render from the requested address and their saved state. The initial document holds the build
 clock for hydration, then delivery days and cutoffs update to the visitor's current time.
+The storefront session applies the preview tenant's stylesheet after the selected tenant commits
+and cleans up the stylesheet and its loading timer when the selection changes.
 
 The build writes `sitemap.xml` and `robots.txt` into the export. Its `404.html` lets the browser
 resolve order tracking URLs with runtime IDs and old product and journal addresses. The export
