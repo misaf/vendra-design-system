@@ -1,6 +1,5 @@
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';
 import {dates} from '../../../design-system/utils/dates.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {vfValidLocation} from '../../delivery/location.js';
 import {VF_OCCASIONS, vfAccountUpdate, vfReminderNext} from '../account-data.js';
 
@@ -14,6 +13,7 @@ export const ACCOUNT_EDITOR_ERROR_TARGETS = {
 export function createAccountEditorActions({
   phone,
   lang,
+  track,
   form,
   mapFailed,
   profile,
@@ -158,7 +158,7 @@ export function createAccountEditorActions({
       });
     } else {
       if (!form.id)
-        vfRuntime.track.event('reminder_created', {
+        track?.event('reminder_created', {
           occasion: form.occ,
           calendar: form.cal,
           days_before: form.before,

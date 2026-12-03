@@ -18,11 +18,12 @@ import {vfDeliveryWhen} from '../../delivery/time.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 
 const LOOKUP_FOCUS_KEY = 'vf-track-lookup-focus';
 
 export function useTrack(props) {
+  const track = useStorefrontAnalytics();
   const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'track');
 
@@ -244,7 +245,7 @@ export function useTrack(props) {
     hasBag: currentBag.length > 0,
     confirmReorder: () => {
       if (!order || !buyer || !canReorder) return;
-      vfRuntime.track.event('order_again', {transaction_id: order.id});
+      track?.event('order_again', {transaction_id: order.id});
       store.reorder(order, reorderMode);
       props.go('bag');
     },

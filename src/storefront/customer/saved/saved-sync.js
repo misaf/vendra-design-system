@@ -1,11 +1,10 @@
-import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {vfProduct} from '../../catalog/catalog.js';
 import {vfCustomerId} from '../account-data.js';
 
 // A new scope on every customer switch also invalidates requests from an earlier visit
 // by the same customer. The storage check covers identity changes before the page sees them.
 /** @param {import('../../session/useStorefrontApi.js').GetStorefrontApi} getApi */
-export function createSavedSync(page, getApi) {
+export function createSavedSync(page, getApi, track) {
   let active;
   // Layout effects may apply shared saved items before the first passive effect mounts.
   let mounted;
@@ -91,8 +90,8 @@ export function createSavedSync(page, getApi) {
     const removing = saved.includes(id);
     setSaved(removing ? saved.filter(savedId => savedId !== id) : [...saved, id]);
     if (!removing)
-      vfRuntime.track.event('add_to_wishlist', {
-        items: [vfRuntime.track.item(vfProduct(id))]
+      track?.event('add_to_wishlist', {
+        items: [track.item(vfProduct(id))]
       });
     const version = (current.writeVersions.get(id) || 0) + 1;
     current.writeVersions.set(id, version);

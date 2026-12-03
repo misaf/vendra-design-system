@@ -240,8 +240,19 @@ test('the storefront reports the contract’s events, and nothing personal', asy
     .first()
     .click();
   await expect.poll(() => last('filter')).toMatchObject({filter_id: 'stock', action: 'add'});
+  await page.evaluate(() => {
+    const tracker = window.__vfRuntime.track;
+    tracker.setConsent('all');
+    window.receivedFilterEvents = [];
+    tracker.subscribe(event => {
+      if (event.event === 'filter') window.receivedFilterEvents.push(event);
+    });
+  });
   await page.getByRole('button', {name: 'Remove In stock only'}).click();
   await expect.poll(() => last('filter')).toMatchObject({filter_id: 'stock', action: 'remove'});
+  expect(await page.evaluate(() => window.receivedFilterEvents)).toMatchObject([
+    {filter_id: 'stock', action: 'remove'}
+  ]);
   // Opening a card says which list it came from and where in it.
   const opened = await page.locator('.vf-shop-product-grid .ag-product__link').nth(1);
   const code = (await opened.textContent()).trim();

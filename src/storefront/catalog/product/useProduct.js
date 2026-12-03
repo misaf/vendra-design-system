@@ -23,7 +23,7 @@ import {VF_CATEGORY_COPY, VF_CATEGORY_ITEM} from '../categories.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 
 // A shared counter quote supplies validated choices through the product route.
 function useProductSelection({product, lang, store, go}, route) {
@@ -75,6 +75,7 @@ function useProductSavedItems(store) {
 }
 
 export function useProduct(props) {
+  const track = useStorefrontAnalytics();
   const {product, details, store} = props;
   const route = vfPageRoute(props);
   const routeKey = JSON.stringify([product.id, route.size, route.addons, route.qty]);
@@ -101,8 +102,8 @@ export function useProduct(props) {
     if (viewedId.current === product.id) return;
     viewedId.current = product.id;
     vfRememberViewed(product.id);
-    vfRuntime.track.event('view_item', {
-      items: [vfRuntime.track.item(product)],
+    track?.event('view_item', {
+      items: [track.item(product)],
       value: product.price
     });
   }, [product]);
@@ -111,7 +112,7 @@ export function useProduct(props) {
     .filter(id => id !== product.id)
     .slice(0, 4)
     .map(vfProduct);
-  useListImpressions('recent', recent);
+  useListImpressions(track, 'recent', recent);
 
   return vals(props, {
     shell: {...shell, vfAnnouncement},
@@ -120,6 +121,7 @@ export function useProduct(props) {
     selection,
     select,
     recent,
+    track,
     added: confirmation?.routeKey === routeKey ? confirmation.line : null,
     setAdded: line => setConfirmation(line ? {routeKey, line} : null),
     toasts
@@ -128,7 +130,7 @@ export function useProduct(props) {
 
 function vals(
   {lang, product, details, store, go},
-  {shell: S, date, savedItems, selection, select, recent, added, setAdded, toasts}
+  {shell: S, date, savedItems, selection, select, recent, track, added, setAdded, toasts}
 ) {
   const fa = lang === 'fa';
   const L = vfCopyLanguage(S.lang, S.localeSettings);
@@ -304,7 +306,7 @@ function vals(
       stock: p.stock,
       fav: savedItems.ids.includes(p.id),
       toggleFav: () => savedItems.toggle(p.id),
-      select: vfSelectItem('recent', p, index)
+      select: vfSelectItem(track, 'recent', p, index)
     })),
     faq: [
       {

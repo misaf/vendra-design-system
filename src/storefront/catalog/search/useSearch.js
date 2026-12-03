@@ -8,12 +8,13 @@ import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfSelectItem, vfViewList} from '../../../platform/browser/list-tracking.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 // Results update as the customer types; a search (and the result list it shows) is reported once
 // the typing settles. A query that arrives with the address (a link, a reload, Back/Forward) shows
 // its results at once, so their list is reported at once too.
 const VF_SEARCH_SETTLE_MS = 1000;
 export function useSearch(props) {
+  const track = useStorefrontAnalytics();
   const {go, store} = props;
   const route = vfPageRoute(props);
   const [previewQuery, setPreviewQuery] = React.useState(() => route.q || '');
@@ -27,12 +28,15 @@ export function useSearch(props) {
     if (pending.current) clearTimeout(pending.current.timer);
     pending.current = null;
   }, []);
-  const reportList = React.useCallback((text, results) => {
-    const key = text.trim().toLowerCase();
-    if (!key || key === listedQuery.current) return;
-    listedQuery.current = key;
-    vfViewList('search', results);
-  }, []);
+  const reportList = React.useCallback(
+    (text, results) => {
+      const key = text.trim().toLowerCase();
+      if (!key || key === listedQuery.current) return;
+      listedQuery.current = key;
+      vfViewList(track, 'search', results);
+    },
+    [track]
+  );
 
   React.useEffect(() => {
     if (pending.current?.text === query) return;
@@ -53,7 +57,7 @@ export function useSearch(props) {
       const timer = setTimeout(() => {
         pending.current = null;
         const results = vfSearchProducts(value);
-        vfRuntime.track.event('search', {search_term: value, results: results.length});
+        track?.event('search', {search_term: value, results: results.length});
         reportList(value, results);
       }, delay);
       pending.current = {text: value, timer};
@@ -91,7 +95,7 @@ export function useSearch(props) {
     })),
     results: results.map((p, index) => ({
       ...S.productLink(p.id),
-      select: vfSelectItem('search', p, index),
+      select: vfSelectItem(track, 'search', p, index),
       image: vfProductImage(p, L),
       name: p.id,
       sub: vfProductSub(p, L),

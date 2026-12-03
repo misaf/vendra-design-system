@@ -4,7 +4,6 @@ import {analytics} from '../src/design-system/utils/analytics.js';
 import {phone} from '../src/design-system/utils/input.js';
 import {vfCreateTracker} from '../src/platform/browser/integrations/analytics.js';
 import {vfReportList, vfSelectItem} from '../src/platform/browser/list-tracking.js';
-import {vfRuntime} from '../src/platform/browser/runtime.js';
 import {vfLineToken} from '../src/storefront/cart/cart-lines.js';
 import {
   VF_PRODUCTS,
@@ -360,17 +359,12 @@ test('analytics consent and event contracts protect customer data', t => {
 test('list analytics report newly visible and selected products', t => {
   installBrowser(t);
   const track = vfCreateTracker();
-  const original = vfRuntime.track;
-  vfRuntime.track = track;
-  t.after(() => {
-    vfRuntime.track = original;
-  });
   // Product lists: reported after the render that showed them, once per set of products; a list
   // that grew ("Show more") reports only what it added; a card reports where it was opened from.
   const [first, second, third] = VF_PRODUCTS;
   let reported = [];
   const report = products => {
-    reported = vfReportList('shop', products, reported);
+    reported = vfReportList(track, 'shop', products, reported);
   };
   const lists = () => track.log.filter(e => e.event === 'view_item_list');
   report([first, second]);
@@ -407,7 +401,7 @@ test('list analytics report newly visible and selected products', t => {
   report([]);
   report([third, first]);
   assert.equal(lists().length, 4, 'a list that left the page counts when it comes back');
-  vfSelectItem('recent', second, 3)();
+  vfSelectItem(track, 'recent', second, 3)();
   assert.deepEqual(track.log.at(-1), {
     event: 'select_item',
     language: 'en',

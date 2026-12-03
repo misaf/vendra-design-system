@@ -18,7 +18,7 @@ import {StorefrontFooter} from './StorefrontFooter/StorefrontFooter.jsx';
 import {StorefrontMenu} from './StorefrontMenu/StorefrontMenu.jsx';
 import {StorefrontHeader} from './StorefrontHeader/StorefrontHeader.jsx';
 import {useVfDensity, useVfRemoteNavigation} from '../../../platform/browser/tv.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {vfLocale} from '../../store/store-config.js';
 
 const announcementStorageKey = 'vf-announcement-closed';
@@ -36,6 +36,12 @@ const subscribeToDismissedAnnouncement = () => () => {};
 const getInitialDismissedAnnouncement = () => null;
 
 export function Shell({v, content, sticky, bare = false, quiet = false, enclosedCheckout = null}) {
+  const track = useStorefrontAnalytics();
+  const reportComponentEvent = ({event, ...params}) => track?.event(event, params);
+  const chooseConsent = value => {
+    track?.setConsent(value);
+    v.consent?.choose?.(value);
+  };
   const enclosed = !!enclosedCheckout;
   const brandAssets = {...v.brandAssets};
   for (const key of ['logo', 'logoMark', 'logoOnDark']) {
@@ -133,10 +139,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
   // stay, but none of the header, menu, footer, consent or tab bar.
   if (bare)
     return (
-      <VendraProvider
-        locale={vfLocale(v.lang).tag}
-        onEvent={({event, ...params}) => vfRuntime.track.event(event, params)}
-      >
+      <VendraProvider locale={vfLocale(v.lang).tag} onEvent={reportComponentEvent}>
         <div
           className="vf-shell-bare tw:min-h-screen tw:font-body"
           data-tenant={v.tenant}
@@ -159,11 +162,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
     );
   return (
     // The page's language for the components' built-in wording and React Aria's formats.
-    <VendraProvider
-      locale={vfLocale(v.lang).tag}
-      onEvent={({event, ...params}) => vfRuntime.track.event(event, params)}
-      density={density}
-    >
+    <VendraProvider locale={vfLocale(v.lang).tag} onEvent={reportComponentEvent} density={density}>
       <StorefrontLayout
         tenant={v.tenant}
         lang={v.lang}
@@ -333,9 +332,9 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
                 body={v.shellText?.consent?.body}
                 policyHref={v.consent?.policy?.href}
                 policyLabel={v.shellText?.consent?.policy}
-                onAccept={v.consent?.accept}
+                onAccept={() => chooseConsent('all')}
                 acceptLabel={v.shellText?.consent?.accept}
-                onEssential={v.consent?.essential}
+                onEssential={() => chooseConsent('essential')}
                 essentialLabel={v.shellText?.consent?.essential}
               />
             }

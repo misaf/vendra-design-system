@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {setImmediate} from 'node:timers/promises';
 import {test} from 'node:test';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {createSavedSync} from './saved-sync.js';
 
 test('saved-list synchronization waits for restoration and drops responses from a prior mount', async () => {
@@ -15,7 +14,7 @@ test('saved-list synchronization waits for restoration and drops responses from 
       Object.assign(this.state, patch);
     }
   };
-  const saved = createSavedSync(page, () => api);
+  const saved = createSavedSync(page, () => api, null);
 
   saved.setSaved(['VF-8RD5WN']);
   saved.mount();
@@ -47,9 +46,7 @@ test('saved-list failures remain owned by unresolved actions and hydration', asy
     writes.push(request);
     return request.promise;
   };
-  const track = vfRuntime.track;
-  t.after(() => (vfRuntime.track = track));
-  vfRuntime.track = {event() {}, item() {}};
+  const track = {event: t.mock.fn(), item: product => ({item_id: product.id})};
   const api = {live: true, loadSaved: () => load.promise, saveItem: write, unsaveItem: write};
   const page = {
     state: {ready: true, customerId: 'guest', lang: 'en', saved: [], announcement: ''},
@@ -57,7 +54,7 @@ test('saved-list failures remain owned by unresolved actions and hydration', asy
       Object.assign(this.state, patch);
     }
   };
-  const saved = createSavedSync(page, () => api);
+  const saved = createSavedSync(page, () => api, track);
   saved.mount();
 
   const first = 'VF-7K2M4Q';
@@ -75,6 +72,13 @@ test('saved-list failures remain owned by unresolved actions and hydration', asy
 
   await fail(first);
   await fail(second);
+  assert.deepEqual(
+    track.event.mock.calls.map(call => call.arguments),
+    [
+      ['add_to_wishlist', {items: [{item_id: first}]}],
+      ['add_to_wishlist', {items: [{item_id: second}]}]
+    ]
+  );
   await succeed(first, null);
   assert.equal(page.state.integrationError, true);
   await succeed(first, true);

@@ -44,7 +44,6 @@ import {
 } from '../shell/routing.js';
 import {vfOnServer} from '../../platform/browser/environment.js';
 import {usePageLogic} from '../shell/page-state.js';
-import {vfRuntime} from '../../platform/browser/runtime.js';
 import {createSavedSync} from '../customer/saved/saved-sync.js';
 import {vfPersistSession, vfReadSession, vfSessionCustomer} from './session-storage.js';
 
@@ -131,6 +130,7 @@ function previewAt(address) {
 // its View renders.
 /**
  * @param {{lang: string, getApi: import('./useStorefrontApi.js').GetStorefrontApi, initialUrl?: string, tenant?: string, start?: string,
+ * track: import('./useStorefrontAnalytics.js').VfTracker | null,
  * localeSettings?: import('../store/locale-settings.js').StorefrontLocaleSettings,
  * navigate?: (url: string, options: {replace?: boolean, scroll?: boolean, document?: boolean}) => void}} props
  */
@@ -139,7 +139,7 @@ export function useStorefrontSession(props) {
     page.state = vfSiteInitial(page.props);
     // Customers who signed out while this page was open.
     page._signedOut = new Set();
-    page.savedSync = createSavedSync(page, props.getApi);
+    page.savedSync = createSavedSync(page, props.getApi, props.track);
 
     page.syncCustomer = ({continueCheckout = false} = {}) => {
       const customerId = vfCustomerId(),
@@ -319,7 +319,7 @@ export function useStorefrontSession(props) {
     const key = route + ' ' + path;
     if (lastPageView.current === key) return;
     lastPageView.current = key;
-    vfRuntime.track.event('page_view', {language: lang, page_type: route, page_path: path});
+    props.track?.event('page_view', {language: lang, page_type: route, page_path: path});
   });
   // Session state lives on the page object, so persist it after every commit.
   React.useEffect(function commitStorefrontSession() {
@@ -334,6 +334,7 @@ export function useStorefrontSession(props) {
 }
 
 function vals(page) {
+  const {track} = page.props;
   const s = page.state;
   return {
     ready: !!s.ready,
@@ -508,7 +509,7 @@ function vals(page) {
       // listName names the list the line was added from (e.g. 'saved') for analytics.
       add: (line, date, listName) =>
         page.setState(p => {
-          vfRuntime.track.event('add_to_cart', {
+          track?.event('add_to_cart', {
             items: [
               {
                 // Analytics and the studio's reports know a product by its code.
@@ -561,7 +562,7 @@ function vals(page) {
         page.setState(p => {
           const line = p.bag.find(x => x.id === id);
           if (line)
-            vfRuntime.track.event('remove_from_cart', {
+            track?.event('remove_from_cart', {
               items: vfLineItems([line]),
               value: line.unit * line.qty
             });
@@ -575,7 +576,7 @@ function vals(page) {
         page.setState(p => {
           const bag = vfRestoreBagLine(p.bag, line, index);
           if (bag === p.bag) return null;
-          vfRuntime.track.event('add_to_cart', {
+          track?.event('add_to_cart', {
             items: vfLineItems([line]),
             value: line.unit * line.qty
           });

@@ -18,9 +18,10 @@ import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
 import {VF_CATEGORY_SLUGS} from '../product-categories.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 const VF_CATS = ['all', ...VF_CATEGORY_SLUGS];
 export function useShop(props) {
+  const track = useStorefrontAnalytics();
   const page = usePageLogic(props);
   const [filterOpen, setFilterOpen] = React.useState(false);
   const priceTimer = React.useRef(null);
@@ -40,8 +41,8 @@ export function useShop(props) {
   }, []);
 
   const savedItems = useSavedItems(() => page.props.store, ['VF-8RD5WN']);
-  const {impressionProducts, ...view} = vals(page, {filterOpen, setFilterOpen, savedItems});
-  useListImpressions('shop', impressionProducts);
+  const {impressionProducts, ...view} = vals(page, {filterOpen, setFilterOpen, savedItems, track});
+  useListImpressions(track, 'shop', impressionProducts);
   return {
     ...view,
     vfAnnouncement,
@@ -49,16 +50,19 @@ export function useShop(props) {
       view.setPrice([min, max]);
       // The slider reports every step of a drag; the range counts once it rests.
       clearTimeout(priceTimer.current);
-      priceTimer.current = setTimeout(() => reportShopFilter('price', min + '-' + max, true), 800);
+      priceTimer.current = setTimeout(
+        () => reportShopFilter(track, 'price', min + '-' + max, true),
+        800
+      );
     }
   };
 }
 
 // Filters set here are reported as they change; FilterBar reports the ones removed from its row.
-const reportShopFilter = (filterId, value, on) =>
-  vfRuntime.track.event('filter', {filter_id: filterId, value, action: on ? 'add' : 'remove'});
+const reportShopFilter = (track, filterId, value, on) =>
+  track?.event('filter', {filter_id: filterId, value, action: on ? 'add' : 'remove'});
 
-function vals(page, {filterOpen, setFilterOpen, savedItems}) {
+function vals(page, {filterOpen, setFilterOpen, savedItems, track}) {
   const fa = page.props.lang === 'fa';
   const S = vfShell(page, 'shop');
   const L = vfCopyLanguage(S.lang, S.localeSettings);
@@ -225,7 +229,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
           : vfLocalize(VF_SHOP_OCCASION_COPY, S.lang, S.localeSettings)[id],
       on: s.occasion === id,
       pick: () => {
-        reportShopFilter('occasion', id, id !== 'all');
+        reportShopFilter(track, 'occasion', id, id !== 'all');
         change({
           occasion: id
         });
@@ -250,7 +254,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
       }))
     ],
     setDate: value => {
-      reportShopFilter('date', value || undefined, !!value);
+      reportShopFilter(track, 'date', value || undefined, !!value);
       change({
         date: value
       });
@@ -258,7 +262,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
     showResults: C.showResults.replace('{count}', C.designCount(list.length)),
     inStock,
     setStock: value => {
-      reportShopFilter('stock', undefined, !!value);
+      reportShopFilter(track, 'stock', undefined, !!value);
       change({
         stock: value
       });
@@ -288,7 +292,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
         on,
         off: !on,
         pick: () => {
-          reportShopFilter('category', id, id !== 'all');
+          reportShopFilter(track, 'category', id, id !== 'all');
           change({
             cat: id
           });
@@ -302,7 +306,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
         label: C.chipLabels[id].replace('{price}', S.m(VF_UNDER_PRICE)),
         on,
         toggle: () => {
-          reportShopFilter(id, undefined, !on);
+          reportShopFilter(track, id, undefined, !on);
           change({
             filters: on ? s.chips.filter(x => x !== id) : [...s.chips, id]
           });
@@ -350,7 +354,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
         stock: p.stock,
         fav,
         toggleFav: () => savedItems.toggle(p.id),
-        select: vfSelectItem('shop', p, index)
+        select: vfSelectItem(track, 'shop', p, index)
       };
     })
   };

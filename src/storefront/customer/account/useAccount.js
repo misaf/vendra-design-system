@@ -1,5 +1,6 @@
 // Account preview with local, per-phone persistence. Copy and layout live beside this file.
 import React from 'react';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {useSavedItems} from '../useSavedItems.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
@@ -37,6 +38,7 @@ import {
 import {useAccountWallet} from './useAccountWallet.js';
 const VF_ACCOUNT_SAVED = ['VF-8RD5WN', 'VF-4CJ6ZB', 'VF-9FA2KE'];
 export function useAccount(props) {
+  const track = useStorefrontAnalytics();
   const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'account');
 
@@ -91,6 +93,7 @@ export function useAccount(props) {
   const editorActions = createAccountEditorActions({
     phone,
     lang: L,
+    track,
     form: f,
     mapFailed: accountState.mapFailed,
     profile,

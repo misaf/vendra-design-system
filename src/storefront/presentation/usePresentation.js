@@ -56,7 +56,7 @@ import {usePageLogic} from '../shell/page-state.js';
 import {vfLocation, vfStoredValue} from '../../platform/browser/environment.js';
 import {useStorefrontPage} from '../shell/page-lifecycle.js';
 import {useStorefrontApi} from '../session/useStorefrontApi.js';
-import {vfRuntime} from '../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../session/useStorefrontAnalytics.js';
 
 const VF_PRESENTATION_KEY = 'vf-presentation';
 const VF_COLLECTIONS_KEY = 'vf-presentation-collections';
@@ -257,6 +257,7 @@ const displayLandscapeSnapshot = () => window.matchMedia(VF_DISPLAY_LANDSCAPE).m
 const serverDisplayLandscapeSnapshot = () => false;
 
 export function usePresentation(props) {
+  const track = useStorefrontAnalytics();
   const [browserReady, setBrowserReady] = React.useState(false);
   const [setupDone, setSetupDone] = React.useState(false);
   const [scanError, setScanError] = React.useState('');
@@ -315,7 +316,7 @@ export function usePresentation(props) {
     clearTimeout(searchTimer.current);
     if (!text.trim()) return;
     searchTimer.current = setTimeout(() => {
-      vfRuntime.track.event('search', {
+      track?.event('search', {
         search_term: text,
         results: vfShownProducts(page.state).length
       });

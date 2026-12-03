@@ -41,11 +41,12 @@ import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {checkoutOrderReady, orderParams, submitOrder} from './submit-order.js';
 import {dismissCheckoutFailure} from './submission-state.js';
 
 export function useCheckout(props) {
+  const track = useStorefrontAnalytics();
   const getApi = useStorefrontApi();
   const [standaloneDraft, setStandaloneDraft] = React.useState(VF_EMPTY_PAYMENT_DRAFT);
   const draft = props.store?.paymentDraft ?? standaloneDraft;
@@ -83,11 +84,11 @@ export function useCheckout(props) {
     },
     [getApi, page]
   );
-  return {...checkoutViewProps(page, getApi, draft, updateDraft), vfAnnouncement};
+  return {...checkoutViewProps(page, getApi, draft, updateDraft, track), vfAnnouncement};
 }
 
 /** @param {import('../../session/useStorefrontApi.js').GetStorefrontApi} getApi */
-function checkoutViewProps(page, getApi, draft, updateDraft) {
+function checkoutViewProps(page, getApi, draft, updateDraft, track) {
   const S = vfShell(page, 'checkout');
   const fa = S.fa;
   const L = S.lang;
@@ -227,11 +228,10 @@ function checkoutViewProps(page, getApi, draft, updateDraft) {
     // online order was reported as placed when checkout created it, before the bank trip.
     const params = orderParams(record);
     if (record.method === 'wallet')
-      vfRuntime.track.event('order_placed', {...params, payment_status: 'paid'});
+      track?.event('order_placed', {...params, payment_status: 'paid'});
     else if (record.method !== 'online')
-      vfRuntime.track.event('order_placed', {...params, payment_status: 'pending'});
-    if (record.method === 'online' || record.method === 'wallet')
-      vfRuntime.track.event('purchase', params);
+      track?.event('order_placed', {...params, payment_status: 'pending'});
+    if (record.method === 'online' || record.method === 'wallet') track?.event('purchase', params);
   };
   // The bank confirmed an online payment: the order is placed, with the bank's tracking number. A
   // live store shows the one the API reported; the simulated bank makes one up.
@@ -422,7 +422,8 @@ function checkoutViewProps(page, getApi, draft, updateDraft) {
           lang: page.props.lang ?? L,
           completeOrder
         },
-        getApi()
+        getApi(),
+        track
       ),
     bankTrip: s.payment && {
       status: s.payment.status,
