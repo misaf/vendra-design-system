@@ -25,7 +25,9 @@ for (const [lang, first] of [
   ['en', 'stall'],
   ['fa', 'stall'],
   ['en', 'pending'],
-  ['fa', 'pending']
+  ['fa', 'pending'],
+  ['en', 'invalid receipt'],
+  ['fa', 'invalid receipt']
 ]) {
   const fa = lang === 'fa';
   test(`an unanswered checkout (${first}) stays unconfirmed and the retry reuses its key (${lang})`, async ({
@@ -34,7 +36,23 @@ for (const [lang, first] of [
     await page.clock.install({time: MORNING});
     await openSite(page, 'bag', lang, {step: 'delivery'});
     await delivery(page, fa);
-    // A local stub: the first checkout never answers, the retry succeeds. Nothing leaves the test.
+    // A local checkout stub holds or returns an unconfirmed response before a successful retry.
+    const acceptedLine = {
+      id: 1,
+      sellableType: 'product',
+      sellableId: 101,
+      name: 'Accepted bouquet',
+      quantity: 2,
+      unitAmount: 1000,
+      lineAmount: 1800,
+      metadata: {token: 'VF-7K2M4Q'}
+    };
+    const receipt = {
+      number: 'VN-TEST',
+      itemsAmount: 1800,
+      deliveryAmount: 0,
+      totalAmount: 1800
+    };
     let release;
     const held = new Promise(resolve => (release = resolve));
     const requests = [];
@@ -45,6 +63,15 @@ for (const [lang, first] of [
       if (request.method() !== 'POST' || !new URL(request.url()).pathname.endsWith('/checkout'))
         return route.fulfill({json: {}});
       requests.push({key: request.headers()['idempotency-key'], body: request.postDataJSON()});
+      if (first === 'invalid receipt') {
+        return route.fulfill({
+          status: 201,
+          json: {
+            ...receipt,
+            lines: [requests.length === 1 ? {...acceptedLine, lineAmount: null} : acceptedLine]
+          }
+        });
+      }
       if (requests.length === 1 && first === 'pending')
         return route.fulfill({status: 409, json: {detail: 'In progress'}});
       if (requests.length === 1) {
@@ -105,6 +132,13 @@ for (const [lang, first] of [
       expect(requests[1].body).toEqual(requests[0].body);
       await expect(page.getByRole('heading', {level: 1})).toContainText(fa ? 'سپاس' : 'Thank you');
       expect(await page.evaluate(() => window.__vfSite.state.orders)).toHaveLength(1);
+      if (first === 'invalid receipt') {
+        await page
+          .getByRole('link', {name: fa ? 'پیگیری سفارش' : 'Track order', exact: true})
+          .click();
+        await expect(page.locator('.vf-track-summary')).toContainText('Accepted bouquet');
+        await expect(page.locator('.vf-track-summary')).toContainText(fa ? '۱٬۸۰۰' : '1,800');
+      }
       // Confirmed: the key is dropped, so a later order of the same bag is a new request.
       expect(
         await page.evaluate(() =>

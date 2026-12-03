@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {VF_NAV} from '../../../platform/browser/page-focus.js';
+import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {vfSampleBag} from '../../cart/cart-lines.js';
+import {vfDeliveryDate, vfDeliverySlots} from '../../delivery/delivery-schedule.js';
+import {vfTotals} from '../../pricing/order-totals.js';
+import {submitOrder} from './submit-order.js';
+
+function setup(t, checkout) {
+  const api = vfRuntime.api;
+  const track = vfRuntime.track;
+  vfRuntime.api = {live: true, checkout};
+  vfRuntime.track = {event() {}};
+  const globals = {window: {}, localStorage: {getItem: () => null}};
+  for (const [name, value] of Object.entries(globals)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, {value, configurable: true});
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, name, original);
+      else delete globalThis[name];
+    });
+  }
+  t.after(() => Object.assign(vfRuntime, {api, track}));
+  t.mock.method(VF_NAV, 'focusById', () => {});
+  const now = new Date('2026-10-05T09:00:00+03:30');
+  t.mock.timers.enable({apis: ['Date'], now});
+  const items = vfSampleBag();
+  const date = vfDeliveryDate({zone: 'central'}, now, items);
+  const slot = vfDeliverySlots(date, now).find(window => !window.closed).start;
+  const delivery = {
+    zone: 'central',
+    name: 'Recipient',
+    phone: '09120000000',
+    sender: 'Buyer',
+    senderPhone: '09121111111',
+    address: 'Street 12',
+    location: {lat: 35.8352, lng: 50.975},
+    date,
+    slot
+  };
+  const page = {
+    props: {store: {customerId: 'guest'}},
+    state: {last4: '1234', ref: 'ORIGINAL-RECEIPT'},
+    setState(patch) {
+      Object.assign(this.state, patch);
+    }
+  };
+  const options = {
+    items,
+    delivery,
+    totals: vfTotals(items, delivery),
+    method: 'card',
+    usable: true,
+    receiptChanged: false,
+    lang: 'fa',
+    completeOrder: t.mock.fn()
+  };
+  return {page, options};
+}
+
+test('a checkout retry keeps the original receipt, lines and delivery while the draft changes', async t => {
+  const response = Promise.withResolvers();
+  let attempts = 0;
+  const checkout = t.mock.fn(() =>
+    ++attempts === 1 ? response.promise : Promise.resolve({number: 'VN-RETRIED'})
+  );
+  const {page, options} = setup(t, checkout);
+  const first = submitOrder(page, options);
+  await submitOrder(page, options);
+  assert.equal(checkout.mock.callCount(), 1);
+  response.reject({kind: 'timeout'});
+  await first;
+  assert.ok(page.state.unconfirmedAttempt);
+  assert.equal(options.completeOrder.mock.callCount(), 0);
+
+  page.setState({failed: false, last4: '9999', ref: 'NEW-RECEIPT'});
+  const newer = {
+    ...options,
+    items: options.items.map(line => ({...line, qty: 2})),
+    delivery: {...options.delivery, date: '2000-01-01', name: 'Another recipient'}
+  };
+  await submitOrder(page, newer);
+  const requests = checkout.mock.calls.map(call => call.arguments[0]);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].paymentReference, '1234 ORIGINAL-RECEIPT');
+  assert.deepEqual(requests[1], requests[0]);
+  const [placed] = options.completeOrder.mock.calls[0].arguments;
+  assert.equal(placed.id, 'VN-RETRIED');
+  assert.equal(placed.lines[0].qty, 1);
+  assert.equal(placed.delivery.name, 'Recipient');
+  assert.equal(placed.preferredLocale, 'fa');
+  assert.equal(page.state.unconfirmedAttempt, null);
+});
+
+test('online checkout does not send an order if its recovery record cannot be saved', async t => {
+  const checkout = t.mock.fn();
+  const {page, options} = setup(t, checkout);
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      setItem() {
+        throw new Error('Storage full');
+      }
+    }
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'sessionStorage', original);
+    else delete globalThis.sessionStorage;
+  });
+
+  await submitOrder(page, {...options, method: 'online'});
+  assert.equal(checkout.mock.callCount(), 0);
+  assert.equal(options.completeOrder.mock.callCount(), 0);
+  assert.equal(page.state.paymentSaveError, true);
+  assert.equal(page.state.busy, false);
+});

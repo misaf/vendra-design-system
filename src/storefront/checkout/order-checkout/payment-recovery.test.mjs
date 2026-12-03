@@ -58,3 +58,35 @@ test('the demo bank only confirms a saved payment for the matching order in this
   vfVerifyPayment(page, record.id, 'paid');
   assert.deepEqual(page.payment, {status: 'pending', record: null, number: record.id});
 });
+
+test('a demo payment return cannot read the previous customer’s recovery record', t => {
+  const stored = new Map();
+  installGlobal(t, 'window', {});
+  installGlobal(t, 'sessionStorage', {
+    getItem: key => stored.get(key) ?? null,
+    setItem: (key, value) => stored.set(key, value)
+  });
+  let phone = '09120000000';
+  installGlobal(t, 'localStorage', {
+    getItem: key => (key === 'vf-account-phone' ? phone : null)
+  });
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const record = {id: 'VN-PRIVATE', preferredLocale: 'fa', customerId: phone};
+  const page = {
+    _paid: t.mock.fn(),
+    setState({payment}) {
+      this.payment = payment;
+    }
+  };
+  assert.equal(vfKeepPayment(record), true);
+  phone = '09121111111';
+  vfVerifyPayment(page, record.id, 'paid');
+  assert.equal(page.payment.status, 'pending');
+  assert.equal(page.payment.record, null);
+  assert.equal(page._paid.mock.callCount(), 0);
+
+  phone = record.customerId;
+  vfVerifyPayment(page, record.id, 'paid');
+  t.mock.timers.tick(900);
+  assert.deepEqual(page._paid.mock.calls[0].arguments, [record]);
+});
