@@ -9,6 +9,7 @@ import {
   vfVerifyPayment
 } from './payment-recovery.js';
 import {vfAccountPhone, vfCustomerId} from '../../customer/account-data.js';
+import {VF_EMPTY_PAYMENT_DRAFT} from '../../customer/customer-draft.js';
 import {vfProductImage} from '../../catalog/catalog.js';
 import {
   vfCardMessages,
@@ -46,28 +47,24 @@ import {dismissCheckoutFailure} from './submission-state.js';
 
 export function useCheckout(props) {
   const getApi = useStorefrontApi();
+  const [standaloneDraft, setStandaloneDraft] = React.useState(VF_EMPTY_PAYMENT_DRAFT);
+  const draft = props.store?.paymentDraft ?? standaloneDraft;
+  const updateDraft = update => {
+    if (props.store?.setPaymentDraft) props.store.setPaymentDraft(update);
+    else setStandaloneDraft(current => ({...current, ...update(current)}));
+  };
   const page = usePageLogic(props, page => {
     page.state = {
       placed: false,
-      last4: '',
-      ref: '',
-      receiptAmount: null,
       err: false,
       order: null,
-      method: null,
       busy: false,
       failed: false,
       unconfirmedAttempt: null,
       apiFailure: null,
       payment: null,
       paymentSaveError: false,
-      retryReview: false,
-      ...page.props.store?.paymentDraft
-    };
-    page._draft = patch => {
-      page.setState(patch);
-      const {method, last4, ref, receiptAmount} = page.state;
-      page.props.store?.setPaymentDraft?.({method, last4, ref, receiptAmount});
+      retryReview: false
     };
   });
   const vfAnnouncement = useStorefrontPage(props, 'checkout');
@@ -86,11 +83,11 @@ export function useCheckout(props) {
     },
     [getApi, page]
   );
-  return {...checkoutViewProps(page, getApi), vfAnnouncement};
+  return {...checkoutViewProps(page, getApi, draft, updateDraft), vfAnnouncement};
 }
 
 /** @param {import('../../session/useStorefrontApi.js').GetStorefrontApi} getApi */
-function checkoutViewProps(page, getApi) {
+function checkoutViewProps(page, getApi, draft, updateDraft) {
   const S = vfShell(page, 'checkout');
   const fa = S.fa;
   const L = S.lang;
@@ -138,7 +135,7 @@ function checkoutViewProps(page, getApi) {
   const otherThan = id => (options.find(option => option.available && option.id !== id) || {id}).id;
   const method = displayedOrder
     ? displayedOrder.method || 'card'
-    : defaultPaymentMethod(options, s.method);
+    : defaultPaymentMethod(options, draft.method);
   const P = C.migration;
   const PW = P.wallet;
   const apiFailure = s.apiFailure;
@@ -166,7 +163,10 @@ function checkoutViewProps(page, getApi) {
       ? balanceTotals
       : vfTotals(items, delivery);
   const receiptChanged =
-    !methodLocked && method === 'card' && !!(s.last4 || s.ref) && s.receiptAmount !== totals.total;
+    !methodLocked &&
+    method === 'card' &&
+    !!(draft.last4 || draft.ref) &&
+    draft.receiptAmount !== totals.total;
   const slotLabel = vfDeliveryWhen(
     {...delivery, date: delivery.date || vfDeliveryDate(delivery, vfNow(), items)},
     L
@@ -304,16 +304,17 @@ function checkoutViewProps(page, getApi) {
             : undefined,
       disabled: busy || methodLocked || !option.available
     })),
-    setMethod: value =>
-      canEditPayment() &&
-      page._draft({
-        method: value,
+    setMethod: value => {
+      if (!canEditPayment()) return;
+      updateDraft(() => ({method: value}));
+      page.setState({
         paymentSaveError: false,
         retryReview: false,
         err: false,
         failed: false,
         apiFailure: null
-      }),
+      });
+    },
     migration: P,
     waOrder: S.waWith(
       vfOrderMessage(items, delivery, totals.total, L, {localeSettings: S.localeSettings})
@@ -325,12 +326,11 @@ function checkoutViewProps(page, getApi) {
       page.setState(dismissCheckoutFailure);
       if (apiFailure?.recovery.payment && method === 'card') VF_NAV.focusById('vf-ref');
     },
-    otherMethod: () =>
-      canEditPayment() &&
-      page._draft({
-        failed: false,
-        method: otherThan(method)
-      }),
+    otherMethod: () => {
+      if (!canEditPayment()) return;
+      updateDraft(() => ({method: otherThan(method)}));
+      page.setState({failed: false});
+    },
     paymentStatus: P.statuses[method],
     done,
     fmt: fa ? v => VF_FA_DIGITS(v) : v => String(v),
@@ -381,33 +381,32 @@ function checkoutViewProps(page, getApi) {
     },
     receiptChanged,
     receiptChangeText: C.receiptChanged.replace('{amount}', m(totals.total)),
-    confirmReceipt: () => canEditPayment() && page._draft({receiptAmount: totals.total}),
-    last4: attempt?.record.last4 ?? s.last4,
+    confirmReceipt: () => canEditPayment() && updateDraft(() => ({receiptAmount: totals.total})),
+    last4: attempt?.record.last4 ?? draft.last4,
     last4Err: s.err ? C.last4Err : undefined,
-    ref: attempt?.record.ref ?? s.ref,
+    ref: attempt?.record.ref ?? draft.ref,
     refError: recovery?.payment,
-    setRef: value =>
-      canEditPayment() &&
-      page._draft({
+    setRef: value => {
+      if (!canEditPayment()) return;
+      updateDraft(current => ({
         method,
         ref: value,
-        receiptAmount: !s.last4 && !s.ref ? totals.total : s.receiptAmount,
-        apiFailure: null,
-        failed: false
-      }),
-    setLast4: value =>
-      canEditPayment() &&
-      page._draft({
+        receiptAmount: !current.last4 && !current.ref ? totals.total : current.receiptAmount
+      }));
+      page.setState({apiFailure: null, failed: false});
+    },
+    setLast4: value => {
+      if (!canEditPayment()) return;
+      updateDraft(current => ({
         method,
         last4: value
           .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
           .replace(/\D/g, '')
           .slice(0, 4),
-        receiptAmount: !s.last4 && !s.ref ? totals.total : s.receiptAmount,
-        err: false,
-        apiFailure: null,
-        failed: false
-      }),
+        receiptAmount: !current.last4 && !current.ref ? totals.total : current.receiptAmount
+      }));
+      page.setState({err: false, apiFailure: null, failed: false});
+    },
     submitOrder: () =>
       submitOrder(
         page,
@@ -418,6 +417,7 @@ function checkoutViewProps(page, getApi) {
           method,
           usable: options.some(option => option.id === method && option.available),
           receiptChanged,
+          receipt: draft,
           paymentStatus: P.statuses[method],
           lang: page.props.lang ?? L,
           completeOrder
@@ -491,9 +491,9 @@ function checkoutViewProps(page, getApi) {
       : () => {
           vfKeepPayment(null);
           leavePaymentUrl();
-          page._draft({
+          updateDraft(() => ({method: otherThan('online')}));
+          page.setState({
             payment: null,
-            method: otherThan('online'),
             retryReview: false,
             paymentSaveError: false
           });
@@ -564,7 +564,11 @@ function checkoutViewProps(page, getApi) {
         value:
           method === 'card'
             ? '•••• ' +
-              (fa ? VF_FA_DIGITS(order ? order.last4 : s.last4) : order ? order.last4 : s.last4)
+              (fa
+                ? VF_FA_DIGITS(order ? order.last4 : draft.last4)
+                : order
+                  ? order.last4
+                  : draft.last4)
             : ''
       },
       {
@@ -575,7 +579,7 @@ function checkoutViewProps(page, getApi) {
       {
         icon: 'receipt',
         label: C.ref,
-        value: order ? order.ref : s.ref
+        value: order ? order.ref : draft.ref
       }
     ].filter(r => r.value)
   };
