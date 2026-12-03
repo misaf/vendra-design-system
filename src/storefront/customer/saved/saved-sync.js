@@ -4,13 +4,14 @@ import {vfCustomerId} from '../account-data.js';
 // A new scope on every customer switch also invalidates requests from an earlier visit
 // by the same customer. The storage check covers identity changes before the page sees them.
 /** @param {import('../../session/useStorefrontApi.js').GetStorefrontApi} getApi */
-export function createSavedSync(page, getApi, track) {
+export function createSavedSync(sessionState, getApi, track) {
+  const {getSnapshot, update} = sessionState;
   let active;
   // Layout effects may apply shared saved items before the first passive effect mounts.
   let mounted;
   function scope() {
     if (!active) {
-      const customerId = page.state.customerId;
+      const customerId = getSnapshot().customerId;
       const current = {
         customerId,
         owns: () => active === current && mounted !== false && customerId === vfCustomerId(),
@@ -34,19 +35,19 @@ export function createSavedSync(page, getApi, track) {
     const patch = {integrationError: current.errors.size > 0};
     if (failed && announce) {
       current.announcement =
-        page.state.lang === 'fa'
+        getSnapshot().lang === 'fa'
           ? 'ذخیره در سرور انجام نشد؛ فهرست محلی حفظ شد.'
           : 'Server sync failed; your local saved list is kept.';
       patch.announcement = current.announcement;
-    } else if (!patch.integrationError && page.state.announcement === current.announcement) {
+    } else if (!patch.integrationError && getSnapshot().announcement === current.announcement) {
       patch.announcement = '';
     }
-    page.setState(patch);
+    update(patch);
   }
 
   function load() {
     const api = getApi();
-    if (!mounted || !page.state.ready || !api?.live) return;
+    if (!mounted || !getSnapshot().ready || !api?.live) return;
     const current = scope();
     if (current.started || !current.owns()) return;
     current.started = true;
@@ -60,7 +61,7 @@ export function createSavedSync(page, getApi, track) {
           if (keep) merged.add(id);
           else merged.delete(id);
         }
-        page.setState({saved: [...merged]});
+        update({saved: [...merged]});
         report(current, null, false);
       })
       .catch(() => report(current, null, true))
@@ -74,19 +75,19 @@ export function createSavedSync(page, getApi, track) {
     const current = scope();
     if (!current.owns()) return;
     if (current.loading) {
-      const previous = new Set(page.state.saved);
+      const previous = new Set(getSnapshot().saved);
       const next = new Set(ids);
       for (const id of new Set([...previous, ...next])) {
         if (previous.has(id) !== next.has(id)) current.edits.set(id, next.has(id));
       }
     }
-    page.setState({saved: ids});
+    update({saved: ids});
   }
 
   async function toggle(id) {
     const current = scope();
     if (!current.owns()) return;
-    const saved = page.state.saved;
+    const saved = getSnapshot().saved;
     const removing = saved.includes(id);
     setSaved(removing ? saved.filter(savedId => savedId !== id) : [...saved, id]);
     if (!removing)

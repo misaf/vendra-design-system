@@ -8,18 +8,14 @@ test('saved-list synchronization waits for restoration and drops responses from 
   const second = Promise.withResolvers();
   const loads = [first, second];
   const api = {live: true, loadSaved: () => loads.shift().promise};
-  const page = {
-    state: {ready: false, customerId: 'guest', saved: []},
-    setState(patch) {
-      Object.assign(this.state, patch);
-    }
-  };
-  const saved = createSavedSync(page, () => api, null);
+  const state = {ready: false, customerId: 'guest', saved: []};
+  const sessionState = {getSnapshot: () => state, update: patch => Object.assign(state, patch)};
+  const saved = createSavedSync(sessionState, () => api, null);
 
   saved.setSaved(['VF-8RD5WN']);
   saved.mount();
   assert.equal(loads.length, 2);
-  page.state.ready = true;
+  state.ready = true;
   saved.load();
   assert.equal(loads.length, 1);
   assert.equal(saved.loading, true);
@@ -29,12 +25,12 @@ test('saved-list synchronization waits for restoration and drops responses from 
   saved.mount();
   first.resolve(['VF-7K2M4Q']);
   await setImmediate();
-  assert.deepEqual(page.state.saved, ['VF-8RD5WN']);
+  assert.deepEqual(state.saved, ['VF-8RD5WN']);
   assert.equal(saved.loading, true);
 
   second.resolve(['VF-3HX9TP']);
   await setImmediate();
-  assert.deepEqual(page.state.saved, ['VF-3HX9TP']);
+  assert.deepEqual(state.saved, ['VF-3HX9TP']);
   assert.equal(saved.loading, false);
 });
 
@@ -48,13 +44,9 @@ test('saved-list failures remain owned by unresolved actions and hydration', asy
   };
   const track = {event: t.mock.fn(), item: product => ({item_id: product.id})};
   const api = {live: true, loadSaved: () => load.promise, saveItem: write, unsaveItem: write};
-  const page = {
-    state: {ready: true, customerId: 'guest', lang: 'en', saved: [], announcement: ''},
-    setState(patch) {
-      Object.assign(this.state, patch);
-    }
-  };
-  const saved = createSavedSync(page, () => api, track);
+  const state = {ready: true, customerId: 'guest', lang: 'en', saved: [], announcement: ''};
+  const sessionState = {getSnapshot: () => state, update: patch => Object.assign(state, patch)};
+  const saved = createSavedSync(sessionState, () => api, track);
   saved.mount();
 
   const first = 'VF-7K2M4Q';
@@ -80,31 +72,31 @@ test('saved-list failures remain owned by unresolved actions and hydration', asy
     ]
   );
   await succeed(first, null);
-  assert.equal(page.state.integrationError, true);
+  assert.equal(state.integrationError, true);
   await succeed(first, true);
-  assert.equal(page.state.integrationError, true);
+  assert.equal(state.integrationError, true);
   await succeed(second, true);
-  assert.equal(page.state.integrationError, false);
-  assert.equal(page.state.announcement, '');
+  assert.equal(state.integrationError, false);
+  assert.equal(state.announcement, '');
 
   const earlier = saved.toggle(first);
   const earlierWrite = writes.at(-1);
   await succeed(first, true);
   earlierWrite.reject(new Error('Earlier failure'));
   await earlier;
-  assert.equal(page.state.integrationError, false);
+  assert.equal(state.integrationError, false);
 
   const stillPending = saved.toggle(first);
   const pendingWrite = writes.at(-1);
   await succeed(first, null);
   pendingWrite.reject(new Error('Unresolved failure'));
   await stillPending;
-  assert.equal(page.state.integrationError, true);
+  assert.equal(state.integrationError, true);
 
   load.reject(new Error('Initial load failed'));
   await setImmediate();
-  page.setState({announcement: 'Unrelated announcement'});
+  sessionState.update({announcement: 'Unrelated announcement'});
   await succeed(first, true);
-  assert.equal(page.state.integrationError, true);
-  assert.equal(page.state.announcement, 'Unrelated announcement');
+  assert.equal(state.integrationError, true);
+  assert.equal(state.announcement, 'Unrelated announcement');
 });

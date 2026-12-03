@@ -23,7 +23,6 @@ import {
   vfRestoreBagLine,
   vfReceiveBag
 } from '../cart/cart-lines.js';
-import {VF_DELIVERY} from '../delivery/delivery-draft.js';
 import {vfLanguage} from '../store/store-config.js';
 import {vfCheckoutBlocked, vfCheckoutFallback} from '../checkout/checkout-guard.js';
 import {vfGuestCustomers, vfRestoreCustomer} from '../customer/customer-draft.js';
@@ -42,7 +41,6 @@ import {
   vfCompleteSessionOrder,
   vfSwitchSessionCustomer
 } from './customer-transitions.js';
-import {usePageLogic} from '../shell/page-state.js';
 import {createSavedSync} from '../customer/saved/saved-sync.js';
 import {vfPersistSession, vfReadSession, vfSessionCustomer} from './session-storage.js';
 
@@ -103,6 +101,7 @@ function vfSiteInitial(props, address = props.initialUrl) {
       ])
     ],
     cardAddition: null,
+    ready: false,
     checkoutPending: false,
     checkoutErrors: null,
     checkoutNotice: null,
@@ -124,8 +123,152 @@ function previewAt(address) {
   return {name, lang: query.get('lang')};
 }
 
-// The page: its state (applied at once, as the logic reads it back), effects and the values
-// its View renders.
+// One browser session serves the route, cart and private customer state. Its transitions must
+// settle synchronously so navigation and delayed responses can read the latest snapshot.
+function createBrowserSession(initialProps) {
+  let snapshot = vfSiteInitial(initialProps);
+  const listeners = new Set();
+  const getSnapshot = () => snapshot;
+  function update(change) {
+    const patch = typeof change === 'function' ? change(snapshot) : change;
+    if (!patch) return;
+    snapshot = {...snapshot, ...patch};
+    listeners.forEach(listener => listener());
+  }
+  function subscribe(listener) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }
+  const signedOutCustomers = new Set();
+  const savedSync = createSavedSync({getSnapshot, update}, initialProps.getApi, initialProps.track);
+  let lastAddress;
+  let pendingSearch;
+
+  function syncCustomer(props, {continueCheckout = false} = {}) {
+    const customerId = vfCustomerId(),
+      current = getSnapshot();
+    if (customerId === current.customerId) return;
+    const {patch, signedOut} = vfSwitchSessionCustomer(current, customerId, continueCheckout);
+    if (customerId === 'guest') {
+      // Checkouts these customers submitted may still answer; their completions are dropped.
+      signedOut.forEach(id => signedOutCustomers.add(id));
+      vfClearPrivateSession();
+    } else signedOutCustomers.delete(customerId);
+    savedSync.reset();
+    update(patch);
+    savedSync.load();
+    const {routeInfo, route} = getSnapshot();
+    const guarded = vfGuardRoute(getSnapshot(), {...routeInfo, view: route});
+    if (guarded) navigate(props, guarded, true);
+  }
+
+  function navigate(props, input, replace = false) {
+    syncCustomer(props);
+    const candidate =
+      typeof input === 'string'
+        ? {
+            lang: getSnapshot().lang,
+            view: input,
+            ...VF_ROUTE_EXTRA[input]
+          }
+        : {
+            lang: getSnapshot().lang,
+            ...input
+          };
+
+    const route = vfReadRoute(vfRouteUrl(candidate), props.localeSettings);
+    const final = vfGuardRoute(getSnapshot(), route) || route;
+    const url = vfRouteUrl(final);
+    const previous = getSnapshot().routeInfo;
+    const searchReturn =
+      final.view !== 'search'
+        ? null
+        : previous.view === 'search'
+          ? getSnapshot().searchReturn
+          : previous;
+    pendingSearch = searchReturn && {url, route: searchReturn};
+    props.navigate?.(url, {
+      replace,
+      scroll: !(replace && final.view === 'search' && previous.view === 'search'),
+      document: final.view === 'track' && !!final.id
+    });
+  }
+
+  // Next.js commits the address first. Apply query-backed state from that address on push,
+  // replace, Back, and Forward, using the same path as a direct visit.
+  function receiveAddress(props, address) {
+    if (!getSnapshot().ready || address === lastAddress) return;
+    lastAddress = address;
+    const route = vfReadRoute(address, props.localeSettings);
+    const guarded = vfGuardRoute(getSnapshot(), route);
+    if (guarded) {
+      navigate(props, guarded, true);
+      return;
+    }
+    const pending = pendingSearch;
+    if (pending?.url === address) {
+      history.replaceState(
+        {...history.state, vfSearchReturn: vfRouteUrl(pending.route)},
+        '',
+        address
+      );
+      pendingSearch = null;
+    }
+    const handover = route.lines ? vfReceiveBag(getSnapshot(), route.lines) : {};
+    if (route.ids)
+      savedSync.setSaved([
+        ...new Set([...getSnapshot().saved, ...vfProductIds(route.ids.split(','))])
+      ]);
+    update({
+      ...handover,
+      route: route.view,
+      routeInfo: route,
+      searchReturn: route.view === 'search' ? vfSearchReturnRoute(props.localeSettings) : null,
+      lang: route.lang || props.lang,
+      preview: previewAt(address)
+    });
+    if (route.lines || route.ids) {
+      vfPersistSession(VF_SESSION, getSnapshot());
+      navigate(props, {...route, lines: undefined, ids: undefined}, true);
+    }
+  }
+
+  function restoreAddress(props, address) {
+    if (getSnapshot().ready) return;
+    lastAddress = address;
+    const initial = vfSiteInitial(props, address);
+    update({...initial, ready: true, preview: previewAt(address)});
+    if (initial.customerId === 'guest') vfClearPrivateSession();
+    vfPersistSession(VF_SESSION, initial);
+    savedSync.load();
+    const requested = vfReadRoute(address, props.localeSettings);
+    const canonical = vfRouteUrl(initial.routeInfo);
+    if (
+      initial.route !== requested.view ||
+      requested.lines ||
+      requested.ids ||
+      (['product', 'post'].includes(requested.view) &&
+        new URL(address, location.href).pathname !== new URL(canonical, location.href).pathname)
+    )
+      navigate(props, initial.routeInfo, true);
+  }
+
+  return {
+    getSnapshot,
+    update,
+    subscribe,
+    savedSync,
+    navigate,
+    receiveAddress,
+    restoreAddress,
+    syncCustomer,
+    completeOrder: order =>
+      update(current => vfCompleteSessionOrder(current, order, signedOutCustomers))
+  };
+}
+
 /**
  * @param {{lang: string, getApi: import('./useStorefrontApi.js').GetStorefrontApi, initialUrl?: string, tenant?: string, start?: string,
  * track: import('./useStorefrontAnalytics.js').VfTracker | null,
@@ -133,138 +276,45 @@ function previewAt(address) {
  * navigate?: (url: string, options: {replace?: boolean, scroll?: boolean, document?: boolean}) => void}} props
  */
 export function useStorefrontSession(props) {
-  const page = usePageLogic(props, page => {
-    page.state = vfSiteInitial(page.props);
-    // Customers who signed out while this page was open.
-    page._signedOut = new Set();
-    page.savedSync = createSavedSync(page, props.getApi, props.track);
+  const [session] = React.useState(() => createBrowserSession(props));
+  const {getSnapshot, subscribe, savedSync} = session;
+  const snapshot = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
-    page.syncCustomer = ({continueCheckout = false} = {}) => {
-      const customerId = vfCustomerId(),
-        current = page.state;
-      if (customerId === current.customerId) return;
-      const {patch, signedOut} = vfSwitchSessionCustomer(current, customerId, continueCheckout);
-      if (customerId === 'guest') {
-        // Checkouts these customers submitted may still answer; their completions are dropped.
-        signedOut.forEach(id => page._signedOut.add(id));
-        vfClearPrivateSession();
-      } else page._signedOut.delete(customerId);
-      page.savedSync.reset();
-      page.setState(patch);
-      page.savedSync.load();
-      const guarded = vfGuardRoute(page.state, {...page.state.routeInfo, view: page.state.route});
-      if (guarded) page.navigate(guarded, true);
-    };
-    page.navigate = (input, replace = false) => {
-      page.syncCustomer();
-      const candidate =
-        typeof input === 'string'
-          ? {
-              lang: page.state.lang,
-              view: input,
-              ...VF_ROUTE_EXTRA[input]
-            }
-          : {
-              lang: page.state.lang,
-              ...input
-            };
-      const route = vfReadRoute(vfRouteUrl(candidate), page.props.localeSettings);
-      const final = vfGuardRoute(page.state, route) || route;
-      const url = vfRouteUrl(final);
-      const previous = page.state.routeInfo;
-      const searchReturn =
-        final.view !== 'search'
-          ? null
-          : previous.view === 'search'
-            ? page.state.searchReturn
-            : previous;
-      page._pendingSearch = searchReturn && {url, route: searchReturn};
-      page.props.navigate?.(url, {
-        replace,
-        scroll: !(replace && final.view === 'search' && previous.view === 'search'),
-        document: final.view === 'track' && !!final.id
-      });
-    };
-    // Next.js commits the address first. Apply query-backed state from that address on push,
-    // replace, Back, and Forward, using the same path as a direct visit.
-    page.receiveAddress = address => {
-      if (!page._restored || address === page._address) return;
-      page._address = address;
-      const route = vfReadRoute(address, page.props.localeSettings);
-      const guarded = vfGuardRoute(page.state, route);
-      if (guarded) {
-        page.navigate(guarded, true);
-        return;
-      }
-      const pending = page._pendingSearch;
-      if (pending?.url === address) {
-        history.replaceState(
-          {...history.state, vfSearchReturn: vfRouteUrl(pending.route)},
-          '',
-          address
-        );
-        page._pendingSearch = null;
-      }
-      const handover = route.lines ? vfReceiveBag(page.state, route.lines) : {};
-      if (route.ids)
-        page.savedSync.setSaved([
-          ...new Set([...page.state.saved, ...vfProductIds(route.ids.split(','))])
-        ]);
-      page.setState({
-        ...handover,
-        route: route.view,
-        routeInfo: route,
-        searchReturn:
-          route.view === 'search' ? vfSearchReturnRoute(page.props.localeSettings) : null,
-        lang: route.lang || page.props.lang,
-        preview: previewAt(address)
-      });
-      if (route.lines || route.ids) {
-        vfPersistSession(VF_SESSION, page.state);
-        page.navigate({...route, lines: undefined, ids: undefined}, true);
-      }
-    };
-    page.restoreAddress = address => {
-      if (page._restored) return;
-      page._restored = true;
-      page._address = address;
-      const initial = vfSiteInitial(page.props, address);
-      page.setState({...initial, ready: true, preview: previewAt(address)});
-      if (initial.customerId === 'guest') vfClearPrivateSession();
-      vfPersistSession(VF_SESSION, initial);
-      page.savedSync.load();
-      const requested = vfReadRoute(address, page.props.localeSettings);
-      const canonical = vfRouteUrl(initial.routeInfo);
-      if (
-        initial.route !== requested.view ||
-        requested.lines ||
-        requested.ids ||
-        (['product', 'post'].includes(requested.view) &&
-          new URL(address, location.href).pathname !== new URL(canonical, location.href).pathname)
-      )
-        page.navigate(initial.routeInfo, true);
-    };
-  });
+  const syncFromStorage = React.useEffectEvent(() => session.syncCustomer(props));
+  const navigateFromTest = React.useEffectEvent((input, replace) =>
+    session.navigate(props, input, replace)
+  );
   React.useEffect(
     function mountStorefrontSession() {
-      window.__vfSite = page;
-      page.savedSync.mount();
+      // The test bridge exposes the same session operations while this root is mounted.
+      const bridge = {
+        get state() {
+          return getSnapshot();
+        },
+        setState: session.update,
+        navigate(input, replace) {
+          navigateFromTest(input, replace);
+        },
+        savedSync
+      };
+      window.__vfSite = bridge;
+      savedSync.mount();
       const customerChanged = event => {
-        if (event.key === 'vf-account-phone' || event.key == null) page.syncCustomer();
+        if (event.key === 'vf-account-phone' || event.key == null) syncFromStorage();
       };
       window.addEventListener('storage', customerChanged);
       return () => {
-        page.savedSync.unmount();
+        savedSync.unmount();
         window.removeEventListener('storage', customerChanged);
-        if (window.__vfSite === page) delete window.__vfSite;
+        if (window.__vfSite === bridge) delete window.__vfSite;
       };
     },
-    [page]
+    [getSnapshot, savedSync, session]
   );
   const lastPageView = React.useRef(null);
   React.useEffect(function reportPageView() {
     // The address layout effect can update the session before this effect runs.
-    const {ready, lang, route} = page.state;
+    const {ready, lang, route} = getSnapshot();
     if (!ready) return;
     // Read the committed browser path, including the base path. Query-only changes can
     // contain private inputs and do not count as another view.
@@ -274,26 +324,27 @@ export function useStorefrontSession(props) {
     lastPageView.current = key;
     props.track?.event('page_view', {language: lang, page_type: route, page_path: path});
   });
-  // Session state lives on the page object, so persist it after every commit.
+  // Persist the current browser session after each commit.
   React.useEffect(function commitStorefrontSession() {
-    if (!page._restored) return;
-    if (page.state.customerId !== vfCustomerId()) {
-      page.syncCustomer();
+    if (!getSnapshot().ready) return;
+    if (getSnapshot().customerId !== vfCustomerId()) {
+      session.syncCustomer(props);
       return;
     }
-    vfPersistSession(VF_SESSION, page.state);
+    vfPersistSession(VF_SESSION, getSnapshot());
   });
-  return vals(page);
+  return sessionValues(props, snapshot, session);
 }
 
-function vals(page) {
-  const {track} = page.props;
-  const s = page.state;
+function sessionValues(props, s, session) {
+  const {track} = props;
+  const {getSnapshot, update, savedSync} = session;
+  const navigate = (input, replace) => session.navigate(props, input, replace);
   return {
     ready: !!s.ready,
     preview: s.preview,
-    restoreAddress: page.restoreAddress,
-    receiveAddress: page.receiveAddress,
+    restoreAddress: address => session.restoreAddress(props, address),
+    receiveAddress: address => session.receiveAddress(props, address),
     integrationError: !!s.integrationError,
     integrationErrorText:
       s.lang === 'fa'
@@ -301,10 +352,10 @@ function vals(page) {
         : 'Server sync failed; your local data is kept.',
     routeInfo: s.routeInfo,
     lang: s.lang,
-    localeSettings: page.props.localeSettings,
-    tenant: vfTenant(page.props.tenant),
+    localeSettings: props.localeSettings,
+    tenant: vfTenant(props.tenant),
     setLang: l =>
-      page.navigate(
+      navigate(
         {
           ...s.routeInfo,
           view: s.route,
@@ -323,19 +374,19 @@ function vals(page) {
           href: vfRouteUrl({lang: s.lang, view: 'track', id: s.checkoutNotice.id})
         }
       : null,
-    dismissCheckoutNotice: () => page.setState({checkoutNotice: null}),
+    dismissCheckoutNotice: () => update({checkoutNotice: null}),
     bagCount: s.bag.reduce((count, line) => count + line.qty, 0),
     store: {
       customerId: s.customerId,
-      syncCustomer: page.syncCustomer,
+      syncCustomer: options => session.syncCustomer(props, options),
       bag: s.bag,
       priceChanges: s.priceChanges,
       // Prices the bag from the current catalog and returns what changed, so a step can stop and
       // show the new prices before the customer continues.
       reprice: () => {
-        const {lines, changes} = vfRepriceLines(page.state.bag);
+        const {lines, changes} = vfRepriceLines(getSnapshot().bag);
         if (changes.length)
-          page.setState(current => ({
+          update(current => ({
             order: null,
             bag: lines,
             priceChanges: vfMergePriceChanges(current.priceChanges, changes, lines)
@@ -344,29 +395,29 @@ function vals(page) {
       },
       // The customer has seen the new prices and continued.
       seenPrices: () =>
-        Object.keys(page.state.priceChanges).length && page.setState({priceChanges: {}}),
+        Object.keys(getSnapshot().priceChanges).length && update({priceChanges: {}}),
       saved: s.saved,
       delivery: s.delivery,
       checkoutPending: s.checkoutPending,
       checkoutErrors: s.checkoutErrors,
-      setCheckoutErrors: errors => page.setState({checkoutErrors: errors}),
+      setCheckoutErrors: errors => update({checkoutErrors: errors}),
       clearCheckoutBagError: () =>
-        page.setState(current =>
+        update(current =>
           current.checkoutErrors?.bag
             ? {checkoutErrors: {...current.checkoutErrors, bag: ''}}
             : null
         ),
       beginCheckout: () => {
-        if (page.state.checkoutPending) return false;
-        page.setState({checkoutPending: true});
+        if (getSnapshot().checkoutPending) return false;
+        update({checkoutPending: true});
         return true;
       },
-      endCheckout: () => page.setState({checkoutPending: false}),
+      endCheckout: () => update({checkoutPending: false}),
       checkoutSnapshot: vfCheckoutSnapshot(s),
       orders: s.orders,
       paymentDraft: s.paymentDraft,
       setPaymentDraft: update =>
-        page.setState(current =>
+        update(current =>
           current.customerId === s.customerId
             ? {paymentDraft: {...current.paymentDraft, ...update(current.paymentDraft)}}
             : null
@@ -375,16 +426,16 @@ function vals(page) {
       lastOrder: s.lastOrder,
       tracked: s.tracked,
       trackOrder: (id, viewer) =>
-        page.setState(current => ({tracked: {...current.tracked, [id]: viewer}})),
+        update(current => ({tracked: {...current.tracked, [id]: viewer}})),
       searchReturn: s.searchReturn,
       announce: title => {
-        if (page.state.announcement !== title)
-          page.setState({
+        if (getSnapshot().announcement !== title)
+          update({
             announcement: title
           });
       },
       setDelivery: patch =>
-        page.setState(p => {
+        update(p => {
           const checkoutErrors = p.checkoutErrors;
           const deliveryErrors = Object.fromEntries(
             Object.entries(checkoutErrors?.delivery || {}).filter(
@@ -398,7 +449,7 @@ function vals(page) {
           };
         }),
       reorder: (order, mode = 'replace') =>
-        page.setState(current => {
+        update(current => {
           const bag = vfReorderBag(order.lines, current.bag, mode);
           return {
             order: null,
@@ -415,11 +466,10 @@ function vals(page) {
                   }
           };
         }),
-      complete: order =>
-        page.setState(current => vfCompleteSessionOrder(current, order, page._signedOut)),
+      complete: session.completeOrder,
       // listName names the list the line was added from (e.g. 'saved') for analytics.
       add: (line, date, listName) =>
-        page.setState(p => {
+        update(p => {
           track?.event('add_to_cart', {
             items: [
               {
@@ -440,13 +490,13 @@ function vals(page) {
           };
         }),
       setQty: (id, q) =>
-        page.setState(p => ({
+        update(p => ({
           order: null,
           bag: vfSetBagLineQuantity(p.bag, id, q)
         })),
       // The message for a line's handwritten card.
       setCard: (id, card) =>
-        page.setState(p => ({
+        update(p => ({
           order: null,
           bag: p.bag.map(x =>
             x.id === id
@@ -459,18 +509,18 @@ function vals(page) {
         })),
       cardAddition: s.cardAddition,
       addCard: id =>
-        page.setState(current => {
+        update(current => {
           const added = vfAddCard(current.bag, id);
           return added ? {order: null, bag: added.lines, cardAddition: added.cardAddition} : null;
         }),
       undoCard: () =>
-        page.setState(current => ({
+        update(current => ({
           order: null,
           bag: vfUndoCardAddition(current.bag, current.cardAddition),
           cardAddition: null
         })),
       remove: id =>
-        page.setState(p => {
+        update(p => {
           const line = p.bag.find(x => x.id === id);
           if (line)
             track?.event('remove_from_cart', {
@@ -484,7 +534,7 @@ function vals(page) {
         }),
       // Undo restores the captured configuration and its original position, without repricing it.
       restoreLine: (line, index) =>
-        page.setState(p => {
+        update(p => {
           const bag = vfRestoreBagLine(p.bag, line, index);
           if (bag === p.bag) return null;
           track?.event('add_to_cart', {
@@ -497,7 +547,7 @@ function vals(page) {
           };
         }),
       reset: () =>
-        page.setState({
+        update({
           order: null,
           paymentDraft: {method: null, last4: '', ref: '', receiptAmount: null},
           cardAddition: null,
@@ -505,22 +555,22 @@ function vals(page) {
           priceChanges: {}
         }),
       clear: () =>
-        page.setState({
+        update({
           paymentDraft: {method: null, last4: '', ref: '', receiptAmount: null},
           cardAddition: null,
           bag: [],
           priceChanges: {}
         }),
-      toggleSave: page.savedSync.toggle,
-      setSaved: page.savedSync.setSaved
+      toggleSave: savedSync.toggle,
+      setSaved: savedSync.setSaved
     },
     // replace: refine the current page (e.g. shop filters) without adding a history entry.
-    go: (r, replace) => page.navigate(r, !!replace),
+    go: (r, replace) => navigate(r, !!replace),
     // React Aria links: in-site URLs switch the view in place; anything else loads normally.
     routerNavigate: href => {
       const url = new URL(href, location.href);
       if (!vfInApp(url) || url.hash) return location.assign(url.href);
-      page.navigate(vfReadRoute(url.href, page.props.localeSettings));
+      navigate(vfReadRoute(url.href, props.localeSettings));
     }
   };
 }
