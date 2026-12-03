@@ -269,7 +269,7 @@ for (const lang of ['en', 'fa']) {
       return route.fulfill(responses.shift());
     });
     await page.goto(site + 'contact/');
-    await page.waitForFunction(() => window.__vfRuntime?.rendered === 'hydrated');
+    await expect(page.locator('#root')).toHaveJSProperty('inert', false);
     await page.evaluate(() => window.__vfRuntime.api.setBase('/__pilot-api'));
     const phone = page.locator('#vf-cphone');
     const message = page.locator('#vf-cmsg');

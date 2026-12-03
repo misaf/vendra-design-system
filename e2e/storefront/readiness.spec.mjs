@@ -25,8 +25,7 @@ for (const lang of ['en', 'fa']) {
       // The image stays pending until the assertions finish: waiting for load/network quiet
       // would prevent openSite from returning despite the storefront already being usable.
       await openSite(page, 'product', lang);
-      expect(await page.evaluate(() => window.__vfRuntime?.rendered)).toBeTruthy();
-      expect(await page.locator('#root').evaluate(root => root.inert)).toBe(false);
+      await expect(page.locator('#root')).toHaveJSProperty('inert', false);
       expect(requested).toBe(true);
       expect(await page.evaluate(() => document.readyState)).not.toBe('complete');
       const care = page.getByRole('button', {

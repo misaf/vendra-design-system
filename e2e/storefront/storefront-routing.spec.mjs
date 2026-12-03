@@ -75,7 +75,10 @@ test('a page that fails to load offers a reload', async ({page}) => {
 test('a standalone page that fails to load offers a reload', async ({page}) => {
   await page.route(pageChunks('shop'), route => route.abort());
   await page.goto('/fa/?page=shop');
-  await expect(page.getByRole('alert').filter({hasText: 'این صفحه بارگذاری نشد.'})).toBeVisible();
+  const alert = page.getByRole('alert').filter({hasText: 'این صفحه بارگذاری نشد.'});
+  await expect(alert).toBeVisible();
+  await expect(page.locator('#root')).toHaveJSProperty('inert', false);
+  await expect(alert.getByRole('button', {name: 'بارگذاری دوباره'})).toBeEnabled();
   await expect(page).toHaveTitle('این صفحه بارگذاری نشد. · گل‌فروشی وندرا');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
