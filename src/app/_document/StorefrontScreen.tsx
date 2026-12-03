@@ -8,7 +8,6 @@ import {LiveRegion} from '../../design-system/components/LiveRegion/LiveRegion.j
 import {VendraProvider} from '../../design-system/components/VendraProvider/VendraProvider.jsx';
 import {BagRouteScreen} from '../../storefront/cart/bag/BagRouteScreen.jsx';
 import {PageBoundary} from '../../storefront/shell/components/PageError.jsx';
-import {tenantRendered} from '../../storefront/shell/components/tenant-theme.js';
 import {VF_ROUTES} from '../../storefront/shell/routing.js';
 import {VF_SEO} from '../../storefront/shell/seo.js';
 import {StorefrontPageContext} from '../../storefront/session/page-context';
@@ -62,7 +61,6 @@ export function StorefrontScreen({
   if (!values) throw new Error('StorefrontScreen requires a StorefrontSession');
   const {routeInfo, store, go, tenant, setLang, preview} = values;
   const localeSettings: StorefrontLocaleSettings = values.localeSettings ?? VF_STORE;
-  useLayoutEffect(() => tenantRendered(tenant), [tenant]);
   useLayoutEffect(() => {
     if (values.ready) document.documentElement.removeAttribute('data-vf-consent-known');
   }, [values.ready]);

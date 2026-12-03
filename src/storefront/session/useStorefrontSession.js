@@ -33,7 +33,7 @@ import {
   vfGuestCustomers,
   vfRestoreCustomer
 } from '../customer/customer-draft.js';
-import {vfPageTenant} from '../../platform/tenant/tenant.js';
+import {vfTenant} from '../../platform/tenant/tenant.js';
 import {
   VF_ROUTES,
   VF_ROUTE_EXTRA,
@@ -348,7 +348,7 @@ function vals(page) {
     routeInfo: s.routeInfo,
     lang: s.lang,
     localeSettings: page.props.localeSettings,
-    tenant: vfPageTenant(page.props),
+    tenant: vfTenant(page.props.tenant),
     setLang: l =>
       page.navigate(
         {

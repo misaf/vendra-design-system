@@ -11,6 +11,7 @@ import {vfInApp} from '../../storefront/shell/routing.js';
 import {StorefrontLinkContext} from '../../storefront/shell/ui/StorefrontLink';
 import {VF_STORE} from '../../storefront/store/store-config.js';
 import {base} from './browser-runtime';
+import {useTenantTheme} from './tenant-theme';
 
 export const StorefrontContext = createContext<ReturnType<typeof useStorefrontSession> | null>(
   null
@@ -44,11 +45,13 @@ type Navigation = {replace?: boolean; scroll?: boolean; document?: boolean};
 export function StorefrontSession({
   children,
   lang,
-  localeSettings
+  localeSettings,
+  configuredTenant
 }: {
   children: ReactNode;
   lang: string;
   localeSettings: StorefrontLocaleSettings;
+  configuredTenant: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -73,6 +76,7 @@ export function StorefrontSession({
       router[replace ? 'replace' : 'push'](url.slice(base.length), {scroll});
     }
   });
+  useTenantTheme(values.tenant, configuredTenant, values.ready);
   const {restoreAddress} = values;
   const viewed = useRef(false);
   useEffect(function trackWhatsAppClicks() {

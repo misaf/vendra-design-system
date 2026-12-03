@@ -1,6 +1,4 @@
 // Shared address, clock, and asset helpers for the browser and Next.js static export.
-import {vfRuntime} from './runtime.js';
-
 let vfServerState = null;
 let vfHydrating = false;
 let vfRenderTime = 0;
@@ -59,11 +57,11 @@ export function vfAbsoluteUrl(url) {
   }
 }
 
-// Where product images, map scripts and tenant themes are served from: the build's base path
-// (components/storefront/tenant-theme.js sets vfRuntime.assetBase in the browser), or three folders up for pages opened from files.
+// Where product images and map scripts are served from: the build's base path, or three folders
+// up for pages opened from files.
 export function vfAssetBase() {
   if (vfServerState) return vfServerState.base;
-  return vfRuntime.assetBase || vfRenderBase || '../../apps/';
+  return vfRenderBase || '../../apps/';
 }
 
 // Ignore device storage until Next.js has hydrated the static document.
