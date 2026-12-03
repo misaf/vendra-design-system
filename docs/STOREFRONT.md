@@ -46,7 +46,7 @@ Hooks that use [`usePageLogic`](../src/storefront/shell/page-state.js) share a m
 
 Run `npm test` for direct module tests and static contracts. Use mounted React fixtures or storefront browser flows for hydration, commit timing, focus, cleanup, and interactions that cross routes. [Customer state integrity](../e2e/customer/customer-state-integrity.spec.mjs) exercises persistence and request races in the browser, and [checkout timeout and receipt tests](../e2e/checkout/checkout-timeout.spec.mjs) exercise unconfirmed submissions and retries against a controlled response.
 
-`useStorefrontPage` restores the session and emits the bag or checkout view event from a mount effect. A separate effect reports lists after each commit and schedules metadata, focus, and announcements. Its cleanup cancels the pending update when a newer render commits or the screen unmounts.
+`useStorefrontPage` restores the session in a mount effect and schedules metadata, focus, and announcements after each commit. Its cleanup cancels the pending update when a newer render commits or the screen unmounts. View and list analytics are reported by the features that own those events.
 
 When migrating a consumer away from the page lifecycle, extract the pure state transitions first and test them with direct imports from their owning modules. For example, [the delivery rules suite](../src/storefront/delivery/delivery-rules.test.mjs) imports the same validation and scheduling modules as the app. Check both immediate state reads and post-commit callbacks in a browser before changing hook timing.
 
@@ -122,13 +122,19 @@ See [API integration](API.md) for the backend URL format.
 The localized route at `src/app/[locale]/product/[code]/page.tsx` selects the Laravel-backed
 product page or calls the fixture reader in `src/demo/catalog.mjs`. The route passes the selected
 demo product and localized details to the product screen. Both paths render the catalog's
-`ProductDetailsData` model with the shared `ProductDetails` view. In the demo, changing size updates
-the displayed unit price. The legacy product preview also uses the demo reader.
+`ProductDetailsData` model with the shared `ProductDetails` view. The catalog feature's
+[`LiveCatalogPage.tsx`](../src/storefront/catalog/LiveCatalogPage.tsx) composes the live product and
+listing views. The App Router selects the mode and issues the 404 for a confirmed miss. In the
+demo, changing size updates the displayed unit price. The query-driven product preview also uses
+the demo reader and the demo product screen.
 
-For a Laravel product payload change, follow the lookup in `src/storefront/catalog/laravel/catalog.mjs`
-and the localized name and description mapping in `src/storefront/catalog/laravel/product-details.ts`.
-`e2e/smoke/product-lookup.spec.mjs` covers live product lookup and retries with the Laravel fixture.
-`e2e/smoke/export.spec.mjs` exercises the static demo in both languages.
+### Tracing feature changes
+
+| Change | Owner and verification |
+| --- | --- |
+| Laravel product payload | Start at [catalog lookup](../src/storefront/catalog/laravel/catalog.mjs) and follow [resource decoding](../src/storefront/catalog/laravel/product-resource.mjs) and [localized product mapping](../src/storefront/catalog/laravel/product-details.ts). [Live lookup smoke tests](../e2e/smoke/product-lookup.spec.mjs) exercise the production route with the Laravel fixture. [Export smoke tests](../e2e/smoke/export.spec.mjs) exercise the static demo in both languages. |
+| Delivery cutoff | Delivery owns [day and slot rules](../src/storefront/delivery/delivery-window.js) and [selection validation](../src/storefront/delivery/delivery-validation.js). Run the [colocated cutoff tests](../src/storefront/delivery/delivery-window.test.mjs) and [bag delivery flow](../e2e/cart/bag-delivery.spec.mjs) to check availability and expired selections. |
+| Lost checkout response | Checkout owns [submission and retry](../src/storefront/checkout/order-checkout/submit-order.js). The [submission tests](../src/storefront/checkout/order-checkout/submit-order.test.mjs) and [unanswered checkout flow](../e2e/checkout/checkout-timeout.spec.mjs) check that retries keep the original attempt and key. The [order contract](ORDER-CONTRACT.md) records the unresolved Laravel replay behavior, and [#441](https://github.com/misaf/vendra-design-system/issues/441) tracks the handoff from checkout to orders. |
 
 The demo product screen uses `src/storefront/catalog/product/quote.js` for the displayed total and
 the line added to the bag. The quote uses the cart's line and stock rules. Its colocated tests

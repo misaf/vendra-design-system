@@ -8,7 +8,7 @@ import {StorefrontScreen} from '../_document/StorefrontScreen';
 import {routeHead} from './route-head.mjs';
 import {requireLocale} from '@storefront/src/platform/locale/route-locale';
 import {liveCatalogBase} from '../_live-catalog/catalog-mode';
-import {liveCatalogPage} from '../_live-catalog/live-catalog-page';
+import {liveCatalogPage} from '../../storefront/catalog/LiveCatalogPage';
 
 // Route files select their page component. Next.js serializes only that route's component
 // reference, with the persistent storefront session supplied by the shared layout.
@@ -23,7 +23,11 @@ export function storefrontPage<Segments extends object = Record<never, never>>(
     const lang = requireLocale(values.locale, settings);
     const segment = typeof path === 'function' ? path(values) : path;
     const apiBase = await liveCatalogBase();
-    if (apiBase) return liveCatalogPage(apiBase, lang, segment, fallback, settings);
+    if (apiBase) {
+      if (fallback) notFound();
+      const screen = await liveCatalogPage(apiBase, lang, segment, settings);
+      return screen ?? notFound();
+    }
     return renderDemoScreen(lang, segment, <Screen />, fallback, settings);
   };
 }
