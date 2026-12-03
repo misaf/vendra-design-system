@@ -113,6 +113,45 @@ for (const lang of ['en', 'fa']) {
       });
     });
   }
+  test(`a fresh bag handover persists without an edit (${lang})`, async ({page}) => {
+    await openSite(page, 'bag', lang, {lines: 'VF-8RD5WN...2'});
+    await expect(page).toHaveURL(url => !url.search);
+    const lines = page.locator('.vf-bag-line');
+    await expect(lines).toHaveCount(1);
+    await expect(lines).toContainText('VF-8RD5WN');
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const saved = JSON.parse(sessionStorage.getItem('vendra-template:/'));
+          return saved?.bag.map(({productId, qty}) => [productId, qty]);
+        })
+      )
+      .toEqual([['VF-8RD5WN', 2]]);
+    await page.reload();
+    await expect(lines).toHaveCount(1);
+    await expect(lines).toContainText('VF-8RD5WN');
+    await expect.poll(() => page.evaluate(() => window.__vfSite?.state.bag[0]?.qty)).toBe(2);
+  });
+
+  test(`unavailable session storage leaves an incoming handover usable (${lang})`, async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this === sessionStorage && key === 'vendra-template:/') {
+          throw new DOMException('Test storage failure', 'QuotaExceededError');
+        }
+        return set.call(this, key, value);
+      };
+    });
+    await openSite(page, 'saved', lang, {ids: 'VF-3HX9TP'});
+    await expect(page.locator('main .ag-product__name')).toHaveText(['VF-3HX9TP']);
+    await openSite(page, 'bag', lang, {lines: 'VF-8RD5WN...2'});
+    await expect(page.locator('.vf-bag-line')).toContainText('VF-8RD5WN');
+    expect(await page.evaluate(() => sessionStorage.getItem('vendra-template:/'))).toBeNull();
+  });
+
   test(`offline checkout preserves intent and reconnect waits for explicit retry (${lang})`, async ({
     page,
     context

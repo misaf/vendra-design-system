@@ -4,6 +4,22 @@ import {openSite, scanAxe} from '../helpers.mjs';
 test.use({hasTouch: true});
 
 for (const lang of ['en', 'fa']) {
+  test(`an empty saved list links back to shopping (${lang})`, async ({page}) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('vendra-template:/', JSON.stringify({saved: [], bag: []}));
+    });
+    await openSite(page, 'saved', lang);
+    const main = page.getByRole('main');
+    const browse = main.locator('a[href$="/shop/"]');
+    await expect(browse).toBeVisible();
+    await expect(main.locator('.ag-product')).toHaveCount(0);
+    await expect(
+      main.getByRole('button', {name: lang === 'fa' ? 'بازگرداندن' : 'Undo'})
+    ).toHaveCount(0);
+    await browse.click();
+    await expect(page.locator('.vf-shop-results')).toBeVisible();
+  });
+
   test(`preview saved removal and Undo ignore repeated clicks (${lang})`, async ({page}) => {
     await page.goto(`/?page=saved&lang=${lang}`);
     await page.waitForFunction(

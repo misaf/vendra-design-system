@@ -52,6 +52,16 @@ test('a link to an order the visitor has not verified opens the lookup', async (
   await expect(page.locator('.vf-track-summary')).toHaveCount(0);
 });
 
+for (const lang of ['en', 'fa']) {
+  test(`missing order details open the lookup (${lang})`, async ({page}) => {
+    for (const id of ['', 'VN-NOT-MINE']) {
+      await openSite(page, 'track', lang, id ? {id} : {});
+      await expect(page.locator('#vf-lookup-id')).toHaveValue(id);
+      await expect(page.locator('.vf-track-summary')).toHaveCount(0);
+    }
+  });
+}
+
 test('a gift’s recipient sees its progress but not what it cost or what the card says', async ({
   page
 }) => {

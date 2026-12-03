@@ -5,6 +5,21 @@ import {openSite, scanAxe} from '../helpers.mjs';
 // prices every line from the current catalog, says so beside each changed line and in the live
 // region, and the totals follow the new prices.
 for (const lang of ['en', 'fa']) {
+  test(`direct checkout opens the bag if its stored quote has changed (${lang})`, async ({
+    page
+  }) => {
+    await openSite(page, 'bag', lang);
+    await page.evaluate(() => {
+      const key = 'vendra-template:/';
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      saved.bag[0].unit -= 100000;
+      sessionStorage.setItem(key, JSON.stringify(saved));
+    });
+    await openSite(page, 'checkout', lang);
+    await expect(page).toHaveURL(/\/bag\/$/);
+    await expect(page.locator('.vf-bag-line .ag-alert--info').first()).toBeVisible();
+  });
+
   test(`a saved bag opens at current prices with a notice (${lang})`, async ({page}) => {
     const fa = lang === 'fa';
     await openSite(page, 'bag', lang);

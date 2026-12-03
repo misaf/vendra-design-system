@@ -132,3 +132,35 @@ test('sign-out removes stored customer data and keeps guest payment and device s
   assert.equal(sessionStorage.length, 1);
   assert.equal(sessionStorage.getItem('vf-online-payment:guest'), '{"id":"VN-GUEST"}');
 });
+
+test('a blocked wallet write cannot report a top-up or change the balance', t => {
+  const {localStorage} = installBrowserStorage(t);
+  const phone = '09120000000';
+  vfAccountLogin(phone, 'en');
+  const previous = vfAccountLoad(phone).wallet;
+  t.mock.method(localStorage, 'setItem', () => {
+    throw new Error('Storage unavailable');
+  });
+  assert.equal(vfWalletChange(phone, 100000, {kind: 'topup'}), null);
+  assert.deepEqual(vfAccountLoad(phone).wallet, previous);
+});
+
+test('removing a primary address promotes the next saved address', t => {
+  installBrowserStorage(t);
+  const phone = '09125649438';
+  const account = vfAccountLogin(phone, 'en');
+  const [first, second] = account.addresses;
+  const focus = t.mock.fn();
+  const editor = createAccountEditorActions({phone, lang: 'en', editor: {}, update() {}, focus});
+
+  editor.makeDefaultAddress(second.id);
+  assert.deepEqual(
+    vfAccountLoad(phone)
+      .addresses.filter(address => address.isDefault)
+      .map(address => address.id),
+    [second.id]
+  );
+  editor.removeAddress(second.id);
+  assert.deepEqual(vfAccountLoad(phone).addresses, [{...first, isDefault: true}]);
+  assert.deepEqual(focus.mock.calls[0].arguments, ['vf-add-address']);
+});

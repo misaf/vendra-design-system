@@ -160,35 +160,52 @@ for (const lang of ['en', 'fa']) {
     expect(await scanAxe(page)).toEqual([]);
   });
 
-  test(`expired payment retries return to delivery review (${lang})`, async ({page}) => {
-    await page.clock.install({time: MORNING});
-    await openSite(page, 'bag', lang, {step: 'delivery'});
-    await fillDelivery(page);
-    await payStep(page, fa);
-    await page.evaluate(() => window.__vfSite.navigate({view: 'checkout', demo: 'error'}));
-    await page
-      .getByRole('radio', {name: fa ? 'نمونه پرداخت آنلاین' : 'Online card demo', exact: true})
-      .press('Space');
-    await button(page, fa ? 'رفتن به درگاه بانک' : 'Continue to the bank').click();
-    await expect(
-      page.getByRole('button', {name: fa ? 'پرداخت دوباره' : 'Pay again', exact: true})
-    ).toBeVisible({timeout: 20000});
-    await page.clock.setSystemTime(new Date('2026-10-08T19:00:00+03:30'));
-    await button(page, fa ? 'پرداخت دوباره' : 'Pay again').click();
-    const warning = page.locator('#vf-payment-review');
-    await expect(warning).toBeVisible();
-    await expect(warning).toBeFocused();
-    expect(await page.evaluate(() => window.__vfSite.state.order)).toBeNull();
-    await warning
-      .getByRole('button', {
-        name: fa ? 'بررسی ارسال و سبد' : 'Review delivery and bag',
-        exact: true
-      })
-      .click();
-    await expect(page).toHaveURL(/step=delivery/);
-    await expect(page.locator('#vf-delivery-changed')).toBeVisible();
-    expect(await scanAxe(page)).toEqual([]);
-  });
+  for (const reason of ['delivery', 'stock']) {
+    test(`payment retries return to review when ${reason} changes (${lang})`, async ({page}) => {
+      await page.clock.install({time: MORNING});
+      await openSite(page, 'bag', lang, {step: 'delivery'});
+      await fillDelivery(page);
+      await payStep(page, fa);
+      await page.evaluate(() => window.__vfSite.navigate({view: 'checkout', demo: 'error'}));
+      await page
+        .getByRole('radio', {name: fa ? 'نمونه پرداخت آنلاین' : 'Online card demo', exact: true})
+        .press('Space');
+      await button(page, fa ? 'رفتن به درگاه بانک' : 'Continue to the bank').click();
+      await expect(
+        page.getByRole('button', {name: fa ? 'پرداخت دوباره' : 'Pay again', exact: true})
+      ).toBeVisible({timeout: 20000});
+      if (reason === 'delivery') {
+        await page.clock.setSystemTime(new Date('2026-10-08T19:00:00+03:30'));
+      } else {
+        await page.evaluate(() => {
+          const key = 'vf-online-payment:' + window.__vfSite.state.customerId;
+          const record = JSON.parse(sessionStorage.getItem(key));
+          record.lines[0].qty = 9999;
+          sessionStorage.setItem(key, JSON.stringify(record));
+        });
+        await page.reload();
+      }
+      await button(page, fa ? 'پرداخت دوباره' : 'Pay again').click();
+      const warning = page.locator('#vf-payment-review');
+      await expect(warning).toBeVisible();
+      await expect(warning).toBeFocused();
+      expect(await page.evaluate(() => window.__vfSite.state.order)).toBeNull();
+      await warning
+        .getByRole('button', {
+          name: fa ? 'بررسی ارسال و سبد' : 'Review delivery and bag',
+          exact: true
+        })
+        .click();
+      if (reason === 'delivery') {
+        await expect(page).toHaveURL(/step=delivery/);
+        await expect(page.locator('#vf-delivery-changed')).toBeVisible();
+      } else {
+        await expect(page).toHaveURL(/\/bag\/$/);
+        await expect(page.locator('.vf-bag-line')).not.toHaveCount(0);
+      }
+      expect(await scanAxe(page)).toEqual([]);
+    });
+  }
 
   test(`product choices survive reload and back navigation (${lang})`, async ({page}) => {
     await openSite(page, 'product', lang, {id: 'VF-7K2M4Q', date: '2026-10-21'});

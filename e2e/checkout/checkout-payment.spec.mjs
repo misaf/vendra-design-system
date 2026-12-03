@@ -125,6 +125,19 @@ test('a payment the bank refuses keeps the bag and can be paid again', async ({p
   await expect(heading).toBeFocused();
   await expect(page.locator('main')).toContainText('within 72 hours');
   expect(await scanAxe(page)).toEqual([]);
+  const failedUrl = page.url();
+  await page.evaluate(() => {
+    window.__paymentStorageSet = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (this === sessionStorage && key.startsWith('vf-online-payment:'))
+        throw new DOMException('Test storage failure', 'QuotaExceededError');
+      return window.__paymentStorageSet.call(this, key, value);
+    };
+  });
+  await page.getByRole('button', {name: 'Pay again'}).click();
+  await expect(page.getByRole('alert')).toContainText('payment recovery details');
+  await expect(page).toHaveURL(failedUrl);
+  await page.evaluate(() => (Storage.prototype.setItem = window.__paymentStorageSet));
   const paidReturn = page.waitForURL(
     url =>
       url.searchParams.get('payment') === 'return' &&

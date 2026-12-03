@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {openSite, scanAxe} from '../helpers.mjs';
+import {vfCopy} from '../../src/storefront/content/contact/copy.js';
 
 test('contact shows the studio on a map and needs a way to reply', async ({page}) => {
   await openSite(page, 'contact', 'en');
@@ -87,6 +88,30 @@ test('a guest gets an empty contact form', async ({page}) => {
 });
 
 for (const lang of ['en', 'fa']) {
+  test(`a contact draft can switch from email to mobile and be edited (${lang})`, async ({
+    page
+  }) => {
+    const copy = vfCopy({lang});
+    await openSite(page, 'contact', lang);
+    const send = page.getByRole('button', {name: copy.send, exact: true});
+    const message = page.locator('#vf-cmsg');
+    const email = page.locator('#vf-cemail');
+    const mobile = page.locator('#vf-cphone');
+    await message.fill('Demo message');
+    await send.click();
+    await expect(mobile).toHaveAccessibleDescription(copy.phoneErr);
+    await email.fill('bad');
+    await send.click();
+    await expect(email).toHaveAccessibleDescription(copy.emailErr);
+    await expect(mobile).not.toHaveAttribute('aria-invalid', 'true');
+    await email.clear();
+    await mobile.fill('0912 123 4567');
+    await send.click();
+    await expect(page.locator('#vf-contact-success')).toBeFocused();
+    await page.getByRole('button', {name: copy.labels.returnToForm, exact: true}).click();
+    await expect(message).toHaveValue('Demo message');
+  });
+
   test(`contact hours refresh at studio closing time (${lang})`, async ({page}) => {
     // 18:28 UTC is 21:58 at the studio, which closes at 22:00.
     const start = new Date('2027-03-10T18:28:00Z');
