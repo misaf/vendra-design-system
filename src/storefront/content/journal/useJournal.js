@@ -20,7 +20,7 @@ function vfPostSearchIndex(post, lang, settings) {
 }
 export function useJournal(props) {
   const page = usePageLogic(props);
-  useStorefrontPage(page, 'journal');
+  const vfAnnouncement = useStorefrontPage(props, 'journal');
   const [{category, query}, setFilters] = React.useState({category: 'all', query: ''});
   const S = vfShell(page, 'journal');
   const fa = vfCopyLanguage(S.lang, S.localeSettings) === 'fa';
@@ -62,6 +62,7 @@ export function useJournal(props) {
   };
   return {
     ...S,
+    vfAnnouncement,
     migration: C.migration,
     q: query,
     setQ: value => updateFilters({query: value}),

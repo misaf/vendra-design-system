@@ -294,7 +294,7 @@ export function usePresentation(props) {
     page.browsingViewer = vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning);
     page.toasts = new ToastQueue({maxVisibleToasts: 1});
   });
-  useStorefrontPage(page, 'presentation');
+  const vfAnnouncement = useStorefrontPage(props, 'presentation');
   const [justAdded, setJustAdded] = React.useState('');
   const addedTimer = React.useRef(
     /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
@@ -472,6 +472,7 @@ export function usePresentation(props) {
     error: false
   }));
   return vals(page, {
+    vfAnnouncement,
     calm,
     slideshowRunning,
     browserReady,
@@ -506,6 +507,7 @@ export function usePresentation(props) {
 function vals(
   page,
   {
+    vfAnnouncement,
     calm,
     slideshowRunning,
     browserReady,
@@ -536,7 +538,7 @@ function vals(
     setTransfer
   }
 ) {
-  const S = vfShellNavigation(page, 'presentation');
+  const S = vfShellNavigation(page.props, 'presentation');
   const L = S.lang;
   const C = vfCopy(S);
   const st = page.state;
@@ -648,6 +650,7 @@ function vals(
   });
   return {
     ...S,
+    vfAnnouncement,
     t: {...S.t, ...C},
     toasts: page.toasts,
     setupDone,

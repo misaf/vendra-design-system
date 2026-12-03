@@ -94,7 +94,7 @@ export function useProduct(props) {
     details.description?.paragraphs[0] ?? '',
     shell.localeSettings
   );
-  useStorefrontPage(page, 'product', head);
+  const vfAnnouncement = useStorefrontPage(props, 'product', head);
 
   const viewedId = React.useRef(null);
   React.useEffect(() => {
@@ -114,7 +114,7 @@ export function useProduct(props) {
   useListImpressions('recent', recent);
 
   return vals(props, {
-    shell,
+    shell: {...shell, vfAnnouncement},
     date: route.date,
     savedItems,
     selection,

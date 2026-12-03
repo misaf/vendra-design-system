@@ -17,34 +17,42 @@ export function usePageSession() {
   return session;
 }
 
-export function useStorefrontPage(page, view, pageHead) {
+export function useStorefrontPage(props, view, pageHead) {
+  const [announcement, setAnnouncement] = React.useState('');
   const previousHeading = React.useRef(null);
   const standaloneViewed = React.useRef(false);
   const viewed = usePageSession()?.viewed ?? standaloneViewed;
 
   // Metadata and focus wait for the latest committed DOM.
   React.useEffect(() => {
-    const timer = setTimeout(() => vfAnnounce(page, view, pageHead, previousHeading, viewed), 40);
+    const timer = setTimeout(() => {
+      syncPage(props, view, pageHead, previousHeading, viewed, title => {
+        if (props.store?.announce) props.store.announce(title);
+        else setAnnouncement(title);
+      });
+    }, 40);
     return () => clearTimeout(timer);
   });
+  return announcement;
 }
-function vfAnnounce(page, view, pageHead, previousHeading, viewed) {
+
+function syncPage(props, view, pageHead, previousHeading, viewed, announce) {
   // Language and direction never wait for a heading (loading states have none).
-  const locale = vfLocale(page.props.lang, page.props.localeSettings);
+  const locale = vfLocale(props.lang, props.localeSettings);
   const lang = locale.code;
   document.documentElement.lang = lang;
   document.documentElement.dir = locale.dir;
   document.documentElement.dataset.lang = lang;
   const h = /** @type {HTMLElement} */ (document.querySelector('main h1'));
-  const tenant = vfTenant(page.props.tenant);
-  if (!page.props.updateHead) vfBrandHead(tenant, lang);
+  const tenant = vfTenant(props.tenant);
+  if (!props.updateHead) vfBrandHead(tenant, lang);
   if (!h) return;
   const title = h.innerText.replace(/\s+/g, ' ').trim();
   const identity = title + lang + tenant;
   // The head follows the route, not only the heading: a shop whose filters change keeps its h1
   // but gains or loses noindex, its canonical and its alternates. syncHead only writes changes.
-  const head = vfPageHead(page.props, view, title, pageHead);
-  if (page.props.updateHead) page.props.updateHead(head);
+  const head = vfPageHead(props, view, title, pageHead);
+  if (props.updateHead) props.updateHead(head);
   else VF_SEO.syncHead(head);
   if (identity === previousHeading.current) return;
   previousHeading.current = identity;
@@ -55,11 +63,7 @@ function vfAnnounce(page, view, pageHead, previousHeading, viewed) {
     // Keep an explicitly focused field or recovery control (e.g. Undo after the last bag item
     // disappears). The changed heading is still announced and its SEO is updated.
     VF_NAV.focusHeading({preserveFocus: true});
-    if (page.props.store && page.props.store.announce) page.props.store.announce(title);
-    else
-      page.setState({
-        vfAnnouncement: title
-      });
+    announce(title);
   }
   viewed.current = true;
 }

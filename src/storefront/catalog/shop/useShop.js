@@ -24,7 +24,7 @@ export function useShop(props) {
   const page = usePageLogic(props);
   const [filterOpen, setFilterOpen] = React.useState(false);
   const priceTimer = React.useRef(null);
-  useStorefrontPage(page, 'shop');
+  const vfAnnouncement = useStorefrontPage(props, 'shop');
   React.useEffect(() => {
     // Widening to the sidebar layout closes the compact Filters dialog.
     const media = window.matchMedia('(width >= 1024px)');
@@ -44,6 +44,7 @@ export function useShop(props) {
   useListImpressions('shop', impressionProducts);
   return {
     ...view,
+    vfAnnouncement,
     setPrice([min, max]) {
       view.setPrice([min, max]);
       // The slider reports every step of a drag; the range counts once it rests.

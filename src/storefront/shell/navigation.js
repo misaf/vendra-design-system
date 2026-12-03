@@ -54,9 +54,7 @@ function vfAnnouncementText(lang, money, phone = false, settings = undefined) {
     .trim();
 }
 // Assemble the shell's routes, links, and navigation controls for this page.
-export function vfShellNavigation(self, page) {
-  const props = self.props,
-    st = self.state || {};
+export function vfShellNavigation(props, page) {
   const settings = props.localeSettings || VF_STORE;
   const tenant = vfTenant(props.tenant);
   const L = vfLanguage(props.lang, settings);
@@ -248,7 +246,6 @@ export function vfShellNavigation(self, page) {
             href: vfRouteUrl({view: 'shop', lang: L, cat: 'all', filters: ['same']})
           }
         : null,
-    vfAnnouncement: st.vfAnnouncement || '',
     footer,
     menuItems,
     features,

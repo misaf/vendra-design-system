@@ -69,7 +69,11 @@ export function usePost(props) {
     missing = id !== 'morning-at-the-studio' && !post,
     loading = route.demo === 'loading';
   const cover = post && vfJournalImage(post.image);
-  useStorefrontPage(page, 'post', vfPostHead(post, L, cover, S.localeSettings) ?? undefined);
+  const vfAnnouncement = useStorefrontPage(
+    props,
+    'post',
+    vfPostHead(post, L, cover, S.localeSettings) ?? undefined
+  );
 
   const origin = React.useSyncExternalStore(
     subscribeToOrigin,
@@ -96,6 +100,7 @@ export function usePost(props) {
     loading,
     hasPost: !missing && !loading,
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C

@@ -12,11 +12,8 @@ import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 // its View renders.
 export function usePolicy(props) {
   const page = usePageLogic(props, page => {});
-  useStorefrontPage(page, 'policy');
-  return vals(page);
-}
+  const vfAnnouncement = useStorefrontPage(props, 'policy');
 
-function vals(page) {
   const S = vfShell(page, 'policy');
   const L = S.lang;
   // A standalone page can be given props.doc; the site opens policy/<doc>/.
@@ -29,6 +26,7 @@ function vals(page) {
   const updated = VF_POLICY_UPDATED[docId];
   return {
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C

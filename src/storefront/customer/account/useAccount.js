@@ -38,7 +38,7 @@ import {useAccountWallet} from './useAccountWallet.js';
 const VF_ACCOUNT_SAVED = ['VF-8RD5WN', 'VF-4CJ6ZB', 'VF-9FA2KE'];
 export function useAccount(props) {
   const page = usePageLogic(props);
-  useStorefrontPage(page, 'account');
+  const vfAnnouncement = useStorefrontPage(props, 'account');
 
   const [accountState, setAccountState] = React.useState({
     tab: null,
@@ -185,6 +185,7 @@ export function useAccount(props) {
     }).format(new Date(iso));
   return {
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C

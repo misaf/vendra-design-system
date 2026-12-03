@@ -24,7 +24,7 @@ const LOOKUP_FOCUS_KEY = 'vf-track-lookup-focus';
 
 export function useTrack(props) {
   const page = usePageLogic(props);
-  useStorefrontPage(page, 'track');
+  const vfAnnouncement = useStorefrontPage(props, 'track');
 
   const orderId = vfPageRoute(props).id;
   const [lookup, setLookup] = React.useState(() => ({
@@ -172,6 +172,7 @@ export function useTrack(props) {
   const h = (!buyer && C.hRecipient[st]) || C.h[st] || C.h.received;
   return {
     ...S,
+    vfAnnouncement,
     hasOrder,
     // Prices, payment and the card's words are the buyer's: a recipient sees none of them.
     showSummary: buyer,

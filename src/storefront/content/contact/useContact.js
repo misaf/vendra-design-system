@@ -42,7 +42,7 @@ export function useContact(props) {
   const pending = React.useRef(false);
   const [mapFailed, setMapFailed] = React.useState(false);
   const [, refreshHours] = React.useReducer(tick => tick + 1, 0);
-  useStorefrontPage(page, 'contact', {
+  const vfAnnouncement = useStorefrontPage(props, 'contact', {
     structuredData: [vfFloristData(props.lang, undefined, props.localeSettings)]
   });
   React.useEffect(() => {
@@ -110,6 +110,7 @@ export function useContact(props) {
   };
   return {
     ...S,
+    vfAnnouncement,
     placesView,
     t: {
       ...S.t,

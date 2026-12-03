@@ -21,9 +21,10 @@ export function useFaq(props) {
     }))
   }));
   // Search engines read the questions and answers as an FAQPage (structured-data.js).
-  useStorefrontPage(page, 'faq', {structuredData: [vfFaqData(groups)]});
+  const vfAnnouncement = useStorefrontPage(props, 'faq', {structuredData: [vfFaqData(groups)]});
   return {
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C

@@ -9,7 +9,7 @@ test('shell language options follow the configured order and labels', t => {
   t.after(() => (VF_STORE.languages = languages));
   VF_STORE.languages = ['fa', 'en'];
   const picks = [];
-  const shell = vfShellNavigation({props: {lang: 'en', setLang: lang => picks.push(lang)}}, 'shop');
+  const shell = vfShellNavigation({lang: 'en', setLang: lang => picks.push(lang)}, 'shop');
 
   assert.equal(shell.hasLang, true);
   assert.deepEqual(shell.langOpts, [
@@ -26,7 +26,7 @@ test('a single enabled language supplies the shell fallback and hides the switch
   const {languages} = VF_STORE;
   t.after(() => (VF_STORE.languages = languages));
   VF_STORE.languages = ['fa'];
-  const shell = vfShellNavigation({props: {lang: 'en'}}, 'shop');
+  const shell = vfShellNavigation({lang: 'en'}, 'shop');
 
   assert.equal(shell.lang, 'fa');
   assert.equal(shell.hasLang, false);
@@ -51,7 +51,7 @@ test('the mobile language shortcut uses the alternate locale name or short label
     calendar: 'gregory',
     font: 'arabic'
   };
-  const shortcut = () => vfShellNavigation({props: {lang: 'en'}}, 'shop').otherLang;
+  const shortcut = () => vfShellNavigation({lang: 'en'}, 'shop').otherLang;
   assert.equal(shortcut().lang, 'ar');
   assert.equal(shortcut().name, 'ع');
   VF_LOCALES.ar.switchName = 'ع، العربية';
@@ -65,7 +65,7 @@ test('the footer year uses the selected locale calendar and digits', t => {
     VF_LOCALES.fa = persian;
     vfServerRender(null);
   });
-  const copyright = lang => vfShellNavigation({props: {lang}}, 'home').footer.copyright;
+  const copyright = lang => vfShellNavigation({lang}, 'home').footer.copyright;
   assert.match(copyright('en'), /^© 2026 /);
   assert.match(copyright('fa'), /^© ۱۴۰۵ /);
 
@@ -74,7 +74,7 @@ test('the footer year uses the selected locale calendar and digits', t => {
 });
 
 test('the header and tab use the same ungrouped bag count in the configured digits', t => {
-  const shell = (lang, bagCount) => vfShellNavigation({props: {lang, bagCount}}, 'home');
+  const shell = (lang, bagCount) => vfShellNavigation({lang, bagCount}, 'home');
   const expectCount = (values, count, label) => {
     assert.equal(values.bagCount, count);
     assert.equal(values.tabs.find(tab => tab.id === 'bag').count, count);
@@ -93,7 +93,7 @@ test('the header and tab use the same ungrouped bag count in the configured digi
 });
 
 test('shell display digits preserve leading zeros, punctuation, and directional marks', t => {
-  const numberText = lang => vfShellNavigation({props: {lang}}, 'home').n;
+  const numberText = lang => vfShellNavigation({lang}, 'home').n;
   const phone = '\u2068+98 (021) 004-5678\u2069';
   assert.equal(numberText('en')(phone), phone);
   assert.equal(numberText('fa')(phone), '\u2068+۹۸ (۰۲۱) ۰۰۴-۵۶۷۸\u2069');
@@ -114,7 +114,7 @@ test('shell currency and the delivery threshold use the configured number format
     VF_LOCALES.fa = fa;
     VF_STORE.currency = currency;
   });
-  const shell = lang => vfShellNavigation({props: {lang}}, 'home');
+  const shell = lang => vfShellNavigation({lang}, 'home');
   assert.equal(shell('en').m(1234), '1,234 Toman');
   assert.equal(shell('fa').m(1234), '۱٬۲۳۴ تومان');
 
