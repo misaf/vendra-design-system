@@ -83,6 +83,19 @@ for (const lang of ['en', 'fa']) {
     expect(params(page).lang).toBe(nextLang);
   });
 
+  test(`a search with no matches can return to popular searches (${lang})`, async ({page}) => {
+    const fa = lang === 'fa';
+    await openSite(page, 'search', lang);
+    const field = page.getByRole('searchbox');
+    await field.fill('no-such-flower');
+    await expect(page.locator('.vf-search-result')).toHaveCount(0);
+    const retry = page.getByRole('button', {name: fa ? 'جستجوی دوباره' : 'Try another search'});
+    await retry.click();
+    await expect(field).toHaveValue('');
+    await expect(page.locator('main .ag-chip').first()).toBeVisible();
+    await expect(retry).toHaveCount(0);
+  });
+
   test(`search closes to home when its history destination is invalid (${lang})`, async ({
     page
   }) => {

@@ -19,7 +19,12 @@ for (const lang of ['en', 'fa']) {
     await page.locator('#vf-wedding-errors').getByRole('link').first().click();
     await expect(name).toBeFocused();
     await name.fill('Shirin');
-    await phone.fill('09120000000');
+    await phone.fill('1234567890');
+    await send.click();
+    await expect(phone).toBeFocused();
+    await expect(phone).toHaveAttribute('aria-invalid', 'true');
+    const phoneInput = lang === 'fa' ? '۰۹۱۲۰۰۰۰۰۰۰' : '09120000000';
+    await phone.fill(phoneInput);
     await email.fill('shirin@example.com');
     await guests.fill('120');
     await notes.fill('White flowers, garden venue.');
@@ -88,7 +93,7 @@ for (const lang of ['en', 'fa']) {
     await page.getByRole('button', {name: copy.labels.returnToForm, exact: true}).click();
     await expect(name).toBeFocused();
     await expect(name).toHaveValue('Shirin');
-    await expect(phone).toHaveValue('09120000000');
+    await expect(phone).toHaveValue(phoneInput);
     await expect(email).toHaveValue('shirin@example.com');
     await expect(guests).toHaveValue('120');
     expect(await page.locator('.ag-date__input').textContent()).toBe(dateSegments);
