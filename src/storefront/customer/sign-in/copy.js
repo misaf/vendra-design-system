@@ -71,5 +71,5 @@ export function vfCopy(S) {
       toAccount: 'رفتن به حساب',
       codeMessage: phone => 'کد را به \u2066' + phone + '\u2069 فرستادیم.'
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

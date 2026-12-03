@@ -5,25 +5,31 @@ import {vfJournalImage} from '../../journal-images.js';
 import {vfRouteUrl} from '../../../shell/routing.js';
 import {vfArticleData} from '../../../shell/structured-data.js';
 
-export function vfPostHead(post, L, cover = post && vfJournalImage(post.image)) {
+export function vfPostHead(
+  post,
+  L,
+  cover = post && vfJournalImage(post.image),
+  settings = undefined
+) {
   return post
     ? {
         image: cover && {
           src: cover.src,
-          alt: vfLocalize(post, L)[0],
+          alt: vfLocalize(post, L, settings)[0],
           width: cover.width,
           height: cover.height
         },
-        description: vfLocalize(post, L)[1],
+        description: vfLocalize(post, L, settings)[1],
         type: 'article',
         structuredData: [
           vfArticleData({
-            headline: vfLocalize(post, L)[0],
-            description: vfLocalize(post, L)[1],
+            headline: vfLocalize(post, L, settings)[0],
+            description: vfLocalize(post, L, settings)[1],
             image: cover?.src,
             published: post.publishedAt,
             url: vfRouteUrl({lang: L, view: 'post', post: post.id}),
-            lang: L
+            lang: L,
+            localeSettings: settings
           })
         ]
       }
@@ -50,7 +56,7 @@ export function vfCopy(S) {
       moreA: 'بیشتر از',
       moreB: 'دفترچه.'
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
   return {
     ...result,
     migration: {
@@ -64,6 +70,6 @@ export function vfCopy(S) {
         back: 'بازگشت به دفترچه',
         loading: 'در حال بارگذاری مطلب'
       }
-    }[vfCopyLanguage(S.lang)]
+    }[vfCopyLanguage(S.lang, S.localeSettings)]
   };
 }

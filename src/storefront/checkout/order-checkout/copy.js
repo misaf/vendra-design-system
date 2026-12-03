@@ -141,7 +141,7 @@ export function vfCopy(S) {
     {
       ...copy,
       ar: {
-        ...copy.en,
+        ...copy[vfCopyLanguage(S.lang, S.localeSettings)],
         steps: 'مراحل إتمام الطلب',
         s1: 'السلة',
         s2: 'التوصيل',
@@ -181,7 +181,8 @@ export function vfCopy(S) {
         payLabels: {card: 'رقم البطاقة', amount: 'المبلغ', copy: 'نسخ', copied: 'تم النسخ'}
       }
     },
-    S.lang
+    S.lang,
+    S.localeSettings
   );
   return {
     ...result,
@@ -313,6 +314,6 @@ export function vfCopy(S) {
           whatsapp: 'در انتظار تأیید واتس‌اپ'
         }
       }
-    }[vfCopyLanguage(S.lang)]
+    }[vfCopyLanguage(S.lang, S.localeSettings)]
   };
 }

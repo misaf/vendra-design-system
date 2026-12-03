@@ -172,13 +172,18 @@ export function vfLocale(lang, settings) {
 /** @template T
  * @param {Record<string, T> | undefined | null} table
  * @param {string} lang
+ * @param {import('./locale-settings.js').StorefrontLocaleSettings} [settings]
  * @returns {T}
  */
-export function vfLocalize(table, lang) {
-  return localize(table, lang, vfDefaultLanguage());
+export function vfLocalize(table, lang, settings) {
+  return localize(table, lang, vfDefaultLanguage(settings));
 }
-export function vfCopyLanguage(lang) {
-  return /** @type {'en' | 'fa'} */ (vfLocalize({en: 'en', fa: 'fa'}, lang));
+/**
+ * @param {string} lang
+ * @param {import('./locale-settings.js').StorefrontLocaleSettings} [settings]
+ */
+export function vfCopyLanguage(lang, settings) {
+  return /** @type {'en' | 'fa'} */ (vfLocalize({en: 'en', fa: 'fa'}, lang, settings));
 }
 export function vfPlural(count, forms, lang = 'en') {
   const rule = new Intl.PluralRules(vfLocale(lang).tag).select(Number(count));

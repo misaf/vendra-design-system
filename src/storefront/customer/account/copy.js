@@ -168,11 +168,11 @@ export function vfCopy(S) {
       },
       itemCount: value => n(value) + ' قلم'
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
   return {
     ...C,
     editor: {
-      ...VF_PIN_COPY[vfCopyLanguage(S.lang)],
+      ...VF_PIN_COPY[vfCopyLanguage(S.lang, S.localeSettings)],
       ...{
         en: {
           save: 'Save',
@@ -262,7 +262,7 @@ export function vfCopy(S) {
           },
           inDays: 'روز دیگر'
         }
-      }[vfCopyLanguage(S.lang)]
+      }[vfCopyLanguage(S.lang, S.localeSettings)]
     },
     status: {
       onTheWay: [C.labels.onItsWay, 'accent'],

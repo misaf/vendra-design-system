@@ -63,5 +63,5 @@ export function vfCopy(S) {
       },
       rowLabels: ['آدرس', 'ساعت کاری', 'تلفن', 'واتساپ', 'اینستاگرام']
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

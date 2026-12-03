@@ -127,5 +127,5 @@ export function vfCopy(S) {
         'هنوز نمی‌دانم'
       ]
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

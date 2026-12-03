@@ -123,7 +123,11 @@ function checkoutViewProps(page) {
   });
   const card = methods.find(method => method.id === 'card');
   const payment = card
-    ? {...card, holder: vfLocalize(card.holder, L), bank: vfLocalize(card.bank, L)}
+    ? {
+        ...card,
+        holder: vfLocalize(card.holder, L, S.localeSettings),
+        bank: vfLocalize(card.bank, L, S.localeSettings)
+      }
     : null;
   const offers = id => options.some(option => option.id === id);
   // After a failed payment or order: the first usable method that isn't the one that failed.
@@ -293,7 +297,7 @@ function checkoutViewProps(page) {
         option.reason === 'zone'
           ? P.codOff.replace(
               '{zones}',
-              codZones.map(id => vfLocalize(vfZone(id), L)).join(fa ? '، ' : ', ')
+              codZones.map(id => vfLocalize(vfZone(id), L, S.localeSettings)).join(fa ? '، ' : ', ')
             )
           : option.id === 'wallet'
             ? walletNote
@@ -311,7 +315,9 @@ function checkoutViewProps(page) {
         apiFailure: null
       }),
     migration: P,
-    waOrder: S.waWith(vfOrderMessage(items, delivery, totals.total, L)),
+    waOrder: S.waWith(
+      vfOrderMessage(items, delivery, totals.total, L, {localeSettings: S.localeSettings})
+    ),
     openWhatsapp: event => {
       checkoutOrderReady(page, items, delivery, event);
     },
@@ -351,7 +357,8 @@ function checkoutViewProps(page) {
       },
       {
         label: C.address,
-        value: vfLocalize(vfZone(delivery.zone), L) + vfSeparator(L) + delivery.address
+        value:
+          vfLocalize(vfZone(delivery.zone), L, S.localeSettings) + vfSeparator(L) + delivery.address
       },
       {label: C.when, value: slotLabel}
     ],
@@ -422,7 +429,7 @@ function checkoutViewProps(page) {
           : undefined,
       orderNumber: s.payment.record ? s.payment.record.id : s.payment.number || undefined,
       reference: s.payment.reference,
-      gateway: VF_STORE.gateway ? vfLocalize(VF_STORE.gateway, L) : undefined,
+      gateway: VF_STORE.gateway ? vfLocalize(VF_STORE.gateway, L, S.localeSettings) : undefined,
       // A live store sends the browser where the API says (docs/API.md, B3 and B30). The sample
       // store's simulated bank is this page: the return link carries its answer.
       redirect:
@@ -494,7 +501,7 @@ function checkoutViewProps(page) {
       else leavePaymentUrl();
     },
     lines: items.map(line => {
-      const {name, detail, quantity, amount} = orderLineDisplay(line, L);
+      const {name, detail, quantity, amount} = orderLineDisplay(line, L, S.localeSettings);
       return {
         image: vfProductImage(line, L),
         name,

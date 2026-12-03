@@ -200,7 +200,7 @@ export function useBag(props) {
 
   const S = vfShell(page, 'bag');
   const {fa} = S;
-  const L = vfCopyLanguage(S.lang);
+  const L = vfCopyLanguage(S.lang, S.localeSettings);
   const s = page.state;
   const {m, n} = S;
   const C = vfCopy(S);
@@ -274,7 +274,8 @@ export function useBag(props) {
     else setPreviewStep(next);
   };
   const waOrder = vfOrderMessage(live, {...delivery, date, slot}, displayedTotal, L, {
-    deliveryPending: !quoted
+    deliveryPending: !quoted,
+    localeSettings: S.localeSettings
   });
   return {
     ...S,

@@ -1,5 +1,4 @@
-import {vfCopyLanguage} from '../../../store/store-config.js';
-import {vfLocalize} from '../../../store/store-config.js';
+import {vfCopyLanguage, vfLocalize} from '../../../store/store-config.js';
 // Page behavior. Edit here, then run npm run build.
 import React from 'react';
 import {VF_JCATS, VF_POSTS} from '../../journal-content.js';
@@ -53,8 +52,9 @@ function usePostClipboard() {
 export function usePost(props) {
   const page = usePageLogic(props);
   const S = vfShell(page, 'post');
-  const fa = S.fa;
   const L = S.lang;
+  const copyLanguage = vfCopyLanguage(L, S.localeSettings);
+  const fa = copyLanguage === 'fa';
   const C = {
     ...vfCopy(S),
     title: undefined,
@@ -69,7 +69,7 @@ export function usePost(props) {
     missing = id !== 'morning-at-the-studio' && !post,
     loading = route.demo === 'loading';
   const cover = post && vfJournalImage(post.image);
-  useStorefrontPage(page, 'post', vfPostHead(post, L, cover) ?? undefined);
+  useStorefrontPage(page, 'post', vfPostHead(post, L, cover, S.localeSettings) ?? undefined);
 
   const origin = React.useSyncExternalStore(
     subscribeToOrigin,
@@ -80,14 +80,15 @@ export function usePost(props) {
   const shareUrl = origin ? new URL(articlePath, origin).href : articlePath;
   const {status, copy} = usePostClipboard();
   // Everything the article shows is the post's own; the page copy holds only its chrome.
-  const classic = post && !post.body ? vfLocalize(post.classic, L) : undefined;
+  const classic = post && !post.body ? vfLocalize(post.classic, L, S.localeSettings) : undefined;
   if (post) {
-    C.title = post[vfCopyLanguage(L)][0];
-    C.lede = post[vfCopyLanguage(L)][1];
-    C.meta = post[vfCopyLanguage(L)].slice(2).join(vfSeparator(L));
+    C.title = post[copyLanguage][0];
+    C.lede = post[copyLanguage][1];
+    C.meta = post[copyLanguage].slice(2).join(vfSeparator(L));
     C.quote = classic?.quote;
     C.h2 = classic?.heading;
-    if (vfLocalize(post.shop, L)) C.shopIt = vfLocalize(post.shop, L);
+    if (vfLocalize(post.shop, L, S.localeSettings))
+      C.shopIt = vfLocalize(post.shop, L, S.localeSettings);
   }
   return {
     migration: C.migration,
@@ -102,7 +103,7 @@ export function usePost(props) {
     hasBlocks: !!post?.body,
     hasClassic: !!classic,
     image: vfJournalImage(post?.image),
-    blocks: (vfLocalize(post?.body, L) || []).map(([type, value, caption]) => ({
+    blocks: (vfLocalize(post?.body, L, S.localeSettings) || []).map(([type, value, caption]) => ({
       paragraph: type === 'p',
       heading: type === 'h',
       quote: type === 'quote',
@@ -138,10 +139,10 @@ export function usePost(props) {
             post: p.id,
             lang: L
           }),
-          title: p[vfCopyLanguage(L)][0],
+          title: p[copyLanguage][0],
           image: vfJournalImage(p.image),
-          excerpt: p[vfCopyLanguage(L)][1],
-          meta: (fa ? c[2] : c[1]) + vfSeparator(L) + p[vfCopyLanguage(L)][2]
+          excerpt: p[copyLanguage][1],
+          meta: (fa ? c[2] : c[1]) + vfSeparator(L) + p[copyLanguage][2]
         };
       })
   };

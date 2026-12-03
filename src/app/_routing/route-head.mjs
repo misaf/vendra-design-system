@@ -89,26 +89,28 @@ export function routeHead(
     const copy = {
       lang,
       fa,
+      localeSettings,
       n: value => String(value).replace(/[0-9]/g, digit => number.format(Number(digit))),
       m: value => vfMoney(value, locale.code.split('-')[0], locale)
     };
     const title =
-      vfLocalize(post, lang)?.[0] ||
+      vfLocalize(post, lang, localeSettings)?.[0] ||
       descriptions[route.view]?.(copy, route) ||
       descriptions.notfound(copy);
     let details;
     if (route.view === 'product') {
-      const fixture = readDemoProduct(route.id, lang);
+      const fixture = readDemoProduct(route.id, lang, localeSettings);
       if (fixture)
         details = vfProductHead(
           fixture.product,
           lang,
-          fixture.details.description?.paragraphs[0] ?? ''
+          fixture.details.description?.paragraphs[0] ?? '',
+          localeSettings
         );
     }
-    if (post) details = vfPostHead(post, lang);
+    if (post) details = vfPostHead(post, lang, undefined, localeSettings);
     if (route.view === 'home' || route.view === 'contact')
-      details = {structuredData: [vfFloristData(lang)]};
+      details = {structuredData: [vfFloristData(lang, undefined, localeSettings)]};
     if (route.view === 'faq')
       details = {
         structuredData: [

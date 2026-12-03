@@ -760,7 +760,10 @@ function vals(
     displayCategory: st.settings.displayCategory,
     setDisplayCollection: setting('displayCollection'),
     setDisplayCategory: setting('displayCategory'),
-    displayCategories: kinds.map(id => ({value: id, label: vfLocalize(VF_CATEGORY_COPY, L)[id]})),
+    displayCategories: kinds.map(id => ({
+      value: id,
+      label: vfLocalize(VF_CATEGORY_COPY, L, S.localeSettings)[id]
+    })),
     collectionProducts: (collectionQuery.trim()
       ? vfSearchProducts(collectionQuery)
       : VF_PRODUCTS
@@ -826,7 +829,7 @@ function vals(
     },
     kinds: kinds.map(cat => ({
       id: cat,
-      label: vfLocalize(VF_CATEGORY_COPY, L)[cat],
+      label: vfLocalize(VF_CATEGORY_COPY, L, S.localeSettings)[cat],
       selected: st.cat === cat,
       pick: () => page.setState({cat, open: null, source: 'shown'})
     })),
@@ -880,14 +883,17 @@ function vals(
         sizes: product.sizes
           ? VF_SIZES.map(size => ({
               id: size.id,
-              label: vfLocalize(size.name, L) + vfSeparator(L) + vfLocalize(size.detail, L),
+              label:
+                vfLocalize(size.name, L, S.localeSettings) +
+                vfSeparator(L) +
+                vfLocalize(size.detail, L, S.localeSettings),
               selected: line.size === size.id,
               pick: () => page.setState({pick: {...page.state.pick, size: size.id}})
             }))
           : [],
         addons: addons.map(addon => ({
           id: addon.id,
-          label: vfLocalize(addon.name, L),
+          label: vfLocalize(addon.name, L, S.localeSettings),
           selected: line.addons.includes(addon.id),
           pick: () => {
             const chosen = page.state.pick.addons;
@@ -960,8 +966,8 @@ function vals(
       image: vfProductImage(vfFindProduct(line.productId), L),
       name: line.token,
       meta: lineSoldOut(line)
-        ? C.soldOut + vfSeparator(L) + vfLocalize(line, L)[1]
-        : vfLocalize(line, L)[1],
+        ? C.soldOut + vfSeparator(L) + vfLocalize(line, L, S.localeSettings)[1]
+        : vfLocalize(line, L, S.localeSettings)[1],
       price: S.m(line.unit * line.qty),
       quantity: line.qty,
       setQuantity: qty =>

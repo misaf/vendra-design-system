@@ -89,7 +89,11 @@ export function StorefrontScreen({
   const Alternate = alternateScreens[name];
   const useAlternate = !(view === name && children) && Alternate;
   const screen = Preview ? (
-    <Preview lang={vfLanguage(preview.lang || lang, localeSettings)} updateHead={updateHead} />
+    <Preview
+      lang={vfLanguage(preview.lang || lang, localeSettings)}
+      localeSettings={localeSettings}
+      updateHead={updateHead}
+    />
   ) : useAlternate ? (
     <Alternate />
   ) : (
@@ -120,7 +124,7 @@ export function StorefrontScreen({
         />
       )}
       {values.integrationError && <Alert tone="danger" title={values.integrationErrorText} />}
-      <PageBoundary view={name}>
+      <PageBoundary view={name} localeSettings={localeSettings}>
         <StorefrontPageContext.Provider value={Preview ? null : pageProps}>
           <Fragment key={key}>
             {/* Keep native route content in the initial HTML's visible shell. */}

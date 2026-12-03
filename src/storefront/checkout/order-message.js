@@ -1,12 +1,18 @@
-import {vfLocalize} from '../store/store-config.js';
+import {vfCopyLanguage, vfLocalize} from '../store/store-config.js';
 // The same order details the customer reviews, ready for an explicit WhatsApp handoff.
 import {vfCardMessages, vfLineToken} from '../cart/cart-lines.js';
 import {vfDeliveryWhen} from '../delivery/time.js';
 import {vfZone} from '../delivery/delivery-zones.js';
 import {VF_MONEY, VF_FA_DIGITS} from '../pricing/formatting.js';
 
-export function vfOrderMessage(lines, delivery, total, lang, {deliveryPending = false} = {}) {
-  const fa = lang === 'fa';
+export function vfOrderMessage(
+  lines,
+  delivery,
+  total,
+  lang,
+  {deliveryPending = false, localeSettings = undefined} = {}
+) {
+  const fa = vfCopyLanguage(lang, localeSettings) === 'fa';
   const text = fa
     ? {
         title: 'سلام، می‌خواهم این سفارش را تأیید کنم:',
@@ -37,7 +43,8 @@ export function vfOrderMessage(lines, delivery, total, lang, {deliveryPending = 
     [text.phone, delivery.phone],
     [
       text.address,
-      delivery.address && vfLocalize(vfZone(delivery.zone), lang) + ' · ' + delivery.address
+      delivery.address &&
+        vfLocalize(vfZone(delivery.zone), lang, localeSettings) + ' · ' + delivery.address
     ],
     [text.pin, delivery.location && `${delivery.location.lat}, ${delivery.location.lng}`],
     [text.when, delivery.date && vfDeliveryWhen(delivery, lang)],
@@ -61,7 +68,7 @@ export function vfOrderMessage(lines, delivery, total, lang, {deliveryPending = 
     text.title,
     ...lines.map(
       line =>
-        `${vfLineToken(line)}, ${vfLocalize(line, lang)[1]} × ${fa ? VF_FA_DIGITS(line.qty) : line.qty}`
+        `${vfLineToken(line)}, ${vfLocalize(line, lang, localeSettings)[1]} × ${fa ? VF_FA_DIGITS(line.qty) : line.qty}`
     ),
     ...rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`)
   ].join('\n');

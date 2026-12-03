@@ -29,10 +29,10 @@ export const purchasedLineView = (line, {products, sizes, addons, placeholder, d
 };
 
 // Earlier receipts stored the displayed cart line. Render those records with their stored values.
-export function orderLineDisplay(line, locale) {
+export function orderLineDisplay(line, locale, settings) {
   return {
     name: line.acceptedName ?? (line.token || line.productId || line.id),
-    detail: vfLocalize(line, locale)[1],
+    detail: vfLocalize(line, locale, settings)[1],
     quantity: line.qty,
     amount: line.acceptedAmount ?? line.unit * line.qty
   };

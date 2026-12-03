@@ -37,7 +37,10 @@ function vals(page) {
       title: d.title,
       intro: d.intro,
       updatedIso: updated,
-      updatedText: dates.fullDate(dates.fromIso(updated), dates.locale(vfCopyLanguage(L))),
+      updatedText: dates.fullDate(
+        dates.fromIso(updated),
+        dates.locale(vfCopyLanguage(L, S.localeSettings))
+      ),
       sections: d.sections.map((x, i) => ({
         id: 's' + (i + 1),
         href: '#s' + (i + 1),

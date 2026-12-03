@@ -38,11 +38,16 @@ export function LiveCatalogDocument({
 }
 
 export function LiveCatalogNotFound() {
-  const lang = useLiveLocale(useLiveCatalog());
+  const settings = useLiveCatalog() ?? undefined;
+  const lang = useLiveLocale(settings ?? null);
   return (
     <main className="vf-live-catalog">
       <h1>
-        {vfLocalize({fa: 'صفحه پیدا نشد', en: 'Page not found', ar: 'الصفحة غير موجودة'}, lang)}
+        {vfLocalize(
+          {fa: 'صفحه پیدا نشد', en: 'Page not found', ar: 'الصفحة غير موجودة'},
+          lang,
+          settings
+        )}
       </h1>
     </main>
   );

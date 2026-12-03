@@ -48,6 +48,7 @@ export function vfCopy(S) {
         resultCount: value => n(value) + ' نتيجة'
       }
     },
-    S.lang
+    S.lang,
+    S.localeSettings
   );
 }

@@ -20,17 +20,21 @@ const COPY = {
   }
 };
 
-export function PageError() {
-  const locale = vfLocale(vfReadRoute().lang || vfDefaultLanguage());
+/** @param {{localeSettings?: import('../../store/locale-settings.js').StorefrontLocaleSettings}} [props] */
+export function PageError({localeSettings} = {}) {
+  const locale = vfLocale(
+    vfReadRoute(undefined, localeSettings).lang || vfDefaultLanguage(localeSettings),
+    localeSettings
+  );
   const lang = locale.code;
-  const copy = vfLocalize(COPY, lang);
+  const copy = vfLocalize(COPY, lang, localeSettings);
   React.useEffect(() => {
     vfRuntime.restoreSession?.();
     vfRuntime.rendered = 'hydrated';
-    document.title = copy.title + ' · ' + vfLocalize(VF_STORE.brand, lang);
+    document.title = copy.title + ' · ' + vfLocalize(VF_STORE.brand, lang, localeSettings);
     document.documentElement.lang = lang;
     document.documentElement.dir = locale.dir;
-  }, [lang, copy, locale.dir]);
+  }, [lang, copy, locale.dir, localeSettings]);
   return (
     <main
       id="main"
@@ -67,6 +71,10 @@ export class PageBoundary extends React.Component {
     console.error(error);
   }
   render() {
-    return this.state.failed ? <PageError /> : this.props.children;
+    return this.state.failed ? (
+      <PageError localeSettings={this.props.localeSettings} />
+    ) : (
+      this.props.children
+    );
   }
 }

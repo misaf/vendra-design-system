@@ -314,5 +314,5 @@ export function vfCopy(S) {
       scanUnknown: 'این کد مربوط به طرح‌های فروشگاه نیست.',
       scanBlocked: 'دوربین در دسترس نیست. در مرورگر اجازه دهید یا کد را تایپ کنید.'
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

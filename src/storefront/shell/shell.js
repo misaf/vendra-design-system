@@ -145,7 +145,6 @@ export const VF_SHELL = {
 };
 
 const arabic = {
-  ...VF_SHELL.en,
   brand: 'زهور فندرا',
   home: 'الرئيسية',
   shop: 'المتجر',
@@ -176,7 +175,6 @@ const arabic = {
   help: 'المساعدة',
   backToBag: 'العودة إلى السلة',
   footer: {
-    ...VF_SHELL.en.footer,
     allFlowers: 'كل الزهور',
     call: 'اتصل بـ',
     rights: 'جميع الحقوق محفوظة.',
@@ -184,6 +182,8 @@ const arabic = {
   }
 };
 
-export function vfShellCopy(lang) {
-  return vfLocalize({...VF_SHELL, ar: arabic}, lang);
+export function vfShellCopy(lang, settings) {
+  const fallback = vfLocalize(VF_SHELL, lang, settings);
+  const ar = {...fallback, ...arabic, footer: {...fallback.footer, ...arabic.footer}};
+  return vfLocalize({...VF_SHELL, ar}, lang, settings);
 }

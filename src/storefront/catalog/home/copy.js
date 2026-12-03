@@ -1,6 +1,6 @@
 // Bilingual home copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
-import {vfPlural, vfLocalize} from '../../store/store-config.js';
+import {vfPlural, vfLocalize, vfCopyLanguage} from '../../store/store-config.js';
 export function vfCopy(S) {
   const n = S.n;
   const copy = {
@@ -128,7 +128,7 @@ export function vfCopy(S) {
     {
       ...copy,
       ar: {
-        ...copy.en,
+        ...copy[vfCopyLanguage(S.lang, S.localeSettings)],
         title: 'تسوق حسب',
         titleAccent: 'الفئة.',
         categoriesLabel: 'الفئات',
@@ -151,6 +151,7 @@ export function vfCopy(S) {
         storyCount: value => n(value) + ' قصة'
       }
     },
-    S.lang
+    S.lang,
+    S.localeSettings
   );
 }

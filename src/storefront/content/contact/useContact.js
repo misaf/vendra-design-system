@@ -43,7 +43,7 @@ export function useContact(props) {
   const [mapFailed, setMapFailed] = React.useState(false);
   const [, refreshHours] = React.useReducer(tick => tick + 1, 0);
   useStorefrontPage(page, 'contact', {
-    structuredData: [vfFloristData(props.lang === 'fa' ? 'fa' : 'en')]
+    structuredData: [vfFloristData(props.lang, undefined, props.localeSettings)]
   });
   React.useEffect(() => {
     const interval = setInterval(refreshHours, 60_000);
@@ -78,7 +78,7 @@ export function useContact(props) {
     ? [
         {
           id: 'studio',
-          label: vfLocalize(VF_STORE.brand, S.lang),
+          label: vfLocalize(VF_STORE.brand, S.lang, S.localeSettings),
           title: C.directionsTo,
           location: studio,
           onSelect: () => window.open(directions[0].href, '_blank', 'noopener')
@@ -125,7 +125,7 @@ export function useContact(props) {
       [
         'map-pin',
         S.t.address,
-        {details: VF_STORE.findUs ? [vfLocalize(VF_STORE.findUs, S.lang)] : []}
+        {details: VF_STORE.findUs ? [vfLocalize(VF_STORE.findUs, S.lang, S.localeSettings)] : []}
       ],
       [
         'clock',

@@ -20,9 +20,9 @@ export const VF_POLICY_UPDATED = {
   terms: '2026-10-01',
   accessibility: '2026-07-05'
 };
-/** @param {{fa: boolean, lang: string}} S */
+/** @param {{fa: boolean, lang: string, localeSettings?: import('../../store/locale-settings.js').StorefrontLocaleSettings}} S */
 export function vfCopy(S) {
-  const fa = S.fa;
+  const fa = vfCopyLanguage(S.lang, S.localeSettings) === 'fa';
   const L = fa ? 'fa' : 'en';
   const m = v => VF_MONEY(v, fa);
   const n = v => (fa ? VF_FA_DIGITS(v) : String(v));
@@ -720,5 +720,5 @@ export function vfCopy(S) {
         }
       }
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

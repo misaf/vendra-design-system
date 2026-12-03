@@ -88,7 +88,12 @@ export function useProduct(props) {
 
   const page = usePageLogic(props);
   const shell = vfShell(page, 'product');
-  const head = vfProductHead(product, shell.lang, details.description?.paragraphs[0] ?? '');
+  const head = vfProductHead(
+    product,
+    shell.lang,
+    details.description?.paragraphs[0] ?? '',
+    shell.localeSettings
+  );
   useStorefrontPage(page, 'product', head);
 
   const viewedId = React.useRef(null);
@@ -126,7 +131,7 @@ function vals(
   {shell: S, date, savedItems, selection, select, recent, added, setAdded, toasts}
 ) {
   const fa = lang === 'fa';
-  const L = vfCopyLanguage(S.lang);
+  const L = vfCopyLanguage(S.lang, S.localeSettings);
   const {m} = S;
   const C = vfCopy(S);
   const base = product.price;
@@ -150,7 +155,7 @@ function vals(
       name: product.id,
       sub: vfProductSub(product, S.lang),
       badge: vfProductBadge(product, L) || C.labels.vendraFlowers,
-      cat: vfLocalize(VF_CATEGORY_COPY, S.lang)[product.cat],
+      cat: vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings)[product.cat],
       careT: care,
       ship:
         product.same && vfFeatures().sameDay ? C.ship : C.labels.chooseYourDeliveryWindowAtCheckout

@@ -13,8 +13,9 @@ export function demoProductCodes() {
 
 /** @param {string} code
  * @param {ProductLocale} locale
+ * @param {import('../storefront/store/locale-settings.js').StorefrontLocaleSettings} [settings]
  */
-export function readDemoProduct(code, locale) {
+export function readDemoProduct(code, locale, settings) {
   const product = vfFindProduct(code);
   if (!product) return null;
   const entries = Object.fromEntries(
@@ -23,7 +24,7 @@ export function readDemoProduct(code, locale) {
       {locale, paragraphs: [text]}
     ])
   );
-  const description = vfLocalize(entries, locale);
+  const description = vfLocalize(entries, locale, settings);
   /** @type {Omit<ProductDetailsData, 'price'>} */
   const details = {
     name: product.id,

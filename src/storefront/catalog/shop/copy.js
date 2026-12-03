@@ -135,7 +135,7 @@ export function vfCopy(S) {
     }
   };
   return {
-    ...vfLocalize(copy, S.lang),
+    ...vfLocalize(copy, S.lang, S.localeSettings),
     migration: vfLocalize(
       {
         en: {
@@ -163,7 +163,8 @@ export function vfCopy(S) {
           retry: 'حاول مرة أخرى'
         }
       },
-      S.lang
+      S.lang,
+      S.localeSettings
     )
   };
 }

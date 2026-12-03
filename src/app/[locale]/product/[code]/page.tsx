@@ -18,7 +18,7 @@ export default async function Page({params}: {params: Promise<{locale: string; c
   const segment = encodeURIComponent(code);
   const apiBase = await liveCatalogBase();
   if (apiBase) return liveProductPage(apiBase, lang, segment, settings);
-  const fixture = readDemoProduct(code, lang);
+  const fixture = readDemoProduct(code, lang, settings);
   return renderDemoScreen(
     lang,
     'product/' + segment,

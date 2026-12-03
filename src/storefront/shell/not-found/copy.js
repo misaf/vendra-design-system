@@ -1,7 +1,7 @@
 import {vfCopyLanguage} from '../../store/store-config.js';
 // Bilingual notfound copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
-/** @param {{lang: string}} S */
+/** @param {{lang: string, localeSettings?: import('../../store/locale-settings.js').StorefrontLocaleSettings}} S */
 export function vfCopy(S) {
   return {
     en: {
@@ -22,5 +22,5 @@ export function vfCopy(S) {
       popA: 'تازه‌های',
       popB: 'این هفته.'
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

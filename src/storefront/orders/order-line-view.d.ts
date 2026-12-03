@@ -1,3 +1,4 @@
+import type {StorefrontLocaleSettings} from '../store/locale-settings.js';
 import type {PurchasedOrderLine} from './purchase.js';
 
 /** A product size; `price` is added to the product's price. */
@@ -29,7 +30,8 @@ export declare function purchasedLineView(
 
 export declare function orderLineDisplay(
   line: Record<string, any>,
-  locale: string
+  locale: string,
+  settings?: StorefrontLocaleSettings
 ): {name: string; detail: string; quantity: number; amount: number};
 
 export declare function snapshotDemoOrderLine<T>(

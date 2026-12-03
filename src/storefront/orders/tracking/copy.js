@@ -207,5 +207,5 @@ export function vfCopy(S) {
         another: 'پیگیری سفارش دیگر'
       }
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

@@ -1,3 +1,4 @@
+import type {StorefrontLocaleSettings} from '../../store/locale-settings.js';
 import {vfLocalize} from '../../store/store-config.js';
 import type {LiveCatalogProduct} from '../product';
 import type {
@@ -5,8 +6,12 @@ import type {
   ProductLocale
 } from '../product/components/StorefrontProductHeading/ProductDetails';
 
-export function localized(values: Record<string, unknown> | undefined, lang: ProductLocale) {
-  const value = vfLocalize(values, lang) ?? values?.fa;
+export function localized(
+  values: Record<string, unknown> | undefined,
+  lang: ProductLocale,
+  settings?: StorefrontLocaleSettings
+) {
+  const value = vfLocalize(values, lang, settings) ?? values?.fa;
   return typeof value === 'string' ? value : '';
 }
 
@@ -29,13 +34,17 @@ function descriptionParagraphs(value: unknown): string[] {
   return Array.isArray(value.content) ? value.content.flatMap(descriptionParagraphs) : [];
 }
 
-function productDescription(values: Record<string, unknown> | undefined, lang: ProductLocale) {
+function productDescription(
+  values: Record<string, unknown> | undefined,
+  lang: ProductLocale,
+  settings?: StorefrontLocaleSettings
+) {
   const entries = Object.fromEntries(
     Object.entries(values || {})
       .filter(([, value]) => value != null)
       .map(([locale, value]) => [locale, {locale, value}])
   );
-  const entry = vfLocalize(entries, lang) ?? entries.fa;
+  const entry = vfLocalize(entries, lang, settings) ?? entries.fa;
   if (!entry) return null;
   const {locale, value} = entry;
   const paragraphs =
@@ -50,11 +59,12 @@ function productDescription(values: Record<string, unknown> | undefined, lang: P
 export function liveProductDetails(
   product: LiveCatalogProduct,
   price: string,
-  locale: ProductLocale
+  locale: ProductLocale,
+  settings?: StorefrontLocaleSettings
 ): ProductDetailsData {
   return {
-    name: localized(product.name, locale) || product.token,
+    name: localized(product.name, locale, settings) || product.token,
     price,
-    description: productDescription(product.description, locale)
+    description: productDescription(product.description, locale, settings)
   };
 }

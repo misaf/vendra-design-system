@@ -19,9 +19,9 @@ import {vfNow} from '../../platform/browser/environment.js';
 
 // When an order placed now arrives in the first zone: today until its cut-off, otherwise the next
 // open day ('' when none is open). sameDay says whether it is today.
-export function vfNextDelivery(lang) {
+export function vfNextDelivery(lang, settings) {
   const fa = lang === 'fa';
-  const T = vfShellCopy(lang);
+  const T = vfShellCopy(lang, settings);
   const zone = VF_ZONES[0];
   const next = vfDeliveryDays(zone.id).find(
     day => !day.soldOut && !day.pastCutoff && !day.noOpenSlots
@@ -39,17 +39,17 @@ export function vfNextDelivery(lang) {
 // The store's announcement in this language (its shorter phone version with `phone`, when it has one),
 // or '' when the store has no message. {delivery} becomes when an order placed now arrives;
 // {freeDelivery} becomes the free-delivery threshold.
-export function vfAnnouncementSource(lang, phone) {
+export function vfAnnouncementSource(lang, phone, settings) {
   const announcement = VF_STORE.announcement;
   if (!announcement) return '';
   const {mobile, ...text} = announcement;
-  return (phone && vfLocalize(mobile, lang)) || vfLocalize(text, lang) || '';
+  return (phone && vfLocalize(mobile, lang, settings)) || vfLocalize(text, lang, settings) || '';
 }
-function vfAnnouncementText(lang, money, phone = false) {
-  const text = vfAnnouncementSource(lang, phone);
+function vfAnnouncementText(lang, money, phone = false, settings = undefined) {
+  const text = vfAnnouncementSource(lang, phone, settings);
   if (!text) return '';
   return text
-    .replace('{delivery}', vfNextDelivery(lang).text)
+    .replace('{delivery}', vfNextDelivery(lang, settings).text)
     .replace('{freeDelivery}', money(VF_FREE_DELIVERY_THRESHOLD))
     .trim();
 }
@@ -66,7 +66,7 @@ export function vfShellNavigation(self, page) {
   const features = vfFeatures();
   // Pages a store can turn off, and their links with them.
   const offered = route => features[route] !== false;
-  const T = vfShellCopy(L);
+  const T = vfShellCopy(L, settings);
   const tab =
     page === 'home'
       ? 'home'
@@ -141,15 +141,15 @@ export function vfShellNavigation(self, page) {
     current: isCurrent[r] ? 'page' : undefined
   });
   const footer = {
-    address: vfLocalize(VF_STORE.address, L),
-    findUs: VF_STORE.findUs ? vfLocalize(VF_STORE.findUs, L) : '',
-    tagline: VF_STORE.tagline ? vfLocalize(VF_STORE.tagline, L) : '',
+    address: vfLocalize(VF_STORE.address, L, settings),
+    findUs: VF_STORE.findUs ? vfLocalize(VF_STORE.findUs, L, settings) : '',
+    tagline: VF_STORE.tagline ? vfLocalize(VF_STORE.tagline, L, settings) : '',
     faqCurrent: isCurrent.faq ? 'page' : undefined,
     shop: [
       {...shopLink('all'), label: F.allFlowers},
       ...['bouquets', 'boxes', 'orchids', 'bridal'].map(cat => ({
         ...shopLink(cat),
-        label: vfLocalize(VF_CATEGORY_COPY, L)[cat]
+        label: vfLocalize(VF_CATEGORY_COPY, L, settings)[cat]
       }))
     ],
     studio: ['weddings', 'journal', 'contact', 'track', 'account', 'saved']
@@ -213,6 +213,7 @@ export function vfShellNavigation(self, page) {
     }),
     shopLink,
     lang: L,
+    localeSettings: settings,
     fa,
     dir: locale.dir,
     tenant: vfPageTenant(props),
@@ -234,12 +235,13 @@ export function vfShellNavigation(self, page) {
     },
     standalone: !props.store,
     // Both versions render; CSS shows the phone one below 768px.
-    announcement: vfAnnouncementText(L, m),
-    announcementPhone: vfAnnouncementText(L, m, true),
+    announcement: vfAnnouncementText(L, m, false, settings),
+    announcementPhone: vfAnnouncementText(L, m, true, settings),
     announcementKey: VF_STORE.announcement?.en,
     // While same-day delivery is open, a delivery announcement links to the same-day designs.
     announcementLink:
-      vfAnnouncementSource(L).includes('{delivery}') && vfNextDelivery(L).sameDay
+      vfAnnouncementSource(L, false, settings).includes('{delivery}') &&
+      vfNextDelivery(L, settings).sameDay
         ? {
             label: T.shopSameDay,
             href: vfRouteUrl({view: 'shop', lang: L, cat: 'all', filters: ['same']})

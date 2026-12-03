@@ -52,5 +52,5 @@ export function vfCopy(S) {
       bagSubtotal: 'جمع سبد، {count} مورد',
       designCount: value => n(value) + ' طرح'
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

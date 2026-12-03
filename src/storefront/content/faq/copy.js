@@ -135,27 +135,32 @@ export const VF_API_FAQS = VF_FAQ_ROWS.map(
 // [slug, title, [[slug, question, answer]]], answers with delivery values filled in.
 /** @param {string} lang
  * @param {(amount: number) => string} money
+ * @param {import('../../store/locale-settings.js').StorefrontLocaleSettings} [settings]
  */
-function vfFaqGroups(lang, money) {
+function vfFaqGroups(lang, money, settings) {
   const byPosition = (a, b) => a.position - b.position;
   /** @type {[string, string, [string, string, string][]][]} */
   const groups = VF_API_FAQ_CATEGORIES.filter(category => category.active)
     .sort(byPosition)
     .map(category => [
       category.slug.en,
-      vfLocalize(category.name, lang),
+      vfLocalize(category.name, lang, settings),
       VF_API_FAQS.filter(faq => faq.active && faq.faqCategory.id === category.id)
         .sort(byPosition)
         .map(faq => [
           faq.slug.en,
-          vfLocalize(faq.name, lang),
-          vfStoreText(vfLocalize(faq.description, lang), money, lang === 'fa')
+          vfLocalize(faq.name, lang, settings),
+          vfStoreText(
+            vfLocalize(faq.description, lang, settings),
+            money,
+            vfCopyLanguage(lang, settings) === 'fa'
+          )
         ])
     ]);
   return groups.filter(group => group[2].length);
 }
 
-/** @param {{lang: string, m: (amount: number) => string}} S */
+/** @param {{lang: string, localeSettings?: import('../../store/locale-settings.js').StorefrontLocaleSettings, m: (amount: number) => string}} S */
 export function vfCopy(S) {
   const copy = {
     en: {
@@ -185,6 +190,6 @@ export function vfCopy(S) {
       sample:
         'پرسش‌های متداول نمونه برای این قالب فروشگاه. پیش از راه‌اندازی، جزئیات ارسال، پرداخت و خدمات را با گل‌فروشی تأیید کنید.'
     }
-  }[vfCopyLanguage(S.lang)];
-  return {...copy, groups: vfFaqGroups(S.lang, S.m)};
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
+  return {...copy, groups: vfFaqGroups(S.lang, S.m, S.localeSettings)};
 }

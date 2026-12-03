@@ -2,14 +2,14 @@
 // Formatting helpers keep delivery fees and tenant-specific store details current.
 import {VF_ZONES} from '../../delivery/delivery-zones.js';
 import {vfDeliveryCutoff, vfDeliveryHint} from '../../delivery/delivery-copy.js';
-import {vfPlural, vfLocalize} from '../../store/store-config.js';
+import {vfPlural, vfLocalize, vfCopyLanguage} from '../../store/store-config.js';
 import {vfProductImage, vfProductImages} from '../catalog.js';
 import {VF_CATEGORY_COPY} from '../categories.js';
 import {vfShellCopy} from '../../shell/shell.js';
 import {vfRouteUrl} from '../../shell/routing.js';
 import {vfBreadcrumbData, vfOfferPrice, vfProductData} from '../../shell/structured-data.js';
 
-export function vfProductHead(product, L, description) {
+export function vfProductHead(product, L, description, settings) {
   const url = vfRouteUrl({lang: L, view: 'product', id: product.id});
   const photo = vfProductImage(product, L);
   return {
@@ -21,15 +21,16 @@ export function vfProductHead(product, L, description) {
       vfProductData({
         product,
         lang: L,
+        localeSettings: settings,
         url,
         images: vfProductImages(product, L).map(image => image.src),
         description,
-        category: vfLocalize(VF_CATEGORY_COPY, L)[product.cat]
+        category: vfLocalize(VF_CATEGORY_COPY, L, settings)[product.cat]
       }),
       vfBreadcrumbData([
-        {name: vfShellCopy(L).shop, url: vfRouteUrl({lang: L, view: 'shop'})},
+        {name: vfShellCopy(L, settings).shop, url: vfRouteUrl({lang: L, view: 'shop'})},
         {
-          name: vfLocalize(VF_CATEGORY_COPY, L)[product.cat],
+          name: vfLocalize(VF_CATEGORY_COPY, L, settings)[product.cat],
           url: vfRouteUrl({lang: L, view: 'shop', cat: product.cat})
         },
         {name: product.id, url}
@@ -176,7 +177,7 @@ export function vfCopy(S) {
     {
       ...copy,
       ar: {
-        ...copy.en,
+        ...copy[vfCopyLanguage(S.lang, S.localeSettings)],
         stockInBag: 'الكمية المتوفرة في السلة',
         crumbs: 'مسار التنقل',
         photo: 'صورة المنتج',
@@ -216,6 +217,7 @@ export function vfCopy(S) {
         }
       }
     },
-    S.lang
+    S.lang,
+    S.localeSettings
   );
 }

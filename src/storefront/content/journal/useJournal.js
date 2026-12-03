@@ -12,9 +12,10 @@ import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 // Each post's search index per language (searchIndex of its text), built once rather than
 // on every keystroke.
 const vfPostSearchIndexes = {en: new WeakMap(), fa: new WeakMap()};
-function vfPostSearchIndex(post, lang) {
-  const indexes = vfPostSearchIndexes[vfCopyLanguage(lang)];
-  if (!indexes.has(post)) indexes.set(post, searchIndex(vfLocalize(post, lang).join(' ')));
+function vfPostSearchIndex(post, lang, settings) {
+  const indexes = vfPostSearchIndexes[vfCopyLanguage(lang, settings)];
+  if (!indexes.has(post))
+    indexes.set(post, searchIndex(vfLocalize(post, lang, settings).join(' ')));
   return indexes.get(post);
 }
 export function useJournal(props) {
@@ -22,14 +23,14 @@ export function useJournal(props) {
   useStorefrontPage(page, 'journal');
   const [{category, query}, setFilters] = React.useState({category: 'all', query: ''});
   const S = vfShell(page, 'journal');
-  const fa = S.fa;
+  const fa = vfCopyLanguage(S.lang, S.localeSettings) === 'fa';
   const L = S.lang;
   const C = vfCopy(S);
   const route = vfPageRoute(props);
   const all = VF_POSTS.filter(
     p =>
       (category === 'all' || p.cat === category) &&
-      (!query.trim() || matchesSearch(vfPostSearchIndex(p, L), query))
+      (!query.trim() || matchesSearch(vfPostSearchIndex(p, L, S.localeSettings), query))
   ).map(p => {
     const c = VF_JCATS.find(x => x[0] === p.cat);
     return {
@@ -38,10 +39,14 @@ export function useJournal(props) {
         post: p.id,
         lang: L
       }),
-      title: vfLocalize(p, L)[0],
+      title: vfLocalize(p, L, S.localeSettings)[0],
       image: vfJournalImage(p.image),
-      excerpt: vfLocalize(p, L)[1],
-      meta: [fa ? c[2] : c[1], vfLocalize(p, L)[3], vfLocalize(p, L)[2]].join(vfSeparator(L))
+      excerpt: vfLocalize(p, L, S.localeSettings)[1],
+      meta: [
+        fa ? c[2] : c[1],
+        vfLocalize(p, L, S.localeSettings)[3],
+        vfLocalize(p, L, S.localeSettings)[2]
+      ].join(vfSeparator(L))
     };
   });
   // One page of posts (?page=2); a page past the end shows the last one.

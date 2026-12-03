@@ -60,7 +60,7 @@ const reportShopFilter = (filterId, value, on) =>
 function vals(page, {filterOpen, setFilterOpen, savedItems}) {
   const fa = page.props.lang === 'fa';
   const S = vfShell(page, 'shop');
-  const L = vfCopyLanguage(S.lang);
+  const L = vfCopyLanguage(S.lang, S.localeSettings);
   const n = v => (fa ? VF_FA_DIGITS(v) : String(v));
   const C = vfCopy(S);
   const route = vfPageRoute(page.props);
@@ -115,7 +115,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
       ? [
           {
             id: 'occasion',
-            label: vfLocalize(VF_SHOP_OCCASION_COPY, S.lang)[s.occasion],
+            label: vfLocalize(VF_SHOP_OCCASION_COPY, S.lang, S.localeSettings)[s.occasion],
             remove: () =>
               change({
                 occasion: 'all'
@@ -220,8 +220,8 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
     occasionOptions: ['all', ...VF_SHOP_OCCASIONS].map(id => ({
       label:
         id === 'all'
-          ? vfLocalize(VF_CATEGORY_COPY, S.lang).all
-          : vfLocalize(VF_SHOP_OCCASION_COPY, S.lang)[id],
+          ? vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings).all
+          : vfLocalize(VF_SHOP_OCCASION_COPY, S.lang, S.localeSettings)[id],
       on: s.occasion === id,
       pick: () => {
         reportShopFilter('occasion', id, id !== 'all');
@@ -273,7 +273,8 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
       ...S.t,
       ...C,
       // The open category names the page; "All flowers" otherwise.
-      eyebrow: s.cat === 'all' ? C.eyebrow : vfLocalize(VF_CATEGORY_COPY, S.lang)[s.cat]
+      eyebrow:
+        s.cat === 'all' ? C.eyebrow : vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings)[s.cat]
     },
     // A category with no designs at all stays out of the filter, unless it's the one open.
     categories: VF_CATS.filter(
@@ -281,7 +282,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
     ).map(id => {
       const on = s.cat === id;
       return {
-        label: vfLocalize(VF_CATEGORY_COPY, S.lang)[id],
+        label: vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings)[id],
         count: n(VF_PRODUCTS.filter(p => (id === 'all' || p.cat === id) && extra(p)).length),
         on,
         off: !on,

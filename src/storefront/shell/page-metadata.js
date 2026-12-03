@@ -27,17 +27,17 @@ export function vfPageHead(props, view, heading, head = {}) {
     ? head.image
     : {
         src: vfBrandUrl(
-          vfLocalize(vfBrand(tenant).ogImage, lang) ||
-            `assets/social/og-default-${vfCopyLanguage(lang)}.png`
+          vfLocalize(vfBrand(tenant).ogImage, lang, settings) ||
+            `assets/social/og-default-${vfCopyLanguage(lang, settings)}.png`
         ),
-        alt: vfShellCopy(lang).brand,
+        alt: vfShellCopy(lang, settings).brand,
         width: 1200,
         height: 630
       };
   const route = {...VF_ROUTE_EXTRA[view], ...vfPageRoute(props), view};
   const canonical = vfCanonicalRoute(route);
   return {
-    title: heading + ' · ' + vfShellCopy(lang).brand,
+    title: heading + ' · ' + vfShellCopy(lang, settings).brand,
     description: head.description || heading,
     image: image.src,
     imageAlt: image.alt,

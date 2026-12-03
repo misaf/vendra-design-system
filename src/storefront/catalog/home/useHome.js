@@ -23,12 +23,12 @@ import {vfRuntime} from '../../../platform/browser/runtime.js';
 export function useHome(props) {
   const page = usePageLogic(props, () => {});
   useStorefrontPage(page, 'home', {
-    structuredData: [vfFloristData(props.lang === 'fa' ? 'fa' : 'en')]
+    structuredData: [vfFloristData(props.lang, undefined, props.localeSettings)]
   });
-  const fa = page.props.lang === 'fa';
   const savedItems = useSavedItems(() => page.props.store);
   const S = vfShell(page, 'home');
-  const L = vfCopyLanguage(S.lang);
+  const L = vfCopyLanguage(S.lang, S.localeSettings);
+  const fa = L === 'fa';
   const C = vfCopy(S);
   const newsletter = useNewsletter(S.features.newsletter && props.ready !== false, C, S.lang);
   const inStock = VF_PRODUCTS.filter(p => p.inStock !== false);
@@ -61,14 +61,14 @@ export function useHome(props) {
     // The shop's categories, in the store's order, as the round row at the top.
     categories: VF_CATEGORY_SLUGS.map(slug => ({
       ...S.shopLink(slug),
-      label: vfLocalize(VF_CATEGORY_COPY, S.lang)[slug],
+      label: vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings)[slug],
       image: vfCategoryImage(slug)
     })),
     occasions: VF_SHOP_OCCASIONS.map(id => {
       const designs = VF_PRODUCTS.filter(product => product.occasions.includes(id));
       return {
         ...S.occasionLink(id),
-        label: vfLocalize(VF_SHOP_OCCASION_COPY, S.lang)[id],
+        label: vfLocalize(VF_SHOP_OCCASION_COPY, S.lang, S.localeSettings)[id],
         count: C.designCount(designs.length),
         image: designs.length ? vfProductImage(designs[0], L) : undefined
       };

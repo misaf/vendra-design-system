@@ -17,7 +17,7 @@ export function vfCopy(S) {
       read: 'خواندن مطلب',
       categories: 'دسته‌بندی مطالب'
     }
-  }[vfCopyLanguage(S.lang)];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
   return {
     ...result,
     migration: {
@@ -35,6 +35,6 @@ export function vfCopy(S) {
         loading: 'در حال بارگذاری مطالب',
         studio: 'پشت صحنه'
       }
-    }[vfCopyLanguage(S.lang)]
+    }[vfCopyLanguage(S.lang, S.localeSettings)]
   };
 }

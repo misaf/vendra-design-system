@@ -83,7 +83,7 @@ export function useAccount(props) {
   const route = vfPageRoute(page.props);
   const asked = accountState.tab || route.tab || page.props.tab;
   const tab = tabs.includes(asked) ? asked : 'orders',
-    tx = v => (typeof v === 'string' ? v : vfLocalize(v, L));
+    tx = v => (typeof v === 'string' ? v : vfLocalize(v, L, S.localeSettings));
   const f = accountState.form || {},
     isAddress = f.kind === 'address',
     isReminder = f.kind === 'reminder',
@@ -113,8 +113,8 @@ export function useAccount(props) {
       return {
         name: tx(r.name),
         day: S.n(date[2]),
-        month: dates.monthNames(r.cal, vfCopyLanguage(L))[date[1] - 1],
-        occasion: vfLocalize({en: o.en, fa: o.fa}, L),
+        month: dates.monthNames(r.cal, vfCopyLanguage(L, S.localeSettings))[date[1] - 1],
+        occasion: vfLocalize({en: o.en, fa: o.fa}, L, S.localeSettings),
         icon: o.icon,
         before: E.beforeOptions[r.before],
         channel: r.channel,
@@ -123,7 +123,7 @@ export function useAccount(props) {
         when: S.n(next.days) + ' ' + E.inDays,
         altDate: dates.dayMonth(
           next.date,
-          dates.locale(vfCopyLanguage(L), r.cal === 'j' ? 'g' : 'j')
+          dates.locale(vfCopyLanguage(L, S.localeSettings), r.cal === 'j' ? 'g' : 'j')
         ),
         toggle: on => editorActions.toggleReminder(r.id, on),
         edit: () => editorActions.openReminder(r),
@@ -135,7 +135,7 @@ export function useAccount(props) {
     label: tx(a.label),
     line: tx(a.line),
     recipient: tx(a.recipient),
-    zone: vfLocalize(VF_ZONES.find(z => z.id === a.zone) || VF_ZONES[0], L),
+    zone: vfLocalize(VF_ZONES.find(z => z.id === a.zone) || VF_ZONES[0], L, S.localeSettings),
     edit: () => editorActions.openAddress(a),
     remove: () => editorActions.removeAddress(a.id),
     makeDefault: () => editorActions.makeDefaultAddress(a.id)
@@ -358,11 +358,11 @@ export function useAccount(props) {
     closeForm: editorActions.closeForm,
     zoneOptions: VF_ZONES.map(z => ({
       value: z.id,
-      label: vfLocalize(z, L)
+      label: vfLocalize(z, L, S.localeSettings)
     })),
     occasionOptions: VF_OCCASIONS.map(o => ({
       value: o.id,
-      label: vfLocalize({en: o.en, fa: o.fa}, L)
+      label: vfLocalize({en: o.en, fa: o.fa}, L, S.localeSettings)
     })),
     beforeOptions: [1, 3, 7].map(n => ({
       value: String(n),

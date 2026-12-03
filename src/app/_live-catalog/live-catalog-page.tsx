@@ -62,13 +62,17 @@ function liveRouteKey(segment: string) {
   }
 }
 
-function productPrice(price: ReturnType<typeof currentProductPrice>, lang: string) {
-  if (!price) return vfLocalize(copy, lang).priceUnavailable;
+function productPrice(
+  price: ReturnType<typeof currentProductPrice>,
+  lang: string,
+  settings: StorefrontLocaleSettings
+) {
+  if (!price) return vfLocalize(copy, lang, settings).priceUnavailable;
   const {amount, currency} = price;
   if (currency === 'IRT') {
-    const locale = vfLocale(lang);
+    const locale = vfLocale(lang, settings);
     const value = new Intl.NumberFormat(locale.tag).format(amount);
-    return value + ' ' + vfLocalize({en: 'Toman', fa: 'تومان', ar: 'تومان'}, lang);
+    return value + ' ' + vfLocalize({en: 'Toman', fa: 'تومان', ar: 'تومان'}, lang, settings);
   }
   return new Intl.NumberFormat(lang, {style: 'currency', currency}).format(amount);
 }
@@ -79,7 +83,7 @@ function liveCatalogRequest(
   segment: string,
   settings: StorefrontLocaleSettings
 ) {
-  const strings = vfLocalize(copy, lang);
+  const strings = vfLocalize(copy, lang, settings);
   const storePath = (process.env.NEXT_PUBLIC_VF_BASE_PATH || '') + '/' + lang;
   const shell = (title: string, body: ReactNode, heading: ReactNode = <h1>{title}</h1>) => (
     <main className="vf-live-catalog">
@@ -140,7 +144,7 @@ export async function liveProductPage(
   if (result.kind === 'missing') notFound();
   if (result.kind === 'unavailable') return unavailable();
   const {product, price} = result;
-  const details = liveProductDetails(product, productPrice(price, lang), lang);
+  const details = liveProductDetails(product, productPrice(price, lang, settings), lang, settings);
   return shell(
     details.name,
     <>
@@ -188,9 +192,9 @@ export async function liveCatalogPage(
   ).catch(() => null);
   if (!products) return unavailable();
   const href = (record: (typeof categories)[number]) =>
-    catalogPath + encodeURIComponent(localized(record.slug, lang)) + '/';
+    catalogPath + encodeURIComponent(localized(record.slug, lang, settings)) + '/';
   return shell(
-    (category && localized(category.name, lang)) || strings.catalog,
+    (category && localized(category.name, lang, settings)) || strings.catalog,
     <>
       {categories.length > 0 && (
         <nav aria-label={strings.categories}>
@@ -199,11 +203,12 @@ export async function liveCatalogPage(
               <a href={catalogPath}>{strings.all}</a>
             </li>
             {categories
-              .filter(record => localized(record.slug, lang))
+              .filter(record => localized(record.slug, lang, settings))
               .map(record => (
                 <li key={record.id}>
                   <a href={href(record)}>
-                    {localized(record.name, lang) || localized(record.slug, lang)}
+                    {localized(record.name, lang, settings) ||
+                      localized(record.slug, lang, settings)}
                   </a>
                 </li>
               ))}
@@ -215,10 +220,10 @@ export async function liveCatalogPage(
           {products.map(product => (
             <li key={product.token}>
               <a href={storePath + '/product/' + encodeURIComponent(product.token) + '/'}>
-                {localized(product.name, lang) || product.token}
+                {localized(product.name, lang, settings) || product.token}
               </a>
               {' · '}
-              {productPrice(currentProductPrice(product.latestProductPrice), lang)}
+              {productPrice(currentProductPrice(product.latestProductPrice), lang, settings)}
             </li>
           ))}
         </ul>

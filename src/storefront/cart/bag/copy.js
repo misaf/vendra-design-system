@@ -240,7 +240,7 @@ export function vfCopy(S) {
     {
       ...copy,
       ar: {
-        ...copy.en,
+        ...copy[vfCopyLanguage(S.lang, S.localeSettings)],
         steps: 'مراحل إتمام الطلب',
         s1: 'السلة',
         s2: 'التوصيل',
@@ -278,7 +278,8 @@ export function vfCopy(S) {
         labels: {each: 'للقطعة: '}
       }
     },
-    S.lang
+    S.lang,
+    S.localeSettings
   );
-  return {...VF_PIN_COPY[vfCopyLanguage(S.lang)], ...C};
+  return {...VF_PIN_COPY[vfCopyLanguage(S.lang, S.localeSettings)], ...C};
 }
