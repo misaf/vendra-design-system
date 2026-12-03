@@ -21,7 +21,7 @@ export const VF_POLICY_UPDATED = {
   accessibility: '2026-07-05'
 };
 /** @param {{fa: boolean, lang: string, localeSettings?: import('../../store/locale-settings.js').StorefrontLocaleSettings}} S */
-export function vfCopy(S) {
+export function vfCopy(S, live) {
   const fa = vfCopyLanguage(S.lang, S.localeSettings) === 'fa';
   const L = fa ? 'fa' : 'en';
   const m = v => VF_MONEY(v, fa);
@@ -43,7 +43,7 @@ export function vfCopy(S) {
   const slots = VF_SLOTS.map(slot => vfSlotLabel(slot.start, slot.end, fa)).join(fa ? '، ' : ', ');
   const freeZones = zoneList(VF_FREE_DELIVERY_ZONES, fa ? ' و ' : ' and ');
   // The store's payment methods (VF_STORE.paymentMethods), as the terms and privacy text name them.
-  const methods = vfPaymentMethods().map(method => method.id);
+  const methods = vfPaymentMethods(live).map(method => method.id);
   const offers = id => methods.includes(id);
   const cod = VF_STORE.paymentMethods.find(method => method.id === 'cod');
   const codZones = cod && cod.zones ? zoneList(cod.zones, fa ? ' و ' : ' and ') : '';

@@ -8,9 +8,8 @@ import {vfTotals} from '../../pricing/order-totals.js';
 import {submitOrder} from './submit-order.js';
 
 function setup(t, checkout) {
-  const api = vfRuntime.api;
   const track = vfRuntime.track;
-  vfRuntime.api = {live: true, checkout};
+  const api = {live: true, checkout};
   vfRuntime.track = {event() {}};
   const globals = {window: {}, localStorage: {getItem: () => null}};
   for (const [name, value] of Object.entries(globals)) {
@@ -21,7 +20,7 @@ function setup(t, checkout) {
       else delete globalThis[name];
     });
   }
-  t.after(() => Object.assign(vfRuntime, {api, track}));
+  t.after(() => (vfRuntime.track = track));
   t.mock.method(VF_NAV, 'focusById', () => {});
   const now = new Date('2026-10-05T09:00:00+03:30');
   t.mock.timers.enable({apis: ['Date'], now});
@@ -56,7 +55,7 @@ function setup(t, checkout) {
     lang: 'fa',
     completeOrder: t.mock.fn()
   };
-  return {page, options};
+  return {page, options, api};
 }
 
 test('a checkout retry keeps the original receipt, lines and delivery while the draft changes', async t => {
@@ -65,9 +64,9 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
   const checkout = t.mock.fn(() =>
     ++attempts === 1 ? response.promise : Promise.resolve({number: 'VN-RETRIED'})
   );
-  const {page, options} = setup(t, checkout);
-  const first = submitOrder(page, options);
-  await submitOrder(page, options);
+  const {page, options, api} = setup(t, checkout);
+  const first = submitOrder(page, options, api);
+  await submitOrder(page, options, api);
   assert.equal(checkout.mock.callCount(), 1);
   response.reject({kind: 'timeout'});
   await first;
@@ -80,7 +79,7 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
     items: options.items.map(line => ({...line, qty: 2})),
     delivery: {...options.delivery, date: '2000-01-01', name: 'Another recipient'}
   };
-  await submitOrder(page, newer);
+  await submitOrder(page, newer, api);
   const requests = checkout.mock.calls.map(call => call.arguments[0]);
   assert.equal(requests.length, 2);
   assert.equal(requests[0].paymentReference, '1234 ORIGINAL-RECEIPT');
@@ -95,7 +94,7 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
 
 test('online checkout does not send an order if its recovery record cannot be saved', async t => {
   const checkout = t.mock.fn();
-  const {page, options} = setup(t, checkout);
+  const {page, options, api} = setup(t, checkout);
   const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
   Object.defineProperty(globalThis, 'sessionStorage', {
     configurable: true,
@@ -110,7 +109,7 @@ test('online checkout does not send an order if its recovery record cannot be sa
     else delete globalThis.sessionStorage;
   });
 
-  await submitOrder(page, {...options, method: 'online'});
+  await submitOrder(page, {...options, method: 'online'}, api);
   assert.equal(checkout.mock.callCount(), 0);
   assert.equal(options.completeOrder.mock.callCount(), 0);
   assert.equal(page.state.paymentSaveError, true);

@@ -1,6 +1,6 @@
 import {vfApiFields} from './api-errors.js';
 
-/** @param {Pick<import('../runtime.js').VfApi, 'base' | 'timeouts'>} client */
+/** @param {Pick<import('./api.js').VfApi, 'base' | 'timeouts'>} client */
 export function createRequest(client) {
   // Every failure carries `kind`: 'offline' (the device was offline, so nothing was sent), 'timeout'
   // (no answer in time), 'network' (the connection failed) or an HTTP failure with its status.

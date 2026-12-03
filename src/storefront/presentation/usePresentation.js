@@ -55,6 +55,7 @@ import {VF_CATEGORY_COPY} from '../catalog/categories.js';
 import {usePageLogic} from '../shell/page-state.js';
 import {vfLocation, vfStoredValue} from '../../platform/browser/environment.js';
 import {useStorefrontPage} from '../shell/page-lifecycle.js';
+import {useStorefrontApi} from '../session/useStorefrontApi.js';
 import {vfRuntime} from '../../platform/browser/runtime.js';
 
 const VF_PRESENTATION_KEY = 'vf-presentation';
@@ -208,13 +209,14 @@ function applyPresentationStock(page, stock) {
 }
 
 function usePresentationStock(page) {
+  const getApi = useStorefrontApi();
   const [status, setStatus] = React.useState({updatedAt: 0, issue: false});
   React.useEffect(() => {
     let latestRequest = 0;
     const refresh = async () => {
       const request = ++latestRequest;
       try {
-        const stock = await vfRuntime.api.loadStock();
+        const stock = await getApi()?.loadStock();
         if (request === latestRequest && stock) {
           applyPresentationStock(page, stock);
           setStatus({updatedAt: Date.now(), issue: false});
@@ -224,10 +226,10 @@ function usePresentationStock(page) {
       }
     };
     const onReconnect = () => {
-      if (onlineSnapshot() && vfRuntime.api.live) refresh();
+      if (onlineSnapshot() && getApi()?.live) refresh();
     };
     let timer;
-    if (vfRuntime.api.live) {
+    if (getApi()?.live) {
       refresh();
       timer = setInterval(refresh, VF_STOCK_MS);
     }
@@ -237,7 +239,7 @@ function usePresentationStock(page) {
       clearInterval(timer);
       window.removeEventListener('online', onReconnect);
     };
-  }, [page]);
+  }, [getApi, page]);
   return status;
 }
 

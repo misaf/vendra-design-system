@@ -1,27 +1,4 @@
-// The storefront's runtime: the browser integrations and page-wide state every page, the shell and
-// the shared logic use, in one object that modules import instead of reading window globals.
-// The Next.js client entry installs the API client and analytics before the first render.
-// During static export the integrations stay null.
-
-/** @typedef {import('../../storefront/customer/laravel/saved-items.js').SavedRequestScope} SavedRequestScope */
-
-/**
- * @typedef {object} VfApi The Vendra API client (src/platform/browser/integrations/api.js).
- * @property {string} base
- * @property {boolean} live
- * @property {(base: string) => void} setBase
- * @property {{read: number, write: number}} timeouts
- * @property {(order: any) => Promise<any>} checkout
- * @property {(number: string) => Promise<any>} orderPayment
- * @property {(number: string) => Promise<any>} payAgain
- * @property {(payload: any) => Promise<any>} inquiry
- * @property {(email: string, name?: string) => Promise<any>} newsletter
- * @property {() => Promise<any>} loadStock
- * @property {(scope?: SavedRequestScope) => Promise<string[] | null>} loadSaved
- * @property {(id: string, scope?: SavedRequestScope) => Promise<any>} saveItem
- * @property {(id: string, scope?: SavedRequestScope) => Promise<any>} unsaveItem
- * @property {() => string} preferredLocale
- */
+// Browser analytics and payment helpers are installed by the Next.js client entry.
 
 /**
  * @typedef {object} VfTracker Analytics (src/platform/browser/integrations/analytics.js).
@@ -38,7 +15,6 @@
 
 /**
  * @typedef {object} VfRuntime
- * @property {VfApi | null} api The API client; null until installed (and on the server).
  * @property {VfTracker | null} track Analytics; null until installed (and on the server).
  * @property {any} payment Card helpers (src/storefront/checkout/payments.js: bankOf, luhn, setPayCard); null
  *   until installed (and on the server).
@@ -46,7 +22,6 @@
 
 /** @type {VfRuntime} */
 export const vfRuntime = {
-  api: null,
   track: null,
   payment: null
 };

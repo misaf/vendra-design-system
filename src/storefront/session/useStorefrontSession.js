@@ -130,7 +130,7 @@ function previewAt(address) {
 // The page: its state (applied at once, as the logic reads it back), effects and the values
 // its View renders.
 /**
- * @param {{lang: string, initialUrl?: string, tenant?: string, start?: string,
+ * @param {{lang: string, getApi: import('./useStorefrontApi.js').GetStorefrontApi, initialUrl?: string, tenant?: string, start?: string,
  * localeSettings?: import('../store/locale-settings.js').StorefrontLocaleSettings,
  * navigate?: (url: string, options: {replace?: boolean, scroll?: boolean, document?: boolean}) => void}} props
  */
@@ -139,7 +139,7 @@ export function useStorefrontSession(props) {
     page.state = vfSiteInitial(page.props);
     // Customers who signed out while this page was open.
     page._signedOut = new Set();
-    page.savedSync = createSavedSync(page);
+    page.savedSync = createSavedSync(page, props.getApi);
 
     page.syncCustomer = ({continueCheckout = false} = {}) => {
       const customerId = vfCustomerId(),

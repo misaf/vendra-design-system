@@ -6,10 +6,9 @@ import {mobile as vfMobile} from '../../../design-system/utils/input.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {vfAssetBase, vfNow} from '../../../platform/browser/environment.js';
-import {vfLiveStore} from '../../store/store-config.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfInquiryFailure} from '../../../platform/browser/integrations/api-errors.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 
 const FIELDS = [
   ['name', 'vf-wname'],
@@ -19,6 +18,7 @@ const FIELDS = [
 ];
 
 export function useWeddings(props) {
+  const getApi = useStorefrontApi();
   const page = usePageLogic(props, () => {});
   const vfAnnouncement = useStorefrontPage(props, 'weddings');
   const S = vfShell(page, 'weddings');
@@ -64,7 +64,7 @@ export function useWeddings(props) {
     t: {
       ...S.t,
       ...C,
-      ...(!vfLiveStore() ? {okT: C.demoTitle, okP: C.demoBody} : {}),
+      ...(!vfLiveStore(getApi()) ? {okT: C.demoTitle, okP: C.demoBody} : {}),
       editMessage: C.labels.returnToForm
     },
     gallery: [1, 2, 3].map(n => ({
@@ -133,7 +133,7 @@ export function useWeddings(props) {
         );
         return;
       }
-      const api = vfRuntime.api;
+      const api = getApi();
       if (!api) return;
       if (api.live) {
         pending.current = true;

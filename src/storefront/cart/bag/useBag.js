@@ -54,11 +54,13 @@ import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
+import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 // Two checkout steps share this page: the bag (bag/) and delivery details (bag/?step=delivery).
 // The page: its state (applied at once, as the logic reads it back), effects and the values
 // its View renders.
 export function useBag(props) {
+  const getApi = useStorefrontApi();
   const priceTimer = React.useRef(null);
   const page = usePageLogic(props, page => {
     page.state = {
@@ -287,7 +289,7 @@ export function useBag(props) {
       total: quoted ? C.total : C.beforeDelivery,
       payNote: C.payNote.replace(
         '{methods}',
-        vfPaymentMethods()
+        vfPaymentMethods(vfLiveStore(getApi()))
           .map(method => C.payWays[method.id])
           .filter(Boolean)
           .join(fa ? '، ' : ', ')

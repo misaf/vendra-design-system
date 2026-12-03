@@ -5,7 +5,8 @@ import {routeHead, tenantFontUrls} from '../src/app/_routing/route-head.mjs';
 import {storefrontRoutes} from '../tools/build/routes.mjs';
 import {VF_POSTS} from '../src/storefront/content/journal-content.js';
 import {vfAbsoluteUrl, vfServerRender} from '../src/platform/browser/environment.js';
-import {VF_STORE, vfLiveStore} from '../src/storefront/store/store-config.js';
+import {VF_STORE} from '../src/storefront/store/store-config.js';
+import {vfLiveStore} from '../src/storefront/session/useStorefrontApi.js';
 import {VF_SEO} from '../src/storefront/shell/seo.js';
 import {vfFindProduct} from '../src/storefront/catalog/catalog.js';
 
@@ -81,9 +82,9 @@ try {
 }
 const apiBase = VF_STORE.apiBase;
 VF_STORE.apiBase = 'https://api.example.com';
-assert.equal(vfLiveStore(), true, 'the prerender sees a configured API as live');
+assert.equal(vfLiveStore(null), true, 'the prerender sees a configured API as live');
 VF_STORE.apiBase = apiBase;
-assert.equal(vfLiveStore(), false);
+assert.equal(vfLiveStore(null), false);
 
 // Structured data (JSON-LD) is in the source, from the store's own data: the product with its
 // offer and breadcrumb trail, the studio as a Florist, the FAQ and journal articles. Private pages

@@ -11,13 +11,14 @@ import {VF_CATEGORY_COPY, VF_SHOP_OCCASIONS, VF_SHOP_OCCASION_COPY} from '../cat
 import {VF_CATEGORY_SLUGS} from '../product-categories.js';
 import {vfCategoryImage} from '../category-images.js';
 import {vfJournalImage} from '../../content/journal-images.js';
-import {VF_STORE, vfLiveStore, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
+import {VF_STORE, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 import {VF_JCATS, VF_POSTS} from '../../content/journal-content.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfFloristData} from '../../shell/structured-data.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
 import {vfStoredValue} from '../../../platform/browser/environment.js';
+import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 
 export function useHome(props) {
@@ -98,6 +99,7 @@ export function useHome(props) {
 }
 
 function useNewsletter(readCustomerData, copy, lang) {
+  const getApi = useStorefrontApi();
   const [submission, setSubmission] = React.useState(
     /** @type {{draft?: string, sending?: boolean, done?: string, error?: 'invalid' | 'failed'}} */ ({})
   );
@@ -115,7 +117,7 @@ function useNewsletter(readCustomerData, copy, lang) {
   return {
     open: !signedUp,
     done: !!signedUp,
-    doneText: (vfLiveStore() ? copy.newsDone : copy.newsDemo).replace(
+    doneText: (vfLiveStore(getApi()) ? copy.newsDone : copy.newsDemo).replace(
       '{email}',
       '\u2066' + signedUp + '\u2069'
     ),
@@ -133,7 +135,7 @@ function useNewsletter(readCustomerData, copy, lang) {
         VF_NAV.focusById('vf-news-email');
         return;
       }
-      const api = vfRuntime.api;
+      const api = getApi();
       if (!api) return;
       pending.current = true;
       setSubmission({...submission, draft, error: undefined, sending: true});

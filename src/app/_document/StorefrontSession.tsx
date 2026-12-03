@@ -10,7 +10,8 @@ import {PageSessionContext} from '../../storefront/shell/page-lifecycle.js';
 import {vfInApp} from '../../storefront/shell/routing.js';
 import {StorefrontLinkContext} from '../../storefront/shell/ui/StorefrontLink';
 import {VF_STORE} from '../../storefront/store/store-config.js';
-import {base} from './browser-runtime';
+import {StorefrontApiContext} from '../../storefront/session/useStorefrontApi.js';
+import {base, getStorefrontApi} from './browser-runtime';
 import {useTenantTheme} from './tenant-theme';
 
 export const StorefrontContext = createContext<ReturnType<typeof useStorefrontSession> | null>(
@@ -57,6 +58,7 @@ export function StorefrontSession({
   const pathname = usePathname();
   const values = useStorefrontSession({
     lang,
+    getApi: getStorefrontApi,
     localeSettings,
     initialUrl: base + pathname,
     navigate(url: string, {replace, scroll, document}: Navigation) {
@@ -103,7 +105,9 @@ export function StorefrontSession({
       <div id="root" inert={!values.ready}>
         <PageSessionContext.Provider value={{restore: values.ready ? undefined : restore, viewed}}>
           <StorefrontLinkContext.Provider value={AppLink}>
-            {children}
+            <StorefrontApiContext.Provider value={getStorefrontApi}>
+              {children}
+            </StorefrontApiContext.Provider>
           </StorefrontLinkContext.Provider>
         </PageSessionContext.Provider>
       </div>

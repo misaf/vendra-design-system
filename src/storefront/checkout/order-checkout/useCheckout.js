@@ -26,7 +26,7 @@ import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfSummaryRows} from '../../pricing/promotions.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {VF_STORE, vfLiveStore, vfPaymentMethods, vfLocalize} from '../../store/store-config.js';
+import {VF_STORE, vfPaymentMethods, vfLocalize} from '../../store/store-config.js';
 import {vfDeliveryWhen} from '../../delivery/time.js';
 import {vfOrderMessage} from '../order-message.js';
 import {orderLineDisplay} from '../../orders/order-line-view.js';
@@ -39,11 +39,13 @@ import {
 import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
+import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {checkoutOrderReady, orderParams, submitOrder} from './submit-order.js';
 import {dismissCheckoutFailure} from './submission-state.js';
 
 export function useCheckout(props) {
+  const getApi = useStorefrontApi();
   const page = usePageLogic(props, page => {
     page.state = {
       placed: false,
@@ -75,19 +77,20 @@ export function useCheckout(props) {
       const timer =
         paymentOrder === undefined
           ? undefined
-          : setTimeout(() => vfVerifyPayment(page, paymentOrder, paymentResult), 0);
+          : setTimeout(() => vfVerifyPayment(page, paymentOrder, paymentResult, getApi()), 0);
       return () => {
         clearTimeout(timer);
         clearTimeout(page._paymentTimer);
         page._paymentCheck = null;
       };
     },
-    [page]
+    [getApi, page]
   );
-  return {...checkoutViewProps(page), vfAnnouncement};
+  return {...checkoutViewProps(page, getApi), vfAnnouncement};
 }
 
-function checkoutViewProps(page) {
+/** @param {import('../../session/useStorefrontApi.js').GetStorefrontApi} getApi */
+function checkoutViewProps(page, getApi) {
   const S = vfShell(page, 'checkout');
   const fa = S.fa;
   const L = S.lang;
@@ -115,7 +118,8 @@ function checkoutViewProps(page) {
   const balanceTotals = vfTotals(items, delivery, balance);
   const canUseBalance = balance != null && balance >= balanceTotals.total;
   // The methods this store offers (VF_STORE.paymentMethods), each usable for this order or not.
-  const methods = vfPaymentMethods();
+  const live = vfLiveStore(getApi());
+  const methods = vfPaymentMethods(live);
   const options = paymentOptions(methods, {
     zone: delivery.zone,
     balance,
@@ -237,7 +241,7 @@ function checkoutViewProps(page) {
     page.setState({payment: null});
     completeOrder({
       ...record,
-      ref: record.ref || (vfLiveStore() ? '' : String(Date.now()).slice(-12))
+      ref: record.ref || (vfLiveStore(getApi()) ? '' : String(Date.now()).slice(-12))
     });
   };
   return {
@@ -268,11 +272,7 @@ function checkoutViewProps(page) {
     walletAfter: fillWallet(PW.after, (balance || 0) - totals.total),
     // A signed-in customer whose balance is short can top up first; the bag waits here.
     showTopUp:
-      offers('wallet') &&
-      !vfLiveStore() &&
-      balance != null &&
-      (!canUseBalance || !!discountHint) &&
-      !done,
+      offers('wallet') && !live && balance != null && (!canUseBalance || !!discountHint) && !done,
     discountHint: offers('wallet') ? discountHint : '',
     topUpLabel: PW.topUp,
     topUpHref: vfRouteUrl({lang: L, view: 'account', tab: 'balance', next: 'checkout'}),
@@ -409,17 +409,21 @@ function checkoutViewProps(page) {
         failed: false
       }),
     submitOrder: () =>
-      submitOrder(page, {
-        items,
-        delivery,
-        totals,
-        method,
-        usable: options.some(option => option.id === method && option.available),
-        receiptChanged,
-        paymentStatus: P.statuses[method],
-        lang: page.props.lang ?? L,
-        completeOrder
-      }),
+      submitOrder(
+        page,
+        {
+          items,
+          delivery,
+          totals,
+          method,
+          usable: options.some(option => option.id === method && option.available),
+          receiptChanged,
+          paymentStatus: P.statuses[method],
+          lang: page.props.lang ?? L,
+          completeOrder
+        },
+        getApi()
+      ),
     bankTrip: s.payment && {
       status: s.payment.status,
       amount: s.payment.record
@@ -435,7 +439,7 @@ function checkoutViewProps(page) {
       redirect:
         s.payment.status !== 'redirecting'
           ? undefined
-          : vfLiveStore()
+          : live
             ? s.payment.redirect || undefined
             : vfSimulatedBank(
                 vfRouteUrl({
@@ -453,8 +457,9 @@ function checkoutViewProps(page) {
       supportHref: 'tel:' + VF_STORE.phone
     },
     payRetry: () => {
-      if (vfLiveStore()) {
-        vfRetryLivePayment(page, s.payment, leavePaymentUrl);
+      const api = getApi();
+      if (api?.live) {
+        vfRetryLivePayment(page, s.payment, leavePaymentUrl, api);
         return;
       }
       const previous = page.state.payment?.record;
@@ -481,7 +486,7 @@ function checkoutViewProps(page) {
       page.setState({payment: {status: 'redirecting', record}});
     },
     // A live order already exists on the server: another method would place a second one.
-    payOther: vfLiveStore()
+    payOther: live
       ? undefined
       : () => {
           vfKeepPayment(null);
@@ -496,7 +501,8 @@ function checkoutViewProps(page) {
     // Asks again: the API in a live store; the simulated bank answers paid this time.
     payCheckAgain: () => {
       const number = s.payment.record?.id || s.payment.number;
-      if (vfLiveStore()) vfVerifyPayment(page, number);
+      const api = getApi();
+      if (api?.live) vfVerifyPayment(page, number, undefined, api);
       else if (s.payment.record) vfVerifyPayment(page, number, 'paid');
       else leavePaymentUrl();
     },
