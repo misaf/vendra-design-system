@@ -92,7 +92,9 @@ for (const [locale, strings] of Object.entries(localized)) {
       'checkout/',
       'checkout/?payment=return&order=DEMO1234&result=paid',
       'signin/',
-      'account/'
+      'account/',
+      'saved/',
+      'track/'
     ]) {
       const path = base + '/' + locale + '/' + segment;
       const response = await page.goto(path);
@@ -109,6 +111,8 @@ for (const [locale, strings] of Object.entries(localized)) {
     const response = await page.goto(productPath('MISSING-' + locale));
     expect(response.status()).toBe(404);
     await expect(page.getByRole('heading', {level: 1})).toHaveText(strings.missing);
+    await page.waitForLoadState('networkidle');
+    expect(await page.evaluate(() => typeof window.__vfRuntime)).toBe('undefined');
   });
 
   for (const [failure, description] of [
