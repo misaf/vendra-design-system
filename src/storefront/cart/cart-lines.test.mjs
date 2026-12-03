@@ -5,6 +5,7 @@ import {
   vfAddCard,
   vfBagLine,
   vfCardMessages,
+  vfLineDetail,
   vfLineHasCard,
   vfLinesFromParam,
   vfLinesParam,
@@ -17,7 +18,22 @@ import {
   vfSetBagLineQuantity,
   vfUndoCardAddition
 } from './cart-lines.js';
-import {vfProduct} from '../catalog/catalog.js';
+import {VF_ADDONS, VF_SIZES, vfProduct} from '../catalog/catalog.js';
+
+test('regional cart descriptions keep category, size, and add-on labels', () => {
+  const box = vfProduct('VF-7K2M4Q');
+  const classic = VF_SIZES.find(size => size.id === 'classic');
+  const card = VF_ADDONS.find(addon => addon.id === 'card');
+  const settings = {languages: ['en-GB', 'fa', 'ar-EG'], defaultLanguage: 'fa'};
+  assert.equal(
+    vfLineDetail(box, classic, [card], 'en-GB', settings),
+    'Flower box · Classic · 20 stems · Handwritten card'
+  );
+  assert.equal(
+    vfLineDetail(box, classic, [card], 'ar-EG', settings),
+    'صندوق زهور · کلاسیک · ۲۰ شاخه · کارت دست‌نویس'
+  );
+});
 
 test('restoring a bag line preserves position, configuration and subsequent changes', () => {
   const [box, orchid] = vfSampleBag();

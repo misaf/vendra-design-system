@@ -64,3 +64,47 @@ test('the language picker preserves a nested route and its selected product size
     /\/ar\/product\/VF-7K2M4Q\/$/
   );
 });
+
+test('untranslated pages use the configured Persian fallback in Arabic', async ({page}) => {
+  test.skip(process.env.NEXT_PUBLIC_VF_STOREFRONT_DEFAULT_LOCALE !== 'fa');
+  const id = 'VF-7K2M4Q';
+  const description = page.locator('.vf-product-description');
+  await openSite(page, 'product', 'fa', {id});
+  const persian = await description.textContent();
+  expect(persian).toBeTruthy();
+  await openSite(page, 'product', 'ar', {id});
+  await expect(description).toHaveAttribute('lang', 'fa');
+  await expect(description).toHaveText(persian);
+
+  const heading = page.getByRole('heading', {level: 1});
+  await openSite(page, 'post', 'fa', {post: 'morning-at-the-studio'});
+  const title = await heading.textContent();
+  expect(title).toBeTruthy();
+  await openSite(page, 'post', 'ar', {post: 'morning-at-the-studio'});
+  await expect(heading).toHaveText(title);
+});
+
+for (const lang of ['en-GB', 'ar-EG']) {
+  test(`regional saved cards confirm and undo a direct add (${lang})`, async ({page}) => {
+    test.skip(!languages.includes(lang));
+    const id = 'VF-3HX9TP';
+    const line = () =>
+      page.evaluate(id => window.__vfSite.state.bag.find(item => item.id === id) ?? null, id);
+    await openSite(page, 'saved', lang, {ids: id});
+    expect(await line()).toBeNull();
+    const add = page.locator('.vf-saved-card', {hasText: id}).locator('.vf-saved-bag-action');
+    await add.click();
+    const added = page.getByRole('dialog');
+    await expect(added).toBeVisible();
+    await expect(added).toContainText(lang === 'ar-EG' ? 'باقة زهور' : 'Bouquet');
+    await expect.poll(line).toMatchObject({qty: 1});
+    const undo =
+      lang === 'ar-EG' && process.env.NEXT_PUBLIC_VF_STOREFRONT_DEFAULT_LOCALE === 'fa'
+        ? 'بازگردانی'
+        : 'Undo';
+    await added.getByRole('button', {name: undo, exact: true}).click();
+    await expect(added).toHaveCount(0);
+    await expect(add).toBeFocused();
+    await expect.poll(line).toBeNull();
+  });
+}

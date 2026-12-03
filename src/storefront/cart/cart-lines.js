@@ -7,6 +7,7 @@ import {
   vfTokenText
 } from '../catalog/catalog.js';
 import {VF_CATEGORY_ITEM} from '../catalog/categories.js';
+import {vfLocalize} from '../store/store-config.js';
 import {vfSeparator} from '../pricing/formatting.js';
 
 // Lines added from the product page list their product, size and extras; older lines carry them in the id.
@@ -36,10 +37,14 @@ export function vfLineItems(lines) {
 }
 
 // A bag line's details: category, size and extras, e.g. "Flower box · Classic · 20 stems · Handwritten card".
-export function vfLineDetail(product, size, addons, lang) {
-  return [VF_CATEGORY_ITEM[lang][product.cat]]
-    .concat(product.sizes && size ? [size.name[lang], size.detail[lang]] : [])
-    .concat(addons.map(addon => addon.name[lang]))
+export function vfLineDetail(product, size, addons, lang, settings) {
+  return [vfLocalize(VF_CATEGORY_ITEM, lang, settings)[product.cat]]
+    .concat(
+      product.sizes && size
+        ? [vfLocalize(size.name, lang, settings), vfLocalize(size.detail, lang, settings)]
+        : []
+    )
+    .concat(addons.map(addon => vfLocalize(addon.name, lang, settings)))
     .join(vfSeparator(lang));
 }
 
