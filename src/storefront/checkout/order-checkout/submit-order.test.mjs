@@ -51,6 +51,7 @@ function setup(t, checkout) {
     receiptChanged: false,
     receipt: {last4: '1234', ref: 'ORIGINAL-RECEIPT'},
     lang: 'fa',
+    setPayment: t.mock.fn(),
     completeOrder: t.mock.fn()
   };
   return {page, options, api, track};

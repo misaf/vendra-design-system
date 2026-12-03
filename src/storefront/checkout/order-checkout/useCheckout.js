@@ -2,12 +2,7 @@
 import React from 'react';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
-import {
-  vfKeepPayment,
-  vfRetryLivePayment,
-  vfSimulatedBank,
-  vfVerifyPayment
-} from './payment-recovery.js';
+import {vfKeepPayment, vfSimulatedBank} from './payment-recovery.js';
 import {vfAccountPhone, vfCustomerId} from '../../customer/account-data.js';
 import {VF_EMPTY_PAYMENT_DRAFT} from '../../customer/customer-draft.js';
 import {vfProductImage} from '../../catalog/catalog.js';
@@ -44,6 +39,7 @@ import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {checkoutOrderReady, orderParams, submitOrder} from './submit-order.js';
 import {dismissCheckoutFailure} from './submission-state.js';
+import {useCheckoutPayment} from './useCheckoutPayment.js';
 
 export function useCheckout(props) {
   const track = useStorefrontAnalytics();
@@ -63,32 +59,11 @@ export function useCheckout(props) {
       failed: false,
       unconfirmedAttempt: null,
       apiFailure: null,
-      payment: null,
       paymentSaveError: false,
       retryReview: false
     };
   });
   const vfAnnouncement = useStorefrontPage(props, 'checkout');
-  React.useEffect(
-    function startPaymentReturn() {
-      const {paymentOrder, paymentResult} = vfPageRoute(page.props);
-      const timer =
-        paymentOrder === undefined
-          ? undefined
-          : setTimeout(() => vfVerifyPayment(page, paymentOrder, paymentResult, getApi()), 0);
-      return () => {
-        clearTimeout(timer);
-        clearTimeout(page._paymentTimer);
-        page._paymentCheck = null;
-      };
-    },
-    [getApi, page]
-  );
-  return {...checkoutViewProps(page, getApi, draft, updateDraft, track), vfAnnouncement};
-}
-
-/** @param {import('../../session/useStorefrontApi.js').GetStorefrontApi} getApi */
-function checkoutViewProps(page, getApi, draft, updateDraft, track) {
   const S = vfShell(page, 'checkout');
   const fa = S.fa;
   const L = S.lang;
@@ -235,17 +210,22 @@ function checkoutViewProps(page, getApi, draft, updateDraft, track) {
   };
   // The bank confirmed an online payment: the order is placed, with the bank's tracking number. A
   // live store shows the one the API reported; the simulated bank makes one up.
-  page._paid = record => {
+  const {
+    payment: bankPayment,
+    setPayment: setBankPayment,
+    verify,
+    retryLive
+  } = useCheckoutPayment(props, getApi, record => {
     vfKeepPayment(null, record.customerId);
     leavePaymentUrl();
-    page.setState({payment: null});
     completeOrder({
       ...record,
-      ref: record.ref || (vfLiveStore(getApi()) ? '' : String(Date.now()).slice(-12))
+      ref: record.ref || (vfLiveStore(getApi()) ? '' : String(vfNow().getTime()).slice(-12))
     });
-  };
+  });
   return {
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C,
@@ -255,7 +235,7 @@ function checkoutViewProps(page, getApi, draft, updateDraft, track) {
       place: method === 'card' ? C.place : P.actions[method],
       orderNo: order ? C.labels.order + '\u2068' + order.id + '\u2069' : C.orderNo
     },
-    paying: !done && !s.payment,
+    paying: !done && !bankPayment,
     // After an order, a guest can sign in with the mobile they gave to keep it with their account.
     offerAccount: done && !vfAccountPhone(),
     accountBody: C.accountBody.replace(
@@ -369,14 +349,15 @@ function checkoutViewProps(page, getApi, draft, updateDraft, track) {
     paymentSaveError: s.paymentSaveError ? C.paymentSaveError : '',
     retryReview: s.retryReview,
     reviewRetry: () => {
-      const record = page.state.payment?.record;
+      const record = bankPayment?.record;
       const stockChanged =
         !record ||
         record.lines.some(
           line => !vfLineAvailable(line) || !vfLineQuantityValid(line, record.lines)
         );
       vfKeepPayment(null, record?.customerId);
-      page.setState({payment: null, retryReview: false});
+      setBankPayment(null);
+      page.setState({retryReview: false});
       page.props.go?.({view: 'bag', step: stockChanged ? 'bag' : 'delivery'});
     },
     receiptChanged,
@@ -420,37 +401,39 @@ function checkoutViewProps(page, getApi, draft, updateDraft, track) {
           receipt: draft,
           paymentStatus: P.statuses[method],
           lang: page.props.lang ?? L,
+          paymentInProgress: !!bankPayment,
+          setPayment: setBankPayment,
           completeOrder
         },
         getApi(),
         track
       ),
-    bankTrip: s.payment && {
-      status: s.payment.status,
-      amount: s.payment.record
-        ? m(s.payment.record.totals.total)
-        : s.payment.amount != null
-          ? m(s.payment.amount)
+    bankTrip: bankPayment && {
+      status: bankPayment.status,
+      amount: bankPayment.record
+        ? m(bankPayment.record.totals.total)
+        : bankPayment.amount != null
+          ? m(bankPayment.amount)
           : undefined,
-      orderNumber: s.payment.record ? s.payment.record.id : s.payment.number || undefined,
-      reference: s.payment.reference,
+      orderNumber: bankPayment.record ? bankPayment.record.id : bankPayment.number || undefined,
+      reference: bankPayment.reference,
       gateway: VF_STORE.gateway ? vfLocalize(VF_STORE.gateway, L, S.localeSettings) : undefined,
       // A live store sends the browser where the API says (docs/API.md, B3 and B30). The sample
       // store's simulated bank is this page: the return link carries its answer.
       redirect:
-        s.payment.status !== 'redirecting'
+        bankPayment.status !== 'redirecting'
           ? undefined
           : live
-            ? s.payment.redirect || undefined
+            ? bankPayment.redirect || undefined
             : vfSimulatedBank(
                 vfRouteUrl({
                   lang: L,
                   view: 'checkout',
-                  paymentOrder: s.payment.record.id,
+                  paymentOrder: bankPayment.record.id,
                   paymentResult:
                     vfPageRoute(page.props).demo === 'error'
                       ? 'failed'
-                      : s.payment.record.attempt > 1
+                      : bankPayment.record.attempt > 1
                         ? 'paid'
                         : VF_STORE.paymentDemo.online
                 })
@@ -460,10 +443,11 @@ function checkoutViewProps(page, getApi, draft, updateDraft, track) {
     payRetry: () => {
       const api = getApi();
       if (api?.live) {
-        vfRetryLivePayment(page, s.payment, leavePaymentUrl, api);
+        page.setState({retryReview: false});
+        retryLive(bankPayment, leavePaymentUrl, api);
         return;
       }
-      const previous = page.state.payment?.record;
+      const previous = bankPayment?.record;
       if (
         !previous ||
         (previous.customerId && previous.customerId !== vfCustomerId()) ||
@@ -477,14 +461,14 @@ function checkoutViewProps(page, getApi, draft, updateDraft, track) {
         return;
       }
       page.setState({retryReview: false});
-      const record = {...s.payment.record, attempt: (s.payment.record.attempt || 1) + 1};
+      const record = {...previous, attempt: (previous.attempt || 1) + 1};
       if (!vfKeepPayment(record)) {
         page.setState({paymentSaveError: true});
         return;
       }
       page.setState({paymentSaveError: false});
       leavePaymentUrl();
-      page.setState({payment: {status: 'redirecting', record}});
+      setBankPayment({status: 'redirecting', record});
     },
     // A live order already exists on the server: another method would place a second one.
     payOther: live
@@ -493,18 +477,18 @@ function checkoutViewProps(page, getApi, draft, updateDraft, track) {
           vfKeepPayment(null);
           leavePaymentUrl();
           updateDraft(() => ({method: otherThan('online')}));
+          setBankPayment(null);
           page.setState({
-            payment: null,
             retryReview: false,
             paymentSaveError: false
           });
         },
     // Asks again: the API in a live store; the simulated bank answers paid this time.
     payCheckAgain: () => {
-      const number = s.payment.record?.id || s.payment.number;
+      const number = bankPayment.record?.id || bankPayment.number;
       const api = getApi();
-      if (api?.live) vfVerifyPayment(page, number, undefined, api);
-      else if (s.payment.record) vfVerifyPayment(page, number, 'paid');
+      if (api?.live) verify(number, undefined, api);
+      else if (bankPayment.record) verify(number, 'paid');
       else leavePaymentUrl();
     },
     lines: items.map(line => {

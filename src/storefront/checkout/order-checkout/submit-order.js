@@ -52,6 +52,8 @@ export async function submitOrder(
     receipt,
     paymentStatus,
     lang,
+    paymentInProgress,
+    setPayment,
     completeOrder
   },
   api,
@@ -63,7 +65,7 @@ export async function submitOrder(
     state.busy ||
     state.failed ||
     state.placed ||
-    state.payment ||
+    paymentInProgress ||
     store?.checkoutPending ||
     store?.order ||
     step === 'done'
@@ -148,12 +150,11 @@ export async function submitOrder(
     track?.event('order_placed', {...orderParams(placed), payment_status: 'pending'});
     if (live) vfKeepPayment(placed);
     const redirect = result?.redirect || null;
-    page.setState({
-      payment:
-        live && !redirect
-          ? {status: 'pending', record: placed, number: placed.id}
-          : {status: 'redirecting', record: placed, redirect}
-    });
+    setPayment(
+      live && !redirect
+        ? {status: 'pending', record: placed, number: placed.id}
+        : {status: 'redirecting', record: placed, redirect}
+    );
   } finally {
     if (live) store?.endCheckout?.();
     page.setState({busy: false});
