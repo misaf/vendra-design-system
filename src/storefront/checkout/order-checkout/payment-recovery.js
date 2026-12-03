@@ -32,65 +32,62 @@ export function vfKeepPayment(record, customerId = record?.customerId || vfCusto
 // sample store's simulated bank answers with `demoResult`, and only for an order this tab holds;
 // otherwise the customer is told not to pay twice.
 /** @param {import('../../session/useStorefrontApi.js').VfApi | null} [api] */
-export function vfVerifyPayment(page, number, demoResult, api = null) {
-  clearTimeout(page._paymentTimer);
+export function vfVerifyPayment(number, demoResult, {setPayment, onPaid, signal}, api = null) {
   const record = vfPendingPayment(number);
   if (api?.live) {
     if (!number) {
-      page.setState({payment: {status: 'pending', record, number}});
+      setPayment({status: 'pending', record, number});
       return;
     }
-    page.setState({payment: {status: 'verifying', record, number}});
-    const check = (page._paymentCheck = api.orderPayment(number).then(
+    setPayment({status: 'verifying', record, number});
+    api.orderPayment(number).then(
       payment => {
-        if (page._paymentCheck !== check) return;
+        if (signal.aborted) return;
         const status = payment ? payment.status : 'pending';
-        if (status === 'paid' && record) page._paid({...record, ref: payment.reference || ''});
+        if (status === 'paid' && record) onPaid({...record, ref: payment.reference || ''});
         else
-          page.setState({
-            payment: {
-              status,
-              record,
-              number,
-              reference: payment?.reference || undefined,
-              amount: payment?.amount ?? undefined
-            }
+          setPayment({
+            status,
+            record,
+            number,
+            reference: payment?.reference || undefined,
+            amount: payment?.amount ?? undefined
           });
       },
       () => {
-        if (page._paymentCheck === check)
-          page.setState({payment: {status: 'pending', record, number}});
+        if (!signal.aborted) setPayment({status: 'pending', record, number});
       }
-    ));
+    );
     return;
   }
   if (!record) {
-    page.setState({payment: {status: 'pending', record: null, number}});
+    setPayment({status: 'pending', record: null, number});
     return;
   }
-  page.setState({payment: {status: 'verifying', record, number}});
-  page._paymentTimer = setTimeout(() => {
-    if (demoResult === 'paid') page._paid(record);
-    else page.setState({payment: {status: demoResult, record, number}});
+  setPayment({status: 'verifying', record, number});
+  const timer = setTimeout(() => {
+    if (demoResult === 'paid') onPaid(record);
+    else setPayment({status: demoResult, record, number});
   }, 900);
+  signal.addEventListener('abort', () => clearTimeout(timer), {once: true});
 }
 
 // Retrying an existing live order requests a new bank redirect for that order.
 /** @param {import('../../session/useStorefrontApi.js').VfApi} api */
-export function vfRetryLivePayment(page, currentPayment, leavePaymentUrl, api) {
+export function vfRetryLivePayment(currentPayment, {leavePaymentUrl, setPayment, signal}, api) {
   const number = currentPayment.record?.id || currentPayment.number;
   const payment = {...currentPayment, status: 'verifying'};
-  page.setState({payment, retryReview: false});
+  setPayment(payment);
   leavePaymentUrl();
-  const check = (page._paymentCheck = api.payAgain(number).then(
+  api.payAgain(number).then(
     redirect => {
-      if (page._paymentCheck !== check) return;
-      page.setState({
-        payment: redirect
-          ? {...payment, status: 'redirecting', redirect}
-          : {...payment, status: 'pending'}
-      });
+      if (signal.aborted) return;
+      setPayment(
+        redirect ? {...payment, status: 'redirecting', redirect} : {...payment, status: 'pending'}
+      );
     },
-    () => page._paymentCheck === check && page.setState({payment: {...payment, status: 'pending'}})
-  ));
+    () => {
+      if (!signal.aborted) setPayment({...payment, status: 'pending'});
+    }
+  );
 }
