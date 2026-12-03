@@ -416,10 +416,10 @@ function sessionValues(props, s, session) {
       checkoutSnapshot: vfCheckoutSnapshot(s),
       orders: s.orders,
       paymentDraft: s.paymentDraft,
-      setPaymentDraft: update =>
+      setPaymentDraft: changeDraft =>
         update(current =>
           current.customerId === s.customerId
-            ? {paymentDraft: {...current.paymentDraft, ...update(current.paymentDraft)}}
+            ? {paymentDraft: {...current.paymentDraft, ...changeDraft(current.paymentDraft)}}
             : null
         ),
       order: s.order,
