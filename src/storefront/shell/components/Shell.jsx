@@ -1,6 +1,7 @@
 // The storefront shell around every page: header, mobile menu, footer, consent and tab bar; `bare`
 // keeps only the provider, skip link and notices.
 import React from 'react';
+import {useShellConsent} from '../consent.js';
 import {vfBrandUrl} from '../../store/brand.js';
 import {BottomTabBar} from '../../../design-system/components/BottomTabBar/BottomTabBar.jsx';
 import {LiveRegion} from '../../../design-system/components/LiveRegion/LiveRegion.jsx';
@@ -38,10 +39,7 @@ const getInitialDismissedAnnouncement = () => null;
 export function Shell({v, content, sticky, bare = false, quiet = false, enclosedCheckout = null}) {
   const track = useStorefrontAnalytics();
   const reportComponentEvent = ({event, ...params}) => track?.event(event, params);
-  const chooseConsent = value => {
-    track?.setConsent(value);
-    v.consent?.choose?.(value);
-  };
+  const consent = useShellConsent(track);
   const enclosed = !!enclosedCheckout;
   const brandAssets = {...v.brandAssets};
   for (const key of ['logo', 'logoMark', 'logoOnDark']) {
@@ -280,7 +278,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
               ]}
               seals={asList(v.footer?.seals)}
               consentSettingsLabel={v.shellText?.consent?.settings}
-              onOpenConsent={v.consent?.open}
+              onOpenConsent={consent.open}
             />
           ) : (
             <StorefrontFooter
@@ -317,7 +315,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
                 }
               ]}
               consentSettingsLabel={v.shellText?.consent?.settings}
-              onOpenConsent={v.consent?.open}
+              onOpenConsent={consent.open}
             />
           )
         }
@@ -325,16 +323,16 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
           <StorefrontBottomBar
             consent={
               <StorefrontConsent
-                shown={v.consent?.shown}
+                shown={consent.shown}
                 title={v.shellText?.consent?.title}
                 closeLabel={v.shellText?.consent?.close}
-                onClose={v.consent?.close}
+                onClose={consent.close}
                 body={v.shellText?.consent?.body}
-                policyHref={v.consent?.policy?.href}
+                policyHref={v.policyLink?.('privacy')?.href}
                 policyLabel={v.shellText?.consent?.policy}
-                onAccept={() => chooseConsent('all')}
+                onAccept={() => consent.choose('all')}
                 acceptLabel={v.shellText?.consent?.accept}
-                onEssential={() => chooseConsent('essential')}
+                onEssential={() => consent.choose('essential')}
                 essentialLabel={v.shellText?.consent?.essential}
               />
             }
