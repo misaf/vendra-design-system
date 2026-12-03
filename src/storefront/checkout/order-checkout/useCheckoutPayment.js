@@ -54,8 +54,9 @@ export function useCheckoutPayment(props, getApi, onPaid) {
       updatePayment(next);
     },
     verify,
-    retryLive(current, leavePaymentUrl, api) {
-      vfRetryLivePayment(current, {...startCheck(), leavePaymentUrl}, api);
+    retryLive(current, api) {
+      // The bank return keeps recovery accessible even when the checkout bag is unavailable.
+      vfRetryLivePayment(current, startCheck(), api);
     }
   };
 }

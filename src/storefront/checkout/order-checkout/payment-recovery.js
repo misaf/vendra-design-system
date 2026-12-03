@@ -74,11 +74,10 @@ export function vfVerifyPayment(number, demoResult, {setPayment, onPaid, signal}
 
 // Retrying an existing live order requests a new bank redirect for that order.
 /** @param {import('../../session/useStorefrontApi.js').VfApi} api */
-export function vfRetryLivePayment(currentPayment, {leavePaymentUrl, setPayment, signal}, api) {
+export function vfRetryLivePayment(currentPayment, {setPayment, signal}, api) {
   const number = currentPayment.record?.id || currentPayment.number;
   const payment = {...currentPayment, status: 'verifying'};
   setPayment(payment);
-  leavePaymentUrl();
   api.payAgain(number).then(
     redirect => {
       if (signal.aborted) return;

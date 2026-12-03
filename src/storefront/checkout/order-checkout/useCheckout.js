@@ -444,7 +444,7 @@ export function useCheckout(props) {
       const api = getApi();
       if (api?.live) {
         page.setState({retryReview: false});
-        retryLive(bankPayment, leavePaymentUrl, api);
+        retryLive(bankPayment, api);
         return;
       }
       const previous = bankPayment?.record;
