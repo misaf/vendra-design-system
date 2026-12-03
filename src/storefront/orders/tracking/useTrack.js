@@ -1,3 +1,4 @@
+import {vfLocalize} from '../../store/store-config.js';
 import React from 'react';
 import {vfCopy} from './copy.js';
 import {vfCustomerId} from '../../customer/account-data.js';
@@ -125,7 +126,7 @@ export function useTrack(props) {
     const zone = vfZone(d.zone);
     C.orderNo = C.labels.order + '\u2068' + order.id + '\u2069';
     C.rows = [
-      ['map-pin', C.labels.deliverTo, d.address + vfSeparator(L) + zone[L]],
+      ['map-pin', C.labels.deliverTo, d.address + vfSeparator(L) + vfLocalize(zone, L)],
       ['calendar', C.labels.delivery, vfDeliveryWhen(d, L)],
       [
         'user',

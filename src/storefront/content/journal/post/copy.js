@@ -1,3 +1,4 @@
+import {vfCopyLanguage, vfLocalize} from '../../../store/store-config.js';
 // Bilingual post copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
 import {vfJournalImage} from '../../journal-images.js';
@@ -7,13 +8,18 @@ import {vfArticleData} from '../../../shell/structured-data.js';
 export function vfPostHead(post, L, cover = post && vfJournalImage(post.image)) {
   return post
     ? {
-        image: cover && {src: cover.src, alt: post[L][0], width: cover.width, height: cover.height},
-        description: post[L][1],
+        image: cover && {
+          src: cover.src,
+          alt: vfLocalize(post, L)[0],
+          width: cover.width,
+          height: cover.height
+        },
+        description: vfLocalize(post, L)[1],
         type: 'article',
         structuredData: [
           vfArticleData({
-            headline: post[L][0],
-            description: post[L][1],
+            headline: vfLocalize(post, L)[0],
+            description: vfLocalize(post, L)[1],
             image: cover?.src,
             published: post.publishedAt,
             url: vfRouteUrl({lang: L, view: 'post', post: post.id}),
@@ -44,7 +50,7 @@ export function vfCopy(S) {
       moreA: 'بیشتر از',
       moreB: 'دفترچه.'
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang)];
   return {
     ...result,
     migration: {
@@ -58,6 +64,6 @@ export function vfCopy(S) {
         back: 'بازگشت به دفترچه',
         loading: 'در حال بارگذاری مطلب'
       }
-    }[S.lang]
+    }[vfCopyLanguage(S.lang)]
   };
 }

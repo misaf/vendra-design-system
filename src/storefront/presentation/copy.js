@@ -1,5 +1,5 @@
 // Bilingual copy for the counter presentation. Edit here, then run npm run build.
-import {vfPlural} from '../store/store-config.js';
+import {vfPlural, vfCopyLanguage} from '../store/store-config.js';
 export function vfCopy(S) {
   const n = S.n;
   return {
@@ -314,5 +314,5 @@ export function vfCopy(S) {
       scanUnknown: 'این کد مربوط به طرح‌های فروشگاه نیست.',
       scanBlocked: 'دوربین در دسترس نیست. در مرورگر اجازه دهید یا کد را تایپ کنید.'
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang)];
 }

@@ -1,6 +1,6 @@
 // Bilingual saved copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
-import {vfPlural} from '../../store/store-config.js';
+import {vfPlural, vfCopyLanguage} from '../../store/store-config.js';
 export function vfCopy(S) {
   const n = S.n;
   return {
@@ -52,5 +52,5 @@ export function vfCopy(S) {
       bagSubtotal: 'جمع سبد، {count} مورد',
       designCount: value => n(value) + ' طرح'
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang)];
 }

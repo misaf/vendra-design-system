@@ -1,8 +1,8 @@
 // Bilingual checkout copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
-import {vfFeatures} from '../../store/store-config.js';
+import {vfFeatures, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 export function vfCopy(S) {
-  const result = {
+  const copy = {
     en: {
       steps: 'Checkout steps',
       s1: 'Bag',
@@ -136,7 +136,53 @@ export function vfCopy(S) {
       },
       caption: (step, total, label) => 'مرحله ' + step + ' از ' + total + '، ' + label
     }
-  }[S.lang];
+  };
+  const result = vfLocalize(
+    {
+      ...copy,
+      ar: {
+        ...copy.en,
+        steps: 'مراحل إتمام الطلب',
+        s1: 'السلة',
+        s2: 'التوصيل',
+        s3: 'الدفع',
+        s4: 'تم',
+        payA: 'تحويل من',
+        payB: 'بطاقة إلى بطاقة.',
+        payP: 'حوّل المبلغ إلى البطاقة أدناه وأدخل آخر أربعة أرقام من بطاقتك.',
+        last4: 'آخر أربعة أرقام من بطاقتك',
+        last4Err: 'أدخل آخر أربعة أرقام.',
+        last4Hint: 'تُرسل هذه الأرقام الأربعة فقط.',
+        ref: 'الرقم المرجعي (اختياري)',
+        place: 'تم الدفع — أرسل الطلب',
+        back: 'العودة إلى التوصيل',
+        summary: 'ملخص الطلب',
+        deliveryReview: 'مراجعة التوصيل',
+        editDelivery: 'تعديل بيانات التوصيل',
+        address: 'العنوان',
+        sub: 'المجموع الفرعي',
+        fee: 'التوصيل',
+        free: 'مجاني',
+        total: 'المجموع',
+        doneA: 'شكرًا لك.',
+        doneB: 'تم استلام طلبك.',
+        track: 'تتبع الطلب',
+        keep: 'متابعة التسوق',
+        when: 'موعد التوصيل',
+        to: 'التوصيل إلى',
+        pay: 'الدفع',
+        card: 'البطاقة',
+        labels: {
+          order: 'الطلب ',
+          cardToCard: 'تحويل بين البطاقات · ',
+          cardMessage: 'رسالة البطاقة',
+          from: 'من'
+        },
+        payLabels: {card: 'رقم البطاقة', amount: 'المبلغ', copy: 'نسخ', copied: 'تم النسخ'}
+      }
+    },
+    S.lang
+  );
   return {
     ...result,
     migration: {
@@ -267,6 +313,6 @@ export function vfCopy(S) {
           whatsapp: 'در انتظار تأیید واتس‌اپ'
         }
       }
-    }[S.lang]
+    }[vfCopyLanguage(S.lang)]
   };
 }

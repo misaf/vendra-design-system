@@ -1,3 +1,4 @@
+import {vfLocalize} from '../../store/store-config.js';
 import type {LiveCatalogProduct} from '../product';
 import type {
   ProductDetailsData,
@@ -5,7 +6,7 @@ import type {
 } from '../product/components/StorefrontProductHeading/ProductDetails';
 
 export function localized(values: Record<string, unknown> | undefined, lang: ProductLocale) {
-  const value = values?.[lang] ?? values?.en ?? values?.fa;
+  const value = vfLocalize(values, lang) ?? values?.fa;
   return typeof value === 'string' ? value : '';
 }
 
@@ -29,17 +30,21 @@ function descriptionParagraphs(value: unknown): string[] {
 }
 
 function productDescription(values: Record<string, unknown> | undefined, lang: ProductLocale) {
-  const locales: ProductLocale[] = [lang, 'en', 'fa'];
-  const language = locales.find(locale => values?.[locale] != null);
-  if (!language) return null;
-  const value = values?.[language];
+  const entries = Object.fromEntries(
+    Object.entries(values || {})
+      .filter(([, value]) => value != null)
+      .map(([locale, value]) => [locale, {locale, value}])
+  );
+  const entry = vfLocalize(entries, lang) ?? entries.fa;
+  if (!entry) return null;
+  const {locale, value} = entry;
   const paragraphs =
     typeof value === 'string'
       ? [value]
       : isDescriptionNode(value) && value.type === 'doc'
         ? descriptionParagraphs(value)
         : [];
-  return {locale: language, paragraphs: paragraphs.filter(text => text.trim())};
+  return {locale, paragraphs: paragraphs.filter(text => text.trim())};
 }
 
 export function liveProductDetails(

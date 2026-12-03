@@ -2,7 +2,7 @@
 import {VF_SLOTS} from './delivery-schedule.js';
 import {VF_FA_DIGITS, vfSeparator} from '../pricing/formatting.js';
 import {dates} from '../../design-system/utils/dates.js';
-import {vfLocale} from '../store/store-config.js';
+import {vfLocale, vfLocalize} from '../store/store-config.js';
 export function vfSlotLabel(start, end, fa) {
   return fa
     ? '\u2068' + VF_FA_DIGITS(start) + ':۰۰\u2069 تا \u2068' + VF_FA_DIGITS(end) + ':۰۰\u2069'
@@ -18,9 +18,8 @@ function vfDeliveryWeekday(date, locale) {
 // "Today", "Tomorrow" or the weekday, for delivery day choices.
 export function vfDayName(day, lang) {
   const locale = vfLocale(lang);
-  const fa = locale.code === 'fa';
-  if (day.offset === 0) return fa ? 'امروز' : 'Today';
-  if (day.offset === 1) return fa ? 'فردا' : 'Tomorrow';
+  if (day.offset === 0) return vfLocalize({en: 'Today', fa: 'امروز', ar: 'اليوم'}, lang);
+  if (day.offset === 1) return vfLocalize({en: 'Tomorrow', fa: 'فردا', ar: 'غدًا'}, lang);
   return vfDeliveryWeekday(day.date, locale);
 }
 

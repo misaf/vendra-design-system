@@ -1,3 +1,5 @@
+import {vfCopyLanguage} from '../../../store/store-config.js';
+import {vfLocalize} from '../../../store/store-config.js';
 // Page behavior. Edit here, then run npm run build.
 import React from 'react';
 import {VF_JCATS, VF_POSTS} from '../../journal-content.js';
@@ -53,7 +55,14 @@ export function usePost(props) {
   const S = vfShell(page, 'post');
   const fa = S.fa;
   const L = S.lang;
-  const C = vfCopy(S);
+  const C = {
+    ...vfCopy(S),
+    title: undefined,
+    lede: undefined,
+    meta: undefined,
+    quote: undefined,
+    h2: undefined
+  };
   const route = vfPageRoute(props);
   const id = route.post || 'morning-at-the-studio',
     post = VF_POSTS.find(p => p.id === id),
@@ -71,14 +80,14 @@ export function usePost(props) {
   const shareUrl = origin ? new URL(articlePath, origin).href : articlePath;
   const {status, copy} = usePostClipboard();
   // Everything the article shows is the post's own; the page copy holds only its chrome.
-  const classic = post && !post.body ? post.classic?.[L] : undefined;
+  const classic = post && !post.body ? vfLocalize(post.classic, L) : undefined;
   if (post) {
-    C.title = post[L][0];
-    C.lede = post[L][1];
-    C.meta = post[L].slice(2).join(vfSeparator(L));
+    C.title = post[vfCopyLanguage(L)][0];
+    C.lede = post[vfCopyLanguage(L)][1];
+    C.meta = post[vfCopyLanguage(L)].slice(2).join(vfSeparator(L));
     C.quote = classic?.quote;
     C.h2 = classic?.heading;
-    if (post.shop?.[L]) C.shopIt = post.shop[L];
+    if (vfLocalize(post.shop, L)) C.shopIt = vfLocalize(post.shop, L);
   }
   return {
     migration: C.migration,
@@ -93,7 +102,7 @@ export function usePost(props) {
     hasBlocks: !!post?.body,
     hasClassic: !!classic,
     image: vfJournalImage(post?.image),
-    blocks: (post?.body?.[L] || []).map(([type, value, caption]) => ({
+    blocks: (vfLocalize(post?.body, L) || []).map(([type, value, caption]) => ({
       paragraph: type === 'p',
       heading: type === 'h',
       quote: type === 'quote',
@@ -129,10 +138,10 @@ export function usePost(props) {
             post: p.id,
             lang: L
           }),
-          title: p[L][0],
+          title: p[vfCopyLanguage(L)][0],
           image: vfJournalImage(p.image),
-          excerpt: p[L][1],
-          meta: (fa ? c[2] : c[1]) + vfSeparator(L) + p[L][2]
+          excerpt: p[vfCopyLanguage(L)][1],
+          meta: (fa ? c[2] : c[1]) + vfSeparator(L) + p[vfCopyLanguage(L)][2]
         };
       })
   };

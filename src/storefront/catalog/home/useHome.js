@@ -11,7 +11,7 @@ import {VF_CATEGORY_COPY, VF_SHOP_OCCASIONS, VF_SHOP_OCCASION_COPY} from '../cat
 import {VF_CATEGORY_SLUGS} from '../product-categories.js';
 import {vfCategoryImage} from '../category-images.js';
 import {vfJournalImage} from '../../content/journal-images.js';
-import {VF_STORE, vfLiveStore} from '../../store/store-config.js';
+import {VF_STORE, vfLiveStore, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 import {VF_JCATS, VF_POSTS} from '../../content/journal-content.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
@@ -26,11 +26,11 @@ export function useHome(props) {
     structuredData: [vfFloristData(props.lang === 'fa' ? 'fa' : 'en')]
   });
   const fa = page.props.lang === 'fa';
-  const L = fa ? 'fa' : 'en';
   const savedItems = useSavedItems(() => page.props.store);
   const S = vfShell(page, 'home');
+  const L = vfCopyLanguage(S.lang);
   const C = vfCopy(S);
-  const newsletter = useNewsletter(S.features.newsletter && props.ready !== false, C, L);
+  const newsletter = useNewsletter(S.features.newsletter && props.ready !== false, C, S.lang);
   const inStock = VF_PRODUCTS.filter(p => p.inStock !== false);
   const featured = VF_STORE.featuredProducts
     .map(id => inStock.find(p => p.id === id))
@@ -46,7 +46,7 @@ export function useHome(props) {
     ...S.productLink(p.id),
     images: [vfProductImage(p, L)],
     name: p.id,
-    sub: vfProductSub(p, L),
+    sub: vfProductSub(p, S.lang),
     badge: vfProductBadge(p, L),
     price: S.m(p.price),
     stock: p.stock
@@ -61,14 +61,14 @@ export function useHome(props) {
     // The shop's categories, in the store's order, as the round row at the top.
     categories: VF_CATEGORY_SLUGS.map(slug => ({
       ...S.shopLink(slug),
-      label: VF_CATEGORY_COPY[L][slug],
+      label: vfLocalize(VF_CATEGORY_COPY, S.lang)[slug],
       image: vfCategoryImage(slug)
     })),
     occasions: VF_SHOP_OCCASIONS.map(id => {
       const designs = VF_PRODUCTS.filter(product => product.occasions.includes(id));
       return {
         ...S.occasionLink(id),
-        label: VF_SHOP_OCCASION_COPY[L][id],
+        label: vfLocalize(VF_SHOP_OCCASION_COPY, S.lang)[id],
         count: C.designCount(designs.length),
         image: designs.length ? vfProductImage(designs[0], L) : undefined
       };
@@ -76,7 +76,7 @@ export function useHome(props) {
     // The studio's ready-made designs, in its order; the studio collection leaves them
     // out while at least four other designs remain (a small catalogue shows them all).
     featured: featured.map(card('home_featured')),
-    readyHref: vfRouteUrl({view: 'shop', lang: L, cat: 'all', filters: ['ready']}),
+    readyHref: vfRouteUrl({view: 'shop', lang: S.lang, cat: 'all', filters: ['ready']}),
     products: studio.map(card('home_studio')),
     weddings: S.features.weddings ? {href: S.href.weddings} : null,
     // The latest journal posts, newest first as the journal lists them.
@@ -84,7 +84,7 @@ export function useHome(props) {
       ? VF_POSTS.slice(0, VF_STORE.homePosts).map(post => {
           const category = VF_JCATS.find(item => item[0] === post.cat);
           return {
-            href: vfRouteUrl({view: 'post', post: post.id, lang: L}),
+            href: vfRouteUrl({view: 'post', post: post.id, lang: S.lang}),
             title: post[L][0],
             image: vfJournalImage(post.image),
             excerpt: post[L][1],

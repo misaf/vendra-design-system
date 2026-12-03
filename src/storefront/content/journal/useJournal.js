@@ -5,7 +5,7 @@ import {vfSeparator} from '../../pricing/formatting.js';
 import {vfCopy} from './copy.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {VF_STORE} from '../../store/store-config.js';
+import {VF_STORE, vfLocalize, vfCopyLanguage} from '../../store/store-config.js';
 import {searchIndex, matchesSearch} from '../../catalog/search-index.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
@@ -13,8 +13,8 @@ import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 // on every keystroke.
 const vfPostSearchIndexes = {en: new WeakMap(), fa: new WeakMap()};
 function vfPostSearchIndex(post, lang) {
-  const indexes = vfPostSearchIndexes[lang];
-  if (!indexes.has(post)) indexes.set(post, searchIndex(post[lang].join(' ')));
+  const indexes = vfPostSearchIndexes[vfCopyLanguage(lang)];
+  if (!indexes.has(post)) indexes.set(post, searchIndex(vfLocalize(post, lang).join(' ')));
   return indexes.get(post);
 }
 export function useJournal(props) {
@@ -38,10 +38,10 @@ export function useJournal(props) {
         post: p.id,
         lang: L
       }),
-      title: p[L][0],
+      title: vfLocalize(p, L)[0],
       image: vfJournalImage(p.image),
-      excerpt: p[L][1],
-      meta: [fa ? c[2] : c[1], p[L][3], p[L][2]].join(vfSeparator(L))
+      excerpt: vfLocalize(p, L)[1],
+      meta: [fa ? c[2] : c[1], vfLocalize(p, L)[3], vfLocalize(p, L)[2]].join(vfSeparator(L))
     };
   });
   // One page of posts (?page=2); a page past the end shows the last one.

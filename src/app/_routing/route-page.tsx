@@ -1,4 +1,7 @@
 import 'server-only';
+import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
+import {loadLocaleSettings} from '../../platform/locale/server-settings';
+import {VF_STORE} from '../../storefront/store/store-config.js';
 import {notFound} from 'next/navigation';
 import type {ComponentType, ReactNode} from 'react';
 import {StorefrontScreen} from '../_document/StorefrontScreen';
@@ -16,11 +19,12 @@ export function storefrontPage<Segments extends object = Record<never, never>>(
 ) {
   return async function Page({params}: {params: Promise<{locale: string} & Segments>}) {
     const values = await params;
-    const lang = requireLocale(values.locale);
+    const settings = await loadLocaleSettings(VF_STORE.tenant);
+    const lang = requireLocale(values.locale, settings);
     const segment = typeof path === 'function' ? path(values) : path;
     const apiBase = await liveCatalogBase();
-    if (apiBase) return liveCatalogPage(apiBase, lang, segment, fallback);
-    return renderDemoScreen(lang, segment, <Screen />, fallback);
+    if (apiBase) return liveCatalogPage(apiBase, lang, segment, fallback, settings);
+    return renderDemoScreen(lang, segment, <Screen />, fallback, settings);
   };
 }
 
@@ -28,11 +32,13 @@ export function renderDemoScreen(
   lang: ReturnType<typeof requireLocale>,
   segment: string,
   screen: ReactNode,
-  fallback = false
+  fallback = false,
+  localeSettings?: StorefrontLocaleSettings
 ) {
   const address = [lang, segment].filter(Boolean).join('/') + '/';
   const {tags, route} = routeHead(address, {
     lang,
+    localeSettings,
     base: process.env.NEXT_PUBLIC_VF_BASE_PATH + '/',
     origin: process.env.VF_ORIGIN || ''
   });

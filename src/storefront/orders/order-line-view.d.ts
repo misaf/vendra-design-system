@@ -29,7 +29,7 @@ export declare function purchasedLineView(
 
 export declare function orderLineDisplay(
   line: Record<string, any>,
-  locale: 'en' | 'fa'
+  locale: string
 ): {name: string; detail: string; quantity: number; amount: number};
 
 export declare function snapshotDemoOrderLine<T>(

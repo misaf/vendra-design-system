@@ -1,3 +1,4 @@
+import {vfLocalize} from '../store/store-config.js';
 // Display a purchased line in the storefront's receipt and tracking views.
 export const purchasedLineView = (line, {products, sizes, addons, placeholder, describe}) => {
   const product =
@@ -31,7 +32,7 @@ export const purchasedLineView = (line, {products, sizes, addons, placeholder, d
 export function orderLineDisplay(line, locale) {
   return {
     name: line.acceptedName ?? (line.token || line.productId || line.id),
-    detail: line[locale][1],
+    detail: vfLocalize(line, locale)[1],
     quantity: line.qty,
     amount: line.acceptedAmount ?? line.unit * line.qty
   };

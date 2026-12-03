@@ -1,7 +1,13 @@
 // Store identity and contact details. Change these once, then run npm run generate.
 // Localized fields use {en, fa}; phone numbers and URLs remain left-to-right.
+import {localeConfig} from '../../design-system/utils/locales.js';
 import {storeFeatures} from './store-features.js';
-import {LOCALES, localeConfig, plural} from '../../design-system/utils/locales.js';
+import {
+  localize,
+  localLocaleSettings,
+  storefrontLocale,
+  storefrontLocales
+} from './locale-settings.js';
 import {vfOnServer} from '../../platform/browser/environment.js';
 import {vfRuntime} from '../../platform/browser/runtime.js';
 
@@ -9,10 +15,7 @@ export const VF_STORE = {
   tenant: 'default', // This store's theme: a slug from tokens/tenants/ (e.g. 'clay') or 'default'.
   // The storefront's enabled languages in switch order. With one, the language switch is hidden and
   // links in the other language open in this one.
-  /** @type {('en' | 'fa')[]} */
-  languages: ['en', 'fa'],
-  /** @type {'en' | 'fa'} */
-  defaultLanguage: 'en',
+  ...localLocaleSettings,
   // Optional parts of the storefront: each id turns one on; leave one out to turn it off (its page,
   // links and fields go with it). The ids: STORE_FEATURES in store-features.js.
   // Add-ons and the handwritten card's message follow VF_ADDONS in catalog.js.
@@ -22,8 +25,8 @@ export const VF_STORE = {
   // Units per 1 Toman (prices are stored in Toman). Toman and Rial are fixed; the others are SAMPLE
   // rates. A real store takes them from its own rate source and keeps them current.
   currencies: {
-    IRT: {rate: 1, decimals: 0, symbol: '', en: 'Toman', fa: 'تومان'},
-    IRR: {rate: 10, decimals: 0, symbol: '', en: 'Rial', fa: 'ریال'},
+    IRT: {rate: 1, decimals: 0, symbol: '', en: 'Toman', fa: 'تومان', ar: 'تومان'},
+    IRR: {rate: 10, decimals: 0, symbol: '', en: 'Rial', fa: 'ریال', ar: 'ريال'},
     USD: {rate: 1 / 100000, decimals: 2, symbol: '$', en: 'USD', fa: 'دلار'},
     EUR: {rate: 1 / 110000, decimals: 2, symbol: '€', en: 'EUR', fa: 'یورو'},
     AED: {rate: 1 / 27000, decimals: 0, symbol: '', en: 'AED', fa: 'درهم'}
@@ -59,9 +62,10 @@ export const VF_STORE = {
   announcement: {
     en: '{delivery} Free delivery over {freeDelivery}.',
     fa: '{delivery} ارسال رایگان برای سفارش‌های بالای {freeDelivery}.',
-    mobile: {en: '{delivery}', fa: '{delivery}'}
+    ar: '{delivery} التوصيل مجاني للطلبات فوق {freeDelivery}.',
+    mobile: {en: '{delivery}', fa: '{delivery}', ar: '{delivery}'}
   },
-  brand: {en: 'Vendra Florist', fa: 'گل‌فروشی وندرا'},
+  brand: {en: 'Vendra Florist', fa: 'گل‌فروشی وندرا', ar: 'زهور فندرا'},
   // Optional asset overrides for this deployment; see guidelines/tenant-onboarding.md.
   /** @type {import('./brand.js').BrandAssets} */
   brandAssets: {},
@@ -155,23 +159,43 @@ export function vfFeatures() {
 // Every language the storefront has copy for, by code: its tag, direction, digits, calendar and
 // switch label (the package's LOCALES). A new language adds its entry here, its code to
 // VF_STORE.languages and its copy beside every page's English (tests/storefront.test.mjs checks).
-export const VF_LOCALES = LOCALES;
-// The settings of `lang`, with the store's configured language as the fallback.
-export function vfLocale(lang) {
-  return localeConfig(lang, VF_LOCALES, vfDefaultLanguage());
+export const VF_LOCALES = storefrontLocales;
+/**
+ * @param {string} lang
+ * @param {import('./locale-settings.js').StorefrontLocaleSettings} [settings]
+ */
+export function vfLocale(lang, settings) {
+  return (settings || VF_STORE).languages.includes(lang)
+    ? storefrontLocale(lang) || storefrontLocales.en
+    : localeConfig(lang, storefrontLocales, vfDefaultLanguage(settings));
 }
-// A count's word in `lang` by Intl.PluralRules: vfPlural(2, {one: ' design', other: ' designs'}).
+/** @template T
+ * @param {Record<string, T> | undefined | null} table
+ * @param {string} lang
+ * @returns {T}
+ */
+export function vfLocalize(table, lang) {
+  return localize(table, lang, vfDefaultLanguage());
+}
+export function vfCopyLanguage(lang) {
+  return /** @type {'en' | 'fa'} */ (vfLocalize({en: 'en', fa: 'fa'}, lang));
+}
 export function vfPlural(count, forms, lang = 'en') {
-  return plural(count, forms, lang, VF_LOCALES);
+  const rule = new Intl.PluralRules(vfLocale(lang).tag).select(Number(count));
+  return forms[rule] ?? forms.other;
 }
 // An enabled default takes precedence over the language switch order.
-export function vfDefaultLanguage() {
-  const {defaultLanguage, languages} = VF_STORE;
+/** @param {import('./locale-settings.js').StorefrontLocaleSettings} [settings] */
+export function vfDefaultLanguage(settings = VF_STORE) {
+  const {defaultLanguage, languages} = settings;
   return languages.includes(defaultLanguage) ? defaultLanguage : languages[0];
 }
 // `lang` when the storefront offers it, otherwise its default language.
-export function vfLanguage(lang) {
-  return VF_STORE.languages.includes(lang) ? lang : vfDefaultLanguage();
+/** @param {string} lang
+ * @param {import('./locale-settings.js').StorefrontLocaleSettings} [settings]
+ */
+export function vfLanguage(lang, settings = VF_STORE) {
+  return settings.languages.includes(lang) ? lang : vfDefaultLanguage(settings);
 }
 // Whether orders go to the store's API (VF_STORE.apiBase or vfRuntime.api.setBase), not the local demo.
 // The build's prerender has no API client: there the configured apiBase decides, as on first load.

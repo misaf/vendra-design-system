@@ -5,7 +5,7 @@ import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {vfReadRoute} from '../routing.js';
-import {VF_STORE, vfDefaultLanguage, vfLocale} from '../../store/store-config.js';
+import {VF_STORE, vfDefaultLanguage, vfLocale, vfLocalize} from '../../store/store-config.js';
 
 const COPY = {
   en: {
@@ -23,14 +23,14 @@ const COPY = {
 export function PageError() {
   const locale = vfLocale(vfReadRoute().lang || vfDefaultLanguage());
   const lang = locale.code;
-  const copy = COPY[lang];
+  const copy = vfLocalize(COPY, lang);
   React.useEffect(() => {
     vfRuntime.restoreSession?.();
     vfRuntime.rendered = 'hydrated';
-    document.title = copy.title + ' · ' + VF_STORE.brand[lang];
+    document.title = copy.title + ' · ' + vfLocalize(VF_STORE.brand, lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = locale.dir;
-  }, [lang]);
+  }, [lang, copy, locale.dir]);
   return (
     <main
       id="main"

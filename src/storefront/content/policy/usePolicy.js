@@ -1,6 +1,7 @@
 // Page behavior. Edit here, then run npm run build.
 import {VF_POLICY_UPDATED, vfCopy} from './copy.js';
 import {dates} from '../../../design-system/utils/dates.js';
+import {vfCopyLanguage} from '../../store/store-config.js';
 import {VF_FA_DIGITS} from '../../pricing/formatting.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {VF_POLICIES} from '../policy-documents.js';
@@ -36,7 +37,7 @@ function vals(page) {
       title: d.title,
       intro: d.intro,
       updatedIso: updated,
-      updatedText: dates.fullDate(dates.fromIso(updated), dates.locale(L)),
+      updatedText: dates.fullDate(dates.fromIso(updated), dates.locale(vfCopyLanguage(L))),
       sections: d.sections.map((x, i) => ({
         id: 's' + (i + 1),
         href: '#s' + (i + 1),

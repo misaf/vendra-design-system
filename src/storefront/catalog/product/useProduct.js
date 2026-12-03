@@ -15,10 +15,10 @@ import {
 import {vfRecentlyViewed, vfRememberViewed} from '../recently-viewed.js';
 import {vfTokenText} from '../catalog.js';
 import {vfProductQuote} from './quote.js';
-import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
+import {vfSeparator} from '../../pricing/formatting.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {vfFeatures} from '../../store/store-config.js';
+import {vfFeatures, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 import {VF_CATEGORY_COPY, VF_CATEGORY_ITEM} from '../categories.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
@@ -35,7 +35,7 @@ function useProductSelection({product, lang, store, go}, route) {
     const {size, addons, qty} = line;
     const next = {
       ...route,
-      lang: lang === 'fa' ? 'fa' : 'en',
+      lang,
       view: 'product',
       id: product.id,
       cat: product.cat,
@@ -126,7 +126,7 @@ function vals(
   {shell: S, date, savedItems, selection, select, recent, added, setAdded, toasts}
 ) {
   const fa = lang === 'fa';
-  const L = fa ? 'fa' : 'en';
+  const L = vfCopyLanguage(S.lang);
   const {m} = S;
   const C = vfCopy(S);
   const base = product.price;
@@ -135,7 +135,8 @@ function vals(
   const {line, remaining, total} = vfProductQuote(product, selection, store?.bag || []);
   const {qty: quantity} = line;
   const size = VF_SIZES.find(item => item.id === line.size);
-  const care = product.care?.[L] || C.careT;
+  const care =
+    product.care?.[S.lang] || (S.dir === 'rtl' && !fa ? C.careT : product.care?.[L]) || C.careT;
   const showToast = content => {
     toasts.clear();
     toasts.add(content, {timeout: 10_000});
@@ -147,9 +148,9 @@ function vals(
       ...C,
       // Products have no names: the code is the title and the category says what it is.
       name: product.id,
-      sub: vfProductSub(product, L),
+      sub: vfProductSub(product, S.lang),
       badge: vfProductBadge(product, L) || C.labels.vendraFlowers,
-      cat: VF_CATEGORY_COPY[L][product.cat],
+      cat: vfLocalize(VF_CATEGORY_COPY, S.lang)[product.cat],
       careT: care,
       ship:
         product.same && vfFeatures().sameDay ? C.ship : C.labels.chooseYourDeliveryWindowAtCheckout
@@ -261,7 +262,7 @@ function vals(
       setAdded({
         image: vfProductImage(product, L),
         name: product.id,
-        meta: line[L][1] + ' · × ' + (fa ? VF_FA_DIGITS(quantity) : quantity),
+        meta: line[L][1] + ' · × ' + S.n(quantity),
         total: m(total)
       });
     },
@@ -273,7 +274,7 @@ function vals(
       const sub = store.bag.reduce((n, l) => n + l.unit * l.qty, 0);
       return [
         {
-          label: C.bagSubtotal.replace('{count}', fa ? VF_FA_DIGITS(count) : count),
+          label: C.bagSubtotal.replace('{count}', S.n(count)),
           value: m(sub),
           strong: true
         }
@@ -284,7 +285,7 @@ function vals(
     checkout: event => {
       if (go && event && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
         event.preventDefault();
-        go({view: 'bag', lang: L});
+        go({view: 'bag', lang: S.lang});
       }
       setAdded(null);
     },
@@ -293,7 +294,7 @@ function vals(
       ...S.productLink(p.id),
       images: [vfProductImage(p, L)],
       name: p.id,
-      sub: vfProductSub(p, L),
+      sub: vfProductSub(p, S.lang),
       price: m(p.price),
       stock: p.stock,
       fav: savedItems.ids.includes(p.id),

@@ -1,9 +1,9 @@
 // Bilingual shop copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
-import {vfPlural} from '../../store/store-config.js';
+import {vfPlural, vfLocalize} from '../../store/store-config.js';
 export function vfCopy(S) {
   const n = S.n;
-  const result = {
+  const copy = {
     en: {
       eyebrow: 'All flowers',
       titleA: 'The',
@@ -98,27 +98,72 @@ export function vfCopy(S) {
         shown < total
           ? 'نمایش ' + n(shown) + ' از ' + n(total) + ' طرح'
           : 'نمایش همه ' + n(total) + ' طرح'
-    }
-  }[S.lang];
-  return {
-    ...result,
-    migration: {
-      en: {
-        price: 'Price range',
-        stock: 'In stock only',
-        filters: 'Filters',
-        loading: 'Loading products',
-        failed: 'Products could not be loaded',
-        retry: 'Try again'
+    },
+    ar: {
+      eyebrow: 'كل الزهور',
+      titleA: 'متجر',
+      titleB: 'فندرا.',
+      cats: 'الفئات',
+      quickFilters: 'عوامل تصفية سريعة',
+      sort: 'الترتيب حسب',
+      occasion: 'المناسبة',
+      emptyA: 'لا توجد نتائج',
+      emptyB: 'حاليًا.',
+      emptyP: 'جرّب فئة أخرى أو أزل عوامل التصفية.',
+      clear: 'إزالة عوامل التصفية',
+      deliverOn: 'يوم التوصيل',
+      dateHint: 'اختر يوم التوصيل لمعرفة التنسيقات المتوفرة.',
+      anyDay: 'أي يوم',
+      soldOut: 'نفد المخزون',
+      closed: 'مغلق',
+      deliversOn: 'التوصيل {day}',
+      showResults: 'عرض {count}',
+      sortOptions: [
+        {value: 'featured', label: 'مختارات'},
+        {value: 'low', label: 'السعر من الأقل إلى الأعلى'},
+        {value: 'high', label: 'السعر من الأعلى إلى الأقل'}
+      ],
+      chipLabels: {
+        ready: 'جاهزة للتوصيل',
+        under3: 'أقل من {price}',
+        same: 'اليوم نفسه',
+        roses: 'ورود'
       },
-      fa: {
-        price: 'بازه قیمت',
-        stock: 'فقط موجود',
-        filters: 'فیلترها',
-        loading: 'در حال بارگذاری محصولات',
-        failed: 'بارگذاری محصولات ناموفق بود',
-        retry: 'تلاش دوباره'
-      }
-    }[S.lang]
+      designCount: value => n(value) + ' تنسيق',
+      showMore: 'عرض المزيد',
+      showing: (shown, total) => 'عرض ' + n(shown) + ' من ' + n(total) + ' تنسيق'
+    }
+  };
+  return {
+    ...vfLocalize(copy, S.lang),
+    migration: vfLocalize(
+      {
+        en: {
+          price: 'Price range',
+          stock: 'In stock only',
+          filters: 'Filters',
+          loading: 'Loading products',
+          failed: 'Products could not be loaded',
+          retry: 'Try again'
+        },
+        fa: {
+          price: 'بازه قیمت',
+          stock: 'فقط موجود',
+          filters: 'فیلترها',
+          loading: 'در حال بارگذاری محصولات',
+          failed: 'بارگذاری محصولات ناموفق بود',
+          retry: 'تلاش دوباره'
+        },
+        ar: {
+          price: 'نطاق السعر',
+          stock: 'المتوفر فقط',
+          filters: 'عوامل التصفية',
+          loading: 'جارٍ تحميل المنتجات',
+          failed: 'تعذّر تحميل المنتجات',
+          retry: 'حاول مرة أخرى'
+        }
+      },
+      S.lang
+    )
   };
 }

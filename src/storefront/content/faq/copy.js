@@ -1,3 +1,4 @@
+import {vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 // Bilingual faq copy. Edit here, then run npm run build.
 // The questions are sample responses shaped like the Vendra API (FaqCategory, Faq). Answers can use
 // {fee:<zone>}, {cutoff:<zone>} and {freeDeliveryFrom}, filled from the delivery rules (vfStoreText).
@@ -132,7 +133,7 @@ export const VF_API_FAQS = VF_FAQ_ROWS.map(
 
 // FAQ groups for the page: each active category with its active questions, in position order, as
 // [slug, title, [[slug, question, answer]]], answers with delivery values filled in.
-/** @param {'en' | 'fa'} lang
+/** @param {string} lang
  * @param {(amount: number) => string} money
  */
 function vfFaqGroups(lang, money) {
@@ -142,19 +143,19 @@ function vfFaqGroups(lang, money) {
     .sort(byPosition)
     .map(category => [
       category.slug.en,
-      category.name[lang],
+      vfLocalize(category.name, lang),
       VF_API_FAQS.filter(faq => faq.active && faq.faqCategory.id === category.id)
         .sort(byPosition)
         .map(faq => [
           faq.slug.en,
-          faq.name[lang],
-          vfStoreText(faq.description[lang], money, lang === 'fa')
+          vfLocalize(faq.name, lang),
+          vfStoreText(vfLocalize(faq.description, lang), money, lang === 'fa')
         ])
     ]);
   return groups.filter(group => group[2].length);
 }
 
-/** @param {{lang: 'en' | 'fa', m: (amount: number) => string}} S */
+/** @param {{lang: string, m: (amount: number) => string}} S */
 export function vfCopy(S) {
   const copy = {
     en: {
@@ -184,6 +185,6 @@ export function vfCopy(S) {
       sample:
         'پرسش‌های متداول نمونه برای این قالب فروشگاه. پیش از راه‌اندازی، جزئیات ارسال، پرداخت و خدمات را با گل‌فروشی تأیید کنید.'
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang)];
   return {...copy, groups: vfFaqGroups(S.lang, S.m)};
 }

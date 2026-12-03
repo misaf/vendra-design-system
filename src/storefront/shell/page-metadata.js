@@ -1,6 +1,12 @@
 import {vfBrand, vfBrandUrl} from '../store/brand.js';
-import {VF_STORE, vfDefaultLanguage, vfLocale} from '../store/store-config.js';
-import {VF_SHELL} from './shell.js';
+import {
+  VF_STORE,
+  vfDefaultLanguage,
+  vfLocale,
+  vfLocalize,
+  vfCopyLanguage
+} from '../store/store-config.js';
+import {vfShellCopy} from './shell.js';
 import {
   VF_ROUTE_EXTRA,
   vfCanonicalRoute,
@@ -14,20 +20,24 @@ import {vfTenant} from '../../platform/tenant/tenant.js';
 // Build metadata for both the Next.js export and browser navigation. A page can supply its own
 // preview image, price and structured data. Canonical and alternate URLs come from the route.
 export function vfPageHead(props, view, heading, head = {}) {
-  const lang = vfLocale(props.lang).code;
+  const settings = props.localeSettings || VF_STORE;
+  const lang = vfLocale(props.lang, settings).code;
   const tenant = vfTenant(props.tenant);
   const image = head.image?.src
     ? head.image
     : {
-        src: vfBrandUrl(vfBrand(tenant).ogImage?.[lang] || `assets/social/og-default-${lang}.png`),
-        alt: VF_SHELL[lang].brand,
+        src: vfBrandUrl(
+          vfLocalize(vfBrand(tenant).ogImage, lang) ||
+            `assets/social/og-default-${vfCopyLanguage(lang)}.png`
+        ),
+        alt: vfShellCopy(lang).brand,
         width: 1200,
         height: 630
       };
   const route = {...VF_ROUTE_EXTRA[view], ...vfPageRoute(props), view};
   const canonical = vfCanonicalRoute(route);
   return {
-    title: heading + ' · ' + VF_SHELL[lang].brand,
+    title: heading + ' · ' + vfShellCopy(lang).brand,
     description: head.description || heading,
     image: image.src,
     imageAlt: image.alt,
@@ -41,9 +51,9 @@ export function vfPageHead(props, view, heading, head = {}) {
     noindex: VF_SEO.isNoindex(view) || view === 'signin' || vfRouteRefined(route),
     alternates: {
       ...Object.fromEntries(
-        VF_STORE.languages.map(language => [language, vfRouteUrl({...canonical, lang: language})])
+        settings.languages.map(language => [language, vfRouteUrl({...canonical, lang: language})])
       ),
-      'x-default': vfRouteUrl({...canonical, lang: vfDefaultLanguage()})
+      'x-default': vfRouteUrl({...canonical, lang: vfDefaultLanguage(settings)})
     }
   };
 }

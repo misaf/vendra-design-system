@@ -1,3 +1,4 @@
+import {loadLocaleSettings} from '../platform/locale/server-settings';
 import type {ReactNode} from 'react';
 import {StorefrontDocument} from './_document/StorefrontDocument';
 import {LiveCatalogDocument} from './_live-catalog/LiveCatalogDocument';
@@ -9,6 +10,12 @@ import './_styles/custom.css';
 import '@storefront/src/app/globals.css';
 
 export default async function Layout({children}: {children: ReactNode}) {
-  if (await liveCatalogBase()) return <LiveCatalogDocument>{children}</LiveCatalogDocument>;
-  return <StorefrontDocument tenant={VF_STORE.tenant}>{children}</StorefrontDocument>;
+  const settings = await loadLocaleSettings(VF_STORE.tenant);
+  if (await liveCatalogBase())
+    return <LiveCatalogDocument localeSettings={settings}>{children}</LiveCatalogDocument>;
+  return (
+    <StorefrontDocument localeSettings={settings} tenant={VF_STORE.tenant}>
+      {children}
+    </StorefrontDocument>
+  );
 }

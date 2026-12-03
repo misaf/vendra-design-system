@@ -14,6 +14,7 @@ import {VF_TENANT_EMAIL_THEMES} from '../.generated/tenant-email-themes.js';
 import {vfBrand, vfBrandHead, vfBrandHtml, vfBrandLinks} from '../src/storefront/store/brand.js';
 import {VF_STORE} from '../src/storefront/store/store-config.js';
 import theme from '../src/design-system/tokens/tenant-theme.js';
+import {vfPageHead} from '../src/storefront/shell/page-metadata.js';
 import {vfServerRender} from '../src/platform/browser/environment.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -448,12 +449,7 @@ test('Tenant branding and deployment asset paths', t => {
     for (const {src} of manifest.icons)
       used.add(path.posix.normalize('assets/tenants/default/' + src));
   }
-  const metadata = fs.readFileSync(
-    path.join(root, 'src/storefront/shell/page-metadata.js'),
-    'utf8'
-  );
-  assert.match(metadata, /`assets\/social\/og-default-\$\{lang\}\.png`/);
-  for (const lang of ['en', 'fa']) used.add(`assets/social/og-default-${lang}.png`);
+  for (const lang of ['en', 'fa']) used.add(vfPageHead({lang}, 'home', 'Flowers').image);
   for (const folder of ['assets/icons', 'assets/social'])
     for (const name of fs.readdirSync(path.join(root, 'public', folder)))
       assert.ok(

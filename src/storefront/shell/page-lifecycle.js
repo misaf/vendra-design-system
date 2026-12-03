@@ -24,7 +24,7 @@ export function useStorefrontPage(page, view, pageHead) {
 }
 function vfAnnounce(page, view, pageHead, previousHeading) {
   // Language and direction never wait for a heading (loading states have none).
-  const locale = vfLocale(page.props.lang);
+  const locale = vfLocale(page.props.lang, page.props.localeSettings);
   const lang = locale.code;
   document.documentElement.lang = lang;
   document.documentElement.dir = locale.dir;

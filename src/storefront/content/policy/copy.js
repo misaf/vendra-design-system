@@ -8,7 +8,7 @@ import {VF_ZONES, vfZone} from '../../delivery/delivery-zones.js';
 import {vfDeliveryCutoff} from '../../delivery/delivery-copy.js';
 import {vfHoursText} from '../../store/store-hours.js';
 import {VF_CURRENCY_NAME, VF_FA_DIGITS, VF_MONEY} from '../../pricing/formatting.js';
-import {VF_STORE, vfFeatures, vfPaymentMethods} from '../../store/store-config.js';
+import {VF_STORE, vfFeatures, vfPaymentMethods, vfCopyLanguage} from '../../store/store-config.js';
 import {VF_SHELL} from '../../shell/shell.js';
 import {vfSlotLabel} from '../../delivery/time.js';
 // When each policy last changed, as an ISO date (YYYY-MM-DD). Change only the edited document's date:
@@ -20,7 +20,7 @@ export const VF_POLICY_UPDATED = {
   terms: '2026-10-01',
   accessibility: '2026-07-05'
 };
-/** @param {{fa: boolean, lang: 'en' | 'fa'}} S */
+/** @param {{fa: boolean, lang: string}} S */
 export function vfCopy(S) {
   const fa = S.fa;
   const L = fa ? 'fa' : 'en';
@@ -720,5 +720,5 @@ export function vfCopy(S) {
         }
       }
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang)];
 }

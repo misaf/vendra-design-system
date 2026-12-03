@@ -1,6 +1,6 @@
 // Storefront metadata tags and their HTML and DOM renderers.
 import {vfAbsoluteUrl} from '../../platform/browser/environment.js';
-import {LOCALES} from '../../design-system/utils/locales.js';
+import {storefrontLocale} from '../store/locale-settings.js';
 
 export const VF_SEO = (() => {
   const NOINDEX = new Set([
@@ -16,12 +16,7 @@ export const VF_SEO = (() => {
     'presentation'
   ]);
   const isNoindex = view => NOINDEX.has(view);
-  const LANGUAGES = Object.keys(LOCALES);
-
-  // Open Graph locales from the language tags: en-US → en_US.
-  const LOCALE = Object.fromEntries(
-    Object.values(LOCALES).map(locale => [locale.code, locale.tag.replace('-', '_')])
-  );
+  const ogLocale = code => storefrontLocale(code)?.tag.replaceAll('-', '_') || code;
   // The head tags for a page: <title>, description, og:*, twitter:*, canonical, hreflang en/fa/
   // x-default and robots, as {title, meta: [{key, name, content}], links: [{rel, hreflang?, href}]}.
   // Pure: the browser applies them (syncHead) and the build writes them into each page (headHtml).
@@ -49,7 +44,9 @@ export const VF_SEO = (() => {
     const img = vfAbsoluteUrl(image),
       href = vfAbsoluteUrl(url);
     // Open Graph names one alternate: the first other language the page has.
-    const other = LANGUAGES.find(language => language !== locale && alternates[language]);
+    const other = Object.keys(alternates).find(
+      language => language !== locale && language !== 'x-default'
+    );
     const meta = [
       ['name', 'description', description],
       ['property', 'og:title', title],
@@ -60,8 +57,8 @@ export const VF_SEO = (() => {
       ['property', 'og:image:height', img && imageHeight ? String(imageHeight) : null],
       ['property', 'og:url', href],
       ['property', 'og:type', type],
-      ['property', 'og:locale', LOCALE[locale] || locale],
-      ['property', 'og:locale:alternate', alternates[other] ? LOCALE[other] : null],
+      ['property', 'og:locale', ogLocale(locale)],
+      ['property', 'og:locale:alternate', other ? ogLocale(other) : null],
       ['name', 'twitter:card', img ? 'summary_large_image' : 'summary'],
       ['name', 'twitter:title', title],
       ['name', 'twitter:description', description],
@@ -73,7 +70,10 @@ export const VF_SEO = (() => {
     ].map(([key, name, content]) => ({key, name, content}));
     const links = [];
     if (href) links.push({rel: 'canonical', href});
-    for (const hreflang of ['en', 'fa', 'x-default']) {
+    for (const hreflang of [
+      ...Object.keys(alternates).filter(language => language !== 'x-default'),
+      'x-default'
+    ]) {
       const alternate = vfAbsoluteUrl(
         hreflang === 'x-default'
           ? alternates['x-default'] || alternates.en || alternates.fa
@@ -152,12 +152,13 @@ export const VF_SEO = (() => {
     const canonical = tags.links.find(link => link.rel === 'canonical');
     if (canonical) upsert('link[rel="canonical"]', 'link', canonical);
     else drop('link[rel="canonical"]');
-    for (const hreflang of ['en', 'fa', 'x-default']) {
-      const selector = 'link[rel="alternate"][hreflang="' + hreflang + '"]';
-      const alternate = tags.links.find(link => link.hreflang === hreflang);
-      if (alternate) upsert(selector, 'link', alternate);
-      else drop(selector);
+    const alternates = tags.links.filter(link => link.rel === 'alternate');
+    for (const link of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) {
+      if (!alternates.some(alternate => alternate.hreflang === link.getAttribute('hreflang')))
+        link.remove();
     }
+    for (const alternate of alternates)
+      upsert('link[rel="alternate"][hreflang="' + alternate.hreflang + '"]', 'link', alternate);
     const jsonLd = 'script[type="application/ld+json"][data-ag-seo]';
     if (tags.jsonLd) {
       upsert(jsonLd, 'script', {type: 'application/ld+json'});

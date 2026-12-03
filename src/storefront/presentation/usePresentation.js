@@ -1,3 +1,4 @@
+import {vfLocalize} from '../store/store-config.js';
 // Page behavior. Edit here, then run npm run build.
 // The counter presentation: a seller at the shop shows a walk-in customer the designs large, finds
 // one by its code, a flower, a kind or the QR code on its tag, opens it full screen, builds a
@@ -759,7 +760,7 @@ function vals(
     displayCategory: st.settings.displayCategory,
     setDisplayCollection: setting('displayCollection'),
     setDisplayCategory: setting('displayCategory'),
-    displayCategories: kinds.map(id => ({value: id, label: VF_CATEGORY_COPY[L][id]})),
+    displayCategories: kinds.map(id => ({value: id, label: vfLocalize(VF_CATEGORY_COPY, L)[id]})),
     collectionProducts: (collectionQuery.trim()
       ? vfSearchProducts(collectionQuery)
       : VF_PRODUCTS
@@ -825,7 +826,7 @@ function vals(
     },
     kinds: kinds.map(cat => ({
       id: cat,
-      label: VF_CATEGORY_COPY[L][cat],
+      label: vfLocalize(VF_CATEGORY_COPY, L)[cat],
       selected: st.cat === cat,
       pick: () => page.setState({cat, open: null, source: 'shown'})
     })),
@@ -879,14 +880,14 @@ function vals(
         sizes: product.sizes
           ? VF_SIZES.map(size => ({
               id: size.id,
-              label: size.name[L] + vfSeparator(L) + size.detail[L],
+              label: vfLocalize(size.name, L) + vfSeparator(L) + vfLocalize(size.detail, L),
               selected: line.size === size.id,
               pick: () => page.setState({pick: {...page.state.pick, size: size.id}})
             }))
           : [],
         addons: addons.map(addon => ({
           id: addon.id,
-          label: addon.name[L],
+          label: vfLocalize(addon.name, L),
           selected: line.addons.includes(addon.id),
           pick: () => {
             const chosen = page.state.pick.addons;
@@ -958,7 +959,9 @@ function vals(
       id: line.id,
       image: vfProductImage(vfFindProduct(line.productId), L),
       name: line.token,
-      meta: lineSoldOut(line) ? C.soldOut + vfSeparator(L) + line[L][1] : line[L][1],
+      meta: lineSoldOut(line)
+        ? C.soldOut + vfSeparator(L) + vfLocalize(line, L)[1]
+        : vfLocalize(line, L)[1],
       price: S.m(line.unit * line.qty),
       quantity: line.qty,
       setQuantity: qty =>

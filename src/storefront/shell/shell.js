@@ -1,5 +1,5 @@
 // Shared bilingual navigation labels. Store identity stays in store-config.js.
-import {VF_STORE} from '../store/store-config.js';
+import {VF_STORE, vfLocalize} from '../store/store-config.js';
 import {vfHoursText} from '../store/store-hours.js';
 export const VF_SHELL = {
   en: {
@@ -143,3 +143,47 @@ export const VF_SHELL = {
     skip: 'رفتن به محتوای اصلی'
   }
 };
+
+const arabic = {
+  ...VF_SHELL.en,
+  brand: 'زهور فندرا',
+  home: 'الرئيسية',
+  shop: 'المتجر',
+  weddings: 'حفلات الزفاف',
+  journal: 'المجلة',
+  search: 'البحث',
+  account: 'الحساب',
+  bag: 'السلة',
+  bagOne: 'السلة، منتج واحد',
+  bagMany: 'السلة، {count} من المنتجات',
+  menu: 'القائمة',
+  mainNav: 'التنقل الرئيسي',
+  visit: 'زيارة المتجر',
+  contact: 'اتصل بنا',
+  photo: 'صورة الباقة',
+  save: 'حفظ',
+  saved: 'المحفوظات',
+  track: 'تتبع الطلب',
+  closeMenu: 'إغلاق القائمة',
+  discount: 'الخصم',
+  news: 'أخبار المتجر',
+  dismissNews: 'إغلاق الرسالة',
+  sameDay: 'اطلب قبل الساعة {time} للتوصيل في اليوم نفسه في كرج.',
+  nextDay: 'موعد التوصيل التالي في كرج: {day}، {date}.',
+  shopSameDay: 'تسوق للتوصيل اليوم',
+  langL: 'اللغة',
+  faq: 'الأسئلة الشائعة',
+  help: 'المساعدة',
+  backToBag: 'العودة إلى السلة',
+  footer: {
+    ...VF_SHELL.en.footer,
+    allFlowers: 'كل الزهور',
+    call: 'اتصل بـ',
+    rights: 'جميع الحقوق محفوظة.',
+    credit: 'تصميم'
+  }
+};
+
+export function vfShellCopy(lang) {
+  return vfLocalize({...VF_SHELL, ar: arabic}, lang);
+}

@@ -9,13 +9,7 @@ export default function config() {
       'Set VF_API_BASE on the server deployment. The demo requires an empty VF_STORE.apiBase.'
     );
   return {
-    ...(demo
-      ? {output: 'export', distDir: '.generated/export'}
-      : {
-          async redirects() {
-            return [{source: '/', destination: '/' + vfDefaultLanguage() + '/', permanent: false}];
-          }
-        }),
+    ...(demo ? {output: 'export', distDir: '.generated/export'} : {}),
     // Next.js references the current build's route validators through next-env.d.ts.
     experimental: {
       strictRouteTypes: true,
@@ -30,6 +24,8 @@ export default function config() {
     poweredByHeader: false,
     env: {
       NEXT_PUBLIC_VF_BASE_PATH: basePath,
+      NEXT_PUBLIC_VF_STOREFRONT_LOCALES: VF_STORE.languages.join(','),
+      NEXT_PUBLIC_VF_STOREFRONT_DEFAULT_LOCALE: vfDefaultLanguage(),
       NEXT_PUBLIC_VF_RENDER_TIME: process.env.VF_RENDER_TIME || String(Date.now()),
       NEXT_PUBLIC_VF_NEXT_EXPORT: String(demo)
     }

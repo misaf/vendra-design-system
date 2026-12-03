@@ -1,4 +1,5 @@
 import {VF_PRODUCTS, vfFindProduct} from '../storefront/catalog/catalog.js';
+import {vfLocalize} from '../storefront/store/store-config.js';
 import {VF_API_PRODUCTS} from '../storefront/catalog/sample-catalog.js';
 
 /** @typedef {import('../storefront/catalog/product/components/StorefrontProductHeading/ProductDetails').ProductLocale} ProductLocale */
@@ -16,11 +17,17 @@ export function demoProductCodes() {
 export function readDemoProduct(code, locale) {
   const product = vfFindProduct(code);
   if (!product) return null;
-  const description = descriptions.get(product.id)?.[locale];
+  const entries = Object.fromEntries(
+    Object.entries(descriptions.get(product.id) || {}).map(([locale, text]) => [
+      locale,
+      {locale, paragraphs: [text]}
+    ])
+  );
+  const description = vfLocalize(entries, locale);
   /** @type {Omit<ProductDetailsData, 'price'>} */
   const details = {
     name: product.id,
-    description: description ? {locale, paragraphs: [description]} : null
+    description: description || null
   };
   return {product, details};
 }

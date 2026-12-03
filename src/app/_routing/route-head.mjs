@@ -1,12 +1,17 @@
 // Metadata comes from the same localized copy and catalog as the route's React view.
 import {readDemoProduct} from '../../demo/catalog.mjs';
-import {VF_FA_DIGITS, VF_MONEY} from '../../storefront/pricing/formatting.js';
+import {vfMoney} from '../../storefront/pricing/formatting.js';
 import {vfServerRender} from '../../platform/browser/environment.js';
 import {vfPageHead} from '../../storefront/shell/page-metadata.js';
 import {vfReadRoute} from '../../storefront/shell/routing.js';
 import {VF_SEO} from '../../storefront/shell/seo.js';
 import {vfFaqData, vfFloristData} from '../../storefront/shell/structured-data.js';
-import {VF_STORE, vfDefaultLanguage} from '../../storefront/store/store-config.js';
+import {
+  VF_STORE,
+  vfDefaultLanguage,
+  vfLocale,
+  vfLocalize
+} from '../../storefront/store/store-config.js';
 import {VF_POSTS} from '../../storefront/content/journal-content.js';
 import theme from '../../design-system/tokens/tenant-theme.js';
 import {vfCopy as bag} from '../../storefront/cart/bag/copy.js';
@@ -56,31 +61,41 @@ export async function tenantFontUrls(tenant, lang, base = '/') {
   const {default: spec} = await import('../../design-system/tokens/tenants/' + tenant + '.json', {
     with: {type: 'json'}
   });
-  return theme.fontPreloads(spec, lang, base);
+  return theme.fontPreloads(spec, vfLocale(lang).dir === 'rtl' ? 'fa' : 'en', base);
 }
 
 /** @param {string} path
- * @param {{base?: string, origin?: string, lang?: 'en' | 'fa'}} [options]
+ * @param {{base?: string, origin?: string, lang?: string, localeSettings?: import('../../storefront/store/locale-settings.js').StorefrontLocaleSettings}} [options]
  */
-export function routeHead(path, {base = '/', origin = '', lang: fallbackLang} = {}) {
+export function routeHead(
+  path,
+  {base = '/', origin = '', lang: fallbackLang, localeSettings} = {}
+) {
   const url = base + path;
   // These helpers run synchronously. The address is cleared before React renders the route.
   vfServerRender({url, base, origin});
   try {
-    const route = vfReadRoute(url);
+    const route = vfReadRoute(url, localeSettings);
     const post =
       route.view === 'post' ? VF_POSTS.find(entry => entry.id === route.post) : undefined;
     if (route.view === 'post' && !post) route.view = 'notfound';
-    const lang = route.lang || fallbackLang || vfDefaultLanguage();
-    const fa = lang === 'fa';
+    const lang = route.lang || fallbackLang || vfDefaultLanguage(localeSettings);
+    const locale = vfLocale(lang, localeSettings);
+    const fa = lang.split('-')[0] === 'fa';
+    const number = new Intl.NumberFormat(locale.tag, {
+      useGrouping: false,
+      numberingSystem: locale.digits
+    });
     const copy = {
       lang,
       fa,
-      n: value => (fa ? VF_FA_DIGITS(value) : String(value)),
-      m: value => VF_MONEY(value, fa)
+      n: value => String(value).replace(/[0-9]/g, digit => number.format(Number(digit))),
+      m: value => vfMoney(value, locale.code.split('-')[0], locale)
     };
     const title =
-      post?.[lang][0] || descriptions[route.view]?.(copy, route) || descriptions.notfound(copy);
+      vfLocalize(post, lang)?.[0] ||
+      descriptions[route.view]?.(copy, route) ||
+      descriptions.notfound(copy);
     let details;
     if (route.view === 'product') {
       const fixture = readDemoProduct(route.id, lang);
@@ -105,7 +120,7 @@ export function routeHead(path, {base = '/', origin = '', lang: fallbackLang} = 
         ]
       };
     const head = vfPageHead(
-      {lang, tenant: VF_STORE.tenant, routeInfo: route},
+      {lang, localeSettings, tenant: VF_STORE.tenant, routeInfo: route},
       route.view,
       title,
       details

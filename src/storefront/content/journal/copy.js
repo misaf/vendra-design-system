@@ -1,3 +1,4 @@
+import {vfCopyLanguage} from '../../store/store-config.js';
 // Bilingual journal copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
 export function vfCopy(S) {
@@ -16,7 +17,7 @@ export function vfCopy(S) {
       read: 'خواندن مطلب',
       categories: 'دسته‌بندی مطالب'
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang)];
   return {
     ...result,
     migration: {
@@ -34,6 +35,6 @@ export function vfCopy(S) {
         loading: 'در حال بارگذاری مطالب',
         studio: 'پشت صحنه'
       }
-    }[S.lang]
+    }[vfCopyLanguage(S.lang)]
   };
 }

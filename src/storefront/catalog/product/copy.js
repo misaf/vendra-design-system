@@ -2,10 +2,10 @@
 // Formatting helpers keep delivery fees and tenant-specific store details current.
 import {VF_ZONES} from '../../delivery/delivery-zones.js';
 import {vfDeliveryCutoff, vfDeliveryHint} from '../../delivery/delivery-copy.js';
-import {vfPlural} from '../../store/store-config.js';
+import {vfPlural, vfLocalize} from '../../store/store-config.js';
 import {vfProductImage, vfProductImages} from '../catalog.js';
 import {VF_CATEGORY_COPY} from '../categories.js';
-import {VF_SHELL} from '../../shell/shell.js';
+import {vfShellCopy} from '../../shell/shell.js';
 import {vfRouteUrl} from '../../shell/routing.js';
 import {vfBreadcrumbData, vfOfferPrice, vfProductData} from '../../shell/structured-data.js';
 
@@ -24,12 +24,12 @@ export function vfProductHead(product, L, description) {
         url,
         images: vfProductImages(product, L).map(image => image.src),
         description,
-        category: VF_CATEGORY_COPY[L][product.cat]
+        category: vfLocalize(VF_CATEGORY_COPY, L)[product.cat]
       }),
       vfBreadcrumbData([
-        {name: VF_SHELL[L].shop, url: vfRouteUrl({lang: L, view: 'shop'})},
+        {name: vfShellCopy(L).shop, url: vfRouteUrl({lang: L, view: 'shop'})},
         {
-          name: VF_CATEGORY_COPY[L][product.cat],
+          name: vfLocalize(VF_CATEGORY_COPY, L)[product.cat],
           url: vfRouteUrl({lang: L, view: 'shop', cat: product.cat})
         },
         {name: product.id, url}
@@ -40,7 +40,7 @@ export function vfProductHead(product, L, description) {
 
 export function vfCopy(S) {
   const m = S.m;
-  return {
+  const copy = {
     en: {
       stockInBag: 'Stock already in bag',
       crumbs: 'Breadcrumb',
@@ -171,5 +171,51 @@ export function vfCopy(S) {
         base: 'پایه'
       }
     }
-  }[S.lang];
+  };
+  return vfLocalize(
+    {
+      ...copy,
+      ar: {
+        ...copy.en,
+        stockInBag: 'الكمية المتوفرة في السلة',
+        crumbs: 'مسار التنقل',
+        photo: 'صورة المنتج',
+        badge: 'جديد',
+        size: 'الحجم',
+        extras: 'إضافات',
+        recentA: 'شاهدتها',
+        recentB: 'مؤخرًا.',
+        recentCount: count => S.n(count) + ' تنسيق',
+        decrease: 'أقل',
+        increase: 'أكثر',
+        quantity: 'الكمية',
+        priceEach: 'سعر القطعة',
+        priceBeforeExtras: 'سعر القطعة قبل الإضافات',
+        selectionTotal: count => 'المجموع · ' + S.n(count),
+        totalDelivery: 'تُحسب رسوم التوصيل عند الدفع.',
+        totalWithExtras: 'يشمل الإضافات المختارة. تُحسب رسوم التوصيل عند الدفع.',
+        add: 'أضف إلى السلة',
+        added: 'أضيف إلى سلتك',
+        viewBag: 'عرض السلة',
+        checkout: 'عرض السلة وإتمام الطلب',
+        keepShopping: 'متابعة التسوق',
+        bagSubtotal: 'المجموع الفرعي للسلة · {count}',
+        saveDesign: 'احفظ هذا التنسيق',
+        savedTitle: 'تم الحفظ في قائمتك',
+        unsavedTitle: 'أزيل من قائمتك',
+        copyCode: 'نسخ رمز المنتج',
+        viewSaved: 'عرض المحفوظات',
+        dismiss: 'إغلاق',
+        care: 'العناية',
+        careT: 'قصّ السيقان بزاوية وغيّر الماء كل يومين. أبعد الزهور عن الشمس المباشرة.',
+        del: 'التوصيل',
+        labels: {
+          vendraFlowers: 'زهور فندرا',
+          chooseYourDeliveryWindowAtCheckout: 'اختر موعد التوصيل عند إتمام الطلب.',
+          base: 'أساسي'
+        }
+      }
+    },
+    S.lang
+  );
 }

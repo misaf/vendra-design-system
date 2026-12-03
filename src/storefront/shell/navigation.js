@@ -10,9 +10,9 @@ import {vfDirections} from '../delivery/location.js';
 import {vfPageTenant} from '../../platform/tenant/tenant.js';
 import {VF_POLICIES} from '../content/policy-documents.js';
 import {VF_ROUTES, VF_ROUTE_EXTRA, vfPageRoute, vfRoutePath, vfRouteUrl} from './routing.js';
-import {VF_STORE, vfFeatures, vfLanguage, vfLocale} from '../store/store-config.js';
+import {VF_STORE, vfFeatures, vfLanguage, vfLocale, vfLocalize} from '../store/store-config.js';
 import {VF_CATEGORY_COPY} from '../catalog/categories.js';
-import {VF_SHELL} from './shell.js';
+import {vfShellCopy} from './shell.js';
 import {vfDayMonth, vfDayName} from '../delivery/time.js';
 import {VF_NAV} from '../../platform/browser/page-focus.js';
 import {vfNow} from '../../platform/browser/environment.js';
@@ -21,7 +21,7 @@ import {vfNow} from '../../platform/browser/environment.js';
 // open day ('' when none is open). sameDay says whether it is today.
 export function vfNextDelivery(lang) {
   const fa = lang === 'fa';
-  const T = VF_SHELL[lang];
+  const T = vfShellCopy(lang);
   const zone = VF_ZONES[0];
   const next = vfDeliveryDays(zone.id).find(
     day => !day.soldOut && !day.pastCutoff && !day.noOpenSlots
@@ -41,7 +41,9 @@ export function vfNextDelivery(lang) {
 // {freeDelivery} becomes the free-delivery threshold.
 export function vfAnnouncementSource(lang, phone) {
   const announcement = VF_STORE.announcement;
-  return (announcement && ((phone && announcement.mobile?.[lang]) || announcement[lang])) || '';
+  if (!announcement) return '';
+  const {mobile, ...text} = announcement;
+  return (phone && vfLocalize(mobile, lang)) || vfLocalize(text, lang) || '';
 }
 function vfAnnouncementText(lang, money, phone = false) {
   const text = vfAnnouncementSource(lang, phone);
@@ -55,14 +57,16 @@ function vfAnnouncementText(lang, money, phone = false) {
 export function vfShellNavigation(self, page) {
   const props = self.props,
     st = self.state || {};
-  const L = vfLanguage(props.lang);
-  const fa = L === 'fa';
-  const locale = vfLocale(L);
-  const m = value => vfMoney(value, L, locale);
+  const settings = props.localeSettings || VF_STORE;
+  const L = vfLanguage(props.lang, settings);
+  const fa = L.split('-')[0] === 'fa';
+  const locale = vfLocale(L, settings);
+  const moneyLang = locale.code.split('-')[0];
+  const m = value => vfMoney(value, moneyLang, locale);
   const features = vfFeatures();
   // Pages a store can turn off, and their links with them.
   const offered = route => features[route] !== false;
-  const T = VF_SHELL[L];
+  const T = vfShellCopy(L);
   const tab =
     page === 'home'
       ? 'home'
@@ -119,7 +123,7 @@ export function vfShellNavigation(self, page) {
         lang
       });
     });
-  const langOpts = VF_STORE.languages.map(id => ({id, label: vfLocale(id).label}));
+  const langOpts = settings.languages.map(id => ({id, label: vfLocale(id, settings).label}));
   const alternative = langOpts.find(option => option.id !== L);
   const shopLink = cat => ({
     href: vfRouteUrl({lang: L, view: 'shop', cat})
@@ -137,15 +141,15 @@ export function vfShellNavigation(self, page) {
     current: isCurrent[r] ? 'page' : undefined
   });
   const footer = {
-    address: VF_STORE.address[L],
-    findUs: VF_STORE.findUs ? VF_STORE.findUs[L] : '',
-    tagline: VF_STORE.tagline ? VF_STORE.tagline[L] : '',
+    address: vfLocalize(VF_STORE.address, L),
+    findUs: VF_STORE.findUs ? vfLocalize(VF_STORE.findUs, L) : '',
+    tagline: VF_STORE.tagline ? vfLocalize(VF_STORE.tagline, L) : '',
     faqCurrent: isCurrent.faq ? 'page' : undefined,
     shop: [
       {...shopLink('all'), label: F.allFlowers},
       ...['bouquets', 'boxes', 'orchids', 'bridal'].map(cat => ({
         ...shopLink(cat),
-        label: VF_CATEGORY_COPY[L][cat]
+        label: vfLocalize(VF_CATEGORY_COPY, L)[cat]
       }))
     ],
     studio: ['weddings', 'journal', 'contact', 'track', 'account', 'saved']
@@ -250,7 +254,7 @@ export function vfShellNavigation(self, page) {
     // The mobile header has room for one shortcut. The menu shows the full list.
     otherLang: alternative && {
       label: alternative.label,
-      name: vfLocale(alternative.id).switchName ?? alternative.label,
+      name: vfLocale(alternative.id, settings).switchName ?? alternative.label,
       lang: alternative.id,
       pick: () => setLang(alternative.id)
     },

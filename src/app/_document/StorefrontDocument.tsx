@@ -1,6 +1,7 @@
 'use client';
 
 import {usePathname} from 'next/navigation';
+import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import type {ReactNode} from 'react';
 import {VF_TENANT_SLUGS} from '../../../.generated/tenant-slugs.js';
 import {vfReadRoute} from '../../storefront/shell/routing.js';
@@ -10,11 +11,19 @@ import {StorefrontSession} from './StorefrontSession';
 
 // Keep the session above the language segment so pending checkout and navigation state
 // survive switching languages through the App Router.
-export function StorefrontDocument({children, tenant}: {children: ReactNode; tenant: string}) {
+export function StorefrontDocument({
+  children,
+  tenant,
+  localeSettings
+}: {
+  children: ReactNode;
+  tenant: string;
+  localeSettings: StorefrontLocaleSettings;
+}) {
   const pathname = usePathname();
-  const route = vfReadRoute(base + pathname);
+  const route = vfReadRoute(base + pathname, localeSettings);
   const lang = 'lang' in route && typeof route.lang === 'string' ? route.lang : '';
-  const locale = vfLocale(lang || vfDefaultLanguage());
+  const locale = vfLocale(lang || vfDefaultLanguage(localeSettings), localeSettings);
   return (
     <html lang={locale.code} dir={locale.dir} data-lang={locale.code} suppressHydrationWarning>
       <head>
@@ -43,7 +52,9 @@ export function StorefrontDocument({children, tenant}: {children: ReactNode; ten
         )}
       </head>
       <body>
-        <StorefrontSession lang={locale.code}>{children}</StorefrontSession>
+        <StorefrontSession lang={locale.code} localeSettings={localeSettings}>
+          {children}
+        </StorefrontSession>
       </body>
     </html>
   );

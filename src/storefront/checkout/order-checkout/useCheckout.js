@@ -26,7 +26,7 @@ import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfSummaryRows} from '../../pricing/promotions.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {VF_STORE, vfLiveStore, vfPaymentMethods} from '../../store/store-config.js';
+import {VF_STORE, vfLiveStore, vfPaymentMethods, vfLocalize} from '../../store/store-config.js';
 import {vfDeliveryWhen} from '../../delivery/time.js';
 import {vfOrderMessage} from '../order-message.js';
 import {orderLineDisplay} from '../../orders/order-line-view.js';
@@ -122,7 +122,9 @@ function checkoutViewProps(page) {
     total: balanceTotals.total
   });
   const card = methods.find(method => method.id === 'card');
-  const payment = card ? {...card, holder: card.holder[L], bank: card.bank[L]} : null;
+  const payment = card
+    ? {...card, holder: vfLocalize(card.holder, L), bank: vfLocalize(card.bank, L)}
+    : null;
   const offers = id => options.some(option => option.id === id);
   // After a failed payment or order: the first usable method that isn't the one that failed.
   const otherThan = id => (options.find(option => option.available && option.id !== id) || {id}).id;
@@ -289,7 +291,10 @@ function checkoutViewProps(page) {
       label: P.methods[option.id],
       description:
         option.reason === 'zone'
-          ? P.codOff.replace('{zones}', codZones.map(id => vfZone(id)[L]).join(fa ? '، ' : ', '))
+          ? P.codOff.replace(
+              '{zones}',
+              codZones.map(id => vfLocalize(vfZone(id), L)).join(fa ? '، ' : ', ')
+            )
           : option.id === 'wallet'
             ? walletNote
             : undefined,
@@ -344,7 +349,10 @@ function checkoutViewProps(page) {
         label: C.to,
         value: delivery.name + vfSeparator(L) + '\u2068' + (delivery.phone || '') + '\u2069'
       },
-      {label: C.address, value: vfZone(delivery.zone)[L] + vfSeparator(L) + delivery.address},
+      {
+        label: C.address,
+        value: vfLocalize(vfZone(delivery.zone), L) + vfSeparator(L) + delivery.address
+      },
       {label: C.when, value: slotLabel}
     ],
     caption: C.caption,
@@ -414,7 +422,7 @@ function checkoutViewProps(page) {
           : undefined,
       orderNumber: s.payment.record ? s.payment.record.id : s.payment.number || undefined,
       reference: s.payment.reference,
-      gateway: VF_STORE.gateway ? VF_STORE.gateway[L] : undefined,
+      gateway: VF_STORE.gateway ? vfLocalize(VF_STORE.gateway, L) : undefined,
       // A live store sends the browser where the API says (docs/API.md, B3 and B30). The sample
       // store's simulated bank is this page: the return link carries its answer.
       redirect:
