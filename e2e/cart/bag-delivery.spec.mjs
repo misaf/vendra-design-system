@@ -97,6 +97,31 @@ test('the standalone bag preview changes steps without changing the address', as
   expect(cartViews).toBe(1);
 });
 
+test('standalone bag delivery edits survive a card addition and undo', async ({page}) => {
+  await page.goto('/?page=bag&lang=en');
+  const continueToDelivery = page
+    .getByRole('button', {name: 'Continue to delivery', exact: true})
+    .filter({visible: true})
+    .first();
+  await continueToDelivery.click();
+  await page.locator('#vf-name').fill('Shirin Ahmadi');
+  await page.locator('#vf-phone').fill('09121234567');
+
+  const addCard = page.getByRole('button', {name: /^Add a card .*VF-8RD5WN/});
+  const card = page.getByRole('textbox', {name: /^Card for \u2066?VF-8RD5WN/});
+  await addCard.click();
+  await expect(card).toBeFocused();
+  await card.fill('Get well soon');
+  await page.getByRole('link', {name: 'Back to bag', exact: true}).first().click();
+  await continueToDelivery.click();
+  await expect(card).toHaveValue('Get well soon');
+  await page.getByRole('button', {name: /^Undo adding a card for .*VF-8RD5WN/}).click();
+  await expect(card).toHaveCount(0);
+  await expect(addCard).toBeFocused();
+  await expect(page.locator('#vf-name')).toHaveValue('Shirin Ahmadi');
+  await expect(page.locator('#vf-phone')).toHaveValue('09121234567');
+});
+
 test('a bought card needs its message, and any item can add one', async ({page}) => {
   await openSite(page, 'bag', 'en', {step: 'delivery'});
   const ivory = page.getByRole('textbox', {name: /^Card for \u2066?VF-7K2M4Q/});

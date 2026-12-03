@@ -53,104 +53,24 @@ import {vfDayMonth, vfDayName, vfSlotLabel} from '../../delivery/time.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
-import {useStorefrontPage} from '../../shell/page-lifecycle.js';
+import {useStorefrontPageLifecycle} from '../../shell/page-lifecycle.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 // Two checkout steps share this page: the bag (bag/) and delivery details (bag/?step=delivery).
-// The page: its state (applied at once, as the logic reads it back), effects and the values
-// its View renders.
 export function useBag(props) {
   const getApi = useStorefrontApi();
+  // The shell still uses the shared consent adapter. Standalone bag data belongs to this screen.
+  const shellPage = usePageLogic(props);
+  const [localBag, setLocalBag] = React.useState(() => ({
+    lines: vfSampleBag(),
+    priceChanges: {},
+    cardAddition: null,
+    delivery: {...VF_DELIVERY}
+  }));
+  const [vfAnnouncement, setAnnouncement] = React.useState('');
+  const announce = props.store?.announce || setAnnouncement;
+  useStorefrontPageLifecycle(props, 'bag', undefined, announce);
   const priceTimer = React.useRef(null);
-  const page = usePageLogic(props, page => {
-    page.state = {
-      lines: vfSampleBag(),
-      priceChanges: {},
-      cardAddition: null,
-      delivery: {
-        ...VF_DELIVERY
-      }
-    };
-    page._lines = change => {
-      page.setState(prev => ({lines: change(prev.lines)}));
-    };
-    // Prices the bag from the current catalog (on opening and before each step on) and announces
-    // what changed. Returns the changes, so a step can stop and show the new prices first.
-    page._reprice = () => {
-      const st = page.props.store;
-      let changes = [];
-      if (st) changes = st.reprice ? st.reprice() : [];
-      else {
-        const repriced = vfRepriceLines(page.state.lines);
-        changes = repriced.changes;
-        if (changes.length)
-          page.setState(prev => ({
-            lines: repriced.lines,
-            priceChanges: vfMergePriceChanges(prev.priceChanges, changes, repriced.lines)
-          }));
-      }
-      if (changes.length) page._announcePrices(changes);
-      return changes;
-    };
-    page._announcePrices = changes => {
-      const fa = page.props.lang === 'fa';
-      const C = vfCopy(vfShell(page, 'bag'));
-      const lines = page.props.store ? page.props.store.bag : page.state.lines;
-      const text = [C.pricesChanged]
-        .concat(
-          changes.map(change =>
-            C.priceChangedFor
-              .replace(
-                '{name}',
-                vfTokenText(vfLineToken(lines.find(line => line.id === change.id) || change))
-              )
-              .replace('{old}', VF_MONEY(change.from, fa))
-              .replace('{new}', VF_MONEY(change.to, fa))
-          )
-        )
-        .join(' ');
-      // After the page's own heading announcement (made 40ms after a new view renders), so a
-      // navigation into the bag doesn't replace it.
-      clearTimeout(priceTimer.current);
-      priceTimer.current = setTimeout(() => {
-        const st = page.props.store;
-        if (st && st.announce) st.announce(text);
-        else page.setState({vfAnnouncement: text});
-      }, 100);
-    };
-    // The customer saw the new prices and continued: their notices are done.
-    page._seenPrices = () => {
-      const st = page.props.store;
-      if (st) st.seenPrices && st.seenPrices();
-      else if (Object.keys(page.state.priceChanges).length) page.setState({priceChanges: {}});
-    };
-    page._update = patch => {
-      const st = page.props.store;
-      // A pin inside a delivery zone sets the zone, and with it the fee and cut-off.
-      if (patch.location && !page._delivery().noMap && vfZoneAt(patch.location))
-        patch = {...patch, zone: vfZoneAt(patch.location)};
-      if (st) st.setDelivery(patch);
-      else
-        page.setState(prev => ({
-          delivery: {
-            ...prev.delivery,
-            ...patch
-          }
-        }));
-    };
-    page._delivery = () => {
-      return page.props.store ? page.props.store.delivery : page.state.delivery;
-    };
-    // A signed-in customer's own name and mobile fill "Your details" when they are empty.
-    page._prefillSender = () => {
-      const phone = vfAccountPhone(),
-        d = page._delivery();
-      if (!phone || d.sender || d.senderPhone) return;
-      const profile = vfAccountLoad(phone, page.props.lang).profile || {};
-      page._update({sender: profile.name || '', senderPhone: phone});
-    };
-  });
-  const vfAnnouncement = useStorefrontPage(props, 'bag');
   const [previewStep, setPreviewStep] = React.useState(null);
   const [submissionAttempts, setSubmissionAttempts] = React.useState(0);
   const submitted = submissionAttempts > 0;
@@ -171,13 +91,6 @@ export function useBag(props) {
     else VF_NAV.focusAfterRemoval('.ag-line__remove', removal.index);
   }, [removal]);
   const ready = props.ready !== false;
-  const openBag = React.useEffectEvent(() =>
-    vfOpenBag(page, previewStep || vfPageRoute(page.props).step || 'bag')
-  );
-  React.useEffect(() => {
-    // The exported bag mounts before the browser's saved bag has been restored.
-    if (ready) openBag();
-  }, [ready]);
   React.useEffect(
     () => () => {
       clearTimeout(priceTimer.current);
@@ -196,22 +109,90 @@ export function useBag(props) {
     const {line, index} = removal;
     // Restore only this line so any other bag edits are preserved.
     if (props.store) props.store.restoreLine(line, index);
-    else page._lines(lines => vfRestoreBagLine(lines, line, index));
+    else updateLines(lines => vfRestoreBagLine(lines, line, index));
     setRemoval({index});
   };
 
-  const S = vfShell(page, 'bag');
-  const {fa} = S;
+  const S = vfShell(shellPage, 'bag');
+  const {fa, m, n} = S;
   const L = vfCopyLanguage(S.lang, S.localeSettings);
-  const s = page.state;
-  const {m, n} = S;
   const C = vfCopy(S);
-  const st = page.props.store;
-  const step = previewStep || vfPageRoute(page.props).step || 'bag';
+  const st = props.store;
+  const step = previewStep || vfPageRoute(props).step || 'bag';
   const onDelivery = step === 'delivery';
-  const live = st ? st.bag : s.lines;
-  const priceChanges = (st ? st.priceChanges : s.priceChanges) || {};
-  const delivery = st ? st.delivery : s.delivery;
+  const live = st ? st.bag : localBag.lines;
+  const priceChanges = (st ? st.priceChanges : localBag.priceChanges) || {};
+  const delivery = st ? st.delivery : localBag.delivery;
+  const updateLines = change =>
+    setLocalBag(current => ({...current, lines: change(current.lines)}));
+  const update = patch => {
+    if (st) st.setDelivery(deliveryPatch(delivery, patch));
+    else
+      setLocalBag(current => ({
+        ...current,
+        delivery: {...current.delivery, ...deliveryPatch(current.delivery, patch)}
+      }));
+  };
+  const announcePrices = changes => {
+    const text = [C.pricesChanged]
+      .concat(
+        changes.map(change =>
+          C.priceChangedFor
+            .replace(
+              '{name}',
+              vfTokenText(vfLineToken(live.find(line => line.id === change.id) || change))
+            )
+            .replace('{old}', VF_MONEY(change.from, props.lang === 'fa'))
+            .replace('{new}', VF_MONEY(change.to, props.lang === 'fa'))
+        )
+      )
+      .join(' ');
+    // Let the page's heading announcement finish first.
+    clearTimeout(priceTimer.current);
+    priceTimer.current = setTimeout(() => announce(text), 100);
+  };
+  const reprice = (repriced = undefined) => {
+    let changes;
+    if (st) changes = st.reprice?.() || [];
+    else {
+      const result = repriced ?? vfRepriceLines(live);
+      changes = result.changes;
+      if (changes.length)
+        setLocalBag(current => {
+          const latest = current.lines === live ? result : vfRepriceLines(current.lines);
+          return {
+            ...current,
+            lines: latest.lines,
+            priceChanges: vfMergePriceChanges(current.priceChanges, latest.changes, latest.lines)
+          };
+        });
+    }
+    if (changes.length) announcePrices(changes);
+    return changes;
+  };
+  const openBag = React.useEffectEvent(() => {
+    const phone = vfAccountPhone();
+    if (phone && !delivery.sender && !delivery.senderPhone) {
+      const profile = vfAccountLoad(phone, props.lang).profile || {};
+      update({sender: profile.name || '', senderPhone: phone});
+    }
+    const repriced = vfRepriceLines(live);
+    // Also announce prices repriced during session restore or checkout.
+    if (!reprice(repriced).length) {
+      const pending = Object.entries(priceChanges).map(([id, change]) => ({id, ...change}));
+      if (pending.length) announcePrices(pending);
+    }
+    if (step === 'bag')
+      vfRuntime.track.event('view_cart', {
+        items: vfLineItems(repriced.lines),
+        value: repriced.lines.reduce((sum, line) => sum + line.unit * line.qty, 0)
+      });
+  });
+  React.useEffect(() => {
+    // The exported bag mounts before the browser's saved bag has been restored.
+    if (ready) openBag();
+  }, [ready]);
+
   const totals = vfTotals(live.filter(vfLineAvailable), delivery);
   const {sub, total} = totals;
   const z = vfZone(delivery.zone);
@@ -220,10 +201,9 @@ export function useBag(props) {
   const quoted = vfDeliveryQuoted(delivery);
   const deliveryHint = vfBagSameDay(live) ? vfDeliveryHint(z, fa) : '';
   const displayedTotal = quoted ? total : total - totals.fee;
-  const cardAddition = st ? st.cardAddition : s.cardAddition;
+  const cardAddition = st ? st.cardAddition : localBag.cardAddition;
   const quantitiesValid = live.every(line => vfLineQuantityValid(line, live));
   const invalid = {...vfErrors(delivery, live), slot: !!date && slot == null};
-  const update = patch => page._update(patch);
   const errors = C.errors;
   const serverErrors = st?.checkoutErrors?.delivery || {};
   const fieldError = (key, local = errors[key]) =>
@@ -272,7 +252,7 @@ export function useBag(props) {
     )
     .map(([, target, text]) => ({text, target}));
   const stepTo = next => {
-    if (page.props.go) page.props.go({view: 'bag', step: next});
+    if (props.go) props.go({view: 'bag', step: next});
     else setPreviewStep(next);
   };
   const waOrder = vfOrderMessage(live, {...delivery, date, slot}, displayedTotal, L, {
@@ -342,9 +322,9 @@ export function useBag(props) {
     guest: !phone,
     signinHref: vfRouteUrl({lang: S.lang, view: 'signin', next: 'delivery'}),
     goSignin: e => {
-      if (!page.props.go) return;
+      if (!props.go) return;
       e && e.preventDefault && e.preventDefault();
-      page.props.go({view: 'signin', next: 'delivery'});
+      props.go({view: 'signin', next: 'delivery'});
     },
     savedAddresses: saved.map(a => ({
       label: tx(a.label),
@@ -367,7 +347,7 @@ export function useBag(props) {
     map: {
       change: location => {
         setLocateFailed(false);
-        page._update({location});
+        update({location});
       },
       load: vfLoadLeaflet,
       tiles: {url: VF_STORE.map.tiles, attribution: VF_STORE.map.attribution},
@@ -375,10 +355,10 @@ export function useBag(props) {
       zoom: VF_STORE.map.zoom,
       locateError: () => setLocateFailed(true),
       // A fallback left over from an earlier failed load no longer applies once the map is here.
-      ready: () => page._delivery().noMap && page._update({noMap: false}),
+      ready: () => delivery.noMap && update({noMap: false}),
       fail: () => {
         setMapFailed(true);
-        page._update({noMap: true});
+        update({noMap: true});
       }
     },
     problems: [
@@ -404,8 +384,10 @@ export function useBag(props) {
     toDelivery: () => {
       if (live.some(l => !vfLineAvailable(l)) || !quantitiesValid) return;
       // A changed price stops here, beside its line, before the customer goes on.
-      if (page._reprice().length) return;
-      page._seenPrices();
+      if (reprice().length) return;
+      if (st) st.seenPrices?.();
+      else if (Object.keys(priceChanges).length)
+        setLocalBag(current => ({...current, priceChanges: {}}));
       st?.clearCheckoutBagError?.();
       stepTo('delivery');
     },
@@ -416,7 +398,9 @@ export function useBag(props) {
     bagHref: vfRouteUrl({lang: S.lang, view: 'bag'}),
     stepClick: i => i === 0 && stepTo('bag'),
     next: () =>
-      continueToPayment(page, {
+      continueToPayment({
+        reprice,
+        go: props.go,
         live,
         quantitiesValid,
         delivery,
@@ -468,11 +452,11 @@ export function useBag(props) {
             .replace('{new}', m(priceChanges[l.id].to))
         : '',
       setQty: q =>
-        st ? st.setQty(l.id, q) : page._lines(lines => vfSetBagLineQuantity(lines, l.id, q)),
+        st ? st.setQty(l.id, q) : updateLines(lines => vfSetBagLineQuantity(lines, l.id, q)),
       remove: () => {
         recordRemoval(l, i);
         if (st) st.remove(l.id);
-        else page._lines(lines => lines.filter(x => x.id !== l.id));
+        else updateLines(lines => lines.filter(x => x.id !== l.id));
       }
     })),
     // Lines with a handwritten card need its message; the others can add one here.
@@ -486,10 +470,15 @@ export function useBag(props) {
       if (!cardAddition) return;
       if (st) st.undoCard();
       else
-        page.setState({
-          lines: vfUndoCardAddition(page.state.lines, cardAddition),
-          cardAddition: null
-        });
+        setLocalBag(current =>
+          current.cardAddition === cardAddition
+            ? {
+                ...current,
+                lines: vfUndoCardAddition(current.lines, cardAddition),
+                cardAddition: null
+              }
+            : current
+        );
       VF_NAV.focusById('vf-add-card-' + cardAddition.line.id);
     },
     cardsShown: !!cardAddon || live.some(vfLineHasCard),
@@ -506,17 +495,18 @@ export function useBag(props) {
       setCard: value =>
         st
           ? st.setCard(l.id, value)
-          : page._lines(lines => lines.map(x => (x.id === l.id ? {...x, card: value} : x))),
+          : updateLines(lines => lines.map(x => (x.id === l.id ? {...x, card: value} : x))),
       addLabel: C.addCard.replace('{price}', cardPrice),
       addAria: C.addCardLabel
         .replace('{price}', cardPrice)
         .replace('{name}', vfTokenText(vfLineToken(l))),
       add: () => {
         if (st) st.addCard(l.id);
-        else {
-          const added = vfAddCard(page.state.lines, l.id);
-          if (added) page.setState(added);
-        }
+        else
+          setLocalBag(current => {
+            const added = vfAddCard(current.lines, l.id);
+            return added ? {...current, ...added} : current;
+          });
         setTimeout(() => VF_NAV.focusById('vf-card-' + i), 0);
       }
     })),
@@ -632,48 +622,35 @@ export function useBag(props) {
         st.reset();
         return;
       }
-      page.setState({
-        lines: vfSampleBag()
-      });
+      updateLines(() => vfSampleBag());
     }
   };
 }
 
-function vfOpenBag(page, step) {
-  page._prefillSender();
-  const st = page.props.store;
-  // Prices repriced before opening, during session restore or checkout, are announced too.
-  if (!page._reprice().length) {
-    const pending = (st ? st.priceChanges : page.state.priceChanges) || {};
-    const changes = Object.entries(pending).map(([id, change]) => ({id, ...change}));
-    if (changes.length) page._announcePrices(changes);
-  }
-  const lines = vfRepriceLines(st ? st.bag : page.state.lines).lines;
-  if (step === 'bag')
-    vfRuntime.track.event('view_cart', {
-      items: vfLineItems(lines),
-      value: lines.reduce((sum, line) => sum + line.unit * line.qty, 0)
-    });
+function deliveryPatch(delivery, patch) {
+  // A pin inside a delivery zone sets the zone, fee and cut-off.
+  if (!patch.location || delivery.noMap) return patch;
+  const zone = vfZoneAt(patch.location);
+  return zone ? {...patch, zone} : patch;
 }
 
-function continueToPayment(
-  page,
-  {
-    live,
-    quantitiesValid,
-    delivery,
-    store,
-    total,
-    serverErrors,
-    problems,
-    recordSubmissionAttempt,
-    stepTo
-  }
-) {
+function continueToPayment({
+  reprice,
+  go,
+  live,
+  quantitiesValid,
+  delivery,
+  store,
+  total,
+  serverErrors,
+  problems,
+  recordSubmissionAttempt,
+  stepTo
+}) {
   if (live.some(l => !vfLineAvailable(l)) || !quantitiesValid) return;
 
   // A price that changed while the form was open goes back to the bag, beside its line.
-  if (page._reprice().length) {
+  if (reprice().length) {
     stepTo('bag');
     return;
   }
@@ -719,5 +696,5 @@ function continueToPayment(
     shipping_tier: delivery.zone
   });
   vfRuntime.track.event('begin_checkout', {items, value: total});
-  if (page.props.go) page.props.go('checkout');
+  go?.('checkout');
 }
