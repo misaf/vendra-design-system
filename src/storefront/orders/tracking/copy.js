@@ -1,3 +1,4 @@
+import {vfCopyLanguage} from '../../store/store-config.js';
 // Bilingual track copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
 export function vfCopy(S) {
@@ -206,5 +207,5 @@ export function vfCopy(S) {
         another: 'پیگیری سفارش دیگر'
       }
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

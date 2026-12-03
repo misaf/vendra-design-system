@@ -10,7 +10,7 @@ import {VF_PAYMENT_RESULTS} from '../checkout/payments.js';
 import {vfFeatures, vfLanguage} from '../store/store-config.js';
 import {VF_CATEGORY_SLUGS} from '../catalog/product-categories.js';
 import {vfAssetBase, vfLocation} from '../../platform/browser/environment.js';
-import {LOCALES} from '../../design-system/utils/locales.js';
+import {storefrontLocale} from '../store/locale-settings.js';
 
 export const VF_ROUTES = [
   'account',
@@ -44,7 +44,6 @@ export const VF_ROUTE_EXTRA = {
 };
 // These legacy screen names still parse, without adding pages to navigation or static export.
 const SCREENS = new Set([...VF_ROUTES, 'gifts', 'moment', 'custom', 'care']);
-const ROUTE_LANGUAGES = Object.keys(LOCALES);
 const SEGMENT = {product: 'id', post: 'post', moment: 'm', track: 'id', shop: 'cat', policy: 'id'};
 const PATH_NAME = {post: 'journal'};
 const REQUIRED = {product: 'id', post: 'post', moment: 'm'};
@@ -62,7 +61,7 @@ function routeSuffix(pathname) {
   if (pathname === root || pathname === root + 'index.html') return '';
   if (!pathname.startsWith(root)) return null;
   const suffix = pathname.slice(root.length);
-  return ROUTE_LANGUAGES.includes(suffix.split('/')[0]) ? suffix : null;
+  return storefrontLocale(suffix.split('/')[0]) ? suffix : null;
 }
 
 // Whether a URL is a local storefront page.
@@ -91,7 +90,7 @@ function readPath(pathname) {
     return route;
   }
   if (parts[0] === 'index.html') parts.shift();
-  if (ROUTE_LANGUAGES.includes(parts[0])) route.lang = parts.shift();
+  if (storefrontLocale(parts[0])) route.lang = parts.shift();
   const name = parts.shift();
   if (name == null) route.view = 'home';
   else if (name === 'journal' && parts.length) route.view = 'post';
@@ -110,7 +109,7 @@ function readPath(pathname) {
 // Each path ends in a slash so the static host can serve its index.html.
 export function vfRoutePath(route = {}) {
   const parts = [];
-  if (ROUTE_LANGUAGES.includes(route.lang)) parts.push(route.lang);
+  if (storefrontLocale(route.lang)) parts.push(route.lang);
   if (route.view && route.view !== 'home' && SAFE.test(route.view)) {
     parts.push(PATH_NAME[route.view] || route.view);
     const key = SEGMENT[route.view];
@@ -299,11 +298,15 @@ const ROUTE_QUERY = {
   }
 };
 
-export function vfReadRoute(url = vfCurrentUrl()) {
+/**
+ * @param {string} [url]
+ * @param {import('../store/locale-settings.js').StorefrontLocaleSettings} [settings]
+ */
+export function vfReadRoute(url = vfCurrentUrl(), settings) {
   const {pathname, searchParams} = new URL(url, vfLocation());
   const route = readPath(pathname);
   const features = vfFeatures();
-  if (route.lang) route.lang = vfLanguage(route.lang);
+  if (route.lang) route.lang = vfLanguage(route.lang, settings);
   if (!vfRouteOffered(route.view, features)) route.view = 'notfound';
 
   const demo = searchParams.get('demo');

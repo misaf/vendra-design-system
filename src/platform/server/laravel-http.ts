@@ -3,7 +3,7 @@ import {responseError, VendraApiError} from './laravel/errors.mjs';
 interface LaravelContext {
   base: string;
   storefrontOrigin?: string;
-  locale?: 'en' | 'fa';
+  locale?: string;
   customerAccessToken?: string;
   fetch?: typeof fetch;
 }

@@ -1,3 +1,4 @@
+import {vfCopyLanguage} from '../../store/store-config.js';
 // Bilingual contact copy. Edit here, then run npm run build.
 export function vfCopy(S) {
   return {
@@ -62,5 +63,5 @@ export function vfCopy(S) {
       },
       rowLabels: ['آدرس', 'ساعت کاری', 'تلفن', 'واتساپ', 'اینستاگرام']
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

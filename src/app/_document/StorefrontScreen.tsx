@@ -12,7 +12,8 @@ import {tenantRendered} from '../../storefront/shell/components/tenant-theme.js'
 import {VF_ROUTES} from '../../storefront/shell/routing.js';
 import {VF_SEO} from '../../storefront/shell/seo.js';
 import {StorefrontPageContext} from '../../storefront/session/page-context';
-import {vfLanguage, vfLocale} from '../../storefront/store/store-config.js';
+import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
+import {VF_STORE, vfLanguage, vfLocale} from '../../storefront/store/store-config.js';
 import {PageHead, type HeadTags} from './PageHead';
 import {StorefrontContext} from './StorefrontSession';
 import {lazyPage} from './preview-screens';
@@ -60,17 +61,22 @@ export function StorefrontScreen({
   const values = useContext(StorefrontContext);
   if (!values) throw new Error('StorefrontScreen requires a StorefrontSession');
   const {routeInfo, store, go, tenant, setLang, preview} = values;
+  const localeSettings: StorefrontLocaleSettings = values.localeSettings ?? VF_STORE;
   useLayoutEffect(() => tenantRendered(tenant), [tenant]);
   useLayoutEffect(() => {
     if (values.ready) document.documentElement.removeAttribute('data-vf-consent-known');
   }, [values.ready]);
   const restoringFallback = fallbackLang && !values.ready;
   const lang = restoringFallback ? fallbackLang : values.lang;
+  const locales = Object.fromEntries(
+    localeSettings.languages.map(code => [code, vfLocale(code, localeSettings)])
+  );
   const name = restoringFallback ? 'notfound' : routeInfo.view;
   const Preview = previews[preview?.name];
   const pageProps = {
     routeInfo: restoringFallback ? {view: 'notfound', lang} : routeInfo,
     lang,
+    localeSettings,
     tenant,
     go,
     store,
@@ -83,14 +89,22 @@ export function StorefrontScreen({
   const Alternate = alternateScreens[name];
   const useAlternate = !(view === name && children) && Alternate;
   const screen = Preview ? (
-    <Preview lang={vfLanguage(preview.lang || lang)} updateHead={updateHead} />
+    <Preview
+      lang={vfLanguage(preview.lang || lang, localeSettings)}
+      localeSettings={localeSettings}
+      updateHead={updateHead}
+    />
   ) : useAlternate ? (
     <Alternate />
   ) : (
     children
   );
   return (
-    <VendraProvider locale={vfLocale(lang).tag} navigate={values.routerNavigate}>
+    <VendraProvider
+      locale={vfLocale(lang, localeSettings).tag}
+      locales={locales}
+      navigate={values.routerNavigate}
+    >
       <PageHead
         tags={head?.address === address ? head.tags : initialTags}
         tenant={tenant}
@@ -110,7 +124,7 @@ export function StorefrontScreen({
         />
       )}
       {values.integrationError && <Alert tone="danger" title={values.integrationErrorText} />}
-      <PageBoundary view={name}>
+      <PageBoundary view={name} localeSettings={localeSettings}>
         <StorefrontPageContext.Provider value={Preview ? null : pageProps}>
           <Fragment key={key}>
             {/* Keep native route content in the initial HTML's visible shell. */}

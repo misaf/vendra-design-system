@@ -1,11 +1,17 @@
+import type {StorefrontLocaleSettings} from '../../store/locale-settings.js';
+import {vfLocalize} from '../../store/store-config.js';
 import type {LiveCatalogProduct} from '../product';
 import type {
   ProductDetailsData,
   ProductLocale
 } from '../product/components/StorefrontProductHeading/ProductDetails';
 
-export function localized(values: Record<string, unknown> | undefined, lang: ProductLocale) {
-  const value = values?.[lang] ?? values?.en ?? values?.fa;
+export function localized(
+  values: Record<string, unknown> | undefined,
+  lang: ProductLocale,
+  settings?: StorefrontLocaleSettings
+) {
+  const value = vfLocalize(values, lang, settings) ?? values?.fa;
   return typeof value === 'string' ? value : '';
 }
 
@@ -28,28 +34,37 @@ function descriptionParagraphs(value: unknown): string[] {
   return Array.isArray(value.content) ? value.content.flatMap(descriptionParagraphs) : [];
 }
 
-function productDescription(values: Record<string, unknown> | undefined, lang: ProductLocale) {
-  const locales: ProductLocale[] = [lang, 'en', 'fa'];
-  const language = locales.find(locale => values?.[locale] != null);
-  if (!language) return null;
-  const value = values?.[language];
+function productDescription(
+  values: Record<string, unknown> | undefined,
+  lang: ProductLocale,
+  settings?: StorefrontLocaleSettings
+) {
+  const entries = Object.fromEntries(
+    Object.entries(values || {})
+      .filter(([, value]) => value != null)
+      .map(([locale, value]) => [locale, {locale, value}])
+  );
+  const entry = vfLocalize(entries, lang, settings) ?? entries.fa;
+  if (!entry) return null;
+  const {locale, value} = entry;
   const paragraphs =
     typeof value === 'string'
       ? [value]
       : isDescriptionNode(value) && value.type === 'doc'
         ? descriptionParagraphs(value)
         : [];
-  return {locale: language, paragraphs: paragraphs.filter(text => text.trim())};
+  return {locale, paragraphs: paragraphs.filter(text => text.trim())};
 }
 
 export function liveProductDetails(
   product: LiveCatalogProduct,
   price: string,
-  locale: ProductLocale
+  locale: ProductLocale,
+  settings?: StorefrontLocaleSettings
 ): ProductDetailsData {
   return {
-    name: localized(product.name, locale) || product.token,
+    name: localized(product.name, locale, settings) || product.token,
     price,
-    description: productDescription(product.description, locale)
+    description: productDescription(product.description, locale, settings)
   };
 }

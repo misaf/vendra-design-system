@@ -1,5 +1,6 @@
+import {vfCopyLanguage} from '../../store/store-config.js';
 // Bilingual server-error copy. Edit here, then run npm run build.
-/** @param {{lang: 'en' | 'fa'}} S */
+/** @param {{lang: string, localeSettings?: import('../../store/locale-settings.js').StorefrontLocaleSettings}} S */
 export function vfCopy(S) {
   return {
     en: {
@@ -20,5 +21,5 @@ export function vfCopy(S) {
       home: 'صفحه اصلی',
       call: 'تماس با {phone}'
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

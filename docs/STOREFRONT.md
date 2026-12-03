@@ -27,6 +27,19 @@ Keep English and Persian keys and list shapes in sync in `copy.js`. Unit tests c
 
 Keep route composition beside the screen and hook, outside `components/`. For example, `CheckoutView.jsx` composes `shell/components/Shell.jsx` with checkout-owned components and `pricing/components/StorefrontOrderSummaryCard/`. Those components receive the data and callbacks assembled by the checkout hook through props.
 
+### Storefront locales
+
+English and Persian are enabled by default. To build the test storefront with Arabic and Persian as the default in the second position, run:
+
+```sh
+NEXT_PUBLIC_VF_STOREFRONT_LOCALES=en,fa,ar NEXT_PUBLIC_VF_STOREFRONT_DEFAULT_LOCALE=fa \
+  npm run test:e2e:demo -- configured-locales.spec.mjs --project=desktop --project=mobile
+```
+
+The build settings hold the ordered `languages` list and its enabled `defaultLanguage`. The same shape can be supplied on the server at request time through `VF_TENANT_LOCALE_SETTINGS`, a JSON object keyed by deployment tenant. For example, `{"default":{"languages":["en","fa","ar"],"defaultLanguage":"fa"}}` enables Arabic for the default deployment. The runtime locale settings loader is the entry point for a future tenant API. Static exports always use the build-time settings.
+
+Route validation requires an enabled locale. Content resolves the exact tag, then its base language and the configured fallback. Arabic has its own storefront navigation and shopping copy, Arabic digits, right-to-left layout, and a Gregorian calendar. Content with no Arabic version uses available translations.
+
 ### Page state and lifecycle
 
 Hooks that use [`usePageLogic`](../src/storefront/shell/page-state.js) share a mutable page object. `page.setState(patch, done)` shallow-merges the patch into `page.state` synchronously and schedules a React render. A function patch receives the current state, including earlier updates from the same event. Code can read the merged state immediately. If the work needs the updated DOM, such as focusing a newly rendered button, pass a completion callback. React drains the queued callbacks in order from a passive effect after a render commits. React can batch multiple updates into one commit.

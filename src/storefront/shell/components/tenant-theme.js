@@ -56,7 +56,7 @@ export function installTenantTheme(assetBase) {
       console.error('No tenant theme at ' + href);
     };
     clearTimeout(link.vfTimer);
-    link.vfTimer = setTimeout(done, 2000);
+    link.vfTimer = window.setTimeout(done, 2000);
     link.setAttribute('href', href);
     document.head.appendChild(link);
   };

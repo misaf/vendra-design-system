@@ -6,7 +6,7 @@ import {mobile as vfMobile} from '../../../design-system/utils/input.js';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {vfDirections} from '../../delivery/location.js';
 import {vfShell} from '../../shell/shell-props.js';
-import {VF_STORE, vfLiveStore} from '../../store/store-config.js';
+import {VF_STORE, vfLiveStore, vfLocalize} from '../../store/store-config.js';
 import {vfHoursNotices, vfHoursText, vfOpeningStatus} from '../../store/store-hours.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
@@ -43,7 +43,7 @@ export function useContact(props) {
   const [mapFailed, setMapFailed] = React.useState(false);
   const [, refreshHours] = React.useReducer(tick => tick + 1, 0);
   useStorefrontPage(page, 'contact', {
-    structuredData: [vfFloristData(props.lang === 'fa' ? 'fa' : 'en')]
+    structuredData: [vfFloristData(props.lang, undefined, props.localeSettings)]
   });
   React.useEffect(() => {
     const interval = setInterval(refreshHours, 60_000);
@@ -78,7 +78,7 @@ export function useContact(props) {
     ? [
         {
           id: 'studio',
-          label: VF_STORE.brand[S.lang],
+          label: vfLocalize(VF_STORE.brand, S.lang, S.localeSettings),
           title: C.directionsTo,
           location: studio,
           onSelect: () => window.open(directions[0].href, '_blank', 'noopener')
@@ -122,7 +122,11 @@ export function useContact(props) {
     // The address with how to find the door; the weekly hours with today's status and any special
     // hours in the next two weeks, all on the store's clock.
     rows: [
-      ['map-pin', S.t.address, {details: VF_STORE.findUs ? [VF_STORE.findUs[S.lang]] : []}],
+      [
+        'map-pin',
+        S.t.address,
+        {details: VF_STORE.findUs ? [vfLocalize(VF_STORE.findUs, S.lang, S.localeSettings)] : []}
+      ],
       [
         'clock',
         vfHoursText(S.lang),

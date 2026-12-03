@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {tenantFontUrls} from '@storefront/src/app/_routing/route-head.mjs';
 import {vfConfigureRendering} from '@storefront/src/platform/browser/environment.js';
+import {loadLocaleSettings} from '@storefront/src/platform/locale/server-settings';
 import {requireLocale, locales} from '@storefront/src/platform/locale/route-locale';
 import {VF_STORE} from '@storefront/src/storefront/store/store-config.js';
 
@@ -18,7 +19,7 @@ export default async function LocaleLayout({
   children: ReactNode;
   params: Promise<{locale: string}>;
 }) {
-  const lang = requireLocale((await params).locale);
+  const lang = requireLocale((await params).locale, await loadLocaleSettings(VF_STORE.tenant));
 
   const fonts = await tenantFontUrls(VF_STORE.tenant, lang, base);
 

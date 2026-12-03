@@ -1,3 +1,4 @@
+import {vfCopyLanguage} from '../../store/store-config.js';
 // Bilingual weddings copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current. Amounts are in
 // Toman and shown in the store's active currency.
@@ -126,5 +127,5 @@ export function vfCopy(S) {
         'هنوز نمی‌دانم'
       ]
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

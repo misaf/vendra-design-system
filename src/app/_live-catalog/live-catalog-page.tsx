@@ -9,6 +9,8 @@ import {
   loadLiveProducts,
   lookupLiveProduct
 } from '../../storefront/catalog/laravel/catalog.mjs';
+import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
+import {vfLocale, vfLocalize} from '../../storefront/store/store-config.js';
 import {createLaravelHttp} from '../../platform/server/laravel-http';
 
 const copy = {
@@ -35,10 +37,20 @@ const copy = {
     retry: 'تلاش دوباره',
     all: 'همهٔ گل‌ها',
     categories: 'دسته‌بندی‌ها'
+  },
+  ar: {
+    catalog: 'كتالوج الزهور',
+    empty: 'لا توجد منتجات في هذه المجموعة.',
+    stock: 'متوفر',
+    soldOut: 'نفد المخزون',
+    priceUnavailable: 'السعر غير متاح',
+    restricted: 'الطلب عبر الإنترنت غير متاح.',
+    error: 'الكتالوج غير متاح مؤقتًا.',
+    retry: 'حاول مرة أخرى',
+    all: 'كل الزهور',
+    categories: 'الفئات'
   }
 };
-
-type Locale = keyof typeof copy;
 
 function liveRouteKey(segment: string) {
   const key = decodeURIComponent(segment);
@@ -50,34 +62,47 @@ function liveRouteKey(segment: string) {
   }
 }
 
-function productPrice(price: ReturnType<typeof currentProductPrice>, lang: Locale) {
-  if (!price) return copy[lang].priceUnavailable;
+function productPrice(
+  price: ReturnType<typeof currentProductPrice>,
+  lang: string,
+  settings: StorefrontLocaleSettings
+) {
+  if (!price) return vfLocalize(copy, lang, settings).priceUnavailable;
   const {amount, currency} = price;
   if (currency === 'IRT') {
-    const value = new Intl.NumberFormat(lang).format(amount);
-    return value + (lang === 'fa' ? ' تومان' : ' Toman');
+    const locale = vfLocale(lang, settings);
+    const value = new Intl.NumberFormat(locale.tag).format(amount);
+    return value + ' ' + vfLocalize({en: 'Toman', fa: 'تومان', ar: 'تومان'}, lang, settings);
   }
   return new Intl.NumberFormat(lang, {style: 'currency', currency}).format(amount);
 }
 
-function liveCatalogRequest(base: string, lang: Locale, segment: string) {
-  const strings = copy[lang];
+function liveCatalogRequest(
+  base: string,
+  lang: string,
+  segment: string,
+  settings: StorefrontLocaleSettings
+) {
+  const strings = vfLocalize(copy, lang, settings);
   const storePath = (process.env.NEXT_PUBLIC_VF_BASE_PATH || '') + '/' + lang;
   const shell = (title: string, body: ReactNode, heading: ReactNode = <h1>{title}</h1>) => (
     <main className="vf-live-catalog">
       <title>{title}</title>
       <nav aria-label={strings.catalog}>
         <a href={storePath + '/shop/'}>{strings.catalog}</a>
-        {' · '}
-        <a
-          href={
-            (process.env.NEXT_PUBLIC_VF_BASE_PATH || '') +
-            (lang === 'fa' ? '/en/shop/' : '/fa/shop/')
-          }
-          lang={lang === 'fa' ? 'en' : 'fa'}
-        >
-          {lang === 'fa' ? 'English' : 'فارسی'}
-        </a>
+        {settings.languages
+          .filter(code => code !== lang)
+          .map(code => (
+            <span key={code}>
+              {' · '}
+              <a
+                href={(process.env.NEXT_PUBLIC_VF_BASE_PATH || '') + '/' + code + '/shop/'}
+                lang={code}
+              >
+                {vfLocale(code).switchName?.replace(/^[^,،]+[,،] */, '') || vfLocale(code).label}
+              </a>
+            </span>
+          ))}
       </nav>
       {heading}
       {body}
@@ -101,11 +126,17 @@ function liveCatalogHttp(transport: Parameters<typeof createLaravelHttp>[0]) {
   }
 }
 
-export async function liveProductPage(base: string, lang: Locale, code: string) {
+export async function liveProductPage(
+  base: string,
+  lang: string,
+  code: string,
+  settings: StorefrontLocaleSettings
+) {
   const {strings, shell, unavailable, transport} = liveCatalogRequest(
     base,
     lang,
-    'product/' + code
+    'product/' + code,
+    settings
   );
   const catalog = liveCatalogHttp(transport);
   if (!catalog) return unavailable();
@@ -113,7 +144,7 @@ export async function liveProductPage(base: string, lang: Locale, code: string) 
   if (result.kind === 'missing') notFound();
   if (result.kind === 'unavailable') return unavailable();
   const {product, price} = result;
-  const details = liveProductDetails(product, productPrice(price, lang), lang);
+  const details = liveProductDetails(product, productPrice(price, lang, settings), lang, settings);
   return shell(
     details.name,
     <>
@@ -131,15 +162,17 @@ export async function liveProductPage(base: string, lang: Locale, code: string) 
 
 export async function liveCatalogPage(
   base: string,
-  lang: Locale,
+  lang: string,
   segment: string,
-  fallback: boolean
+  fallback: boolean,
+  settings: StorefrontLocaleSettings
 ) {
   if (fallback) notFound();
   const {strings, storePath, shell, unavailable, transport} = liveCatalogRequest(
     base,
     lang,
-    segment
+    segment,
+    settings
   );
   const [view, key = ''] = segment.split('/');
   if (view && view !== 'shop') return shell(strings.catalog, <p>{strings.restricted}</p>);
@@ -159,9 +192,9 @@ export async function liveCatalogPage(
   ).catch(() => null);
   if (!products) return unavailable();
   const href = (record: (typeof categories)[number]) =>
-    catalogPath + encodeURIComponent(localized(record.slug, lang)) + '/';
+    catalogPath + encodeURIComponent(localized(record.slug, lang, settings)) + '/';
   return shell(
-    (category && localized(category.name, lang)) || strings.catalog,
+    (category && localized(category.name, lang, settings)) || strings.catalog,
     <>
       {categories.length > 0 && (
         <nav aria-label={strings.categories}>
@@ -170,11 +203,12 @@ export async function liveCatalogPage(
               <a href={catalogPath}>{strings.all}</a>
             </li>
             {categories
-              .filter(record => localized(record.slug, lang))
+              .filter(record => localized(record.slug, lang, settings))
               .map(record => (
                 <li key={record.id}>
                   <a href={href(record)}>
-                    {localized(record.name, lang) || localized(record.slug, lang)}
+                    {localized(record.name, lang, settings) ||
+                      localized(record.slug, lang, settings)}
                   </a>
                 </li>
               ))}
@@ -186,10 +220,10 @@ export async function liveCatalogPage(
           {products.map(product => (
             <li key={product.token}>
               <a href={storePath + '/product/' + encodeURIComponent(product.token) + '/'}>
-                {localized(product.name, lang) || product.token}
+                {localized(product.name, lang, settings) || product.token}
               </a>
               {' · '}
-              {productPrice(currentProductPrice(product.latestProductPrice), lang)}
+              {productPrice(currentProductPrice(product.latestProductPrice), lang, settings)}
             </li>
           ))}
         </ul>

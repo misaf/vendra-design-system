@@ -42,13 +42,13 @@ import {
 } from '../../delivery/delivery-schedule.js';
 import {vfDeliveryQuoted, vfErrors} from '../../delivery/delivery-validation.js';
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';
-import {VF_FA_DIGITS, VF_MONEY, vfSeparator} from '../../pricing/formatting.js';
+import {VF_MONEY, vfSeparator} from '../../pricing/formatting.js';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {vfLocationText, vfValidLocation} from '../../delivery/location.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfPromoCheck, vfSummaryRows} from '../../pricing/promotions.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {VF_STORE, vfFeatures, vfPaymentMethods} from '../../store/store-config.js';
+import {VF_STORE, vfFeatures, vfPaymentMethods, vfCopyLanguage} from '../../store/store-config.js';
 import {vfDayMonth, vfDayName, vfSlotLabel} from '../../delivery/time.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {usePageLogic} from '../../shell/page-state.js';
@@ -198,12 +198,11 @@ export function useBag(props) {
     setRemoval({index});
   };
 
-  const fa = page.props.lang === 'fa';
-  const L = fa ? 'fa' : 'en';
   const S = vfShell(page, 'bag');
+  const {fa} = S;
+  const L = vfCopyLanguage(S.lang, S.localeSettings);
   const s = page.state;
-  const m = v => VF_MONEY(v, fa);
-  const n = v => (fa ? VF_FA_DIGITS(v) : String(v));
+  const {m, n} = S;
   const C = vfCopy(S);
   const st = page.props.store;
   const step = previewStep || vfPageRoute(page.props).step || 'bag';
@@ -231,7 +230,7 @@ export function useBag(props) {
   // A signed-in customer can fill the delivery from an address saved in their account.
   const phone = vfAccountPhone();
   const tx = v => (typeof v === 'string' ? v : v[L] || v.en);
-  const saved = phone ? vfAccountLoad(phone, L).addresses : [];
+  const saved = phone ? vfAccountLoad(phone, S.lang).addresses : [];
   const zoneLabel = zone =>
     (fa ? zone.fa : zone.en) +
     vfSeparator(fa) +
@@ -275,7 +274,8 @@ export function useBag(props) {
     else setPreviewStep(next);
   };
   const waOrder = vfOrderMessage(live, {...delivery, date, slot}, displayedTotal, L, {
-    deliveryPending: !quoted
+    deliveryPending: !quoted,
+    localeSettings: S.localeSettings
   });
   return {
     ...S,
@@ -337,7 +337,7 @@ export function useBag(props) {
     hasSaved: saved.length > 0,
     // Guests can sign in to use saved addresses, then come back to this step.
     guest: !phone,
-    signinHref: vfRouteUrl({lang: L, view: 'signin', next: 'delivery'}),
+    signinHref: vfRouteUrl({lang: S.lang, view: 'signin', next: 'delivery'}),
     goSignin: e => {
       if (!page.props.go) return;
       e && e.preventDefault && e.preventDefault();
@@ -410,7 +410,7 @@ export function useBag(props) {
       e && e.preventDefault && e.preventDefault();
       stepTo('bag');
     },
-    bagHref: vfRouteUrl({lang: L, view: 'bag'}),
+    bagHref: vfRouteUrl({lang: S.lang, view: 'bag'}),
     stepClick: i => i === 0 && stepTo('bag'),
     next: () =>
       continueToPayment(page, {
@@ -436,7 +436,7 @@ export function useBag(props) {
     stepIndex: onDelivery ? 1 : 0,
     caption: (i, count, label) =>
       C.caption.replace('{n}', i).replace('{total}', count).replace('{label}', label),
-    fmt: fa ? v => VF_FA_DIGITS(v) : v => String(v),
+    fmt: n,
     qtyLabels: {
       decrease: C.decrease,
       increase: C.increase,

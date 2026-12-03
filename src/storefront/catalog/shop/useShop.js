@@ -10,7 +10,7 @@ import {vfDeliverableOn, vfDeliveryDays} from '../../delivery/delivery-schedule.
 import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
 import {vfShell} from '../../shell/shell-props.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {VF_STORE, vfFeatures} from '../../store/store-config.js';
+import {VF_STORE, vfFeatures, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 import {VF_CATEGORY_COPY, VF_SHOP_OCCASIONS, VF_SHOP_OCCASION_COPY} from '../categories.js';
 import {vfDayMonth, vfDayName} from '../../delivery/time.js';
 import {page as pageItems} from '../pagination.js';
@@ -59,8 +59,8 @@ const reportShopFilter = (filterId, value, on) =>
 
 function vals(page, {filterOpen, setFilterOpen, savedItems}) {
   const fa = page.props.lang === 'fa';
-  const L = fa ? 'fa' : 'en';
   const S = vfShell(page, 'shop');
+  const L = vfCopyLanguage(S.lang, S.localeSettings);
   const n = v => (fa ? VF_FA_DIGITS(v) : String(v));
   const C = vfCopy(S);
   const route = vfPageRoute(page.props);
@@ -79,7 +79,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
     const next = {
       ...route,
       view: 'shop',
-      lang: L,
+      lang: S.lang,
       cat: s.cat,
       sort: s.sort,
       filters: s.chips,
@@ -115,7 +115,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
       ? [
           {
             id: 'occasion',
-            label: VF_SHOP_OCCASION_COPY[L][s.occasion],
+            label: vfLocalize(VF_SHOP_OCCASION_COPY, S.lang, S.localeSettings)[s.occasion],
             remove: () =>
               change({
                 occasion: 'all'
@@ -218,7 +218,10 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
       });
     },
     occasionOptions: ['all', ...VF_SHOP_OCCASIONS].map(id => ({
-      label: id === 'all' ? VF_CATEGORY_COPY[L].all : VF_SHOP_OCCASION_COPY[L][id],
+      label:
+        id === 'all'
+          ? vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings).all
+          : vfLocalize(VF_SHOP_OCCASION_COPY, S.lang, S.localeSettings)[id],
       on: s.occasion === id,
       pick: () => {
         reportShopFilter('occasion', id, id !== 'all');
@@ -270,7 +273,8 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
       ...S.t,
       ...C,
       // The open category names the page; "All flowers" otherwise.
-      eyebrow: s.cat === 'all' ? C.eyebrow : VF_CATEGORY_COPY[L][s.cat]
+      eyebrow:
+        s.cat === 'all' ? C.eyebrow : vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings)[s.cat]
     },
     // A category with no designs at all stays out of the filter, unless it's the one open.
     categories: VF_CATS.filter(
@@ -278,7 +282,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
     ).map(id => {
       const on = s.cat === id;
       return {
-        label: VF_CATEGORY_COPY[L][id],
+        label: vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings)[id],
         count: n(VF_PRODUCTS.filter(p => (id === 'all' || p.cat === id) && extra(p)).length),
         on,
         off: !on,
@@ -316,7 +320,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
       total: paged.total,
       status: C.showing(paged.shown, paged.total),
       label: C.showMore,
-      href: vfRouteUrl({...route, view: 'shop', lang: L, page: paged.page + 1}),
+      href: vfRouteUrl({...route, view: 'shop', lang: S.lang, page: paged.page + 1}),
       // Loads the next page in place, then moves focus to its first product.
       onClick: event => {
         if (!page.props.go) return;
@@ -339,7 +343,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems}) {
         ...S.productLink(p.id, {date}),
         images: [vfProductImage(p, L)],
         name: p.id,
-        sub: vfProductSub(p, L),
+        sub: vfProductSub(p, S.lang),
         badge: vfProductBadge(p, L),
         price: S.m(p.price),
         stock: p.stock,

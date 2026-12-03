@@ -64,18 +64,18 @@ function vfGuardRoute(state, r) {
 }
 // The return page belongs to this search history entry, so Back/Forward and reloads keep its
 // original context. Only an internal, validated route can be used as the close destination.
-function vfSearchReturnRoute() {
+function vfSearchReturnRoute(settings) {
   if (vfOnServer()) return null;
   const value = history.state?.vfSearchReturn;
   if (typeof value !== 'string' || !vfInApp(value)) return null;
-  const route = vfReadRoute(value);
+  const route = vfReadRoute(value, settings);
   return route.view === 'search' ? null : route;
 }
 function vfSiteInitial(props, address = props.initialUrl) {
   const saved = vfReadSession(VF_SESSION);
   const customerId = vfCustomerId();
   const privateState = vfRestoreCustomer(vfSessionCustomer(saved, customerId));
-  let route = vfReadRoute(address);
+  let route = vfReadRoute(address, props.localeSettings);
   if (route.view === 'home' && props.start) route = {...route, view: props.start};
   const bag = vfReceiveBag(
     {bag: saved.bag, priceChanges: saved.priceChanges},
@@ -90,8 +90,10 @@ function vfSiteInitial(props, address = props.initialUrl) {
     customers: customerId === 'guest' ? vfGuestCustomers(saved.customers) : saved.customers || {},
     route: route.view,
     routeInfo: route,
-    searchReturn: route.view === 'search' ? vfSearchReturnRoute() : null,
-    lang: route.lang ? route.lang : vfLanguage(vfAccountLocale() || props.lang),
+    searchReturn: route.view === 'search' ? vfSearchReturnRoute(props.localeSettings) : null,
+    lang: route.lang
+      ? route.lang
+      : vfLanguage(vfAccountLocale() || props.lang, props.localeSettings),
     ...bag,
     saved: [
       ...new Set([
@@ -113,7 +115,7 @@ function vfSiteInitial(props, address = props.initialUrl) {
   // the account opens sign-in (the build's prerendered checkout is that step for a first visit).
   const guarded = vfGuardRoute(initial, route);
   if (guarded) {
-    route = vfReadRoute(vfRouteUrl(guarded));
+    route = vfReadRoute(vfRouteUrl(guarded), props.localeSettings);
     Object.assign(initial, {route: route.view, routeInfo: route});
   }
   return initial;
@@ -127,6 +129,11 @@ function previewAt(address) {
 
 // The page: its state (applied at once, as the logic reads it back), effects and the values
 // its View renders.
+/**
+ * @param {{lang: string, initialUrl?: string, tenant?: string, start?: string,
+ * localeSettings?: import('../store/locale-settings.js').StorefrontLocaleSettings,
+ * navigate?: (url: string, options: {replace?: boolean, scroll?: boolean, document?: boolean}) => void}} props
+ */
 export function useStorefrontSession(props) {
   const page = usePageLogic(props, page => {
     page.state = vfSiteInitial(page.props);
@@ -208,7 +215,7 @@ export function useStorefrontSession(props) {
               lang: page.state.lang,
               ...input
             };
-      const route = vfReadRoute(vfRouteUrl(candidate));
+      const route = vfReadRoute(vfRouteUrl(candidate), page.props.localeSettings);
       const final = vfGuardRoute(page.state, route) || route;
       const url = vfRouteUrl(final);
       const previous = page.state.routeInfo;
@@ -230,7 +237,7 @@ export function useStorefrontSession(props) {
     page.receiveAddress = address => {
       if (!page._restored || address === page._address) return;
       page._address = address;
-      const route = vfReadRoute(address);
+      const route = vfReadRoute(address, page.props.localeSettings);
       const guarded = vfGuardRoute(page.state, route);
       if (guarded) {
         page.navigate(guarded, true);
@@ -254,7 +261,8 @@ export function useStorefrontSession(props) {
         ...handover,
         route: route.view,
         routeInfo: route,
-        searchReturn: route.view === 'search' ? vfSearchReturnRoute() : null,
+        searchReturn:
+          route.view === 'search' ? vfSearchReturnRoute(page.props.localeSettings) : null,
         lang: route.lang || page.props.lang,
         preview: previewAt(address)
       });
@@ -272,7 +280,7 @@ export function useStorefrontSession(props) {
       if (initial.customerId === 'guest') vfClearPrivateSession();
       vfPersistSession(VF_SESSION, initial);
       page.savedSync.load();
-      const requested = vfReadRoute(address);
+      const requested = vfReadRoute(address, page.props.localeSettings);
       const canonical = vfRouteUrl(initial.routeInfo);
       if (
         initial.route !== requested.view ||
@@ -339,6 +347,7 @@ function vals(page) {
         : 'Server sync failed; your local data is kept.',
     routeInfo: s.routeInfo,
     lang: s.lang,
+    localeSettings: page.props.localeSettings,
     tenant: vfPageTenant(page.props),
     setLang: l =>
       page.navigate(
@@ -595,7 +604,7 @@ function vals(page) {
     routerNavigate: href => {
       const url = new URL(href, location.href);
       if (!vfInApp(url) || url.hash) return location.assign(url.href);
-      page.navigate(vfReadRoute(url.href));
+      page.navigate(vfReadRoute(url.href, page.props.localeSettings));
     }
   };
 }

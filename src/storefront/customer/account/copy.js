@@ -1,3 +1,4 @@
+import {vfCopyLanguage} from '../../store/store-config.js';
 // Bilingual account copy.
 import {VF_CURRENCY_NAME} from '../../pricing/formatting.js';
 import {VF_PIN_COPY} from '../../delivery/location-messages.js';
@@ -167,11 +168,11 @@ export function vfCopy(S) {
       },
       itemCount: value => n(value) + ' قلم'
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
   return {
     ...C,
     editor: {
-      ...VF_PIN_COPY[S.lang],
+      ...VF_PIN_COPY[vfCopyLanguage(S.lang, S.localeSettings)],
       ...{
         en: {
           save: 'Save',
@@ -261,7 +262,7 @@ export function vfCopy(S) {
           },
           inDays: 'روز دیگر'
         }
-      }[S.lang]
+      }[vfCopyLanguage(S.lang, S.localeSettings)]
     },
     status: {
       onTheWay: [C.labels.onItsWay, 'accent'],

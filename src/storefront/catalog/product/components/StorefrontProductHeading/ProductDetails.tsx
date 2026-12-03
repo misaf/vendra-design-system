@@ -1,7 +1,7 @@
 import React, {type ReactNode} from 'react';
 import {Price} from '../../../../../design-system/components/Price/Price.jsx';
 
-export type ProductLocale = 'en' | 'fa';
+export type ProductLocale = string;
 
 export interface ProductDetailsData {
   name: string;
@@ -45,7 +45,7 @@ export function ProductDetails({
         <p
           key={index}
           lang={description.locale}
-          dir={description.locale && (description.locale === 'fa' ? 'rtl' : 'ltr')}
+          dir={description.locale === 'fa' ? 'rtl' : description.locale === 'en' ? 'ltr' : 'auto'}
           className="vf-product-description tw:text-secondary tw:m-0 tw:max-w-[52ch] tw:text-base tw:leading-body tw:text-pretty"
         >
           {text}

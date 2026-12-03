@@ -1,9 +1,9 @@
 // Bilingual home copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
-import {vfPlural} from '../../store/store-config.js';
+import {vfPlural, vfLocalize, vfCopyLanguage} from '../../store/store-config.js';
 export function vfCopy(S) {
   const n = S.n;
-  return {
+  const copy = {
     en: {
       newsDemo: 'Demo preview: {email} was not subscribed. No emails will be sent.',
       title: 'Shop by',
@@ -123,5 +123,35 @@ export function vfCopy(S) {
       newsFailed: 'الان نتوانستیم عضویت را ثبت کنیم. لطفاً دوباره امتحان کنید.',
       newsDone: 'ممنون! {email} به فهرست اضافه شد. در هر ایمیل پیوند لغو عضویت هست.'
     }
-  }[S.lang];
+  };
+  return vfLocalize(
+    {
+      ...copy,
+      ar: {
+        ...copy[vfCopyLanguage(S.lang, S.localeSettings)],
+        title: 'تسوق حسب',
+        titleAccent: 'الفئة.',
+        categoriesLabel: 'الفئات',
+        categoriesPrev: 'الفئات السابقة',
+        categoriesNext: 'المزيد من الفئات',
+        catA: 'تسوق حسب',
+        catB: 'المناسبة.',
+        catText: 'اختر زهورًا تناسب لحظاتك، من أعياد الميلاد إلى رسائل الشكر.',
+        newEb: 'تنسيقات مختارة',
+        newA: 'من',
+        newB: 'استوديو الزهور.',
+        newLabel: 'تنسيقات الاستوديو',
+        newAll: 'تصفح كل الزهور',
+        featA: 'جاهزة',
+        featB: 'للتوصيل.',
+        featAll: 'كل التنسيقات الجاهزة',
+        designCount: value => n(value) + ' تنسيق',
+        categoryCount: value => n(value) + ' فئة',
+        occasionCount: value => n(value) + ' مناسبة',
+        storyCount: value => n(value) + ' قصة'
+      }
+    },
+    S.lang,
+    S.localeSettings
+  );
 }

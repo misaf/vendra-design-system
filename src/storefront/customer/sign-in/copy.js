@@ -1,6 +1,6 @@
 // Bilingual signin copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
-import {vfFeatures} from '../../store/store-config.js';
+import {vfFeatures, vfCopyLanguage} from '../../store/store-config.js';
 export function vfCopy(S) {
   return {
     en: {
@@ -71,5 +71,5 @@ export function vfCopy(S) {
       toAccount: 'رفتن به حساب',
       codeMessage: phone => 'کد را به \u2066' + phone + '\u2069 فرستادیم.'
     }
-  }[S.lang];
+  }[vfCopyLanguage(S.lang, S.localeSettings)];
 }

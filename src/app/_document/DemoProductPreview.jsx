@@ -9,7 +9,9 @@ export const defaults = {lang: 'en', tenant: 'default', mobile: false};
 
 export default function DemoProductPreview(props) {
   const code = vfPageRoute(props).id;
-  const locale = props.lang === 'fa' ? 'fa' : 'en';
-  const fixture = readDemoProduct(code, locale) ?? readDemoProduct(demoProductCodes()[0], locale);
+  const {lang = 'en', localeSettings} = props;
+  const fixture =
+    readDemoProduct(code, lang, localeSettings) ??
+    readDemoProduct(demoProductCodes()[0], lang, localeSettings);
   return <ProductScreen {...props} {...fixture} />;
 }

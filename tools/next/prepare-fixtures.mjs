@@ -111,7 +111,15 @@ const bundle = await rolldown({
     [...entries].map(file => [fixtureOutput(file).replace(/\.jsx?$/, ''), join(root, file)])
   ),
   platform: 'browser',
-  transform: {define: {'process.env.NODE_ENV': '"development"'}},
+  transform: {
+    define: {
+      'process.env.NODE_ENV': '"development"',
+      'process.env.NEXT_PUBLIC_VF_STOREFRONT_LOCALES':
+        JSON.stringify(process.env.NEXT_PUBLIC_VF_STOREFRONT_LOCALES) ?? 'undefined',
+      'process.env.NEXT_PUBLIC_VF_STOREFRONT_DEFAULT_LOCALE':
+        JSON.stringify(process.env.NEXT_PUBLIC_VF_STOREFRONT_DEFAULT_LOCALE) ?? 'undefined'
+    }
+  },
   plugins: [
     {
       name: 'component-fixtures',

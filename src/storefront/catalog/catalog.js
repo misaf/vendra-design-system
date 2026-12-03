@@ -3,7 +3,7 @@ import {VF_API_PRODUCT_CATEGORIES} from './product-categories.js';
 import {VF_CATEGORY_COPY, VF_CATEGORY_ITEM} from './categories.js';
 import {apiRecord, productFromApi} from './product-api.js';
 import {normalizeCode, searchIndex, matchesSearch} from './search-index.js';
-import {VF_STORE} from '../store/store-config.js';
+import {VF_STORE, vfLocalize} from '../store/store-config.js';
 import {vfAssetBase} from '../../platform/browser/environment.js';
 import {
   VF_API_PRODUCT_PRICES,
@@ -95,7 +95,7 @@ export function vfTokenText(token) {
 }
 
 export function vfProductSub(product, lang = 'en') {
-  return VF_CATEGORY_ITEM[lang][product.cat];
+  return vfLocalize(VF_CATEGORY_ITEM, lang)[product.cat];
 }
 
 // A product photo for Picture, with its alt text in `lang`. `asset` is a URL or a photo
@@ -108,9 +108,9 @@ export function vfProductImage(
 ) {
   const photo = typeof asset === 'string' ? {src: asset} : asset;
   const src = /^(https?:|data:|\/)/.test(photo.src) ? photo.src : vfAssetBase() + photo.src;
-  const name = VF_CATEGORY_ITEM[lang][product.cat] + ' ' + vfTokenText(product.id);
+  const name = vfLocalize(VF_CATEGORY_ITEM, lang)[product.cat] + ' ' + vfTokenText(product.id);
   const label = lang === 'fa' ? 'جای تصویر محصول' : 'Product image placeholder';
-  const alts = product[lang] && product[lang].alts;
+  const alts = vfLocalize(product, lang)?.alts;
   const alt =
     photo.src === VF_PRODUCT_PLACEHOLDER ? label + ' — ' + name : (alts && alts[index]) || name;
   const resolveSet = value =>
@@ -150,14 +150,14 @@ function vfProductSearchIndex(product) {
   let index = vfProductSearchIndexes.get(product);
   if (index === undefined) {
     index = searchIndex(
-      ['en', 'fa']
+      Object.keys(VF_CATEGORY_ITEM)
         .map(
           lang =>
             vfProductSub(product, lang) +
             ' ' +
-            product[lang].sub +
+            vfLocalize(product, lang).sub +
             ' ' +
-            VF_CATEGORY_COPY[lang][product.cat]
+            vfLocalize(VF_CATEGORY_COPY, lang)[product.cat]
         )
         .join(' ')
     );
@@ -191,5 +191,5 @@ export function vfReady(product) {
   return product.inStock !== false && VF_STORE.featuredProducts.includes(product.id);
 }
 export function vfProductBadge(product, lang) {
-  return vfReady(product) ? VF_READY_BADGE[lang] : product[lang].badge;
+  return vfReady(product) ? vfLocalize(VF_READY_BADGE, lang) : vfLocalize(product, lang).badge;
 }

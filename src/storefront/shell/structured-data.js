@@ -4,7 +4,7 @@
 // Every value comes from the store's data passed in or from
 // VF_STORE, so a tenant's own catalogue, address and hours show up without code changes.
 import {vfAbsoluteUrl} from '../../platform/browser/environment.js';
-import {VF_STORE} from '../store/store-config.js';
+import {VF_STORE, vfLocalize} from '../store/store-config.js';
 import {vfRouteUrl} from './routing.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -34,17 +34,20 @@ export function vfOfferPrice(toman, store = VF_STORE) {
 
 // The studio as a schema.org Florist (a LocalBusiness): name, address, map point, phone, opening
 // hours (with dated exceptions such as holidays) and social profiles, from the store's settings.
-export function vfFloristData(lang, store = VF_STORE) {
+export function vfFloristData(lang, store = VF_STORE, localeSettings = undefined) {
   const hours = store.hours || {week: [], exceptions: []};
   return {
     '@type': 'Florist',
     '@id': homeUrl(lang) + '#store',
-    name: store.brand[lang],
+    name: vfLocalize(store.brand, lang, localeSettings),
     url: homeUrl(lang),
     telephone: store.phone,
     ...(store.email && {email: store.email}),
     ...(store.address && {
-      address: {'@type': 'PostalAddress', streetAddress: store.address[lang]}
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: vfLocalize(store.address, lang, localeSettings)
+      }
     }),
     ...(store.studio && {
       geo: {'@type': 'GeoCoordinates', latitude: store.studio.lat, longitude: store.studio.lng}
@@ -85,7 +88,7 @@ export function vfBreadcrumbData(items) {
 // A product as a schema.org Product with one Offer. Its name is the product code (Product.token),
 // as everywhere in the storefront; the description and category are the localized ones.
 export function vfProductData(
-  {product, lang, url, images, description, category},
+  {product, lang, url, images, description, category, localeSettings = undefined},
   store = VF_STORE
 ) {
   const stock = product.stock || {status: 'in'};
@@ -104,7 +107,11 @@ export function vfProductData(
       availability: SCHEMA + (AVAILABILITY[stock.status] || 'InStock'),
       ...(stock.status === 'soon' && stock.date && {availabilityStarts: stock.date}),
       itemCondition: SCHEMA + 'NewCondition',
-      seller: {'@id': homeUrl(lang) + '#store', '@type': 'Florist', name: store.brand[lang]}
+      seller: {
+        '@id': homeUrl(lang) + '#store',
+        '@type': 'Florist',
+        name: vfLocalize(store.brand, lang, localeSettings)
+      }
     }
   };
 }
@@ -125,10 +132,14 @@ export function vfFaqData(groups) {
 
 // A journal post as a schema.org Article, published by the store.
 export function vfArticleData(
-  {headline, description, image, published, url, lang},
+  {headline, description, image, published, url, lang, localeSettings = undefined},
   store = VF_STORE
 ) {
-  const publisher = {'@type': 'Organization', name: store.brand[lang], url: homeUrl(lang)};
+  const publisher = {
+    '@type': 'Organization',
+    name: vfLocalize(store.brand, lang, localeSettings),
+    url: homeUrl(lang)
+  };
   return {
     '@type': 'Article',
     headline,

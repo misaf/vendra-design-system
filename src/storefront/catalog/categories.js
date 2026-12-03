@@ -7,13 +7,21 @@ export const vfCategoryNames = lang =>
   );
 export const VF_CATEGORY_COPY = {
   en: {all: 'All', ...vfCategoryNames('en')},
-  fa: {all: 'همه', ...vfCategoryNames('fa')}
+  fa: {all: 'همه', ...vfCategoryNames('fa')},
+  ar: {
+    all: 'الكل',
+    bouquets: 'باقات الزهور',
+    boxes: 'صناديق الزهور',
+    orchids: 'الأوركيد',
+    bridal: 'زهور العرائس'
+  }
 };
 
 // One product of each category, used as its kind ("Flower box · Roses · satin").
 export const VF_CATEGORY_ITEM = {
   en: {bouquets: 'Bouquet', boxes: 'Flower box', orchids: 'Orchid', bridal: 'Bridal bouquet'},
-  fa: {bouquets: 'دسته‌گل', boxes: 'باکس گل', orchids: 'ارکیده', bridal: 'دسته‌گل عروس'}
+  fa: {bouquets: 'دسته‌گل', boxes: 'باکس گل', orchids: 'ارکیده', bridal: 'دسته‌گل عروس'},
+  ar: {bouquets: 'باقة زهور', boxes: 'صندوق زهور', orchids: 'أوركيد', bridal: 'باقة عروس'}
 };
 
 // Occasions the shop filters by; products list theirs in catalog.js. (Reminder dates are VF_OCCASIONS in account-data.js.)
@@ -32,5 +40,12 @@ export const VF_SHOP_OCCASION_COPY = {
     anniversary: 'سالگرد ازدواج',
     thanks: 'تشکر',
     sympathy: 'تسلیت'
+  },
+  ar: {
+    all: 'كل المناسبات',
+    birthday: 'عيد ميلاد',
+    anniversary: 'ذكرى سنوية',
+    thanks: 'شكر',
+    sympathy: 'تعزية'
   }
 };

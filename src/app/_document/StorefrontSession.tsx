@@ -1,4 +1,5 @@
 import {createContext, Suspense, useEffect, useLayoutEffect} from 'react';
+import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import type {ComponentPropsWithoutRef, ReactNode} from 'react';
 import Link from 'next/link';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
@@ -39,11 +40,20 @@ function SearchState({onAddress}: {onAddress: (url: string) => void}) {
 
 type Navigation = {replace?: boolean; scroll?: boolean; document?: boolean};
 
-export function StorefrontSession({children, lang}: {children: ReactNode; lang: string}) {
+export function StorefrontSession({
+  children,
+  lang,
+  localeSettings
+}: {
+  children: ReactNode;
+  lang: string;
+  localeSettings: StorefrontLocaleSettings;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const values = useStorefrontSession({
     lang,
+    localeSettings,
     initialUrl: base + pathname,
     navigate(url: string, {replace, scroll, document}: Navigation) {
       if (document) {

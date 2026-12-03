@@ -1,8 +1,9 @@
+import {vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 // Bilingual bag copy. Edit here, then run npm run build.
 // Formatting helpers keep delivery fees and tenant-specific store details current.
 import {VF_PIN_COPY} from '../../delivery/location-messages.js';
 export function vfCopy(S) {
-  const C = {
+  const copy = {
     en: {
       steps: 'Checkout steps',
       s1: 'Bag',
@@ -234,6 +235,51 @@ export function vfCopy(S) {
         senderPhone: 'شماره موبایل ۱۱ رقمی خود را با ۰۹ وارد کنید.'
       }
     }
-  }[S.lang];
-  return {...VF_PIN_COPY[S.lang], ...C};
+  };
+  const C = vfLocalize(
+    {
+      ...copy,
+      ar: {
+        ...copy[vfCopyLanguage(S.lang, S.localeSettings)],
+        steps: 'مراحل إتمام الطلب',
+        s1: 'السلة',
+        s2: 'التوصيل',
+        s3: 'الدفع',
+        s4: 'تم',
+        titleA: 'سلة',
+        titleB: 'مشترياتك.',
+        deliveryA: 'تفاصيل',
+        deliveryB: 'التوصيل.',
+        toDelivery: 'متابعة إلى التوصيل',
+        backToBag: 'العودة إلى السلة',
+        recipient: 'المستلم',
+        when: 'موعد التوصيل',
+        you: 'بيانات المرسل',
+        sender: 'اسمك',
+        senderPhone: 'رقم هاتفك',
+        name: 'اسم المستلم',
+        phone: 'رقم هاتف المستلم',
+        address2: 'رقم المبنى والوحدة والطابق',
+        zone: 'منطقة التوصيل',
+        beforeDelivery: 'المجموع قبل التوصيل',
+        feePending: 'يُحسب بعد تحديد العنوان',
+        remove: 'إزالة',
+        undo: 'تراجع',
+        decrease: 'أقل',
+        increase: 'أكثر',
+        quantity: 'الكمية',
+        fee: 'التوصيل',
+        total: 'المجموع',
+        free: 'مجاني',
+        next: 'متابعة إلى الدفع',
+        emptyA: 'سلتك فارغة',
+        emptyB: 'حاليًا.',
+        keep: 'متابعة التسوق',
+        labels: {each: 'للقطعة: '}
+      }
+    },
+    S.lang,
+    S.localeSettings
+  );
+  return {...VF_PIN_COPY[vfCopyLanguage(S.lang, S.localeSettings)], ...C};
 }

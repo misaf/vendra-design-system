@@ -66,6 +66,7 @@ export function useSaved(props) {
       label: C.add,
       ariaLabel: C.addLabel.replace('{name}', name),
       onAdd: () => {
+        const meta = vfLineDetail(product, null, [], L, S.localeSettings) + ' · × ' + S.n(1);
         if (st) st.add(line, vfPageRoute(props).date, 'saved');
         setAddedItem({
           customerId: st?.customerId ?? null,
@@ -74,7 +75,7 @@ export function useSaved(props) {
           line: {
             image: vfProductImage(product, L),
             name: product.id,
-            meta: vfLineDetail(product, null, [], L) + ' · × ' + S.n(1),
+            meta,
             total: S.m(line.unit)
           }
         });

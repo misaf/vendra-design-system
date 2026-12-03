@@ -10,18 +10,18 @@ import {vfDirections} from '../delivery/location.js';
 import {vfPageTenant} from '../../platform/tenant/tenant.js';
 import {VF_POLICIES} from '../content/policy-documents.js';
 import {VF_ROUTES, VF_ROUTE_EXTRA, vfPageRoute, vfRoutePath, vfRouteUrl} from './routing.js';
-import {VF_STORE, vfFeatures, vfLanguage, vfLocale} from '../store/store-config.js';
+import {VF_STORE, vfFeatures, vfLanguage, vfLocale, vfLocalize} from '../store/store-config.js';
 import {VF_CATEGORY_COPY} from '../catalog/categories.js';
-import {VF_SHELL} from './shell.js';
+import {vfShellCopy} from './shell.js';
 import {vfDayMonth, vfDayName} from '../delivery/time.js';
 import {VF_NAV} from '../../platform/browser/page-focus.js';
 import {vfNow} from '../../platform/browser/environment.js';
 
 // When an order placed now arrives in the first zone: today until its cut-off, otherwise the next
 // open day ('' when none is open). sameDay says whether it is today.
-export function vfNextDelivery(lang) {
+export function vfNextDelivery(lang, settings) {
   const fa = lang === 'fa';
-  const T = VF_SHELL[lang];
+  const T = vfShellCopy(lang, settings);
   const zone = VF_ZONES[0];
   const next = vfDeliveryDays(zone.id).find(
     day => !day.soldOut && !day.pastCutoff && !day.noOpenSlots
@@ -39,15 +39,17 @@ export function vfNextDelivery(lang) {
 // The store's announcement in this language (its shorter phone version with `phone`, when it has one),
 // or '' when the store has no message. {delivery} becomes when an order placed now arrives;
 // {freeDelivery} becomes the free-delivery threshold.
-export function vfAnnouncementSource(lang, phone) {
+export function vfAnnouncementSource(lang, phone, settings) {
   const announcement = VF_STORE.announcement;
-  return (announcement && ((phone && announcement.mobile?.[lang]) || announcement[lang])) || '';
+  if (!announcement) return '';
+  const {mobile, ...text} = announcement;
+  return (phone && vfLocalize(mobile, lang, settings)) || vfLocalize(text, lang, settings) || '';
 }
-function vfAnnouncementText(lang, money, phone = false) {
-  const text = vfAnnouncementSource(lang, phone);
+function vfAnnouncementText(lang, money, phone = false, settings = undefined) {
+  const text = vfAnnouncementSource(lang, phone, settings);
   if (!text) return '';
   return text
-    .replace('{delivery}', vfNextDelivery(lang).text)
+    .replace('{delivery}', vfNextDelivery(lang, settings).text)
     .replace('{freeDelivery}', money(VF_FREE_DELIVERY_THRESHOLD))
     .trim();
 }
@@ -55,14 +57,16 @@ function vfAnnouncementText(lang, money, phone = false) {
 export function vfShellNavigation(self, page) {
   const props = self.props,
     st = self.state || {};
-  const L = vfLanguage(props.lang);
-  const fa = L === 'fa';
-  const locale = vfLocale(L);
-  const m = value => vfMoney(value, L, locale);
+  const settings = props.localeSettings || VF_STORE;
+  const L = vfLanguage(props.lang, settings);
+  const fa = L.split('-')[0] === 'fa';
+  const locale = vfLocale(L, settings);
+  const moneyLang = locale.code.split('-')[0];
+  const m = value => vfMoney(value, moneyLang, locale);
   const features = vfFeatures();
   // Pages a store can turn off, and their links with them.
   const offered = route => features[route] !== false;
-  const T = VF_SHELL[L];
+  const T = vfShellCopy(L, settings);
   const tab =
     page === 'home'
       ? 'home'
@@ -119,7 +123,7 @@ export function vfShellNavigation(self, page) {
         lang
       });
     });
-  const langOpts = VF_STORE.languages.map(id => ({id, label: vfLocale(id).label}));
+  const langOpts = settings.languages.map(id => ({id, label: vfLocale(id, settings).label}));
   const alternative = langOpts.find(option => option.id !== L);
   const shopLink = cat => ({
     href: vfRouteUrl({lang: L, view: 'shop', cat})
@@ -137,15 +141,15 @@ export function vfShellNavigation(self, page) {
     current: isCurrent[r] ? 'page' : undefined
   });
   const footer = {
-    address: VF_STORE.address[L],
-    findUs: VF_STORE.findUs ? VF_STORE.findUs[L] : '',
-    tagline: VF_STORE.tagline ? VF_STORE.tagline[L] : '',
+    address: vfLocalize(VF_STORE.address, L, settings),
+    findUs: VF_STORE.findUs ? vfLocalize(VF_STORE.findUs, L, settings) : '',
+    tagline: VF_STORE.tagline ? vfLocalize(VF_STORE.tagline, L, settings) : '',
     faqCurrent: isCurrent.faq ? 'page' : undefined,
     shop: [
       {...shopLink('all'), label: F.allFlowers},
       ...['bouquets', 'boxes', 'orchids', 'bridal'].map(cat => ({
         ...shopLink(cat),
-        label: VF_CATEGORY_COPY[L][cat]
+        label: vfLocalize(VF_CATEGORY_COPY, L, settings)[cat]
       }))
     ],
     studio: ['weddings', 'journal', 'contact', 'track', 'account', 'saved']
@@ -209,6 +213,7 @@ export function vfShellNavigation(self, page) {
     }),
     shopLink,
     lang: L,
+    localeSettings: settings,
     fa,
     dir: locale.dir,
     tenant: vfPageTenant(props),
@@ -230,12 +235,13 @@ export function vfShellNavigation(self, page) {
     },
     standalone: !props.store,
     // Both versions render; CSS shows the phone one below 768px.
-    announcement: vfAnnouncementText(L, m),
-    announcementPhone: vfAnnouncementText(L, m, true),
+    announcement: vfAnnouncementText(L, m, false, settings),
+    announcementPhone: vfAnnouncementText(L, m, true, settings),
     announcementKey: VF_STORE.announcement?.en,
     // While same-day delivery is open, a delivery announcement links to the same-day designs.
     announcementLink:
-      vfAnnouncementSource(L).includes('{delivery}') && vfNextDelivery(L).sameDay
+      vfAnnouncementSource(L, false, settings).includes('{delivery}') &&
+      vfNextDelivery(L, settings).sameDay
         ? {
             label: T.shopSameDay,
             href: vfRouteUrl({view: 'shop', lang: L, cat: 'all', filters: ['same']})
@@ -250,7 +256,7 @@ export function vfShellNavigation(self, page) {
     // The mobile header has room for one shortcut. The menu shows the full list.
     otherLang: alternative && {
       label: alternative.label,
-      name: vfLocale(alternative.id).switchName ?? alternative.label,
+      name: vfLocale(alternative.id, settings).switchName ?? alternative.label,
       lang: alternative.id,
       pick: () => setLang(alternative.id)
     },
