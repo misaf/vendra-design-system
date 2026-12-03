@@ -9,12 +9,32 @@ import {createIdempotentSubmission} from './idempotency.js';
 import {submitInquiry} from './inquiries.js';
 import {subscribeToNewsletter} from './newsletter.js';
 
+/** @typedef {import('../../../storefront/customer/laravel/saved-items.js').SavedRequestScope} SavedRequestScope */
+
+/**
+ * @typedef {object} VfApi The Vendra API client (src/platform/browser/integrations/api.js).
+ * @property {string} base
+ * @property {boolean} live
+ * @property {(base: string) => void} setBase
+ * @property {{read: number, write: number}} timeouts
+ * @property {(order: any) => Promise<any>} checkout
+ * @property {(number: string) => Promise<any>} orderPayment
+ * @property {(number: string) => Promise<any>} payAgain
+ * @property {(payload: any) => Promise<any>} inquiry
+ * @property {(email: string, name?: string) => Promise<any>} newsletter
+ * @property {() => Promise<any>} loadStock
+ * @property {(scope?: SavedRequestScope) => Promise<string[] | null>} loadSaved
+ * @property {(id: string, scope?: SavedRequestScope) => Promise<any>} saveItem
+ * @property {(id: string, scope?: SavedRequestScope) => Promise<any>} unsaveItem
+ * @property {() => string} preferredLocale
+ */
+
 async function acknowledgeDemoSubmission() {
   await new Promise(resolve => setTimeout(resolve, 600));
   return null;
 }
 
-/** @returns {import('../runtime.js').VfApi} */
+/** @returns {VfApi} */
 export function vfCreateApi() {
   const client = {
     base: VF_STORE.apiBase || '',

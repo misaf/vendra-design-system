@@ -76,7 +76,9 @@ async function toPayment(page) {
     .locator('visible=true')
     .first()
     .click();
-  await expect(page.getByRole('radiogroup').first()).toBeVisible();
+  await expect(page.getByRole('radiogroup', {name: 'Choose a payment method'})).toBeVisible({
+    timeout: 30_000
+  });
 }
 
 test.skip(process.env.E2E_TARGET === 'build', 'connects the gateway through the dev server');

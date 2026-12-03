@@ -4,11 +4,9 @@
 import {vfPayment} from '../../../storefront/checkout/payments.js';
 import {vfRuntime} from '../runtime.js';
 import {vfCreateTracker} from './analytics.js';
-import {vfCreateApi} from './api.js';
 
 export function vfInstallRuntime() {
   if (typeof window === 'undefined') return vfRuntime;
-  if (!vfRuntime.api) vfRuntime.api = vfCreateApi();
   if (!vfRuntime.track) vfRuntime.track = vfCreateTracker();
   vfRuntime.payment = vfPayment;
   return vfRuntime;

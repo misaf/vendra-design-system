@@ -4,20 +4,18 @@ import {test} from 'node:test';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {createSavedSync} from './saved-sync.js';
 
-test('saved-list synchronization waits for restoration and drops responses from a prior mount', async t => {
+test('saved-list synchronization waits for restoration and drops responses from a prior mount', async () => {
   const first = Promise.withResolvers();
   const second = Promise.withResolvers();
   const loads = [first, second];
-  const api = vfRuntime.api;
-  t.after(() => (vfRuntime.api = api));
-  vfRuntime.api = {live: true, loadSaved: () => loads.shift().promise};
+  const api = {live: true, loadSaved: () => loads.shift().promise};
   const page = {
     state: {ready: false, customerId: 'guest', saved: []},
     setState(patch) {
       Object.assign(this.state, patch);
     }
   };
-  const saved = createSavedSync(page);
+  const saved = createSavedSync(page, () => api);
 
   saved.setSaved(['VF-8RD5WN']);
   saved.mount();
@@ -49,19 +47,17 @@ test('saved-list failures remain owned by unresolved actions and hydration', asy
     writes.push(request);
     return request.promise;
   };
-  const api = vfRuntime.api;
-  t.after(() => (vfRuntime.api = api));
   const track = vfRuntime.track;
   t.after(() => (vfRuntime.track = track));
   vfRuntime.track = {event() {}, item() {}};
-  vfRuntime.api = {live: true, loadSaved: () => load.promise, saveItem: write, unsaveItem: write};
+  const api = {live: true, loadSaved: () => load.promise, saveItem: write, unsaveItem: write};
   const page = {
     state: {ready: true, customerId: 'guest', lang: 'en', saved: [], announcement: ''},
     setState(patch) {
       Object.assign(this.state, patch);
     }
   };
-  const saved = createSavedSync(page);
+  const saved = createSavedSync(page, () => api);
   saved.mount();
 
   const first = 'VF-7K2M4Q';

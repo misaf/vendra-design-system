@@ -6,14 +6,14 @@ import {mobile as vfMobile} from '../../../design-system/utils/input.js';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {vfDirections} from '../../delivery/location.js';
 import {vfShell} from '../../shell/shell-props.js';
-import {VF_STORE, vfLiveStore, vfLocalize} from '../../store/store-config.js';
+import {VF_STORE, vfLocalize} from '../../store/store-config.js';
 import {vfHoursNotices, vfHoursText, vfOpeningStatus} from '../../store/store-hours.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfFloristData} from '../../shell/structured-data.js';
 import {vfInquiryFailure} from '../../../platform/browser/integrations/api-errors.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 // A signed-in customer starts with their own name, mobile and email filled in.
 function vfContactPrefill() {
   const phone = vfAccountPhone();
@@ -30,6 +30,7 @@ const FIELDS = [
 ];
 
 export function useContact(props) {
+  const getApi = useStorefrontApi();
   const page = usePageLogic(props, () => {});
   const [form, setForm] = React.useState({
     draft: /** @type {Partial<Record<'name' | 'phone' | 'email' | 'msg', string>>} */ ({}),
@@ -115,7 +116,7 @@ export function useContact(props) {
     t: {
       ...S.t,
       ...C,
-      ...(!vfLiveStore() ? {okT: C.demoTitle, okP: C.demoBody} : {}),
+      ...(!vfLiveStore(getApi()) ? {okT: C.demoTitle, okP: C.demoBody} : {}),
       instagram: C.labels.instagram,
       editMessage: C.labels.returnToForm
     },
@@ -179,7 +180,7 @@ export function useContact(props) {
         VF_NAV.focusById(wrong.length > 1 ? 'vf-contact-errors' : wrong[0][1]);
         return;
       }
-      const api = vfRuntime.api;
+      const api = getApi();
       if (!api) return;
       if (api.live) {
         pending.current = true;

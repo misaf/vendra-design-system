@@ -11,7 +11,6 @@ import {vfDeliveryDate} from '../../delivery/delivery-schedule.js';
 import {vfDeliveryChanged} from '../../delivery/delivery-validation.js';
 import {snapshotDemoOrderLine} from '../../orders/order-line-view.js';
 import {vfPurchasedHistoryLine} from '../../orders/order-records.js';
-import {vfLiveStore} from '../../store/store-config.js';
 import {vfCheckoutRequest} from '../checkout-request.js';
 import {vfKeepPayment} from './payment-recovery.js';
 import {checkoutSubmissionFailure} from './submission-state.js';
@@ -41,9 +40,11 @@ export const orderParams = record => ({
   items: vfLineItems(record.lines)
 });
 
+/** @param {import('../../session/useStorefrontApi.js').VfApi | null} api */
 export async function submitOrder(
   page,
-  {items, delivery, totals, method, usable, receiptChanged, paymentStatus, lang, completeOrder}
+  {items, delivery, totals, method, usable, receiptChanged, paymentStatus, lang, completeOrder},
+  api
 ) {
   const state = page.state;
   const {store, step} = page.props;
@@ -58,7 +59,7 @@ export async function submitOrder(
   )
     return;
 
-  const live = vfLiveStore();
+  const live = !!api?.live;
   const customerId = store?.customerId || vfCustomerId();
   const previousAttempt = state.unconfirmedAttempt;
   if (previousAttempt) {
@@ -109,7 +110,7 @@ export async function submitOrder(
     let result = null;
     if (live) {
       try {
-        result = await vfRuntime.api.checkout(request);
+        result = await api.checkout(request);
       } catch (error) {
         page.setState(checkoutSubmissionFailure(error, attempt, previousAttempt));
         VF_NAV.focusById('vf-checkout-submit-error');

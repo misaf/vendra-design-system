@@ -1,6 +1,4 @@
 import {vfCustomerId} from '../../customer/account-data.js';
-import {vfLiveStore} from '../../store/store-config.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
 
 // An online payment leaves for the bank's page and comes back to a new page load, so the order it
 // pays for waits in this tab's session meanwhile.
@@ -33,16 +31,17 @@ export function vfKeepPayment(record, customerId = record?.customerId || vfCusto
 // API.md, B30), in whichever tab the bank returns to: a return link's `result` is never trusted. The
 // sample store's simulated bank answers with `demoResult`, and only for an order this tab holds;
 // otherwise the customer is told not to pay twice.
-export function vfVerifyPayment(page, number, demoResult) {
+/** @param {import('../../session/useStorefrontApi.js').VfApi | null} [api] */
+export function vfVerifyPayment(page, number, demoResult, api = null) {
   clearTimeout(page._paymentTimer);
   const record = vfPendingPayment(number);
-  if (vfLiveStore()) {
+  if (api?.live) {
     if (!number) {
       page.setState({payment: {status: 'pending', record, number}});
       return;
     }
     page.setState({payment: {status: 'verifying', record, number}});
-    const check = (page._paymentCheck = vfRuntime.api.orderPayment(number).then(
+    const check = (page._paymentCheck = api.orderPayment(number).then(
       payment => {
         if (page._paymentCheck !== check) return;
         const status = payment ? payment.status : 'pending';
@@ -77,12 +76,13 @@ export function vfVerifyPayment(page, number, demoResult) {
 }
 
 // Retrying an existing live order requests a new bank redirect for that order.
-export function vfRetryLivePayment(page, currentPayment, leavePaymentUrl) {
+/** @param {import('../../session/useStorefrontApi.js').VfApi} api */
+export function vfRetryLivePayment(page, currentPayment, leavePaymentUrl, api) {
   const number = currentPayment.record?.id || currentPayment.number;
   const payment = {...currentPayment, status: 'verifying'};
   page.setState({payment, retryReview: false});
   leavePaymentUrl();
-  const check = (page._paymentCheck = vfRuntime.api.payAgain(number).then(
+  const check = (page._paymentCheck = api.payAgain(number).then(
     redirect => {
       if (page._paymentCheck !== check) return;
       page.setState({

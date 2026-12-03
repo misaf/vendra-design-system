@@ -1,12 +1,13 @@
 import React from 'react';
+import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {vfAmountToInput} from '../../pricing/formatting.js';
-import {vfLiveStore} from '../../store/store-config.js';
 import {vfTopUpAmount, vfTopUpError, vfWalletChange} from '../wallet.js';
 
 const emptyTopUp = {value: '', preset: null, error: '', done: ''};
 
 export function useAccountWallet({phone, doneMessage, onAccountChange}) {
+  const getApi = useStorefrontApi();
   const [form, setForm] = React.useState(emptyTopUp);
   const [busy, setBusy] = React.useState(false);
   const [focusRequest, setFocusRequest] = React.useState(/** @type {{id: string} | null} */ (null));
@@ -23,7 +24,7 @@ export function useAccountWallet({phone, doneMessage, onAccountChange}) {
       : vfTopUpAmount(form.value);
   const error = vfTopUpError(amount);
   // The browser wallet supports demo payments. Live top-ups require server confirmation (docs/API.md B30).
-  const canTopUp = !vfLiveStore();
+  const canTopUp = !vfLiveStore(getApi());
 
   return {
     amount,
@@ -37,7 +38,7 @@ export function useAccountWallet({phone, doneMessage, onAccountChange}) {
     setAmount: value => setForm(current => ({...current, value, error: '', done: ''})),
     submit: () => {
       // A second activation can arrive before React renders the pending button.
-      if (timer.current != null || vfLiveStore()) return;
+      if (timer.current != null || vfLiveStore(getApi())) return;
       if (error) {
         setForm(current => ({...current, error, done: ''}));
         setFocusRequest({id: 'vf-topup-amount'});

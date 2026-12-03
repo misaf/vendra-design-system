@@ -4,7 +4,8 @@ import {vfCustomerId} from '../account-data.js';
 
 // A new scope on every customer switch also invalidates requests from an earlier visit
 // by the same customer. The storage check covers identity changes before the page sees them.
-export function createSavedSync(page) {
+/** @param {import('../../session/useStorefrontApi.js').GetStorefrontApi} getApi */
+export function createSavedSync(page, getApi) {
   let active;
   // Layout effects may apply shared saved items before the first passive effect mounts.
   let mounted;
@@ -45,12 +46,13 @@ export function createSavedSync(page) {
   }
 
   function load() {
-    if (!mounted || !page.state.ready || !vfRuntime.api?.live) return;
+    const api = getApi();
+    if (!mounted || !page.state.ready || !api?.live) return;
     const current = scope();
     if (current.started || !current.owns()) return;
     current.started = true;
     current.loading = true;
-    vfRuntime.api
+    api
       .loadSaved(current)
       .then(saved => {
         if (!current.owns() || saved == null) return;
@@ -100,8 +102,8 @@ export function createSavedSync(page) {
       report(current, id, failed, failed);
     };
     try {
-      const api = vfRuntime.api;
-      const result = await (removing ? api.unsaveItem(id, current) : api.saveItem(id, current));
+      const api = getApi();
+      const result = await (removing ? api?.unsaveItem(id, current) : api?.saveItem(id, current));
       // Local-only actions and empty responses do not confirm server recovery.
       if (result != null) settle(false);
     } catch {

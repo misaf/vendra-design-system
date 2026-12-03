@@ -8,8 +8,6 @@ import {
   storefrontLocale,
   storefrontLocales
 } from './locale-settings.js';
-import {vfOnServer} from '../../platform/browser/environment.js';
-import {vfRuntime} from '../../platform/browser/runtime.js';
 
 export const VF_STORE = {
   tenant: 'default', // This store's theme: a slug from tokens/tenants/ (e.g. 'clay') or 'default'.
@@ -202,18 +200,12 @@ export function vfDefaultLanguage(settings = VF_STORE) {
 export function vfLanguage(lang, settings = VF_STORE) {
   return settings.languages.includes(lang) ? lang : vfDefaultLanguage(settings);
 }
-// Whether orders go to the store's API (VF_STORE.apiBase or vfRuntime.api.setBase), not the local demo.
-// The build's prerender has no API client: there the configured apiBase decides, as on first load.
-export function vfLiveStore() {
-  if (vfOnServer()) return !!VF_STORE.apiBase;
-  return !!vfRuntime.api?.live;
-}
 // The payment methods the store offers, in its order; WhatsApp orders need the store's WhatsApp, and
 // a live store takes online payments only through a connected gateway (VF_STORE.gateway).
-export function vfPaymentMethods() {
+export function vfPaymentMethods(live = !!VF_STORE.apiBase) {
   return VF_STORE.paymentMethods.filter(
     method =>
       (method.id !== 'whatsapp' || !!VF_STORE.whatsapp) &&
-      (method.id !== 'online' || !!VF_STORE.gateway || !vfLiveStore())
+      (method.id !== 'online' || !!VF_STORE.gateway || !live)
   );
 }
