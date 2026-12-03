@@ -46,7 +46,7 @@ Hooks that use [`usePageLogic`](../src/storefront/shell/page-state.js) share a m
 
 Run `npm test` for direct module tests and static contracts. Use mounted React fixtures or storefront browser flows for hydration, commit timing, focus, cleanup, and interactions that cross routes. [Customer state integrity](../e2e/customer/customer-state-integrity.spec.mjs) exercises persistence and request races in the browser, and [checkout timeout and receipt tests](../e2e/checkout/checkout-timeout.spec.mjs) exercise unconfirmed submissions and retries against a controlled response.
 
-`useStorefrontPage` restores the session in a mount effect and schedules metadata, focus, and announcements after each commit. Its cleanup cancels the pending update when a newer render commits or the screen unmounts. View and list analytics are reported by the features that own those events.
+`StorefrontSession` provides session restoration and tracks whether a heading has already been shown. A page or its error fallback requests restoration after mounting. The prerendered `#root` stays inert until session restoration completes. `useStorefrontPage` schedules metadata, focus, and announcements after each commit, and cancels pending updates when a newer render commits or the screen unmounts. View and list analytics are reported by the features that own those events.
 
 When migrating a consumer away from the page lifecycle, extract the pure state transitions first and test them with direct imports from their owning modules. For example, [the delivery rules suite](../src/storefront/delivery/delivery-rules.test.mjs) imports the same validation and scheduling modules as the app. Check both immediate state reads and post-commit callbacks in a browser before changing hook timing.
 
