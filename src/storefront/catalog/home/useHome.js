@@ -22,7 +22,7 @@ import {vfRuntime} from '../../../platform/browser/runtime.js';
 
 export function useHome(props) {
   const page = usePageLogic(props, () => {});
-  useStorefrontPage(page, 'home', {
+  const vfAnnouncement = useStorefrontPage(props, 'home', {
     structuredData: [vfFloristData(props.lang, undefined, props.localeSettings)]
   });
   const savedItems = useSavedItems(() => page.props.store);
@@ -53,6 +53,7 @@ export function useHome(props) {
   });
   return {
     ...S,
+    vfAnnouncement,
     frame: page.props.frame ?? 'soft',
     t: {
       ...S.t,

@@ -11,7 +11,7 @@ import {vfRuntime} from '../../../platform/browser/runtime.js';
 const VF_SIGNIN_RESEND_SECONDS = 60;
 export function useSignIn(props) {
   const page = usePageLogic(props);
-  useStorefrontPage(page, 'account');
+  const vfAnnouncement = useStorefrontPage(props, 'account');
 
   const [form, setForm] = React.useState({
     step: 'phone',
@@ -39,6 +39,7 @@ export function useSignIn(props) {
   const phone = form.phone || (form.phoneTouched ? '' : (last && last.delivery.senderPhone) || '');
   return {
     ...S,
+    vfAnnouncement,
     termsLink: S.policyLink('terms'),
     privacyLink: S.policyLink('privacy'),
     t: {

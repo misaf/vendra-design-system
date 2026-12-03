@@ -68,7 +68,7 @@ export function useCheckout(props) {
       page.props.store?.setPaymentDraft?.({method, last4, ref, receiptAmount});
     };
   });
-  useStorefrontPage(page, 'checkout');
+  const vfAnnouncement = useStorefrontPage(props, 'checkout');
   React.useEffect(
     function startPaymentReturn() {
       const {paymentOrder, paymentResult} = vfPageRoute(page.props);
@@ -84,7 +84,7 @@ export function useCheckout(props) {
     },
     [page]
   );
-  return checkoutViewProps(page);
+  return {...checkoutViewProps(page), vfAnnouncement};
 }
 
 function checkoutViewProps(page) {

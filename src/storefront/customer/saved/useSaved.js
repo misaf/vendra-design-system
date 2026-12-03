@@ -15,7 +15,7 @@ const PREVIEW_SAVED = ['VF-8RD5WN', 'VF-4CJ6ZB', 'VF-9FA2KE'];
 
 export function useSaved(props) {
   const page = usePageLogic(props);
-  useStorefrontPage(page, 'saved');
+  const vfAnnouncement = useStorefrontPage(props, 'saved');
   const [removal, setRemoval] = React.useState(
     /** @type {{id?: string, restoredIndex?: number} | null} */ (null)
   );
@@ -84,6 +84,7 @@ export function useSaved(props) {
   };
   return {
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C

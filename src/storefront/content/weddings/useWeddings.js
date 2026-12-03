@@ -20,7 +20,7 @@ const FIELDS = [
 
 export function useWeddings(props) {
   const page = usePageLogic(props, () => {});
-  useStorefrontPage(page, 'weddings');
+  const vfAnnouncement = useStorefrontPage(props, 'weddings');
   const S = vfShell(page, 'weddings');
   const [form, setForm] = React.useState({
     sent: false,
@@ -60,6 +60,7 @@ export function useWeddings(props) {
       });
   return {
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C,

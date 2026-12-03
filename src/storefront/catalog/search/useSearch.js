@@ -19,7 +19,7 @@ export function useSearch(props) {
   const [previewQuery, setPreviewQuery] = React.useState(() => route.q || '');
   const query = go ? route.q || '' : previewQuery;
   const page = usePageLogic(props);
-  useStorefrontPage(page, 'search');
+  const vfAnnouncement = useStorefrontPage(props, 'search');
 
   const pending = React.useRef(null);
   const listedQuery = React.useRef('');
@@ -63,6 +63,7 @@ export function useSearch(props) {
   };
   return {
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C,

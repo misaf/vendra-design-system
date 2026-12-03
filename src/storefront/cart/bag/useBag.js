@@ -148,7 +148,7 @@ export function useBag(props) {
       page._update({sender: profile.name || '', senderPhone: phone});
     };
   });
-  useStorefrontPage(page, 'bag');
+  const vfAnnouncement = useStorefrontPage(props, 'bag');
   const [previewStep, setPreviewStep] = React.useState(null);
   const [submissionAttempts, setSubmissionAttempts] = React.useState(0);
   const submitted = submissionAttempts > 0;
@@ -279,6 +279,7 @@ export function useBag(props) {
   });
   return {
     ...S,
+    vfAnnouncement,
     waHref: live.length ? S.waWith(waOrder) : S.waHref,
     t: {
       ...S.t,

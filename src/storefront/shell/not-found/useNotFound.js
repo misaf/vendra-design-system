@@ -8,16 +8,14 @@ import {useStorefrontPage} from '../page-lifecycle.js';
 // its View renders.
 export function useNotFound(props) {
   const page = usePageLogic(props, page => {});
-  useStorefrontPage(page, 'notfound');
-  return vals(page);
-}
+  const vfAnnouncement = useStorefrontPage(props, 'notfound');
 
-function vals(page) {
   const S = vfShell(page, 'notfound');
   const L = S.lang;
   const C = vfCopy(S);
   return {
     ...S,
+    vfAnnouncement,
     t: {
       ...S.t,
       ...C

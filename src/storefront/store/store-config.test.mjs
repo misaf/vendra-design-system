@@ -35,7 +35,7 @@ test('store navigation and policy copy honor disabled features and channels', t 
     instagram: null,
     paymentMethods: [{id: 'whatsapp'}, {id: 'online'}]
   });
-  const shell = vfShellNavigation({props: {lang: 'fa'}, state: {}}, 'home');
+  const shell = vfShellNavigation({lang: 'fa'}, 'home');
   assert.equal(shell.hasLang, false);
   assert.equal(shell.waHref, '');
   assert.deepEqual(
