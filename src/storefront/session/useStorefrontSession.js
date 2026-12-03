@@ -24,15 +24,9 @@ import {
   vfReceiveBag
 } from '../cart/cart-lines.js';
 import {VF_DELIVERY} from '../delivery/delivery-draft.js';
-import {mobile as vfMobile} from '../../design-system/utils/input.js';
 import {vfLanguage} from '../store/store-config.js';
 import {vfCheckoutBlocked, vfCheckoutFallback} from '../checkout/checkout-guard.js';
-import {
-  vfCustomerState,
-  vfEmptyCustomer,
-  vfGuestCustomers,
-  vfRestoreCustomer
-} from '../customer/customer-draft.js';
+import {vfEmptyCustomer, vfGuestCustomers, vfRestoreCustomer} from '../customer/customer-draft.js';
 import {vfTenant} from '../../platform/tenant/tenant.js';
 import {
   VF_ROUTES,
@@ -43,6 +37,7 @@ import {
   vfRouteUrl
 } from '../shell/routing.js';
 import {vfOnServer} from '../../platform/browser/environment.js';
+import {vfSwitchSessionCustomer} from './customer-transitions.js';
 import {usePageLogic} from '../shell/page-state.js';
 import {createSavedSync} from '../customer/saved/saved-sync.js';
 import {vfPersistSession, vfReadSession, vfSessionCustomer} from './session-storage.js';
@@ -145,59 +140,14 @@ export function useStorefrontSession(props) {
       const customerId = vfCustomerId(),
         current = page.state;
       if (customerId === current.customerId) return;
-      const previous = vfCustomerState(current);
-      let customers = {...current.customers, [current.customerId]: previous};
+      const {patch, signedOut} = vfSwitchSessionCustomer(current, customerId, continueCheckout);
       if (customerId === 'guest') {
         // Checkouts these customers submitted may still answer; their completions are dropped.
-        Object.keys(customers).forEach(id => id !== 'guest' && page._signedOut.add(id));
-        customers = vfGuestCustomers(customers);
+        signedOut.forEach(id => page._signedOut.add(id));
         vfClearPrivateSession();
       } else page._signedOut.delete(customerId);
-      let next = vfRestoreCustomer(customers[customerId]);
-      if (current.customerId === 'guest' && customerId !== 'guest') {
-        const claimed = previous.orders.filter(
-          order => vfMobile(order.delivery?.senderPhone) === customerId
-        );
-        const claimedIds = new Set(claimed.map(order => order.id));
-        next = {
-          ...next,
-          orders: [...claimed, ...next.orders].filter(
-            (order, index, all) => all.findIndex(item => item.id === order.id) === index
-          ),
-          lastOrder: claimed[0] || next.lastOrder
-        };
-        customers.guest = {
-          ...previous,
-          orders: previous.orders.filter(order => !claimedIds.has(order.id)),
-          order: claimedIds.has(previous.order?.id) ? null : previous.order,
-          lastOrder: claimedIds.has(previous.lastOrder?.id) ? null : previous.lastOrder
-        };
-        if (continueCheckout) {
-          next = {
-            ...next,
-            delivery: previous.delivery,
-            paymentDraft: previous.paymentDraft,
-            order: null
-          };
-          customers.guest = {
-            ...customers.guest,
-            delivery: {...VF_DELIVERY},
-            paymentDraft: vfEmptyCustomer().paymentDraft
-          };
-        }
-      }
       page.savedSync.reset();
-      page.setState({
-        ...next,
-        saved: Array.isArray(next.saved) ? vfProductIds(next.saved) : [],
-        integrationError: false,
-        customerId,
-        customers,
-        cardAddition: null,
-        checkoutNotice: null,
-        checkoutErrors: null,
-        announcement: ''
-      });
+      page.setState(patch);
       page.savedSync.load();
       const guarded = vfGuardRoute(page.state, {...page.state.routeInfo, view: page.state.route});
       if (guarded) page.navigate(guarded, true);
