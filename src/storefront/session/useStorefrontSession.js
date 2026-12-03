@@ -411,8 +411,12 @@ function vals(page) {
       checkoutSnapshot: vfCheckoutSnapshot(s),
       orders: s.orders,
       paymentDraft: s.paymentDraft,
-      setPaymentDraft: patch =>
-        page.setState(current => ({paymentDraft: {...current.paymentDraft, ...patch}})),
+      setPaymentDraft: update =>
+        page.setState(current =>
+          current.customerId === s.customerId
+            ? {paymentDraft: {...current.paymentDraft, ...update(current.paymentDraft)}}
+            : null
+        ),
       order: s.order,
       lastOrder: s.lastOrder,
       tracked: s.tracked,

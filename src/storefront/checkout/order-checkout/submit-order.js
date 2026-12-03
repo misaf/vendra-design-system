@@ -43,7 +43,18 @@ export const orderParams = record => ({
 /** @param {import('../../session/useStorefrontApi.js').VfApi | null} api */
 export async function submitOrder(
   page,
-  {items, delivery, totals, method, usable, receiptChanged, paymentStatus, lang, completeOrder},
+  {
+    items,
+    delivery,
+    totals,
+    method,
+    usable,
+    receiptChanged,
+    receipt,
+    paymentStatus,
+    lang,
+    completeOrder
+  },
   api
 ) {
   const state = page.state;
@@ -71,7 +82,7 @@ export async function submitOrder(
       VF_NAV.focusById('vf-receipt-changed');
       return;
     }
-    if (method === 'card' && state.last4.length !== 4) {
+    if (method === 'card' && receipt.last4.length !== 4) {
       page.setState({err: true});
       setTimeout(() => document.getElementById('vf-last4')?.focus(), 0);
       return;
@@ -93,8 +104,8 @@ export async function submitOrder(
         lang,
         customerId,
         checkoutSnapshot: store?.checkoutSnapshot,
-        last4: state.last4,
-        ref: state.ref,
+        last4: receipt.last4,
+        ref: receipt.ref,
         live
       });
     const {record, request} = attempt;

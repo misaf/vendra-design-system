@@ -113,8 +113,13 @@ test('payment methods are radio buttons', async ({page}) => {
   const group = page.getByRole('radiogroup', {name: 'Choose a payment method'});
   await expect(group.getByRole('radio')).toHaveCount(5);
   await expect(group.getByRole('radio', {name: 'Card-to-card transfer'})).toBeChecked();
+  await page.locator('#vf-last4').fill('۱۲۳۴');
+  await page.locator('#vf-ref').fill('DEMO-RECEIPT');
   await group.getByText('Confirm on WhatsApp').click();
   await expect(page.locator('main h1')).toHaveText('Confirm on WhatsApp');
+  await group.getByText('Card-to-card transfer').click();
+  await expect(page.locator('#vf-last4')).toHaveValue('1234');
+  await expect(page.locator('#vf-ref')).toHaveValue('DEMO-RECEIPT');
 });
 
 test('the Sheba hint describes its button', async ({page}) => {

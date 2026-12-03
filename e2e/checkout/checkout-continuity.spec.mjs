@@ -70,6 +70,14 @@ for (const lang of ['en', 'fa']) {
     await page.reload();
     await expect(page.locator('#vf-last4')).toHaveValue('1234');
     await expect(page.locator('#vf-ref')).toHaveValue('567890');
+    // Checkout can stay mounted when the session replaces its draft.
+    await page.evaluate(() => {
+      window.__vfSite.setState({
+        paymentDraft: {method: null, last4: '', ref: '', receiptAmount: null}
+      });
+    });
+    await expect(page.locator('#vf-last4')).toHaveValue('');
+    await expect(page.locator('#vf-ref')).toHaveValue('');
     await expect(
       page.getByRole('contentinfo').getByRole('link', {name: fa ? 'تماس' : 'Contact', exact: true})
     ).toBeVisible();

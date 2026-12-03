@@ -1,8 +1,15 @@
 import {VF_DELIVERY} from '../delivery/delivery-draft.js';
 
+export const VF_EMPTY_PAYMENT_DRAFT = Object.freeze({
+  method: null,
+  last4: '',
+  ref: '',
+  receiptAmount: null
+});
+
 export const vfEmptyCustomer = () => ({
   delivery: {...VF_DELIVERY},
-  paymentDraft: {method: null, last4: '', ref: '', receiptAmount: null},
+  paymentDraft: {...VF_EMPTY_PAYMENT_DRAFT},
   order: null,
   lastOrder: null,
   orders: [],
