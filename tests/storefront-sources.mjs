@@ -1,4 +1,4 @@
-// Feature source paths shared by static checks and the page test harness.
+// Feature source paths shared by static checks.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -27,9 +27,6 @@ export const routeFolders = {
 };
 
 export function featureFiles(name) {
-  if (name === 'site') {
-    return {hook: 'useStorefrontSession', logic: 'useStorefrontSession.js'};
-  }
   const slug = name;
   const title =
     {
@@ -46,7 +43,6 @@ export function featureFiles(name) {
       .map(ext => stem + ext)
       .find(file => fs.existsSync(path.join(templates, routeFolders[name], file))) ?? stem + '.tsx';
   return {
-    hook,
     logic: hook + '.js',
     view: source(title + 'View'),
     screen: source(title + 'Screen')
