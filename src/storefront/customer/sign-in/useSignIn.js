@@ -6,10 +6,11 @@ import {vfShell} from '../../shell/shell-props.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 // Seconds before another code can be requested (ResendCode keeps the time).
 const VF_SIGNIN_RESEND_SECONDS = 60;
 export function useSignIn(props) {
+  const track = useStorefrontAnalytics();
   const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'account');
 
@@ -151,7 +152,7 @@ export function useSignIn(props) {
       vfAccountSave(form.phone, account);
     }
     store?.syncCustomer?.({continueCheckout: fromCheckout});
-    vfRuntime.track.event('login', {method: 'sms'});
+    track?.event('login', {method: 'sms'});
     if (props.setLang) props.setLang(account.profile.locale);
     updateForm({
       step: 'ok',

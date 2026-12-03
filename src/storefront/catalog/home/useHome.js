@@ -19,9 +19,10 @@ import {vfFloristData} from '../../shell/structured-data.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
 import {vfStoredValue} from '../../../platform/browser/environment.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 
 export function useHome(props) {
+  const track = useStorefrontAnalytics();
   const page = usePageLogic(props, () => {});
   const vfAnnouncement = useStorefrontPage(props, 'home', {
     structuredData: [vfFloristData(props.lang, undefined, props.localeSettings)]
@@ -38,10 +39,10 @@ export function useHome(props) {
     .filter(Boolean);
   const others = inStock.filter(p => !featured.includes(p));
   const studio = others.length >= 4 ? others : inStock;
-  useListImpressions('home_featured', featured);
-  useListImpressions('home_studio', studio);
+  useListImpressions(track, 'home_featured', featured);
+  useListImpressions(track, 'home_studio', studio);
   const card = list => (p, index) => ({
-    select: vfSelectItem(list, p, index),
+    select: vfSelectItem(track, list, p, index),
     fav: savedItems.ids.includes(p.id),
     toggleFav: () => savedItems.toggle(p.id),
     ...S.productLink(p.id),
@@ -99,6 +100,7 @@ export function useHome(props) {
 }
 
 function useNewsletter(readCustomerData, copy, lang) {
+  const track = useStorefrontAnalytics();
   const getApi = useStorefrontApi();
   const [submission, setSubmission] = React.useState(
     /** @type {{draft?: string, sending?: boolean, done?: string, error?: 'invalid' | 'failed'}} */ ({})
@@ -151,7 +153,7 @@ function useNewsletter(readCustomerData, copy, lang) {
       try {
         localStorage.setItem('vf-newsletter', email);
       } catch {}
-      vfRuntime.track?.event('generate_lead', {lead_source: 'newsletter'});
+      track?.event('generate_lead', {lead_source: 'newsletter'});
       setSubmission({done: email});
     }
   };

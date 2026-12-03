@@ -1,5 +1,4 @@
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
 import {
   vfLineAvailable,
   vfLineItems,
@@ -32,7 +31,7 @@ export function checkoutOrderReady(page, items, delivery, event = undefined) {
   return false;
 }
 
-// An order's analytics parameters (amounts in Toman; vfRuntime.track reports them in an ISO currency).
+// An order's analytics parameters (amounts in Toman; the tracker reports them in an ISO currency).
 export const orderParams = record => ({
   transaction_id: record.id,
   value: record.totals.total,
@@ -55,7 +54,8 @@ export async function submitOrder(
     lang,
     completeOrder
   },
-  api
+  api,
+  track
 ) {
   const state = page.state;
   const {store, step} = page.props;
@@ -110,7 +110,7 @@ export async function submitOrder(
       });
     const {record, request} = attempt;
 
-    vfRuntime.track.event('add_payment_info', {payment_type: record.method});
+    track?.event('add_payment_info', {payment_type: record.method});
     // Save online recovery before the request or redirect can leave the page.
     if (record.method === 'online' && !vfKeepPayment(record)) {
       page.setState({paymentSaveError: true});
@@ -145,7 +145,7 @@ export async function submitOrder(
     }
 
     // Checkout placed the order. The bank return will confirm whether it was paid.
-    vfRuntime.track.event('order_placed', {...orderParams(placed), payment_status: 'pending'});
+    track?.event('order_placed', {...orderParams(placed), payment_status: 'pending'});
     if (live) vfKeepPayment(placed);
     const redirect = result?.redirect || null;
     page.setState({

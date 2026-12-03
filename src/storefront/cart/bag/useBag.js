@@ -55,9 +55,10 @@ import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPageLifecycle} from '../../shell/page-lifecycle.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 // Two checkout steps share this page: the bag (bag/) and delivery details (bag/?step=delivery).
 export function useBag(props) {
+  const track = useStorefrontAnalytics();
   const getApi = useStorefrontApi();
   // The shell still uses the shared consent adapter. Standalone bag data belongs to this screen.
   const shellPage = usePageLogic(props);
@@ -183,7 +184,7 @@ export function useBag(props) {
       if (pending.length) announcePrices(pending);
     }
     if (step === 'bag')
-      vfRuntime.track.event('view_cart', {
+      track?.event('view_cart', {
         items: vfLineItems(repriced.lines),
         value: repriced.lines.reduce((sum, line) => sum + line.unit * line.qty, 0)
       });
@@ -399,6 +400,7 @@ export function useBag(props) {
     stepClick: i => i === 0 && stepTo('bag'),
     next: () =>
       continueToPayment({
+        track,
         reprice,
         go: props.go,
         live,
@@ -635,6 +637,7 @@ function deliveryPatch(delivery, patch) {
 }
 
 function continueToPayment({
+  track,
   reprice,
   go,
   live,
@@ -690,11 +693,11 @@ function continueToPayment({
     });
 
   const items = vfLineItems(live.filter(vfLineAvailable));
-  vfRuntime.track.event('add_shipping_info', {
+  track?.event('add_shipping_info', {
     items,
     value: total,
     shipping_tier: delivery.zone
   });
-  vfRuntime.track.event('begin_checkout', {items, value: total});
+  track?.event('begin_checkout', {items, value: total});
   go?.('checkout');
 }

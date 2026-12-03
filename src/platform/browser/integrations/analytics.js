@@ -1,29 +1,37 @@
-// Analytics: one wrapper for every tracked event, on the package's event contract
-// (components/utils/analytics.js, `analytics.EVENTS`). vfRuntime.track.event(name, params) keeps only that
-// event's parameters, adds language and an ISO currency (Toman amounts are reported as Rial), keeps the last 50 in vfRuntime.track.log for QA, and
-// hands each event to the vfRuntime.track.subscribe(listener) listeners only after the visitor accepts
-// analytics in the consent banner (vfRuntime.track.consent() === 'all'). Nothing is sent anywhere until a
-// store subscribes a sender to its own backend. page_view and purchase also say where the visit came
-// from (utm_* values and the referrer's host, analytics.attribution). Components report their events through
-// VendraProvider's onEvent, which the shell points here.
+// Normalize events to the design-system contract, add language and currency, and keep the last
+// 50 events for QA. Subscribers receive events only after the visitor accepts analytics. Page
+// views and purchases include campaign attribution. The shell reports VendraProvider events here.
 import {analytics} from '../../../design-system/utils/analytics.js';
 import {VF_STORE} from '../../../storefront/store/store-config.js';
 import {VF_CATEGORY_ITEM} from '../../../storefront/catalog/categories.js';
-// Creates the tracker; src/platform/browser/integrations/runtime.js installs it as vfRuntime.track in the
-// browser only (the Next.js static export, records and sends nothing).
-/** @returns {import('../runtime.js').VfTracker} */
+/**
+ * @typedef {object} VfTracker
+ * @property {(name: string, params?: object) => void} event
+ * @property {(product: any, qty?: number, unit?: number) => object | null} item
+ * @property {Record<string, any>} EVENTS
+ * @property {object[]} log The last 50 events, for QA.
+ * @property {() => string} consent The visitor's choice: 'all', 'essential' or '' (not chosen yet).
+ * @property {(value: string) => void} setConsent
+ * @property {(listener: (event: object) => void) => () => void} subscribe
+ * @property {() => Record<string, string>} attribution Where the visit came from (utm_* values and
+ *   the referrer's host).
+ */
+
+const CONSENT_KEY = 'vf-consent';
+
+export function vfReadAnalyticsConsent() {
+  try {
+    const value = localStorage.getItem(CONSENT_KEY);
+    return ['all', 'essential'].includes(value) ? value : '';
+  } catch {
+    return '';
+  }
+}
+
+// The browser entry creates one tracker per document for attribution, consent and batching.
+/** @returns {VfTracker} */
 export function vfCreateTracker() {
   const EVENTS = analytics.EVENTS;
-  // The visitor's choice from the consent banner: 'all', 'essential', or '' before they choose.
-  const KEY = 'vf-consent';
-  const consent = () => {
-    try {
-      const value = localStorage.getItem(KEY);
-      return ['all', 'essential'].includes(value) ? value : '';
-    } catch {
-      return '';
-    }
-  };
   // Where this visit came from, read once from the landing address. A landing with utm_* values
   // replaces what the tab holds; otherwise the tab's first landing stands, so coming back from the
   // bank or a payment page doesn't count as a new source. The tab keeps it in sessionStorage only
@@ -57,12 +65,12 @@ export function vfCreateTracker() {
     });
   } catch {}
   const tagged = Object.keys(landing).some(key => key !== 'referrer_host');
-  let campaign = (!tagged && consent() === 'all' && storedCampaign()) || landing;
-  keepCampaign(consent() === 'all' ? campaign : null);
+  const campaign = (!tagged && vfReadAnalyticsConsent() === 'all' && storedCampaign()) || landing;
+  keepCampaign(vfReadAnalyticsConsent() === 'all' ? campaign : null);
   const attribution = () => ({...campaign});
   const setConsent = value => {
     try {
-      localStorage.setItem(KEY, value);
+      localStorage.setItem(CONSENT_KEY, value);
     } catch {}
     keepCampaign(value === 'all' ? campaign : null);
   };
@@ -104,7 +112,7 @@ export function vfCreateTracker() {
     if (dropped.length) console.warn('VF_TRACK: ' + name + ' left out', dropped.join(', '));
     log.push(built);
     if (log.length > 50) log.shift();
-    if (consent() !== 'all') return;
+    if (vfReadAnalyticsConsent() !== 'all') return;
     listeners.forEach(listener => listener(built));
   };
   // The store's own collector (VF_STORE.analyticsUrl, docs/API.md B31): events go in batches of
@@ -132,7 +140,7 @@ export function vfCreateTracker() {
     item,
     EVENTS,
     log,
-    consent,
+    consent: vfReadAnalyticsConsent,
     setConsent,
     attribution,
     subscribe

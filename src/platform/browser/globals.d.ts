@@ -3,8 +3,10 @@
 // tools/app-dependencies.mjs fails any window.VF_* or window.AG_* access.
 
 interface Window {
-  // The runtime, exposed by the Next.js client entry for tests and QA.
-  __vfRuntime?: import('./runtime.js').VfRuntime & {
+  // Browser integrations exposed by the Next.js client entry for tests and QA.
+  __vfRuntime?: {
+    track: import('./integrations/analytics.js').VfTracker | null;
+    payment: typeof import('../../storefront/checkout/payments.js').vfPayment;
     api: import('./integrations/api.js').VfApi | null;
   };
   __vfDevStore?: typeof import('../../storefront/store/store-config.js').VF_STORE;

@@ -4,14 +4,14 @@ import type {ComponentPropsWithoutRef, ReactNode} from 'react';
 import Link from 'next/link';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {vfSetHydrating} from '../../platform/browser/environment.js';
-import {vfRuntime} from '../../platform/browser/runtime.js';
 import {useStorefrontSession} from '../../storefront/session/useStorefrontSession.js';
 import {PageSessionContext} from '../../storefront/shell/page-lifecycle.js';
 import {vfInApp} from '../../storefront/shell/routing.js';
 import {StorefrontLinkContext} from '../../storefront/shell/ui/StorefrontLink';
 import {VF_STORE} from '../../storefront/store/store-config.js';
 import {StorefrontApiContext} from '../../storefront/session/useStorefrontApi.js';
-import {base, getStorefrontApi} from './browser-runtime';
+import {StorefrontAnalyticsContext} from '../../storefront/session/useStorefrontAnalytics.js';
+import {base, getStorefrontApi, storefrontTracker} from './browser-runtime';
 import {useTenantTheme} from './tenant-theme';
 
 export const StorefrontContext = createContext<ReturnType<typeof useStorefrontSession> | null>(
@@ -59,6 +59,7 @@ export function StorefrontSession({
   const values = useStorefrontSession({
     lang,
     getApi: getStorefrontApi,
+    track: storefrontTracker,
     localeSettings,
     initialUrl: base + pathname,
     navigate(url: string, {replace, scroll, document}: Navigation) {
@@ -87,7 +88,7 @@ export function StorefrontSession({
     const trackContactClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>('a[href]');
-      if (link?.href.startsWith(whatsapp)) vfRuntime.track?.event('contact_whatsapp');
+      if (link?.href.startsWith(whatsapp)) storefrontTracker?.event('contact_whatsapp');
     };
     document.addEventListener('click', trackContactClick);
     return () => document.removeEventListener('click', trackContactClick);
@@ -106,7 +107,9 @@ export function StorefrontSession({
         <PageSessionContext.Provider value={{restore: values.ready ? undefined : restore, viewed}}>
           <StorefrontLinkContext.Provider value={AppLink}>
             <StorefrontApiContext.Provider value={getStorefrontApi}>
-              {children}
+              <StorefrontAnalyticsContext.Provider value={storefrontTracker}>
+                {children}
+              </StorefrontAnalyticsContext.Provider>
             </StorefrontApiContext.Provider>
           </StorefrontLinkContext.Provider>
         </PageSessionContext.Provider>

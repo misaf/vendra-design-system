@@ -6,7 +6,7 @@ import {uiFolder} from './paths.mjs';
 
 // Source ownership and its allowed dependencies.
 const platform = 'src/platform/browser/';
-const platformCore = new Set(['environment.js', 'runtime.js'].map(file => platform + file));
+const platformCore = new Set([platform + 'environment.js']);
 const storefront = 'src/storefront/';
 const shell = storefront + 'shell/';
 const laravel = 'src/platform/server/laravel/';

@@ -1,12 +1,13 @@
 import React from 'react';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
-import {vfRuntime} from '../../../platform/browser/runtime.js';
+import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {vfAmountToInput} from '../../pricing/formatting.js';
 import {vfTopUpAmount, vfTopUpError, vfWalletChange} from '../wallet.js';
 
 const emptyTopUp = {value: '', preset: null, error: '', done: ''};
 
 export function useAccountWallet({phone, doneMessage, onAccountChange}) {
+  const track = useStorefrontAnalytics();
   const getApi = useStorefrontApi();
   const [form, setForm] = React.useState(emptyTopUp);
   const [busy, setBusy] = React.useState(false);
@@ -54,7 +55,7 @@ export function useAccountWallet({phone, doneMessage, onAccountChange}) {
           setForm(current => ({...current, error: 'storage'}));
           return;
         }
-        vfRuntime.track.event('top_up', {value: amount});
+        track?.event('top_up', {value: amount});
         onAccountChange(next);
         setForm({...emptyTopUp, done: doneMessage(amount)});
         setFocusRequest({id: 'vf-topup-done'});
