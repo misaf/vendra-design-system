@@ -71,7 +71,6 @@ function vfSiteInitial(props, address = props.initialUrl) {
   const customerId = vfCustomerId();
   const privateState = vfRestoreCustomer(vfSessionCustomer(saved, customerId));
   let route = vfReadRoute(address, props.localeSettings);
-  if (route.view === 'home' && props.start) route = {...route, view: props.start};
   const bag = vfReceiveBag(
     {bag: saved.bag, priceChanges: saved.priceChanges},
     route.lines,
@@ -270,7 +269,7 @@ function createBrowserSession(initialProps) {
 }
 
 /**
- * @param {{lang: string, getApi: import('./useStorefrontApi.js').GetStorefrontApi, initialUrl?: string, tenant?: string, start?: string,
+ * @param {{lang: string, getApi: import('./useStorefrontApi.js').GetStorefrontApi, initialUrl?: string,
  * track: import('./useStorefrontAnalytics.js').VfTracker | null,
  * localeSettings?: import('../store/locale-settings.js').StorefrontLocaleSettings,
  * navigate?: (url: string, options: {replace?: boolean, scroll?: boolean, document?: boolean}) => void}} props
@@ -353,7 +352,7 @@ function sessionValues(props, s, session) {
     routeInfo: s.routeInfo,
     lang: s.lang,
     localeSettings: props.localeSettings,
-    tenant: vfTenant(props.tenant),
+    tenant: vfTenant(),
     setLang: l =>
       navigate(
         {
@@ -554,15 +553,7 @@ function sessionValues(props, s, session) {
           bag: VF_BAG0,
           priceChanges: {}
         }),
-      clear: () =>
-        update({
-          paymentDraft: {method: null, last4: '', ref: '', receiptAmount: null},
-          cardAddition: null,
-          bag: [],
-          priceChanges: {}
-        }),
-      toggleSave: savedSync.toggle,
-      setSaved: savedSync.setSaved
+      toggleSave: savedSync.toggle
     },
     // replace: refine the current page (e.g. shop filters) without adding a history entry.
     go: (r, replace) => navigate(r, !!replace),
