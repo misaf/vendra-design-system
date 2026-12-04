@@ -39,11 +39,8 @@ export function vfDisplayImageKey(product, lang) {
   return JSON.stringify([product.id, image.src, image.srcSet, image.sources]);
 }
 // Owns the TV rotation, decoded images, and the pending replacement deadline.
-export function vfCreateDisplay(
-  {getState, update, getLanguage},
-  restartPreload,
-  landscapeSnapshot
-) {
+export function vfCreateDisplay({getState, update}, restartPreload, landscapeSnapshot, language) {
+  let lang = language;
   const ready = new Set();
   const failures = new Map();
   let waitTimer;
@@ -69,10 +66,7 @@ export function vfCreateDisplay(
     const {pendingIndex} = getState();
     if (pendingIndex == null) return;
     const items = itemsAt(pendingIndex);
-    if (
-      !items.length ||
-      !items.every(product => ready.has(vfDisplayImageKey(product, getLanguage())))
-    )
+    if (!items.length || !items.every(product => ready.has(vfDisplayImageKey(product, lang))))
       return;
     clearTimeout(waitTimer);
     update({
@@ -95,9 +89,7 @@ export function vfCreateDisplay(
     const failedImageKeys = [...new Set([...getState().failedImageKeys, key])];
     const pending =
       getState().pendingIndex != null &&
-      itemsAt(getState().pendingIndex).some(
-        product => vfDisplayImageKey(product, getLanguage()) === key
-      );
+      itemsAt(getState().pendingIndex).some(product => vfDisplayImageKey(product, lang) === key);
     if (pending) clearTimeout(waitTimer);
     update({failedImageKeys, displayIssue: true, ...(pending ? {pendingIndex: null} : {})});
   }
@@ -112,8 +104,7 @@ export function vfCreateDisplay(
       const candidate = (getState().displayIndex + delta * (stride + offset) + count * 3) % count;
       if (
         itemsAt(candidate).every(
-          product =>
-            (failures.get(vfDisplayImageKey(product, getLanguage()))?.retryAt || 0) <= Date.now()
+          product => (failures.get(vfDisplayImageKey(product, lang))?.retryAt || 0) <= Date.now()
         )
       ) {
         index = candidate;
@@ -131,7 +122,7 @@ export function vfCreateDisplay(
       waitTimer = setTimeout(() => {
         if (getState().pendingIndex !== index) return;
         for (const product of itemsAt(index)) {
-          const key = vfDisplayImageKey(product, getLanguage());
+          const key = vfDisplayImageKey(product, lang);
           if (!ready.has(key)) failed(key);
         }
       }, 15000);
@@ -198,5 +189,17 @@ export function vfCreateDisplay(
     );
   }
 
-  return {mount, dispose, sync, step, preloadProducts, retry, loaded, failed};
+  return {
+    mount,
+    dispose,
+    sync,
+    step,
+    preloadProducts,
+    retry,
+    loaded,
+    failed,
+    setLanguage(value) {
+      lang = value;
+    }
+  };
 }

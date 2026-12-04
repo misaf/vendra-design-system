@@ -17,8 +17,9 @@ test('presentation search reports settled typing and cancels pending searches', 
   const start = new Date('2026-10-05T09:00:00+03:30');
   await page.clock.install({time: start});
   await openCounter(page, 'en');
-  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
   const search = page.getByLabel('Find a design');
+  await expect(search).toBeFocused();
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
   const searches = () =>
     page.evaluate(() => window.__vfRuntime.track.log.filter(event => event.event === 'search'));
 
@@ -110,7 +111,9 @@ test('adding the same presentation design again restarts the feedback timer', as
 test('the counter presentation finds, quotes, shortlists and hands over an order', async ({
   page
 }) => {
-  await openCounter(page, 'en');
+  await openSite(page, 'presentation', 'en');
+  await page.keyboard.press('/');
+  await expect(page.getByLabel('Find a design')).toBeFocused();
   // No site chrome: the page is the designs.
   await expect(page.locator('.vf-shell-header, .vf-shell-footer')).toHaveCount(0);
   // Part of a code and Enter open that design full screen.

@@ -12,9 +12,10 @@ function setupDisplay(t, settings = {}) {
     displayIssue: false
   };
   const display = vfCreateDisplay(
-    {getState: () => state, update: patch => Object.assign(state, patch), getLanguage: () => 'en'},
+    {getState: () => state, update: patch => Object.assign(state, patch)},
     () => {},
-    () => false
+    () => false,
+    'en'
   );
   t.after(() => display.dispose());
   return {
