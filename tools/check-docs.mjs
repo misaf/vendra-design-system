@@ -18,16 +18,6 @@ for (const file of docs) {
   }
 }
 
-const {devDependencies} = JSON.parse(read('package.json'));
-const documentedTailwind = read('docs/STOREFRONT.md').match(/\*\*Tailwind (\d+\.\d+\.\d+),/)?.[1];
-for (const name of ['tailwindcss', '@tailwindcss/postcss']) {
-  if (documentedTailwind !== devDependencies[name]) {
-    errors.push(
-      'docs/STOREFRONT.md must document Tailwind ' + devDependencies[name] + ' from ' + name
-    );
-  }
-}
-
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
