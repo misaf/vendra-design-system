@@ -6,7 +6,7 @@
   },
   "scripts": {
     "pretypecheck": "node tests/dependencies.test.mjs",
-    "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json && node node_modules/@typescript/native/bin/tsc -p tsconfig.storefront.json",
+    "typecheck": "node node_modules/@vendra/typescript-native/bin/tsc -p tsconfig.json && node node_modules/@vendra/typescript-native/bin/tsc -p tsconfig.storefront.json",
     "generate": "node tools/build/build.mjs",
     "check": "node tools/check-docs.mjs && npm run generate -- --check && prettier --check tools src e2e tests *.mjs *.json && npm run lint && npm run lint:css",
     "test": "npm run typecheck && node --test \"tests/*.test.mjs\" \"src/storefront/**/*.test.mjs\"",
@@ -35,7 +35,7 @@
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "@typescript/native": "npm:typescript@7.0.2",
+    "@vendra/typescript-native": "npm:typescript@7.0.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "10.15.0",
     "eslint-config-next": "16.4.6",
