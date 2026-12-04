@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createLaravelHttp} from '../src/platform/server/laravel-http.ts';
-import {
-  loadLiveCategories,
-  loadLiveProducts,
-  lookupLiveProduct
-} from '../src/storefront/catalog/laravel/catalog.mjs';
+import {createLaravelHttp} from '../../../platform/server/laravel-http.ts';
+import {loadLiveCategories, loadLiveProducts, lookupLiveProduct} from './catalog.mjs';
 
 const context = {
   base: 'https://florist-backend.example.test/store',

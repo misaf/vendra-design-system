@@ -79,7 +79,7 @@ The [import checker](../tools/app-dependencies.mjs) follows static re-exports an
 
 | Change | Owner and verification |
 | --- | --- |
-| Laravel product payload | Start at [catalog lookup](../src/storefront/catalog/laravel/catalog.mjs) and follow [resource decoding](../src/storefront/catalog/laravel/product-resource.mjs) and [localized product mapping](../src/storefront/catalog/laravel/product-details.ts). [Live lookup smoke tests](../e2e/smoke/product-lookup.spec.mjs) exercise the production route with the Laravel fixture. [Export smoke tests](../e2e/smoke/export.spec.mjs) exercise the static demo in both languages. |
+| Laravel product payload | Start at [catalog lookup](../src/storefront/catalog/laravel/catalog.mjs) and follow [resource decoding](../src/storefront/catalog/laravel/product-resource.mjs) and [localized product mapping](../src/storefront/catalog/laravel/product-details.ts). [Catalog contract tests](../src/storefront/catalog/laravel/catalog.test.mjs) cover pagination, price lookup, upstream errors, and tenant isolation. [Live lookup smoke tests](../e2e/smoke/product-lookup.spec.mjs) exercise the production route with the Laravel fixture. [Export smoke tests](../e2e/smoke/export.spec.mjs) exercise the static demo in both languages. |
 | Delivery cutoff | Delivery owns [day and slot rules](../src/storefront/delivery/delivery-window.js) and [selection validation](../src/storefront/delivery/delivery-validation.js). Run the [colocated cutoff tests](../src/storefront/delivery/delivery-window.test.mjs) and [bag delivery flow](../e2e/cart/bag-delivery.spec.mjs) to check availability and expired selections. |
 | Lost checkout response | Checkout owns [submission and retry](../src/storefront/checkout/order-checkout/submit-order.js). The [submission tests](../src/storefront/checkout/order-checkout/submit-order.test.mjs) and [unanswered checkout flow](../e2e/checkout/checkout-timeout.spec.mjs) check that retries keep the original attempt and key. The [order contract](ORDER-CONTRACT.md) records the unresolved Laravel replay behavior, and [#441](https://github.com/misaf/vendra-design-system/issues/441) tracks the handoff from checkout to orders. |
 
@@ -149,7 +149,7 @@ Require a fixture/spec pair for reusable components and remove newly covered sto
 
 ## Styling rules
 
-- **Tailwind 4.3.4, local build, `tw:` prefix.** Use named spacing, layout, and semantic colors. Write full utility names and prefer logical sides such as `ps-` and `pe-`. Preflight is off.
+- **Tailwind 4.3.5, local build, `tw:` prefix.** Use named spacing, layout, and semantic colors. Write full utility names and prefer logical sides such as `ps-` and `pe-`. Preflight is off.
 - Put component styles beside their owner and shared route styles under [`src/app/_styles/`](../src/app/_styles/). Keep custom CSS for contextual selectors and component internals.
 - Use media breakpoints at 768px, 1024px, and 1440px. Use container queries for finer layout and CSS for phone, tablet, and desktop variants. Give each mobile view one primary action above the tab bar.
 - For compact or TV layouts, use `data-density` and match the provider density for overlays. Check English and Persian on phone, tablet, and desktop.
