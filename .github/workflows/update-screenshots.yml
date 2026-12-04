@@ -40,11 +40,11 @@ jobs:
       CI: 'true'
       HOME: /root
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # The image ships its own Node; use the 22 the other jobs and local runs use. (Under the
       # image's Node, the dev server aborted in V8 while sending the 8 MB react-aria-components
       # pre-bundle, failing every later test.)
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22.22.2'
       - run: npm ci
