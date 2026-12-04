@@ -7,25 +7,12 @@ import {
   vfCustomerId
 } from '../customer/account-data.js';
 import {vfProductIds} from '../catalog/catalog.js';
-import {
-  vfLineItems,
-  vfLineToken,
-  vfAddCard,
-  vfUndoCardAddition,
-  vfSampleBag
-} from '../cart/cart-lines.js';
-import {
-  vfAddBagLine,
-  vfSetBagLineQuantity,
-  vfMergePriceChanges,
-  vfReorderBag,
-  vfRepriceLines,
-  vfRestoreBagLine,
-  vfReceiveBag
-} from '../cart/cart-lines.js';
+import {vfReceiveBag, vfSampleBag} from '../cart/cart-lines.js';
+import {createCartActions} from '../cart/cart-session.js';
 import {vfLanguage} from '../store/store-config.js';
 import {vfCheckoutBlocked, vfCheckoutFallback} from '../checkout/checkout-guard.js';
 import {vfGuestCustomers, vfRestoreCustomer} from '../customer/customer-draft.js';
+import {vfEditDeliveryDraft} from '../delivery/delivery-draft.js';
 import {vfTenant} from '../../platform/tenant/tenant.js';
 import {
   VF_ROUTES,
@@ -140,6 +127,12 @@ function createBrowserSession(initialProps) {
       listeners.delete(listener);
     };
   }
+  const cartActions = createCartActions({
+    getSnapshot,
+    update,
+    sampleLines: VF_BAG0,
+    track: initialProps.track
+  });
   const signedOutCustomers = new Set();
   const savedSync = createSavedSync({getSnapshot, update}, initialProps.getApi, initialProps.track);
   let lastAddress;
@@ -258,6 +251,7 @@ function createBrowserSession(initialProps) {
     getSnapshot,
     update,
     subscribe,
+    cartActions,
     savedSync,
     navigate,
     receiveAddress,
@@ -336,8 +330,7 @@ export function useStorefrontSession(props) {
 }
 
 function sessionValues(props, s, session) {
-  const {track} = props;
-  const {getSnapshot, update, savedSync} = session;
+  const {getSnapshot, update, cartActions, savedSync} = session;
   const navigate = (input, replace) => session.navigate(props, input, replace);
   return {
     ready: !!s.ready,
@@ -378,25 +371,17 @@ function sessionValues(props, s, session) {
     store: {
       customerId: s.customerId,
       syncCustomer: options => session.syncCustomer(props, options),
-      bag: s.bag,
-      priceChanges: s.priceChanges,
-      // Prices the bag from the current catalog and returns what changed, so a step can stop and
-      // show the new prices before the customer continues.
-      reprice: () => {
-        const {lines, changes} = vfRepriceLines(getSnapshot().bag);
-        if (changes.length)
-          update(current => ({
-            order: null,
-            bag: lines,
-            priceChanges: vfMergePriceChanges(current.priceChanges, changes, lines)
-          }));
-        return changes;
+      cart: {
+        ...cartActions,
+        lines: s.bag,
+        priceChanges: s.priceChanges,
+        cardAddition: s.cardAddition
       },
-      // The customer has seen the new prices and continued.
-      seenPrices: () =>
-        Object.keys(getSnapshot().priceChanges).length && update({priceChanges: {}}),
       saved: s.saved,
-      delivery: s.delivery,
+      delivery: {
+        draft: s.delivery,
+        edit: patch => update(current => vfEditDeliveryDraft(current, s.customerId, patch))
+      },
       checkoutPending: s.checkoutPending,
       checkoutErrors: s.checkoutErrors,
       setCheckoutErrors: errors => update({checkoutErrors: errors}),
@@ -433,126 +418,7 @@ function sessionValues(props, s, session) {
             announcement: title
           });
       },
-      setDelivery: patch =>
-        update(p => {
-          const checkoutErrors = p.checkoutErrors;
-          const deliveryErrors = Object.fromEntries(
-            Object.entries(checkoutErrors?.delivery || {}).filter(
-              ([key]) => !Object.hasOwn(patch, key)
-            )
-          );
-          return {
-            delivery: {...p.delivery, ...patch},
-            checkoutErrors: checkoutErrors && {...checkoutErrors, delivery: deliveryErrors},
-            order: null
-          };
-        }),
-      reorder: (order, mode = 'replace') =>
-        update(current => {
-          const bag = vfReorderBag(order.lines, current.bag, mode);
-          return {
-            order: null,
-            paymentDraft: {method: null, last4: '', ref: '', receiptAmount: null},
-            cardAddition: null,
-            bag,
-            delivery:
-              mode === 'add' && current.bag.length
-                ? current.delivery
-                : {
-                    ...order.delivery,
-                    date: '',
-                    slot: null
-                  }
-          };
-        }),
       complete: session.completeOrder,
-      // listName names the list the line was added from (e.g. 'saved') for analytics.
-      add: (line, date, listName) =>
-        update(p => {
-          track?.event('add_to_cart', {
-            items: [
-              {
-                // Analytics and the studio's reports know a product by its code.
-                item_id: vfLineToken(line) || line.id,
-                price: line.unit,
-                quantity: line.qty,
-                ...(listName ? {item_list_name: listName} : {})
-              }
-            ]
-          });
-          return {
-            order: null,
-            ...(date && date !== p.delivery.date
-              ? {delivery: {...p.delivery, date, slot: null}}
-              : {}),
-            bag: vfAddBagLine(p.bag, line)
-          };
-        }),
-      setQty: (id, q) =>
-        update(p => ({
-          order: null,
-          bag: vfSetBagLineQuantity(p.bag, id, q)
-        })),
-      // The message for a line's handwritten card.
-      setCard: (id, card) =>
-        update(p => ({
-          order: null,
-          bag: p.bag.map(x =>
-            x.id === id
-              ? {
-                  ...x,
-                  card
-                }
-              : x
-          )
-        })),
-      cardAddition: s.cardAddition,
-      addCard: id =>
-        update(current => {
-          const added = vfAddCard(current.bag, id);
-          return added ? {order: null, bag: added.lines, cardAddition: added.cardAddition} : null;
-        }),
-      undoCard: () =>
-        update(current => ({
-          order: null,
-          bag: vfUndoCardAddition(current.bag, current.cardAddition),
-          cardAddition: null
-        })),
-      remove: id =>
-        update(p => {
-          const line = p.bag.find(x => x.id === id);
-          if (line)
-            track?.event('remove_from_cart', {
-              items: vfLineItems([line]),
-              value: line.unit * line.qty
-            });
-          return {
-            order: null,
-            bag: p.bag.filter(x => x.id !== id)
-          };
-        }),
-      // Undo restores the captured configuration and its original position, without repricing it.
-      restoreLine: (line, index) =>
-        update(p => {
-          const bag = vfRestoreBagLine(p.bag, line, index);
-          if (bag === p.bag) return null;
-          track?.event('add_to_cart', {
-            items: vfLineItems([line]),
-            value: line.unit * line.qty
-          });
-          return {
-            order: null,
-            bag
-          };
-        }),
-      reset: () =>
-        update({
-          order: null,
-          paymentDraft: {method: null, last4: '', ref: '', receiptAmount: null},
-          cardAddition: null,
-          bag: VF_BAG0,
-          priceChanges: {}
-        }),
       toggleSave: savedSync.toggle
     },
     // replace: refine the current page (e.g. shop filters) without adding a history entry.

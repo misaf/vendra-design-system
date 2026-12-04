@@ -30,7 +30,7 @@ function useProductSelection({product, lang, store, go}, route) {
   const selection = {size: route.size, addons: route.addons || [], qty: route.qty || 1};
 
   function select(patch) {
-    const {line} = vfProductQuote(product, {...selection, ...patch}, store?.bag || []);
+    const {line} = vfProductQuote(product, {...selection, ...patch}, store?.cart?.lines || []);
     const {size, addons, qty} = line;
     const next = {
       ...route,
@@ -137,7 +137,7 @@ function vals(
   const base = product.price;
   const availableAddons = VF_ADDONS.filter(addon => !(product.noAddons || []).includes(addon.id));
   const hasSizes = !!product.sizes;
-  const {line, remaining, total} = vfProductQuote(product, selection, store?.bag || []);
+  const {line, remaining, total} = vfProductQuote(product, selection, store?.cart?.lines || []);
   const {qty: quantity} = line;
   const size = VF_SIZES.find(item => item.id === line.size);
   const care =
@@ -261,7 +261,7 @@ function vals(
     totalLabel: m(total),
     add: () => {
       if (product.inStock === false || remaining === 0) return;
-      store?.add(line, date);
+      store?.cart?.add(line, date);
       // A small bag panel confirms what was added and offers the next step.
       toasts.clear();
       setAdded({
@@ -274,9 +274,9 @@ function vals(
     addedOpen: !!added,
     addedLines: added ? [added] : [],
     addedSums: (() => {
-      if (!store?.bag || !added) return [];
-      const count = store.bag.reduce((n, l) => n + l.qty, 0);
-      const sub = store.bag.reduce((n, l) => n + l.unit * l.qty, 0);
+      if (!store?.cart?.lines || !added) return [];
+      const count = store.cart.lines.reduce((n, l) => n + l.qty, 0);
+      const sub = store.cart.lines.reduce((n, l) => n + l.unit * l.qty, 0);
       return [
         {
           label: C.bagSubtotal.replace('{count}', S.n(count)),

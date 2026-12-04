@@ -16,3 +16,17 @@ export const VF_DELIVERY = {
   slot: null,
   promo: ''
 };
+
+// A callback from a previous customer screen must not edit the active customer's draft.
+export function vfEditDeliveryDraft(current, customerId, patch) {
+  if (current.customerId !== customerId) return null;
+  const {checkoutErrors, delivery} = current;
+  const deliveryErrors = Object.fromEntries(
+    Object.entries(checkoutErrors?.delivery || {}).filter(([key]) => !Object.hasOwn(patch, key))
+  );
+  return {
+    delivery: {...delivery, ...patch},
+    checkoutErrors: checkoutErrors && {...checkoutErrors, delivery: deliveryErrors},
+    order: null
+  };
+}

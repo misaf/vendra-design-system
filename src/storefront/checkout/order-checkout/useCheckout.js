@@ -80,10 +80,8 @@ export function useCheckout(props) {
   const displayedOrder = order || attempt?.record;
   const delivery = displayedOrder
     ? displayedOrder.delivery
-    : st
-      ? st.delivery
-      : {...VF_DELIVERY, name: 'Mina', address: '12 Golha St, Azimiyeh'};
-  const items = displayedOrder ? displayedOrder.lines : st ? st.bag : vfSampleBag();
+    : (st?.delivery.draft ?? {...VF_DELIVERY, name: 'Mina', address: '12 Golha St, Azimiyeh'});
+  const items = displayedOrder ? displayedOrder.lines : (st?.cart?.lines ?? vfSampleBag());
   // Signed-in customers can pay from their account balance when it covers the order; a large enough
   // balance takes the balance discount off the products (VF_STORE.wallet).
   const phone = vfAccountPhone(),
