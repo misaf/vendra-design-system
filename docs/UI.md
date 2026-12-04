@@ -21,7 +21,7 @@ Some component READMEs use Atomic Design terms to describe the role a component 
 
 Keep implementation, declarations, styles, fixture, spec and README together in the component's folder. Use `npm run new:component -- Name` to scaffold a reusable component.
 
-Reusable UI composes other reusable components and takes storefront data through props or the provider. Shared storefront UI keeps route logic in the owning route and receives the values and callbacks it needs. The import checker enforces these boundaries and detects cycles.
+Reusable controls receive storefront data through props or the provider. Feature-owned controls stay with the feature even when another route uses them. For example, delivery owns the [DeliverySlotPicker](../src/storefront/delivery/components/DeliverySlotPicker/README.md), and the bag supplies the available slots and selection callbacks. The [import checker](./STOREFRONT.md#import-boundaries) enforces component boundaries and detects cycles.
 
 - Import directly from the component folder, for example `src/design-system/components/Button/Button.jsx`. The gallery uses the exports in `src/design-system/index.js`.
 - The root layout imports [`storefront.css`](../src/design-system/storefront.css), the supported entry point for all component styles and tokens. [`styles.css`](../src/design-system/styles.css) is the partial stylesheet for [thumbnail tooling](../thumbnail.html). See the [README](../README.md#overriding-the-styles) for Tailwind layer order.

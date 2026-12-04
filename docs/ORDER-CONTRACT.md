@@ -17,7 +17,7 @@ Laravel owns pricing, inventory, delivery availability, order creation and acces
 
 ## Adapter and verification
 
-`src/platform/server/laravel/` provides typed transport and JSON-LD adapters for exact product lookup, cart detail, delivery quote and schedule, checkout and order detail. Monetary fields carry Laravel's amounts in the indicated currency's minor units. The server factory in [`src/platform/server/laravel/for-storefront.ts`](../src/platform/server/laravel/for-storefront.ts) takes a resolved tenant origin, locale and optional customer-scoped access token per request. It sends the configured storefront origin for Laravel's [tenant resolution](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/app/Http/Middleware/ResolveApiTenant.php). Issuing the session and using the adapter in the customer flow are part of the pilot integration. Update that integration after agreeing on the contracts above.
+The [server Laravel adapter](../src/platform/server/laravel/index.mjs) composes transport with feature-owned decoders for [catalog](../src/storefront/catalog/laravel/), [cart](../src/storefront/cart/laravel/), [delivery](../src/storefront/delivery/laravel/), and [orders](../src/storefront/orders/laravel/). It covers exact product lookup, cart detail, delivery quote and schedule, checkout, and order detail. Monetary fields carry Laravel's amounts in the indicated currency's minor units. The [server factory](../src/platform/server/laravel/for-storefront.ts) takes a resolved tenant origin, locale, and optional customer-scoped access token per request. It sends the configured storefront origin for Laravel's [tenant resolution](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/app/Http/Middleware/ResolveApiTenant.php). The pilot still needs to issue the session and connect these operations to the customer flow.
 
 To regenerate the wire types, run `php artisan api:openapi:export` in the pinned Laravel checkout and save the JSON output. Then run the following from this repository, substituting the export path and full commit SHA.
 
@@ -27,7 +27,7 @@ node tools/build/generate-vendra-api-types.mjs /path/to/laravel-openapi.json 650
 
 The export describes the POST inputs as their responses. Local HTTP traces establish that delivery returns `QuotedDelivery` and checkout returns `Order`. The quote adapter checks its observed fields at runtime. The checkout adapter decodes the same order shape as authenticated order detail. See [#162](https://github.com/misaf/vendra-design-system/issues/162) for published schema provenance and drift checking.
 
-The [contract tests](../tests/laravel-order-contract.test.mjs) use trimmed, anonymized responses from the local order trace. They exercise the adapter's requests, server amounts, selected metadata, validation errors, replay behavior and customer access. The 42 existing Laravel catalog, cart, delivery and order tests also passed at the pinned revision. Pilot acceptance still requires a Laravel-backed trace with server-issued carts, quote expiry, successful checkout replay, and payment confirmation for the selected method.
+The [contract tests](../tests/laravel-order-contract.test.mjs) use trimmed, anonymized responses from the local order trace. They cover adapter requests, server amounts, selected metadata, validation errors, caller-initiated retry requests, and customer access. The 42 existing Laravel catalog, cart, delivery, and order tests also passed at the pinned revision. Pilot acceptance still requires a Laravel-backed trace with server-issued carts, quote expiry, successful checkout replay, and payment confirmation for the selected method.
 
 ## Lost-response checkout replay
 
@@ -40,7 +40,14 @@ The same tenant and customer retried with the original payload and `Idempotency-
 returned `422` on `cartToken` without an order number. The database still held one order for the
 cart, and stock stayed at eight after the first checkout removed two units. The consumed-cart
 check prevented the retry from reaching a successful response.
-[Backend replay fix](https://github.com/misaf/vendra/issues/90)
+
+The [Laravel replay fix](https://github.com/misaf/vendra/issues/90) must return the original order in the same tenant and customer scope before validating the consumed cart. After the fix lands:
+
+1. Rerun the Laravel acceptance test below and record the backend revision, replayed order number, and order count. [#439](https://github.com/misaf/vendra-design-system/issues/439)
+2. Persist the original checkout request and key in the active tenant and customer scope. Verify recovery after a timeout or reload. [#435](https://github.com/misaf/vendra-design-system/issues/435)
+3. Use the orders feature to read Laravel's status on payment return and verify that refreshing never resubmits checkout. [#441](https://github.com/misaf/vendra-design-system/issues/441)
+
+The final two steps also complete the checkout ownership trace for [#430](https://github.com/misaf/vendra-design-system/issues/430) and verify the cart-to-orders state boundary for [#433](https://github.com/misaf/vendra-design-system/issues/433).
 
 ### Repeat the acceptance test
 
@@ -85,6 +92,4 @@ APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=:memory: DB_URL= \
   --filter='probes checkout replay'
 ```
 
-The test currently fails at the successful replay assertion with `422`. Rerun it when the backend
-fix lands, then use the verified response in the storefront recovery tests before shipping
-[#435](https://github.com/misaf/vendra-design-system/issues/435).
+On the pinned revision, the successful replay assertion fails with `422`. To verify the fix, run the same case at the Laravel revision that implements replay.

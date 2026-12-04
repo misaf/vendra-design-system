@@ -4,7 +4,7 @@ The [Laravel order contract](./ORDER-CONTRACT.md) records the current pilot oper
 
 The [OpenAPI snapshot](../tests/fixtures/vendra-openapi.json) captures the API Platform JSON-LD/Hydra contract used by the sample data. The [sample catalog](../src/storefront/catalog/sample-catalog.js) uses records shaped like those responses, and the adapters in `src/storefront/catalog/product-api.js` convert them for the storefront. `npm test` checks sample records and the checkout request against the snapshot through `tests/api-contract.test.mjs`.
 
-Part A is the state of this repo. Part B lists what the backend doesn't provide yet; those changes belong in the vendra backend.
+Part A describes the sample flow and its adapters. Part B records the original integration requests against the checked-in OpenAPI snapshot. Use the [Laravel order contract](./ORDER-CONTRACT.md) for verified response shapes, authentication requirements, and outstanding checkout work.
 
 ## Server catalog mode
 
@@ -12,7 +12,7 @@ Start the Next.js server with `VF_API_BASE` set to the florist's backend origin,
 
 For Laravel's shared API host, also set `VF_ORIGIN` to the public storefront origin, such as `https://florist.example.test`. Laravel uses that `Origin` header to select the tenant. Catalog requests send the route's configured locale as `Accept-Language`.
 
-In server catalog mode, home, shop, category and product URLs read the Laravel `GET /api/catalog/products` and `GET /api/catalog/product-categories` collections. The storefront displays the backend's current price in its reported currency and offers a retry when a catalog request fails. This mode is a read-only stage of [#250](https://github.com/misaf/vendra-design-system/issues/250). Opening live ordering requires API-backed store settings, delivery and the [checkout contract](https://github.com/misaf/vendra-design-system/issues/365). Until then the remaining storefront screens show an ordering-unavailable message.
+In server catalog mode, home, shop, category and product URLs read the Laravel `GET /api/catalog/products` and `GET /api/catalog/product-categories` collections. When a product supplies a current price by reference, the catalog resolves it through `GET /api/catalog/product-prices/{id}`. The storefront displays the backend's current price in its reported currency and offers a retry when a catalog request fails. This mode is a read-only stage of [#250](https://github.com/misaf/vendra-design-system/issues/250). Checkout and other shopping flows that require the demo session show an ordering-unavailable message. Live ordering depends on the [pilot contract](./ORDER-CONTRACT.md).
 
 The production layout selects the server catalog or the demo storefront from the deployment configuration. Live pages, including missing products, bypass the demo browser session. Sample accounts, balances, and simulated payment returns belong to the demo. To verify both deployments from the same server build, run `npm run test:smoke:app` and `npm run test:smoke:catalog`.
 
@@ -42,10 +42,12 @@ The production layout selects the server catalog or the demo storefront from the
 
 ## B. Backend requests (vendra)
 
+These requests originated with the OpenAPI snapshot. Where the Laravel audit verified a different behavior, the notes below describe what it observed.
+
 ### Cart and checkout
-1. **Cart writes.** Only `GET /api/sales/carts` exists. The storefront needs to create a cart and add, update and remove lines. Each cart response should return every line's current unit price and the cart totals, so the bag shows what checkout will charge for the `cartToken`; until then the storefront reprices saved bag lines from the catalog when the bag opens and before delivery and payment.
-2. **Delivery quote result.** `POST /api/delivery/quotes` returns the same schema it receives (`latitude`, `longitude`, `currencyCode`). It should return the matched zone, fee, currency, same-day availability, or "outside the delivery area".
-3. **Checkout result.** `POST /api/sales/checkout` returns the `Checkout` input. It should return the created order: `number`, `itemsAmount`, `deliveryAmount`, `totalAmount` (as on `Order`), and for `gateway: "online"` the redirect in `payment` (30). The storefront reads it with `vfCheckoutResultFromApi` (`src/storefront/checkout/laravel/checkout-response.js`) and shows the server's number and totals on the confirmation and in tracking links; until the API returns them it keeps the browser's own.
+1. **Cart writes.** The audited cart operations read a customer's cart list and detail. The pilot needs server-issued carts and a way to add, update, and remove lines. Cart responses need current unit prices and totals so the bag can show what checkout will charge for the `cartToken`. The demo reprices saved bag lines against its bundled catalog when the bag opens and before delivery and payment.
+2. **Delivery quote result.** The snapshot describes the input (`latitude`, `longitude`, `currencyCode`) as the response. The audited Laravel endpoint returns the matched zone, distance, fee, currency, and whether the quote requires manual handling. The pilot still needs a way to bind the reviewed quote to checkout. [Observed delivery contract](./ORDER-CONTRACT.md#order-trace-and-backend-changes)
+3. **Checkout result.** The snapshot describes the `Checkout` input as the response. Authenticated Laravel checkout returned the created order with its `number` and totals in the audit. The [browser adapter](../src/storefront/checkout/laravel/checkout-response.js) decodes these fields and an optional `payment` redirect (30). The pilot requires the server's order number. [Observed checkout contract](./ORDER-CONTRACT.md#order-trace-and-backend-changes)
 4. **Checkout fields the storefront collects but can't send:** recipient phone; sender name and phone; address details a map can't show (unit, floor, plaque) or a typed address when the map fails; a card message per line (the spec has one `cardMessage`); promo code; pay from balance; size and add-ons per line. Accept the `gateway` values and `paymentReference` format above.
 
 ### Delivery
@@ -59,7 +61,7 @@ The production layout selects the server catalog or the demo storefront from the
 10. **Product filters:** price range, occasion, same-day, and sort by price (today: `inStock`, `categoryId`, `token`, `slug`, `search`, sorts by id/position/date).
 
 ### Customers and accounts
-11. **Authentication.** The spec defines no security scheme, so orders, carts and wishlists are open to anyone. The storefront signs in with phone number + one-time code and needs a session. The code SMS should end with a line `@<the storefront's domain> #<code>` (e.g. `@shop.example #12345`) so Chrome on Android fills the code itself (Web OTP); the storefront waits 60 seconds before offering a new code, and a new code should replace the last one.
+11. **Authentication.** The snapshot omits a security scheme. In the Laravel audit, cart and order access required authentication and was scoped to the customer. The demo signs in with a phone number and one-time code. The pilot needs a server session. The code SMS should end with a line `@<the storefront's domain> #<code>` (e.g. `@shop.example #12345`) for WebOTP. The storefront waits 60 seconds before offering a new code, and a new code should replace the last one.
     Personal data is the server's: a storefront loads the profile, addresses (with recipients' names and mobiles), reminders and balance per session and keeps them in memory, or in `sessionStorage` at most, never in `localStorage`. Sign-out ends the server session and clears whatever the browser holds (the sample store's `vfAccountSignOut` shows what to remove).
 12. **Profile:** `GET`/`PATCH /api/customers/me` (name, email, preferred language, SMS opt-in).
 13. **Addresses:** CRUD. `Checkout.addressId` refers to addresses no endpoint returns.
@@ -67,7 +69,7 @@ The production layout selects the server catalog or the demo storefront from the
 15. **Balance:** current balance and history.
 
 ### Orders
-16. **Track by order number and mobile:** a guest lookup takes the order `number` and a mobile, and answers only when the mobile is the order's sender or recipient (the track page uses `<lang>/track/VN-10522/`, and a link alone must not open an order). Answer the sender (or the signed-in customer who placed it) with the whole order. Answer a mobile that matches only the recipient with a recipient view: status and timeline, delivery window and address, the delivery photo and whether a card is included — no prices, totals, payment method or card ending, card message or sender details. Rate-limit lookups per IP and per mobile, and make order numbers hard to guess (non-sequential, or with a check suffix such as `VN-10522-K7`). The storefront's local matching (`features/tracking/useTrack.js`) is only a demo of this split.
+16. **Track by order number and mobile:** a guest lookup takes the order `number` and a mobile, and answers only when the mobile is the order's sender or recipient (the track page uses `<lang>/track/VN-10522/`, and a link alone must not open an order). Answer the sender (or the signed-in customer who placed it) with the whole order. Answer a mobile that matches only the recipient with a recipient view: status and timeline, delivery window and address, the delivery photo and whether a card is included — no prices, totals, payment method or card ending, card message or sender details. Rate-limit lookups per IP and per mobile, and make order numbers hard to guess (non-sequential, or with a check suffix such as `VN-10522-K7`). The [demo tracking flow](../src/storefront/orders/tracking/useTrack.js) illustrates this split with browser data.
 17. **Order detail:** document the `status` values above, with timestamps per step for the timeline, delivery date/slot/address, discount and balance amounts, delivery photo, cancellation.
 
 ### Store settings
@@ -108,13 +110,13 @@ The production layout selects the server catalog or the demo storefront from the
 36. **A bag handed over from the counter.** The presentation hands the customer's order to their phone as a link carrying the lines (`en/bag/?lines=VF-7K2M4Q.classic.card.1`); prices come from the catalog when it opens. That needs nothing from the API. A server-side cart that the seller fills and the customer opens by a short token (for example `POST /api/sales/carts` returning `cartToken`, which checkout already takes) would let the seller see the order arrive and keep the link short.
 
 ### Repeated requests
-37. **Idempotency keys.** `POST /api/sales/checkout` and `POST /api/support/inquiries` carry an `Idempotency-Key` header (a UUID). The storefront reuses the key when it resends the same body (after a timeout, a lost connection, a reload or from another tab) and makes a new one when the body changes or the server has confirmed. The backend should:
+37. **Idempotency keys.** `POST /api/sales/checkout` and `POST /api/support/inquiries` carry an `Idempotency-Key` header (a UUID). The [browser helper](../src/platform/browser/integrations/idempotency.js) associates the key with a request-body fingerprint. It reuses the key when the caller provides the same body in the same scope. The helper keeps the fingerprint and key in browser storage when available. Preserving the original checkout payload across reloads is tracked in [#435](https://github.com/misaf/vendra-design-system/issues/435). The backend should:
     - store the key with the result for at least 24 hours, per endpoint (and per customer when signed in);
     - return the stored status and body for a repeated key with the same body, without creating a second order or inquiry, charging or sending messages again;
     - answer `409` while the first request with that key is still running, and `422` when the key comes with a different body;
     - list `Idempotency-Key` in `Access-Control-Allow-Headers` (the requests already need a CORS preflight for their JSON body).
 
-    The client gives up after 10 s for reads and 20 s for writes (`api.timeouts`). After a timeout or a lost connection, checkout says the order couldn't be confirmed and to check messages before trying again; the retry sends the same key.
+    The client waits up to 10 seconds for reads and 20 seconds for writes (`api.timeouts`). After a timeout or lost connection, checkout shows that the order could not be confirmed. The in-page retry uses the original request. The [Laravel replay finding](./ORDER-CONTRACT.md#lost-response-checkout-replay) explains why that behavior still needs a backend fix for the live pilot.
 
 ### Channels
 38. **Where an order came from.** `page_view` and `purchase` carry the visit's `source`, `medium`, `campaign`, `content` and `term` (from the landing link's `utm_*` values) and `referrer_host` (the referring site's host, never its full address) (`analytics.attribution`), so the analytics endpoint (31) can already report sales by channel by joining `purchase.transaction_id` to the order. To report it from the order itself, add the same optional, nullable fields to `Checkout` and `Order` (for example an `attribution` object with those six strings, each at most 100 characters). The storefront keeps them only after the visitor accepts analytics, so the fields are empty for everyone else; `commerce.checkoutRequest` adds them once the spec has them (the contract test allows only spec fields).

@@ -1,6 +1,6 @@
 # Storefront migration checkpoints
 
-Stages 201–249 record the earlier storefront migration and the verification performed at each stage. See the [storefront guide](./STOREFRONT.md) for the current layout and commands.
+Stages 201–249 record the earlier storefront migration. Test counts, baseline comparisons, and “Next” notes describe the state at each checkpoint. Use the [storefront guide](./STOREFRONT.md) for current paths and commands and the [pilot audit](./PILOT-AUDIT.md) for live acceptance criteria.
 
 The stage-201 composition audit records remaining page content, valid
 page-level infrastructure and app dependency-check gaps. Stage 202 completes the shop heading;
