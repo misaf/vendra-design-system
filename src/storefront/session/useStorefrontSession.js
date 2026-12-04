@@ -12,6 +12,7 @@ import {createCartActions} from '../cart/cart-session.js';
 import {vfLanguage} from '../store/store-config.js';
 import {vfCheckoutBlocked, vfCheckoutFallback} from '../checkout/checkout-guard.js';
 import {vfGuestCustomers, vfRestoreCustomer} from '../customer/customer-draft.js';
+import {vfEditDeliveryDraft} from '../delivery/delivery-draft.js';
 import {vfTenant} from '../../platform/tenant/tenant.js';
 import {
   VF_ROUTES,
@@ -377,7 +378,10 @@ function sessionValues(props, s, session) {
         cardAddition: s.cardAddition
       },
       saved: s.saved,
-      delivery: s.delivery,
+      delivery: {
+        draft: s.delivery,
+        edit: patch => update(current => vfEditDeliveryDraft(current, s.customerId, patch))
+      },
       checkoutPending: s.checkoutPending,
       checkoutErrors: s.checkoutErrors,
       setCheckoutErrors: errors => update({checkoutErrors: errors}),
@@ -414,20 +418,6 @@ function sessionValues(props, s, session) {
             announcement: title
           });
       },
-      setDelivery: patch =>
-        update(p => {
-          const checkoutErrors = p.checkoutErrors;
-          const deliveryErrors = Object.fromEntries(
-            Object.entries(checkoutErrors?.delivery || {}).filter(
-              ([key]) => !Object.hasOwn(patch, key)
-            )
-          );
-          return {
-            delivery: {...p.delivery, ...patch},
-            checkoutErrors: checkoutErrors && {...checkoutErrors, delivery: deliveryErrors},
-            order: null
-          };
-        }),
       complete: session.completeOrder,
       toggleSave: savedSync.toggle
     },

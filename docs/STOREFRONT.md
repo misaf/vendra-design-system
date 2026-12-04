@@ -48,6 +48,8 @@ Run `npm test` for direct module tests and static contracts. Use mounted React f
 
 `StorefrontSession` provides session restoration and tracks whether a heading has already been shown. A page or its error fallback requests restoration after mounting. The prerendered `#root` stays inert until session restoration completes. `useStorefrontPage` schedules metadata, focus, and announcements with the committed page props, and cancels pending updates when the effect is replaced or the screen unmounts. The session announces headings for routed screens. The hook returns the announcement for standalone screens to render in their own live region. View and list analytics are reported by the features that own those events.
 
+Screens use `store.cart` for line selection and changes and `store.delivery` for the active customer's draft. Both use the session's atomic update so changes can invalidate checkout state. The header receives the computed bag count. See [cart actions](../src/storefront/cart/cart-session.js) and [delivery draft rules](../src/storefront/delivery/delivery-draft.js).
+
 Test pure state transitions by importing their owning modules. The [delivery rules suite](../src/storefront/delivery/delivery-rules.test.mjs) uses the same validation and scheduling modules as the app. Use browser flows to verify that effects run against committed state and that timers and subscriptions are cleaned up.
 
 ### Import boundaries

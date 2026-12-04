@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import {phone} from '../../design-system/utils/input.js';
 import {vfBagLine, vfLineWithCard} from '../cart/cart-lines.js';
 import {vfProduct} from '../catalog/catalog.js';
+import {VF_DELIVERY, vfEditDeliveryDraft} from './delivery-draft.js';
 import {
   vfDeliveryDate,
   vfDeliveryDays,
@@ -11,6 +12,25 @@ import {
 } from './delivery-schedule.js';
 import {vfDeliveryChanged, vfErrors} from './delivery-validation.js';
 import {vfZoneAt} from './delivery-zones.js';
+
+test('a delivery edit clears only the corrected errors for the current customer', () => {
+  const current = {
+    customerId: 'second-customer',
+    delivery: {...VF_DELIVERY, name: 'Current recipient'},
+    checkoutErrors: {
+      bag: 'Review the bag',
+      delivery: {name: 'Check the recipient name', address: 'Check the street'}
+    },
+    order: {id: 'VN-1'}
+  };
+  assert.equal(vfEditDeliveryDraft(current, 'first-customer', {name: 'Previous recipient'}), null);
+  assert.deepEqual(vfEditDeliveryDraft(current, current.customerId, {name: 'Updated recipient'}), {
+    delivery: {...current.delivery, name: 'Updated recipient'},
+    checkoutErrors: {bag: 'Review the bag', delivery: {address: 'Check the street'}},
+    order: null
+  });
+  assert.equal(current.delivery.name, 'Current recipient');
+});
 
 assert.equal(phone('۰۹۱۲ ۳۴۵ ۶۷۸۹'), '09123456789');
 assert.equal(phone('٠٩١٢٣٤٥٦٧٨٩'), '09123456789');

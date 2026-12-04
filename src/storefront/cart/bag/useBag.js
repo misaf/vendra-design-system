@@ -117,15 +117,16 @@ export function useBag(props) {
   const L = vfCopyLanguage(S.lang, S.localeSettings);
   const C = vfCopy(S);
   const st = props.store;
+  const sessionDelivery = st?.delivery;
   const step = previewStep || vfPageRoute(props).step || 'bag';
   const onDelivery = step === 'delivery';
   const live = cart?.lines ?? localBag.lines;
   const priceChanges = cart?.priceChanges ?? localBag.priceChanges;
-  const delivery = st ? st.delivery : localBag.delivery;
+  const delivery = sessionDelivery?.draft ?? localBag.delivery;
   const updateLines = change =>
     setLocalBag(current => ({...current, lines: change(current.lines)}));
   const update = patch => {
-    if (st) st.setDelivery(deliveryPatch(delivery, patch));
+    if (sessionDelivery) sessionDelivery.edit(deliveryPatch(delivery, patch));
     else
       setLocalBag(current => ({
         ...current,
@@ -404,7 +405,7 @@ export function useBag(props) {
         live,
         quantitiesValid,
         delivery,
-        store: st,
+        saveDelivery: sessionDelivery?.edit,
         total,
         serverErrors,
         problems,
@@ -641,7 +642,7 @@ function continueToPayment({
   live,
   quantitiesValid,
   delivery,
-  store,
+  saveDelivery,
   total,
   serverErrors,
   problems,
@@ -681,14 +682,13 @@ function continueToPayment({
     return;
   }
 
-  if (store)
-    store.setDelivery({
-      ...delivery,
-      date: currentDate,
-      slot: currentSlot,
-      phone: vfMobile(delivery.phone),
-      senderPhone: vfMobile(delivery.senderPhone)
-    });
+  saveDelivery?.({
+    ...delivery,
+    date: currentDate,
+    slot: currentSlot,
+    phone: vfMobile(delivery.phone),
+    senderPhone: vfMobile(delivery.senderPhone)
+  });
 
   const items = vfLineItems(live.filter(vfLineAvailable));
   track?.event('add_shipping_info', {
