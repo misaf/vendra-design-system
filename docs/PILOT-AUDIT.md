@@ -1,66 +1,52 @@
 # Live florist pilot audit
 
-[Roadmap #363](https://github.com/misaf/vendra-design-system/issues/363) calls for one florist to fulfill a real order through the bilingual storefront, with recovery if the checkout response is lost. Plan the pilot as a fresh storefront installation with a configured Laravel tenant. The audit used the storefront after the [App Router migration](https://github.com/misaf/vendra-design-system/pull/361), the [florist template at `87d3ad5`](https://github.com/misaf/vendra-storefront-florist/tree/87d3ad53f91656f4307cac56ec4b613ea5846119), and [Laravel at `650c974`](https://github.com/misaf/vendra/tree/650c97403052b87a5fec7227a3a1f7183cfa5909). Findings come from source inspection and local Laravel tests. A deployed tenant, payment provider, and fulfillment run still need verification.
+Launch a fresh bilingual storefront with one configured Laravel tenant. The pilot succeeds when the florist can fulfill and track a real order and recover an interrupted checkout without creating a duplicate. [Pilot roadmap #363](https://github.com/misaf/vendra-design-system/issues/363)
 
 ## Current runtime modes
 
-[Next.js configuration](../next.config.mjs) selects static export only when `VF_NEXT_EXPORT=1`. See the [storefront guide](./STOREFRONT.md) for deployment guidance.
+| Build | Purpose | Smoke test |
+| --- | --- | --- |
+| `npm run build` | Node-hosted storefront. Enable the read-only Laravel catalog with [tenant API settings](API.md#server-catalog-mode). | `npm run test:smoke:app` and `npm run test:smoke:catalog` |
+| `npm run build:demo` | Static export with samples. The Pages build uses the repository base path. | `npm run test:smoke:demo` |
 
-- `npm run build` builds the Next.js server. `npm run test:smoke:catalog` exercises live catalog mode against a loopback Laravel fixture in [CI](../.github/workflows/ci.yml), as added in [#427](https://github.com/misaf/vendra-design-system/issues/427).
-- `npm run build:demo` sets `VF_NEXT_EXPORT=1` and builds the static demo. CI runs `npm run test:smoke:demo` under the Pages base path.
-
-The sections below record the findings and release gates from the audited revision.
+See the [build and smoke commands](STOREFRONT.md#nextjs-development-and-static-export). The catalog smoke test uses a loopback Laravel fixture. Confirm tenant configuration, payment, and fulfillment on the florist's deployment.
 
 ## Deployment and ownership
 
-- **The server build and static export serve different deployments.** Use the Next.js server for runtime tenant and session handling. Use the export for the Pages demo. [CI](../.github/workflows/ci.yml) tests both builds, including English and Persian routes under the Pages base path. [Server build work](https://github.com/misaf/vendra-design-system/issues/364)
-- **The existing florist template already serves as a deployment model.** Its [provisioning contract](https://github.com/misaf/vendra-storefront-florist/blob/87d3ad53f91656f4307cac56ec4b613ea5846119/README.md#store-configuration) supplies one tenant per container from a shared image. Its [checkout](https://github.com/misaf/vendra-storefront-florist/blob/87d3ad53f91656f4307cac56ec4b613ea5846119/src/modules/checkout/README.md) is simulated. [#368](https://github.com/misaf/vendra-design-system/issues/368) explicitly calls for two domains on one live deployment. Record which repo and artifact the pilot will deploy and how its provisioning will supply host and API mappings in [#234](https://github.com/misaf/vendra-design-system/issues/234) before wiring tenancy in #364.
-- **The demo catalog uses bundled samples.** [Live catalog mode](./API.md#server-catalog-mode) reads the tenant's catalog directly from Laravel and has explicit missing-product and unavailable-data states. Store settings and fulfillment inputs remain part of the pilot integration. [#250](https://github.com/misaf/vendra-design-system/issues/250)
-- **The UI and theme generator give #366 a starting point.** Preserve theme validation, CSS layer ordering, EN/FA behavior, and native attributes when reusing the [components](../src/design-system/components/) and [tokens](../src/design-system/tokens/). Shared Laravel transport and generated types live under [`src/platform/server/`](../src/platform/server/), with resource decoders beside their storefront features. Laravel owns prices, stock, delivery availability, orders, payment verification, and wallet balances.
+The [florist template](https://github.com/misaf/vendra-storefront-florist/blob/87d3ad53f91656f4307cac56ec4b613ea5846119/README.md#store-configuration) documents one tenant per container. Confirm the deployable, domain, and API mapping before launch. The [cross-repository ownership issue](https://github.com/misaf/vendra-design-system/issues/234) records that boundary.
+
+Configure the florist's settings, contact details, policies, delivery, and payment method. Reuse the [design system](UI.md) for UI and themes. Laravel owns prices, stock, delivery availability, orders, payment verification, and balances.
 
 ## Laravel contract findings
 
-The checked-in [OpenAPI snapshot](../tests/fixtures/vendra-openapi.json) supports the demo fixture tests. The [order contract](./ORDER-CONTRACT.md#adapter-and-verification) records the generated wire types and where the audited Laravel responses differ from the snapshot. Confirm response bodies, authentication, and error shapes against the pilot deployment.
-
-| Area | Evidence in the audited Laravel source | Pilot acceptance |
-| --- | --- | --- |
-| Session and cart | [Cart resource](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-cart-api/src/ApiResource/CartResource.php) exposes authenticated list/detail. [Checkout](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-order-api/src/State/PlaceOrderProcessor.php) requires a nonempty, unexpired cart owned by the caller. | Agree on sign-in or a server-issued guest session. Verify cart creation and line writes, product-code and add-on mapping, server totals, and cart continuity across refresh and language change. |
-| Delivery | [Quote processor](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-delivery-api/src/State/QuoteDeliveryProcessor.php) returns zone, distance, fee, currency and manual-quote flag. [Delivery API tests](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-delivery-api/tests/Feature/DeliveryApiTest.php) cover schedule reads. Checkout recomputes the fee and checks the date and active slot. | Agree on how checkout refers to the reviewed quote. Prove that a changed fee or a slot that closes before submission returns the shopper to review without placing an order. Use the store timezone on both sides. |
-| Checkout and recovery | [Checkout processor](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-order-api/src/State/PlaceOrderProcessor.php) returns an order with server totals, reprices the cart and deducts stock transactionally. The storefront [sends an idempotency key](../src/platform/browser/integrations/idempotency.js). Server replay of an existing order was not established by the checkout operation or its [feature tests](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-order-api/tests/Feature/CustomerOrderApiTest.php). | Commit the first request and drop its response. Retry the same payload and key after reload. Require the same order number, one stock deduction, and no duplicate payment or notification. Cover an in-flight retry and a changed payload. |
-| Tracking and payment | [Order resource](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-order-api/src/ApiResource/OrderResource.php) exposes authenticated list/detail and returns the order number. It has no payment status field. The [storefront return handler](../src/storefront/shell/routing.js) expects the order number in the URL. | Verify authorized lookup by number and the payment status for the florist's selected method. For a gateway, rehearse the callback, a return in a fresh tab and retry on the existing order. If guest tracking is offered, verify guest authorization and separate sender and recipient views. |
+The [order contract](ORDER-CONTRACT.md) records the verified endpoints, tenant and customer scope, and open backend requirements. The [API snapshot](API.md) defines demo fixtures.
 
 ### Local checkout verification for #365
 
-The cart, delivery and order API suites passed all 36 existing tests with in-memory SQLite. Two additional checks against the same Laravel checkout reproduced gaps in the pilot contract. [PR #372](https://github.com/misaf/vendra-design-system/pull/372)
+On the audited Laravel revision, 36 cart, delivery, and order tests passed using in-memory SQLite. Two further checks established these pilot gaps. [PR #372](https://github.com/misaf/vendra-design-system/pull/372)
 
-| What we ran | Observed result | Required behavior |
+| Probe | Observed | Required |
 | --- | --- | --- |
-| Seed an authenticated customer's cart with two units of a product that has ten in stock. Submit checkout, discard the response from the shopper's perspective, and submit the identical payload and `Idempotency-Key` again. | First request returned `201` with an order number. The retry returned `422` on `cartToken` because the first checkout emptied the cart. One order remained and stock was eight. | Return the existing order on replay. Resolve it before revalidating the cart consumed by the first request, and scope the key to the tenant and customer or session. |
-| Quote a delivery fee of 1,500, raise the zone fee to 2,000, then submit the cart with the same destination and a bookable date and slot. | Checkout returned `201` and created one order with a delivery fee of 2,000. | Surface the changed quote for review before creating the order. Agree on the quote reference and error response, then cover expired quotes and closed slots in the same contract. |
-
-Repeat both cases through the staging storefront once the pilot florist, payment method and staging access are confirmed. The local checks seeded carts directly and exercised Laravel's HTTP routes. Staging also needs to cover cart creation through the storefront and payment status for the selected method.
-
-The later [lost-response replay probe](./ORDER-CONTRACT.md#lost-response-checkout-replay) reproduced the consumed-cart failure on a newer Laravel revision. That section records the backend fix and the order for verifying storefront recovery.
+| Discard a committed checkout response and retry with the same key and payload | Laravel returned `422` on the consumed cart. One order remained and stock was deducted once. | Replay the original order in the same tenant and customer scope. [Reproduction and follow-ups](ORDER-CONTRACT.md#lost-response-checkout-replay) |
+| Raise delivery from 1,500 to 2,000 after quoting | Checkout created the order using the new fee. | Surface fee changes, expired quotes, and closed slots for review before order creation. |
 
 ## Bilingual purchase acceptance
 
-Run the [purchase flow](https://github.com/misaf/vendra-design-system/issues/367) in English and Persian. The [export smoke suite](../e2e/smoke/export.spec.mjs) exercises the demo with sample products and local HTTP stubs. Repeat the pilot checks against the florist's Laravel deployment before launch.
+Run the [purchase flow](https://github.com/misaf/vendra-design-system/issues/367) in English and Persian. The [export smoke suite](../e2e/smoke/export.spec.mjs) uses samples and HTTP stubs. Repeat these checks in staging with the actual Laravel tenant.
 
-| Requirement | Demo coverage | Live pilot acceptance |
-| --- | --- | --- |
-| Catalog and cart | The URL preserves search, filters, pagination, and product configuration. The browser bag survives route changes, reloads, and language switches. The checkout stub accepts an empty `cartToken`. | Verify that a Laravel-issued cart preserves configured lines across those transitions. Load the florist's products and settings. [#250](https://github.com/misaf/vendra-design-system/issues/250) |
-| Price and delivery review | The bag reprices bundled products, calculates delivery using store rules and the store clock, and requires an available slot. The export suite checks that a changed bag total requires review. | Show Laravel's item and delivery totals before payment. When a quote changes or expires, show the replacement and require review before creating the order. |
-| Submission and recovery | The checkout stub exercises an unconfirmed response. An in-page retry resends the original payload and key. | After a timeout and reload, verify that replay returns the original Laravel order number for the same tenant, customer, payload, and key. [Replay prerequisites](./ORDER-CONTRACT.md#lost-response-checkout-replay) |
-| Payment and tracking | The export tests exercise card transfer with a checkout stub and online return with an order-status stub. Tracking opens a demo order in the same browser. | Verify pending and confirmed states for the florist's payment method. Use the Laravel-issued order number and authorized details to verify tracking from a second browser. |
-
-Use the [static export smoke commands](./STOREFRONT.md#nextjs-development-and-static-export) to run the demo cases locally.
+| Area | Verify on the live storefront |
+| --- | --- |
+| Catalog and bag | Load the tenant catalog. Preserve the server cart and configured lines across route changes, reload, and language switching. |
+| Price and delivery | Review Laravel item and delivery totals and an available slot. Require renewed review after a price or availability change. |
+| Checkout recovery | Drop the initial response after commit. After reload, use the same request and key and verify the original order number and one order. |
+| Payment and tracking | Verify pending and confirmed states for the chosen method. Open payment return and authorized tracking in a fresh browser without resubmitting checkout. |
 
 ## Implementation and release gates
 
-1. [#364](https://github.com/misaf/vendra-design-system/issues/364), [#365](https://github.com/misaf/vendra-design-system/issues/365) and [#366](https://github.com/misaf/vendra-design-system/issues/366) can establish the route, contract and UI boundaries in parallel. Confirm the deployable and tenant model first. Pair #365 with Laravel owners to agree on the session, cart, delivery, replay, tracking and selected payment contracts.
-2. Wire [#250](https://github.com/misaf/vendra-design-system/issues/250) into the [#367](https://github.com/misaf/vendra-design-system/issues/367) purchase flow. Use real tenant data and run the production build on mobile in EN and FA. Carry forward the [checkout continuity](../e2e/checkout/checkout-continuity.spec.mjs), [delivery timezone](../e2e/delivery/delivery-time-zone.spec.mjs), [checkout timeout](../e2e/checkout/checkout-timeout.spec.mjs) and [payment return](../e2e/checkout/payment-live.spec.mjs) cases. The timeout and payment tests stub API outcomes, so run equivalent recovery cases against Laravel before launch.
-3. For [#368](https://github.com/misaf/vendra-design-system/issues/368), send concurrent requests to two configured domains with overlapping product codes and order IDs. Check catalog, metadata, cache entries, carts, customer sessions, order access and consented analytics by tenant and locale. The [theme tests](../e2e/storefront/tenants.spec.mjs) cover CSS selection by query parameter. The new acceptance case needs server-side isolation and safe failure for an unmapped host.
-4. Apply the [tenant launch checklist](https://github.com/misaf/vendra-design-system/issues/204). Verify locale switching, product links, canonical and alternate URLs, tracking, and `checkout/?payment=return&order=…` on the live domain. Verify the demo under the Pages prefix. Fulfill one real order and track it through delivery.
-5. Schedule [#369](https://github.com/misaf/vendra-design-system/issues/369) and [#370](https://github.com/misaf/vendra-design-system/issues/370) around florist needs. The [route parser](../src/storefront/shell/routing.js) handles product configuration, `bag/?lines=…` and `saved/?ids=…`. Verify one-time import, current pricing and [offline presentation](../e2e/smoke/export.spec.mjs) when the counter is in scope.
+1. Configure the tenant and review the [launch checklist](https://github.com/misaf/vendra-design-system/issues/204). Confirm session, cart, quote, replay, and payment contracts with the backend owners.
+2. Run the bilingual purchase checks on mobile. Exercise [checkout continuity](../e2e/checkout/checkout-continuity.spec.mjs), [delivery timezone](../e2e/delivery/delivery-time-zone.spec.mjs), [timeouts](../e2e/checkout/checkout-timeout.spec.mjs), and [payment return](../e2e/checkout/payment-live.spec.mjs) on the deployed tenant.
+3. For [multi-tenant acceptance](https://github.com/misaf/vendra-design-system/issues/368), hit two domains concurrently with overlapping product codes and order IDs. Check catalog, metadata, caches, sessions, carts, order access, and consented analytics for isolation. Verify that unmapped hosts fail safely.
+4. Verify live product links, locale switching, canonical and alternate URLs, tracking and payment return. Smoke-test the Pages demo and fulfill one real order on the live tenant.
+5. For the counter display, verify one-time handover of product configuration, bag lines, and saved items, and check current prices and offline operation. [Presentation setup](STOREFRONT.md#shop-display-setup)
 
-If a later deployment replaces an existing storefront, use the [domain cutover checklist](https://github.com/misaf/vendra-design-system/issues/371). Verify previously shared product, tracking, payment-return, and counter links. Rehearse per-domain rollback with an existing order and a pending payment return.
+The [domain cutover checklist](https://github.com/misaf/vendra-design-system/issues/371) applies when replacing an existing storefront. Check previously shared links and rehearse rollback with an existing order and a pending payment return.
