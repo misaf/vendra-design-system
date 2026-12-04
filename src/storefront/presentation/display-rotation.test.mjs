@@ -4,29 +4,23 @@ import {vfCreateDisplay, vfDisplayImageKey} from './display-rotation.js';
 
 function setupDisplay(t, settings = {}) {
   t.mock.timers.enable({apis: ['Date', 'setTimeout', 'setInterval'], now: 0});
-  const page = {
-    props: {lang: 'en'},
-    state: {
-      settings: {displayMode: 'counter', ...settings},
-      displayIndex: 0,
-      pendingIndex: null,
-      failedImageKeys: [],
-      displayIssue: false
-    },
-    setState(patch) {
-      Object.assign(this.state, patch);
-    }
+  const state = {
+    settings: {displayMode: 'counter', ...settings},
+    displayIndex: 0,
+    pendingIndex: null,
+    failedImageKeys: [],
+    displayIssue: false
   };
   const display = vfCreateDisplay(
-    page,
+    {getState: () => state, update: patch => Object.assign(state, patch), getLanguage: () => 'en'},
     () => {},
     () => false
   );
   t.after(() => display.dispose());
   return {
-    state: page.state,
+    state,
     display,
-    nextKey: () => vfDisplayImageKey(display.preloadProducts(false)[0], page.props.lang)
+    nextKey: () => vfDisplayImageKey(display.preloadProducts(state, 'en', false)[0], 'en')
   };
 }
 
@@ -43,7 +37,7 @@ test('rotation keeps the current photo until the requested replacement has decod
   assert.equal(state.displayIndex, 1);
   assert.equal(state.pendingIndex, null);
   assert.equal(state.displayIssue, true);
-  assert.deepEqual(display.preloadProducts(false), []);
+  assert.deepEqual(display.preloadProducts(state, 'en', false), []);
 
   display.retry();
   assert.equal(state.displayIndex, 1);

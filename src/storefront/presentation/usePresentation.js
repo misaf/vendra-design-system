@@ -198,17 +198,17 @@ function useScreenWakeLock(mounted, enabled) {
 // during the day leaves the presentation (with "Hide sold-out designs") or shows as sold out. The
 // design on screen stays on screen as the list around it changes; if it left the list, the
 // full-screen view closes.
-function applyPresentationStock(page, stock) {
-  const {open} = page.state;
-  const onScreen = open == null ? null : vfViewerProducts(page.state)[open];
+function applyPresentationStock(state, update, stock) {
+  const {open} = state;
+  const onScreen = open == null ? null : vfViewerProducts(state)[open];
   VF_PRODUCTS.forEach(product => {
     if (stock[product.id]) product.inStock = stock[product.id].inStock;
   });
-  const index = onScreen ? vfViewerProducts(page.state).indexOf(onScreen) : -1;
-  if (onScreen) page.setState(index >= 0 ? {open: index} : vfViewerClosed());
+  const index = onScreen ? vfViewerProducts(state).indexOf(onScreen) : -1;
+  if (onScreen) update(index >= 0 ? {open: index} : vfViewerClosed());
 }
 
-function usePresentationStock(page) {
+function usePresentationStock({getState, update}) {
   const getApi = useStorefrontApi();
   const [status, setStatus] = React.useState({updatedAt: 0, issue: false});
   React.useEffect(() => {
@@ -218,7 +218,7 @@ function usePresentationStock(page) {
       try {
         const stock = await getApi()?.loadStock();
         if (request === latestRequest && stock) {
-          applyPresentationStock(page, stock);
+          applyPresentationStock(getState(), update, stock);
           setStatus({updatedAt: Date.now(), issue: false});
         }
       } catch {
@@ -239,7 +239,7 @@ function usePresentationStock(page) {
       clearInterval(timer);
       window.removeEventListener('online', onReconnect);
     };
-  }, [getApi, page]);
+  }, [getApi, getState, update]);
   return status;
 }
 
@@ -292,9 +292,19 @@ export function usePresentation(props) {
       // What the send dialog hands over: {kind: 'product' | 'shortlist' | 'order', id}.
       send: null
     };
-    page.display = vfCreateDisplay(page, restartPreload, displayLandscapeSnapshot);
-    page.camera = vfCreateCamera(page, vfScannedProduct, setScanError);
-    page.browsingViewer = vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning);
+    page.stateAccess = {
+      getState: () => page.state,
+      update: patch => page.setState(patch),
+      getLanguage: () => page.props.lang
+    };
+    page.display = vfCreateDisplay(page.stateAccess, restartPreload, displayLandscapeSnapshot);
+    page.camera = vfCreateCamera({
+      isScanning: () => page.state.panel === 'scan',
+      showProduct: only => page.setState({panel: null, source: 'only', only, open: 0}),
+      findProduct: vfScannedProduct,
+      setScanError
+    });
+    page.browsingViewer = vfCreateBrowsingViewer(page.stateAccess, setCalm, setSlideshowRunning);
     page.toasts = new ToastQueue({maxVisibleToasts: 1});
   });
   const vfAnnouncement = useStorefrontPage(props, 'presentation');
@@ -435,7 +445,7 @@ export function usePresentation(props) {
     },
     [page, restartPreload]
   );
-  const stock = usePresentationStock(page);
+  const stock = usePresentationStock(page.stateAccess);
   React.useEffect(function syncPresentation() {
     page.display.sync();
   });
@@ -798,7 +808,7 @@ function vals(
     displayLayout: st.settings.displayLayout,
     setDisplayLayout: setting('displayLayout'),
     displayProducts: vfDisplayItems(st, st.displayIndex, displayLandscape).map(card),
-    preloadProducts: page.display.preloadProducts(displayLandscape).map(card),
+    preloadProducts: page.display.preloadProducts(st, page.props.lang, displayLandscape).map(card),
     preloadVersion,
     online,
     displayIssue: st.displayIssue,
