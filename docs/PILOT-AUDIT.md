@@ -31,7 +31,7 @@ The checked-in [OpenAPI snapshot](../tests/fixtures/vendra-openapi.json) support
 
 ### Local checkout verification for #365
 
-The cart, delivery and order API suites passed all 36 existing tests with in-memory SQLite. Two additional checks against the same Laravel checkout reproduced gaps in the pilot contract.
+The cart, delivery and order API suites passed all 36 existing tests with in-memory SQLite. Two additional checks against the same Laravel checkout reproduced gaps in the pilot contract. [PR #372](https://github.com/misaf/vendra-design-system/pull/372)
 
 | What we ran | Observed result | Required behavior |
 | --- | --- | --- |
@@ -41,6 +41,19 @@ The cart, delivery and order API suites passed all 36 existing tests with in-mem
 Repeat both cases through the staging storefront once the pilot florist, payment method and staging access are confirmed. The local checks seeded carts directly and exercised Laravel's HTTP routes. Staging also needs to cover cart creation through the storefront and payment status for the selected method.
 
 The later [lost-response replay probe](./ORDER-CONTRACT.md#lost-response-checkout-replay) reproduced the consumed-cart failure on a newer Laravel revision. That section records the backend fix and the order for verifying storefront recovery.
+
+## Bilingual purchase acceptance
+
+Run the [purchase flow](https://github.com/misaf/vendra-design-system/issues/367) in English and Persian. The [export smoke suite](../e2e/smoke/export.spec.mjs) exercises the demo with sample products and local HTTP stubs. Repeat the pilot checks against the florist's Laravel deployment before cutover.
+
+| Requirement | Demo coverage | Live pilot acceptance |
+| --- | --- | --- |
+| Catalog and cart | The URL preserves search, filters, pagination, and product configuration. The browser bag survives route changes, reloads, and language switches. The checkout stub accepts an empty `cartToken`. | Verify that a Laravel-issued cart preserves configured lines across those transitions. Load the florist's products and settings. [#250](https://github.com/misaf/vendra-design-system/issues/250) |
+| Price and delivery review | The bag reprices bundled products, calculates delivery using store rules and the store clock, and requires an available slot. The export suite checks that a changed bag total requires review. | Show Laravel's item and delivery totals before payment. When a quote changes or expires, show the replacement and require review before creating the order. |
+| Submission and recovery | The checkout stub exercises an unconfirmed response. An in-page retry resends the original payload and key. | After a timeout and reload, verify that replay returns the original Laravel order number for the same tenant, customer, payload, and key. [Replay prerequisites](./ORDER-CONTRACT.md#lost-response-checkout-replay) |
+| Payment and tracking | The export tests exercise card transfer with a checkout stub and online return with an order-status stub. Tracking opens a demo order in the same browser. | Verify pending and confirmed states for the florist's payment method. Use the Laravel-issued order number and authorized details to verify tracking from a second browser. |
+
+Use the [static export smoke commands](./STOREFRONT.md#nextjs-development-and-static-export) to run the demo cases locally.
 
 ## Implementation and release gates
 
