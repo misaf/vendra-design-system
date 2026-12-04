@@ -11,7 +11,7 @@ const NUMBER = 'VF-1042';
 // Sends the storefront's API calls to the mock `api` ({orderPayment, payAgain}) from the first load.
 async function liveStore(page, api) {
   const calls = {checkout: [], orders: [], payments: []};
-  await page.route(API + '/**', route => {
+  await page.route(API + '/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === 'POST' && url.pathname === '/api/sales/checkout') {
@@ -33,6 +33,7 @@ async function liveStore(page, api) {
     }
     if (request.method() === 'POST' && url.pathname === '/api/sales/payments') {
       calls.payments.push(request.postDataJSON());
+      await api.waitForRetry;
       return route.fulfill({
         status: 201,
         // A StartPay-style link: the token is in the URL, not in `fields`.
@@ -163,7 +164,11 @@ test('a return in another tab is confirmed by the API', async ({page}) => {
 });
 
 test('a live payment the bank refused is paid again on the same order', async ({page}) => {
-  const calls = await liveStore(page, {orderPayment: {paymentStatus: 'failed'}});
+  const {promise, resolve} = Promise.withResolvers();
+  const calls = await liveStore(page, {
+    orderPayment: {paymentStatus: 'failed'},
+    waitForRetry: promise
+  });
   const bank = [];
   await page.route(BANK + '?**', route => {
     bank.push(route.request().url());
@@ -173,7 +178,14 @@ test('a live payment the bank refused is paid again on the same order', async ({
   await expect(page.getByRole('heading', {level: 1})).toHaveText('The payment didn’t go through');
   // Another method would place a second order.
   await expect(page.getByRole('button', {name: 'Choose another method'})).toHaveCount(0);
-  await page.getByRole('button', {name: 'Pay again'}).click();
+  try {
+    await page.getByRole('button', {name: 'Pay again'}).click();
+    await expect.poll(() => calls.payments).toEqual([{orderNumber: NUMBER}]);
+    await expect(page.getByRole('heading', {level: 1})).toHaveText('Checking your payment');
+    await expect(page).toHaveURL(/[?&]payment=return/);
+  } finally {
+    resolve();
+  }
   await expect.poll(() => bank, {timeout: 20_000}).toEqual([BANK + '?token=T-124']);
   expect(calls.payments).toEqual([{orderNumber: NUMBER}]);
   expect(calls.checkout).toEqual([]);
