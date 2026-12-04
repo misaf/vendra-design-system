@@ -19,8 +19,9 @@ const singletons = [
 const lock = readJson('package-lock.json');
 
 // TypeScript 7 runs typecheck. Next and ESLint also consume the TypeScript 6 API.
+// The CLI alias leaves typescript-eslint's experimental @typescript/native peer optional.
 for (const [alias, target] of [
-  ['@typescript/native', 'typescript'],
+  ['@vendra/typescript-native', 'typescript'],
   ['typescript', '@typescript/typescript6']
 ]) {
   const spec = storefront.devDependencies[alias];
