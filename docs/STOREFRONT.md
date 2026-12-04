@@ -101,8 +101,8 @@ npm run test:e2e:demo  # storefront specs and performance budgets against the st
 
 `npm run check` runs `npm run lint` in CI. The lint command covers `src/app/`, JavaScript under
 `src/platform/browser/` (including the integrations), `src/storefront/customer/account/`, the
-presentation browsing viewer, camera scanner, display rotation and settings modules, the storefront
-shell's consent and navigation modules, and the design system's Button, Dialog, Input,
+presentation browsing viewer, camera scanner, display rotation and settings modules, the content
+inquiry adapter, the storefront shell's consent and navigation modules, and the design system's Button, Dialog, Input,
 QuantityInput and Select directories. It also covers the server Laravel transport, catalog resource
 adapters, shared product heading and screen, and checkout submission modules. The `lint` script in
 `package.json` records the exact paths for this incremental rollout.
@@ -133,6 +133,8 @@ points and verify that the retired `/apps/storefront/app/` product address retur
 fixture covers the production catalog route, including localized descriptions and price lookup.
 
 ### Tracing feature changes
+
+Contact and wedding forms share the content inquiry adapter. The home newsletter uses the catalog newsletter adapter. Both use the shared browser API for transport and demo mode. [Inquiry adapter and tests](../src/storefront/content/laravel/) · [Newsletter adapter and tests](../src/storefront/catalog/laravel/).
 
 | Change | Owner and verification |
 | --- | --- |

@@ -1,13 +1,13 @@
 // Vendra browser API client. An empty base enables demo mode.
+import {subscribeToNewsletter} from '../../../storefront/catalog/laravel/newsletter.js';
 import {loadCatalogStock} from '../../../storefront/catalog/laravel/stock.js';
 import {createLiveCheckoutMethods} from '../../../storefront/checkout/laravel/checkout.js';
+import {submitInquiry} from '../../../storefront/content/laravel/inquiries.js';
 import {vfAccountLocale} from '../../../storefront/customer/account-data.js';
 import {createSavedItems} from '../../../storefront/customer/laravel/saved-items.js';
 import {vfDefaultLanguage, VF_STORE} from '../../../storefront/store/store-config.js';
 import {createRequest} from './request.js';
 import {createIdempotentSubmission} from './idempotency.js';
-import {submitInquiry} from './inquiries.js';
-import {subscribeToNewsletter} from './newsletter.js';
 
 /** @typedef {import('../../../storefront/customer/laravel/saved-items.js').SavedRequestScope} SavedRequestScope */
 

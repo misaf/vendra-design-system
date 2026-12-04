@@ -8,7 +8,7 @@ test('communications methods follow the active API base', async t => {
   const body = {name: 'Shirin', message: 'Hello'};
   const sent = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    sent.push({url, body: JSON.parse(options.body), key: options.headers['Idempotency-Key']});
+    sent.push({origin: new URL(url).origin, key: options.headers['Idempotency-Key']});
     return new Response(null, {status: 204});
   });
   setBase('');
@@ -17,13 +17,11 @@ test('communications methods follow the active API base', async t => {
   setBase('https://example.test/');
   await newsletter(email);
   await inquiry(body);
-  assert.deepEqual(sent[0], {
-    url: 'https://example.test/api/marketing/newsletter-subscriptions',
-    body: {email, name: null},
-    key: undefined
-  });
-  assert.equal(sent[1].url, 'https://example.test/api/support/inquiries');
-  assert.deepEqual(sent[1].body, body);
+  assert.deepEqual(
+    sent.map(request => request.origin),
+    ['https://example.test', 'https://example.test']
+  );
+  assert.equal(sent[0].key, undefined);
   assert.ok(sent[1].key);
 });
 
