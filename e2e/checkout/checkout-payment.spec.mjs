@@ -17,7 +17,16 @@ test('a card-to-card order says its payment is being confirmed, and offers an ac
     .locator('visible=true')
     .first()
     .click();
-  await page.fill('#vf-last4', '6037');
+  const placeOrder = page
+    .getByRole('button', {name: 'I’ve paid — place order'})
+    .locator('visible=true')
+    .first();
+  const last4 = page.locator('#vf-last4');
+  await placeOrder.click();
+  await expect(last4).toBeFocused();
+  await expect(last4).toHaveAttribute('aria-invalid', 'true');
+  await last4.fill('6037');
+  await expect(page.getByText('Enter the last four digits.')).toHaveCount(0);
   const starts = await page.evaluate(() =>
     window.__vfRuntime.track.log.filter(event => event.event === 'begin_checkout')
   );
@@ -27,11 +36,7 @@ test('a card-to-card order says its payment is being confirmed, and offers an ac
       value: expect.any(Number)
     }
   ]);
-  await page
-    .getByRole('button', {name: 'I’ve paid — place order'})
-    .locator('visible=true')
-    .first()
-    .click();
+  await placeOrder.click();
   await expect(page.locator('.vf-checkout-account')).toContainText(
     'Sign in with \u206809121112233\u2069'
   );

@@ -19,7 +19,7 @@ import {vfDeliveryChanged} from '../../delivery/delivery-validation.js';
 import {vfTotals} from '../../pricing/order-totals.js';
 import {vfZone} from '../../delivery/delivery-zones.js';
 import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfSummaryRows} from '../../pricing/promotions.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {VF_STORE, vfPaymentMethods, vfLocalize} from '../../store/store-config.js';
@@ -32,7 +32,6 @@ import {
   vfWalletChange,
   vfWalletOf
 } from '../../customer/wallet.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
@@ -50,33 +49,34 @@ export function useCheckout(props) {
     if (props.store?.setPaymentDraft) props.store.setPaymentDraft(update);
     else setStandaloneDraft(current => ({...current, ...update(current)}));
   };
-  const page = usePageLogic(props, page => {
-    page.state = {
-      placed: false,
-      err: false,
-      order: null,
-      busy: false,
-      failed: false,
-      unconfirmedAttempt: null,
-      apiFailure: null,
-      paymentSaveError: false,
-      retryReview: false
-    };
+  const [standaloneOrder, setStandaloneOrder] = React.useState(null);
+  const [submission, setSubmission] = React.useState({
+    err: false,
+    busy: false,
+    failed: false,
+    unconfirmedAttempt: null,
+    apiFailure: null,
+    paymentSaveError: false,
+    retryReview: false
   });
+  const updateSubmission = update =>
+    setSubmission(current => ({
+      ...current,
+      ...(typeof update === 'function' ? update(current) : update)
+    }));
+  const submissionLock = React.useRef(false);
   const vfAnnouncement = useStorefrontPage(props, 'checkout');
-  const S = vfShell(page, 'checkout');
+  const S = vfShellNavigation(props, 'checkout');
   const fa = S.fa;
   const L = S.lang;
   const m = S.m;
-  const s = page.state;
   const C = vfCopy(S);
-  const st = page.props.store;
-  const order = st ? st.order : s.order;
-  const busy = s.busy || !!st?.checkoutPending;
-  const attempt = s.unconfirmedAttempt;
+  const st = props.store;
+  const order = st ? st.order : standaloneOrder;
+  const busy = submission.busy || !!st?.checkoutPending;
+  const attempt = submission.unconfirmedAttempt;
   const methodLocked = !!attempt;
-  const canEditPayment = () =>
-    !page.props.store?.checkoutPending && !page.state.busy && !page.state.unconfirmedAttempt;
+  const canEditPayment = () => !st?.checkoutPending && !submissionLock.current && !methodLocked;
   const displayedOrder = order || attempt?.record;
   const delivery = displayedOrder
     ? displayedOrder.delivery
@@ -114,7 +114,7 @@ export function useCheckout(props) {
     : defaultPaymentMethod(options, draft.method);
   const P = C.migration;
   const PW = P.wallet;
-  const apiFailure = s.apiFailure;
+  const apiFailure = submission.apiFailure;
   const recovery = apiFailure?.recovery;
   const reviewStep = recovery?.bag
     ? 'bag'
@@ -122,12 +122,12 @@ export function useCheckout(props) {
       ? 'delivery'
       : null;
   const review =
-    reviewStep && page.props.go && st?.setCheckoutErrors
+    reviewStep && props.go && st?.setCheckoutErrors
       ? {
           label: P.apiErrors[reviewStep],
           onClick: () => {
             st.setCheckoutErrors(recovery);
-            page.props.go({view: 'bag', step: reviewStep});
+            props.go({view: 'bag', step: reviewStep});
             VF_NAV.focusById(reviewStep === 'bag' ? 'vf-checkout-bag-error' : 'vf-errors');
           }
         }
@@ -158,7 +158,7 @@ export function useCheckout(props) {
       : !canUseBalance
         ? fillWallet(PW.short, balance)
         : fillWallet(vfBalanceDiscountOn(balance) ? PW.discount : PW.balance, balance);
-  const done = !!order || s.placed || page.props.step === 'done';
+  const done = !!order || props.step === 'done';
   // Below the discount line, say what topping up would save on this order: enough to reach the line
   // and to cover the discounted total.
   const rules = VF_STORE.wallet,
@@ -174,7 +174,7 @@ export function useCheckout(props) {
     : '';
   // The checkout link without the bank's return parameters, so a reload doesn't verify again.
   const leavePaymentUrl = () => {
-    if (vfPageRoute(page.props).paymentOrder)
+    if (vfPageRoute(props).paymentOrder)
       history.replaceState(history.state, '', vfRouteUrl({lang: L, view: 'checkout'}));
   };
   const completeOrder = record => {
@@ -185,18 +185,14 @@ export function useCheckout(props) {
         order: record.id
       });
       if (!account) {
-        page.setState({failed: true});
+        updateSubmission({failed: true});
         return;
       }
       record = {...record, balanceAfter: vfWalletOf(account).balance};
     }
     if (st) {
       st.complete(record);
-    } else
-      page.setState({
-        placed: true,
-        order: record
-      });
+    } else setStandaloneOrder(record);
     // Every order counts as placed; only a payment already verified here (the bank confirmed it, or
     // the balance paid it) counts as a purchase. Card-to-card, pay on delivery and WhatsApp orders
     // wait for payment: the store reports their purchase once it confirms the money arrived. An
@@ -257,15 +253,15 @@ export function useCheckout(props) {
     topUpLabel: PW.topUp,
     topUpHref: vfRouteUrl({lang: L, view: 'account', tab: 'balance', next: 'checkout'}),
     busy,
-    placeDisabled: busy || s.failed || done || !method,
-    failed: s.failed,
+    placeDisabled: busy || submission.failed || done || !method,
+    failed: submission.failed,
     apiFailure,
     apiFailureText: apiFailure && P.apiErrors[apiFailure.kind],
     review,
     receiptLocked: busy || methodLocked,
     // No answer came back (a timeout or a lost connection): the order may exist, so say so, and keep
     // the request unchanged so a retry reuses its idempotency key.
-    unconfirmed: s.failed && methodLocked,
+    unconfirmed: submission.failed && methodLocked,
     paymentNotice: P.demo,
     method,
     // With one method there is nothing to choose: its own heading and steps show.
@@ -287,7 +283,7 @@ export function useCheckout(props) {
     setMethod: value => {
       if (!canEditPayment()) return;
       updateDraft(() => ({method: value}));
-      page.setState({
+      updateSubmission({
         paymentSaveError: false,
         retryReview: false,
         err: false,
@@ -300,16 +296,16 @@ export function useCheckout(props) {
       vfOrderMessage(items, delivery, totals.total, L, {localeSettings: S.localeSettings})
     ),
     openWhatsapp: event => {
-      checkoutOrderReady(page, items, delivery, event);
+      checkoutOrderReady(props, items, delivery, event);
     },
     retry: () => {
-      page.setState(dismissCheckoutFailure);
+      updateSubmission(dismissCheckoutFailure);
       if (apiFailure?.recovery.payment && method === 'card') VF_NAV.focusById('vf-ref');
     },
     otherMethod: () => {
       if (!canEditPayment()) return;
       updateDraft(() => ({method: otherThan(method)}));
-      page.setState({failed: false});
+      updateSubmission({failed: false});
     },
     paymentStatus: P.statuses[method],
     done,
@@ -319,15 +315,12 @@ export function useCheckout(props) {
     })),
     // Earlier steps stay reachable: the bag, then delivery details.
     stepClick: i =>
-      !done &&
-      page.props.go &&
-      i < 2 &&
-      page.props.go(i === 0 ? 'bag' : {view: 'bag', step: 'delivery'}),
+      !done && props.go && i < 2 && props.go(i === 0 ? 'bag' : {view: 'bag', step: 'delivery'}),
     backHref: vfRouteUrl({lang: L, view: 'bag', step: 'delivery'}),
     goBack: e => {
-      if (!page.props.go) return;
-      e && e.preventDefault && e.preventDefault();
-      page.props.go({view: 'bag', step: 'delivery'});
+      if (!props.go) return;
+      e?.preventDefault?.();
+      props.go({view: 'bag', step: 'delivery'});
     },
     totalLabel: m(totals.total),
     deliveryRows: [
@@ -346,8 +339,8 @@ export function useCheckout(props) {
     payLabels: C.payLabels,
     payment,
     copySheba: () => navigator.clipboard.writeText(payment?.sheba || ''),
-    paymentSaveError: s.paymentSaveError ? C.paymentSaveError : '',
-    retryReview: s.retryReview,
+    paymentSaveError: submission.paymentSaveError ? C.paymentSaveError : '',
+    retryReview: submission.retryReview,
     reviewRetry: () => {
       const record = bankPayment?.record;
       const stockChanged =
@@ -357,14 +350,14 @@ export function useCheckout(props) {
         );
       vfKeepPayment(null, record?.customerId);
       setBankPayment(null);
-      page.setState({retryReview: false});
-      page.props.go?.({view: 'bag', step: stockChanged ? 'bag' : 'delivery'});
+      updateSubmission({retryReview: false});
+      props.go?.({view: 'bag', step: stockChanged ? 'bag' : 'delivery'});
     },
     receiptChanged,
     receiptChangeText: C.receiptChanged.replace('{amount}', m(totals.total)),
     confirmReceipt: () => canEditPayment() && updateDraft(() => ({receiptAmount: totals.total})),
     last4: attempt?.record.last4 ?? draft.last4,
-    last4Err: s.err ? C.last4Err : undefined,
+    last4Err: submission.err ? C.last4Err : undefined,
     ref: attempt?.record.ref ?? draft.ref,
     refError: recovery?.payment,
     setRef: value => {
@@ -374,7 +367,7 @@ export function useCheckout(props) {
         ref: value,
         receiptAmount: !current.last4 && !current.ref ? totals.total : current.receiptAmount
       }));
-      page.setState({apiFailure: null, failed: false});
+      updateSubmission({apiFailure: null, failed: false});
     },
     setLast4: value => {
       if (!canEditPayment()) return;
@@ -386,11 +379,11 @@ export function useCheckout(props) {
           .slice(0, 4),
         receiptAmount: !current.last4 && !current.ref ? totals.total : current.receiptAmount
       }));
-      page.setState({err: false, apiFailure: null, failed: false});
+      updateSubmission({err: false, apiFailure: null, failed: false});
     },
     submitOrder: () =>
       submitOrder(
-        page,
+        props,
         {
           items,
           delivery,
@@ -399,8 +392,13 @@ export function useCheckout(props) {
           usable: options.some(option => option.id === method && option.available),
           receiptChanged,
           receipt: draft,
+          done,
+          failed: submission.failed,
+          unconfirmedAttempt: attempt,
+          submissionLock,
+          updateSubmission,
           paymentStatus: P.statuses[method],
-          lang: page.props.lang ?? L,
+          lang: props.lang ?? L,
           paymentInProgress: !!bankPayment,
           setPayment: setBankPayment,
           completeOrder
@@ -431,7 +429,7 @@ export function useCheckout(props) {
                   view: 'checkout',
                   paymentOrder: bankPayment.record.id,
                   paymentResult:
-                    vfPageRoute(page.props).demo === 'error'
+                    vfPageRoute(props).demo === 'error'
                       ? 'failed'
                       : bankPayment.record.attempt > 1
                         ? 'paid'
@@ -443,7 +441,7 @@ export function useCheckout(props) {
     payRetry: () => {
       const api = getApi();
       if (api?.live) {
-        page.setState({retryReview: false});
+        updateSubmission({retryReview: false});
         retryLive(bankPayment, leavePaymentUrl, api);
         return;
       }
@@ -456,17 +454,17 @@ export function useCheckout(props) {
           line => !vfLineAvailable(line) || !vfLineQuantityValid(line, previous.lines)
         )
       ) {
-        page.setState({retryReview: true});
+        updateSubmission({retryReview: true});
         VF_NAV.focusById('vf-payment-review');
         return;
       }
-      page.setState({retryReview: false});
+      updateSubmission({retryReview: false});
       const record = {...previous, attempt: (previous.attempt || 1) + 1};
       if (!vfKeepPayment(record)) {
-        page.setState({paymentSaveError: true});
+        updateSubmission({paymentSaveError: true});
         return;
       }
-      page.setState({paymentSaveError: false});
+      updateSubmission({paymentSaveError: false});
       leavePaymentUrl();
       setBankPayment({status: 'redirecting', record});
     },
@@ -478,7 +476,7 @@ export function useCheckout(props) {
           leavePaymentUrl();
           updateDraft(() => ({method: otherThan('online')}));
           setBankPayment(null);
-          page.setState({
+          updateSubmission({
             retryReview: false,
             paymentSaveError: false
           });

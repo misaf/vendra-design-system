@@ -16,7 +16,7 @@ import {VF_PRODUCTS, vfProductBadge, vfProductImage, vfProductSub} from '../../c
 import {VF_ZONES} from '../../delivery/delivery-zones.js';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {vfLocationText, vfValidLocation} from '../../delivery/location.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {VF_ACCOUNT_TABS} from '../account-tabs.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {
@@ -29,7 +29,6 @@ import {
 import {vfBalanceDiscountOn, vfWalletOf} from '../wallet.js';
 import {vfAmountInputMode} from '../../pricing/formatting.js';
 import {dates} from '../../../design-system/utils/dates.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {
   ACCOUNT_EDITOR_ERROR_TARGETS,
@@ -39,7 +38,6 @@ import {useAccountWallet} from './useAccountWallet.js';
 const VF_ACCOUNT_SAVED = ['VF-8RD5WN', 'VF-4CJ6ZB', 'VF-9FA2KE'];
 export function useAccount(props) {
   const track = useStorefrontAnalytics();
-  const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'account');
 
   const [accountState, setAccountState] = React.useState({
@@ -66,15 +64,15 @@ export function useAccount(props) {
     if (focusRequest) document.getElementById(focusRequest.id)?.focus();
   }, [focusRequest]);
 
-  const savedItems = useSavedItems(() => page.props.store, VF_ACCOUNT_SAVED);
-  const S = vfShell(page, 'account'),
+  const savedItems = useSavedItems(props.store, VF_ACCOUNT_SAVED);
+  const S = vfShellNavigation(props, 'account'),
     C = vfCopy(S),
     E = C.editor,
     L = S.lang;
   const phone = vfAccountPhone() || '09125649438',
     account = accountState.account || vfAccountLoad(phone, L),
     profile = accountState.profile || account.profile;
-  const orders = vfKnownOrders(page.props.store);
+  const orders = vfKnownOrders(props.store);
   // The Balance tab is the account side of paying from a balance: it shows only when the store takes
   // that method (VF_STORE.paymentMethods). Reminders show when the store offers them (VF_STORE.features).
   const tabs = VF_ACCOUNT_TABS.filter(id =>
@@ -82,8 +80,8 @@ export function useAccount(props) {
       ? VF_STORE.paymentMethods.some(method => method.id === 'wallet')
       : id !== 'reminders' || vfFeatures().reminders
   );
-  const route = vfPageRoute(page.props);
-  const asked = accountState.tab || route.tab || page.props.tab;
+  const route = vfPageRoute(props);
+  const asked = accountState.tab || route.tab || props.tab;
   const tab = tabs.includes(asked) ? asked : 'orders',
     tx = v => (typeof v === 'string' ? v : vfLocalize(v, L, S.localeSettings));
   const f = accountState.form || {},
@@ -103,7 +101,7 @@ export function useAccount(props) {
     defaultAddressLabel: C.addAddr,
     translate: tx,
     update,
-    setLang: page.props.setLang,
+    setLang: props.setLang,
     focus: id => setFocusRequest({id})
   });
   const reminders = account.reminders
@@ -196,7 +194,7 @@ export function useAccount(props) {
     editor: E,
     notice: accountState.notice,
     saveError: accountState.saveError,
-    checkoutReturn: route.next === 'checkout' && !!page.props.store?.bag.length,
+    checkoutReturn: route.next === 'checkout' && !!props.store?.bag.length,
     checkoutHref: vfRouteUrl({lang: L, view: 'checkout'}),
     tab,
     setTab: id =>
@@ -312,8 +310,8 @@ export function useAccount(props) {
     saveProfile: editorActions.saveProfile,
     signOut: () => {
       vfAccountSignOut();
-      if (page.props.go)
-        page.props.go({
+      if (props.go)
+        props.go({
           view: 'home',
           lang: L
         });

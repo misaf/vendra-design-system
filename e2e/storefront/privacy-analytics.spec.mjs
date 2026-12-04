@@ -328,6 +328,13 @@ test.describe('a first visit', () => {
         })()
       ])
     ).toEqual(['all', 1]);
+    await page
+      .getByRole('link', {name: 'Shop', exact: true})
+      .filter({visible: true})
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/shop\//);
+    await expect(banner).toHaveCount(0);
   });
 
   test('can be closed without choosing, for this session only', async ({page}) => {

@@ -8,13 +8,12 @@ import {VF_PRODUCTS, vfProductBadge, vfProductImage, vfProductSub} from '../cata
 import {VF_ZONES} from '../../delivery/delivery-zones.js';
 import {vfDeliverableOn, vfDeliveryDays} from '../../delivery/delivery-schedule.js';
 import {VF_FA_DIGITS, vfSeparator} from '../../pricing/formatting.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {VF_STORE, vfFeatures, vfCopyLanguage, vfLocalize} from '../../store/store-config.js';
 import {VF_CATEGORY_COPY, VF_SHOP_OCCASIONS, VF_SHOP_OCCASION_COPY} from '../categories.js';
 import {vfDayMonth, vfDayName} from '../../delivery/time.js';
 import {page as pageItems} from '../pagination.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
 import {VF_CATEGORY_SLUGS} from '../product-categories.js';
@@ -22,7 +21,6 @@ import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 const VF_CATS = ['all', ...VF_CATEGORY_SLUGS];
 export function useShop(props) {
   const track = useStorefrontAnalytics();
-  const page = usePageLogic(props);
   const [filterOpen, setFilterOpen] = React.useState(false);
   const priceTimer = React.useRef(null);
   const vfAnnouncement = useStorefrontPage(props, 'shop');
@@ -40,8 +38,8 @@ export function useShop(props) {
     };
   }, []);
 
-  const savedItems = useSavedItems(() => page.props.store, ['VF-8RD5WN']);
-  const {impressionProducts, ...view} = vals(page, {filterOpen, setFilterOpen, savedItems, track});
+  const savedItems = useSavedItems(props.store, ['VF-8RD5WN']);
+  const {impressionProducts, ...view} = vals(props, {filterOpen, setFilterOpen, savedItems, track});
   useListImpressions(track, 'shop', impressionProducts);
   return {
     ...view,
@@ -62,13 +60,13 @@ export function useShop(props) {
 const reportShopFilter = (track, filterId, value, on) =>
   track?.event('filter', {filter_id: filterId, value, action: on ? 'add' : 'remove'});
 
-function vals(page, {filterOpen, setFilterOpen, savedItems, track}) {
-  const fa = page.props.lang === 'fa';
-  const S = vfShell(page, 'shop');
+function vals(props, {filterOpen, setFilterOpen, savedItems, track}) {
+  const fa = props.lang === 'fa';
+  const S = vfShellNavigation(props, 'shop');
   const L = vfCopyLanguage(S.lang, S.localeSettings);
   const n = v => (fa ? VF_FA_DIGITS(v) : String(v));
   const C = vfCopy(S);
-  const route = vfPageRoute(page.props);
+  const route = vfPageRoute(props);
   const s = {
     cat: route.cat || 'all',
     sort: route.sort || 'featured',
@@ -95,7 +93,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems, track}) {
       ...patch
     };
     // Filters refine this page, so they replace the history entry instead of adding one per tap.
-    if (page.props.go) page.props.go(next, true);
+    if (props.go) props.go(next, true);
     else location.href = vfRouteUrl(next);
   };
   const priceMax = Math.ceil(Math.max(...VF_PRODUCTS.map(p => p.price)) / 100000) * 100000;
@@ -273,7 +271,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems, track}) {
       change({
         demo: undefined
       }),
-    frame: page.props.frame ?? 'soft',
+    frame: props.frame ?? 'soft',
     t: {
       ...S.t,
       ...C,
@@ -328,7 +326,7 @@ function vals(page, {filterOpen, setFilterOpen, savedItems, track}) {
       href: vfRouteUrl({...route, view: 'shop', lang: S.lang, page: paged.page + 1}),
       // Loads the next page in place, then moves focus to its first product.
       onClick: event => {
-        if (!page.props.go) return;
+        if (!props.go) return;
         event.preventDefault();
         const first = paged.shown;
         change({page: paged.page + 1});

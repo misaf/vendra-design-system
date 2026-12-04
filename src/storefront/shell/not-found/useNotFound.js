@@ -1,16 +1,12 @@
 // Page behavior. Edit here, then run npm run build.
 import {vfCopy} from './copy.js';
 import {VF_PRODUCTS, vfProductImage, vfProductSub} from '../../catalog/catalog.js';
-import {vfShell} from '../shell-props.js';
-import {usePageLogic} from '../page-state.js';
+import {vfShellNavigation} from '../navigation.js';
 import {useStorefrontPage} from '../page-lifecycle.js';
-// The page: its state (applied at once, as the logic reads it back), effects and the values
-// its View renders.
 export function useNotFound(props) {
-  const page = usePageLogic(props, page => {});
   const vfAnnouncement = useStorefrontPage(props, 'notfound');
 
-  const S = vfShell(page, 'notfound');
+  const S = vfShellNavigation(props, 'notfound');
   const L = S.lang;
   const C = vfCopy(S);
   return {

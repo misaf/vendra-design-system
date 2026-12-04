@@ -14,7 +14,7 @@ import {vfCheckoutRequest} from '../checkout-request.js';
 import {vfKeepPayment} from './payment-recovery.js';
 import {checkoutSubmissionFailure} from './submission-state.js';
 
-export function checkoutOrderReady(page, items, delivery, event = undefined) {
+export function checkoutOrderReady({store, go}, items, delivery, event = undefined) {
   const changed = vfDeliveryChanged(delivery, new Date(), items);
   const stockChanged = items.some(
     line => !vfLineAvailable(line) || !vfLineQuantityValid(line, items)
@@ -22,12 +22,11 @@ export function checkoutOrderReady(page, items, delivery, event = undefined) {
   // A price changed since the bag was checked: the bag shows the new price beside its line.
   // Prices already updated but not yet seen in the bag (a reload or a direct visit) count too.
   const priceChanged =
-    vfRepriceLines(items).changes.length > 0 ||
-    Object.keys(page.props.store?.priceChanges || {}).length > 0;
+    vfRepriceLines(items).changes.length > 0 || Object.keys(store?.priceChanges || {}).length > 0;
   if (!changed && !stockChanged && !priceChanged) return true;
   event?.preventDefault();
-  if (priceChanged) page.props.store?.reprice?.();
-  page.props.go?.({view: 'bag', step: stockChanged || priceChanged ? 'bag' : 'delivery'});
+  if (priceChanged) store?.reprice?.();
+  go?.({view: 'bag', step: stockChanged || priceChanged ? 'bag' : 'delivery'});
   return false;
 }
 
@@ -41,7 +40,7 @@ export const orderParams = record => ({
 
 /** @param {import('../../session/useStorefrontApi.js').VfApi | null} api */
 export async function submitOrder(
-  page,
+  props,
   {
     items,
     delivery,
@@ -50,6 +49,11 @@ export async function submitOrder(
     usable,
     receiptChanged,
     receipt,
+    done,
+    failed,
+    unconfirmedAttempt: previousAttempt,
+    submissionLock,
+    updateSubmission,
     paymentStatus,
     lang,
     paymentInProgress,
@@ -59,41 +63,32 @@ export async function submitOrder(
   api,
   track
 ) {
-  const state = page.state;
-  const {store, step} = page.props;
-  if (
-    state.busy ||
-    state.failed ||
-    state.placed ||
-    paymentInProgress ||
-    store?.checkoutPending ||
-    store?.order ||
-    step === 'done'
-  )
+  const {store} = props;
+  if (submissionLock.current || failed || done || paymentInProgress || store?.checkoutPending)
     return;
 
   const live = !!api?.live;
   const customerId = store?.customerId || vfCustomerId();
-  const previousAttempt = state.unconfirmedAttempt;
   if (previousAttempt) {
     // The original request may have succeeded. Only retry it in the same live customer scope.
     if (!live || previousAttempt.record.customerId !== customerId) return;
   } else {
-    if (!checkoutOrderReady(page, items, delivery) || !usable || !method) return;
+    if (!checkoutOrderReady(props, items, delivery) || !usable || !method) return;
     if (receiptChanged) {
       VF_NAV.focusById('vf-receipt-changed');
       return;
     }
     if (method === 'card' && receipt.last4.length !== 4) {
-      page.setState({err: true});
-      setTimeout(() => document.getElementById('vf-last4')?.focus(), 0);
+      updateSubmission({err: true});
+      VF_NAV.focusById('vf-last4');
       return;
     }
   }
 
   // The session lock also protects against duplicate clicks across checkout remounts.
   if (live && store?.beginCheckout && !store.beginCheckout()) return;
-  page.setState({busy: true});
+  submissionLock.current = true;
+  updateSubmission({busy: true});
   try {
     const attempt =
       previousAttempt ||
@@ -115,23 +110,23 @@ export async function submitOrder(
     track?.event('add_payment_info', {payment_type: record.method});
     // Save online recovery before the request or redirect can leave the page.
     if (record.method === 'online' && !vfKeepPayment(record)) {
-      page.setState({paymentSaveError: true});
+      updateSubmission({paymentSaveError: true});
       return;
     }
-    page.setState({paymentSaveError: false});
+    updateSubmission({paymentSaveError: false});
 
     let result = null;
     if (live) {
       try {
         result = await api.checkout(request);
       } catch (error) {
-        page.setState(checkoutSubmissionFailure(error, attempt, previousAttempt));
+        updateSubmission(checkoutSubmissionFailure(error, attempt, previousAttempt));
         VF_NAV.focusById('vf-checkout-submit-error');
         return;
       }
     }
 
-    page.setState({unconfirmedAttempt: null});
+    updateSubmission({unconfirmedAttempt: null});
     const placed = live
       ? {
           ...record,
@@ -157,7 +152,8 @@ export async function submitOrder(
     );
   } finally {
     if (live) store?.endCheckout?.();
-    page.setState({busy: false});
+    submissionLock.current = false;
+    updateSubmission({busy: false});
   }
 }
 

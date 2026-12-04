@@ -1,34 +1,55 @@
-import {vfOnServer, vfStoredValue} from '../../platform/browser/environment.js';
-import {VF_NAV} from '../../platform/browser/page-focus.js';
+import {useLayoutEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {vfReadAnalyticsConsent} from '../../platform/browser/integrations/analytics.js';
 
-// Consent state belongs to the page so storefront routes and standalone previews share the workflow.
-export function vfShellConsent(self) {
-  const st = self.state;
-  // Consent banner: shown until the visitor chooses, and again from "Cookie settings" in the footer.
-  // Closing it makes no choice (so nothing is sent) and hides it for this browser session only.
-  const dismissed = !!st.vfConsentDismissed || vfStoredValue('vf-consent-dismissed', true) === '1';
-  const consentShown =
-    (!(st.vfConsent ?? (vfOnServer() ? '' : vfReadAnalyticsConsent())) && !dismissed) ||
-    !!st.vfConsentOpen;
-  const hideConsent = patch => {
-    const reopened = st.vfConsentOpen;
-    self.setState({...patch, vfConsentOpen: false});
-    if (reopened) VF_NAV.focusById(self._vfConsentTrigger || 'vf-consent-settings');
-  };
+const dismissalKey = 'vf-consent-dismissed';
+
+function readHiddenConsent() {
+  if (vfReadAnalyticsConsent()) return true;
+  try {
+    return sessionStorage.getItem(dismissalKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+// Device storage is only read after hydration. The shell handles changes within this screen.
+const subscribe = () => () => {};
+const initialHidden = () => false;
+
+export function useShellConsent(track) {
+  const hiddenOnDevice = useSyncExternalStore(subscribe, readHiddenConsent, initialHidden);
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+
+  useLayoutEffect(() => {
+    if (open) document.getElementById('vf-consent')?.focus();
+    else if (trigger.current) {
+      trigger.current.focus();
+      trigger.current = null;
+    }
+  }, [open]);
+
+  function hide() {
+    setHidden(true);
+    setOpen(false);
+  }
+
   return {
-    shown: consentShown,
-    choose: value => hideConsent({vfConsent: value}),
-    close: () => {
-      try {
-        sessionStorage.setItem('vf-consent-dismissed', '1');
-      } catch {}
-      hideConsent({vfConsentDismissed: true});
+    shown: open || (!hidden && !hiddenOnDevice),
+    open(event) {
+      trigger.current = event.currentTarget;
+      setOpen(true);
     },
-    open: event => {
-      self._vfConsentTrigger = event?.currentTarget?.id || 'vf-consent-settings';
-      self.setState({vfConsentOpen: true});
-      VF_NAV.focusById('vf-consent');
+    choose(value) {
+      track?.setConsent(value);
+      hide();
+    },
+    close() {
+      try {
+        sessionStorage.setItem(dismissalKey, '1');
+      } catch {}
+      hide();
     }
   };
 }
