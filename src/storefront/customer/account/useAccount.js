@@ -194,7 +194,7 @@ export function useAccount(props) {
     editor: E,
     notice: accountState.notice,
     saveError: accountState.saveError,
-    checkoutReturn: route.next === 'checkout' && !!props.store?.bag.length,
+    checkoutReturn: route.next === 'checkout' && !!props.store?.cart.lines.length,
     checkoutHref: vfRouteUrl({lang: L, view: 'checkout'}),
     tab,
     setTab: id =>

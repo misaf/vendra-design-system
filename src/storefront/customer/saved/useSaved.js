@@ -37,8 +37,9 @@ export function useSaved(props) {
   const S = vfShellNavigation(props, 'saved');
   const L = S.lang;
   const st = props.store;
+  const cart = st?.cart;
   const ids = savedItems.ids;
-  const bag = st?.bag || [];
+  const bag = cart?.lines || [];
   // Keep the confirmation and its Undo scoped to the customer who added the item.
   const added = addedItem?.customerId === (st?.customerId ?? null) ? addedItem : null;
   const C = vfCopy(S);
@@ -65,7 +66,7 @@ export function useSaved(props) {
       ariaLabel: C.addLabel.replace('{name}', name),
       onAdd: () => {
         const meta = vfLineDetail(product, null, [], L, S.localeSettings) + ' · × ' + S.n(1);
-        if (st) st.add(line, vfPageRoute(props).date, 'saved');
+        cart?.add(line, vfPageRoute(props).date, 'saved');
         setAddedItem({
           customerId: st?.customerId ?? null,
           id: line.id,
@@ -107,14 +108,14 @@ export function useSaved(props) {
     addedOpen: !!added,
     addedLines: added ? [added.line] : [],
     addedSums:
-      added && st?.bag
+      added && cart?.lines
         ? [
             {
               label: C.bagSubtotal.replace(
                 '{count}',
-                S.n(st.bag.reduce((count, line) => count + line.qty, 0))
+                S.n(cart.lines.reduce((count, line) => count + line.qty, 0))
               ),
-              value: S.m(st.bag.reduce((sum, line) => sum + line.unit * line.qty, 0)),
+              value: S.m(cart.lines.reduce((sum, line) => sum + line.unit * line.qty, 0)),
               strong: true
             }
           ]
@@ -123,9 +124,9 @@ export function useSaved(props) {
     // Undo returns the bag line to what it was before this card added to it.
     undoAdd: () => {
       if (!added) return;
-      if (st) {
-        if (added.previousQty) st.setQty(added.id, added.previousQty);
-        else st.remove(added.id);
+      if (cart) {
+        if (added.previousQty) cart.setQty(added.id, added.previousQty);
+        else cart.remove(added.id);
       }
       setAddedItem(null);
     },

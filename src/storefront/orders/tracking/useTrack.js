@@ -86,7 +86,7 @@ export function useTrack(props) {
         out_for_delivery: 'onTheWay'
       }[rawStatus] || rawStatus;
   const C = vfCopy(S);
-  const currentBag = store?.bag || [];
+  const currentBag = store?.cart?.lines || [];
   const reorderBag = vfReorderBag(order?.lines || [], currentBag, reorderMode);
   const reorderCandidates = (order?.lines || []).map(line => ({
     line,
@@ -244,7 +244,7 @@ export function useTrack(props) {
     confirmReorder: () => {
       if (!order || !buyer || !canReorder) return;
       track?.event('order_again', {transaction_id: order.id});
-      store.reorder(order, reorderMode);
+      store.cart.reorder(order, reorderMode);
       props.go('bag');
     },
     t: {

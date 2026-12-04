@@ -101,12 +101,13 @@ export function useBag(props) {
     latestRemoval.current = nextRemoval;
     setRemoval(nextRemoval);
   };
+  const cart = props.store?.cart;
   const undoRemove = () => {
     if (!removal?.line || latestRemoval.current !== removal) return;
     latestRemoval.current = null;
     const {line, index} = removal;
     // Restore only this line so any other bag edits are preserved.
-    if (props.store) props.store.restoreLine(line, index);
+    if (cart) cart.restoreLine(line, index);
     else updateLines(lines => vfRestoreBagLine(lines, line, index));
     setRemoval({index});
   };
@@ -118,8 +119,8 @@ export function useBag(props) {
   const st = props.store;
   const step = previewStep || vfPageRoute(props).step || 'bag';
   const onDelivery = step === 'delivery';
-  const live = st ? st.bag : localBag.lines;
-  const priceChanges = (st ? st.priceChanges : localBag.priceChanges) || {};
+  const live = cart?.lines ?? localBag.lines;
+  const priceChanges = cart?.priceChanges ?? localBag.priceChanges;
   const delivery = st ? st.delivery : localBag.delivery;
   const updateLines = change =>
     setLocalBag(current => ({...current, lines: change(current.lines)}));
@@ -151,7 +152,7 @@ export function useBag(props) {
   };
   const reprice = (repriced = undefined) => {
     let changes;
-    if (st) changes = st.reprice?.() || [];
+    if (cart) changes = cart.reprice();
     else {
       const result = repriced ?? vfRepriceLines(live);
       changes = result.changes;
@@ -199,7 +200,7 @@ export function useBag(props) {
   const quoted = vfDeliveryQuoted(delivery);
   const deliveryHint = vfBagSameDay(live) ? vfDeliveryHint(z, fa) : '';
   const displayedTotal = quoted ? total : total - totals.fee;
-  const cardAddition = st ? st.cardAddition : localBag.cardAddition;
+  const cardAddition = cart ? cart.cardAddition : localBag.cardAddition;
   const quantitiesValid = live.every(line => vfLineQuantityValid(line, live));
   const invalid = {...vfErrors(delivery, live), slot: !!date && slot == null};
   const errors = C.errors;
@@ -383,7 +384,7 @@ export function useBag(props) {
       if (live.some(l => !vfLineAvailable(l)) || !quantitiesValid) return;
       // A changed price stops here, beside its line, before the customer goes on.
       if (reprice().length) return;
-      if (st) st.seenPrices?.();
+      if (cart) cart.seenPrices();
       else if (Object.keys(priceChanges).length)
         setLocalBag(current => ({...current, priceChanges: {}}));
       st?.clearCheckoutBagError?.();
@@ -451,10 +452,10 @@ export function useBag(props) {
             .replace('{new}', m(priceChanges[l.id].to))
         : '',
       setQty: q =>
-        st ? st.setQty(l.id, q) : updateLines(lines => vfSetBagLineQuantity(lines, l.id, q)),
+        cart ? cart.setQty(l.id, q) : updateLines(lines => vfSetBagLineQuantity(lines, l.id, q)),
       remove: () => {
         recordRemoval(l, i);
-        if (st) st.remove(l.id);
+        if (cart) cart.remove(l.id);
         else updateLines(lines => lines.filter(x => x.id !== l.id));
       }
     })),
@@ -467,7 +468,7 @@ export function useBag(props) {
       : '',
     undoCard: () => {
       if (!cardAddition) return;
-      if (st) st.undoCard();
+      if (cart) cart.undoCard();
       else
         setLocalBag(current =>
           current.cardAddition === cardAddition
@@ -492,15 +493,15 @@ export function useBag(props) {
       value: l.card || '',
       error: missingCard(l) ? errors.card : undefined,
       setCard: value =>
-        st
-          ? st.setCard(l.id, value)
+        cart
+          ? cart.setCard(l.id, value)
           : updateLines(lines => lines.map(x => (x.id === l.id ? {...x, card: value} : x))),
       addLabel: C.addCard.replace('{price}', cardPrice),
       addAria: C.addCardLabel
         .replace('{price}', cardPrice)
         .replace('{name}', vfTokenText(vfLineToken(l))),
       add: () => {
-        if (st) st.addCard(l.id);
+        if (cart) cart.addCard(l.id);
         else
           setLocalBag(current => {
             const added = vfAddCard(current.lines, l.id);
@@ -617,8 +618,8 @@ export function useBag(props) {
     ),
     restore: e => {
       e && e.preventDefault && e.preventDefault();
-      if (st) {
-        st.reset();
+      if (cart) {
+        cart.reset();
         return;
       }
       updateLines(() => vfSampleBag());

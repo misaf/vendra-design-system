@@ -22,10 +22,11 @@ export function checkoutOrderReady({store, go}, items, delivery, event = undefin
   // A price changed since the bag was checked: the bag shows the new price beside its line.
   // Prices already updated but not yet seen in the bag (a reload or a direct visit) count too.
   const priceChanged =
-    vfRepriceLines(items).changes.length > 0 || Object.keys(store?.priceChanges || {}).length > 0;
+    vfRepriceLines(items).changes.length > 0 ||
+    Object.keys(store?.cart?.priceChanges || {}).length > 0;
   if (!changed && !stockChanged && !priceChanged) return true;
   event?.preventDefault();
-  if (priceChanged) store?.reprice?.();
+  if (priceChanged) store?.cart?.reprice();
   go?.({view: 'bag', step: stockChanged || priceChanged ? 'bag' : 'delivery'});
   return false;
 }
