@@ -11,7 +11,7 @@ const storefront = 'src/storefront/';
 const shell = storefront + 'shell/';
 const laravel = 'src/platform/server/laravel/';
 const isResourceDecoder = file =>
-  /^src\/storefront\/(catalog|cart|checkout|customer|orders)\/laravel\/[^/]+\.js$/.test(file);
+  /^src\/storefront\/(catalog|cart|checkout|content|customer|orders)\/laravel\/[^/]+\.js$/.test(file);
 const isServerResourceDecoder = file =>
   /^src\/storefront\/(catalog|cart|delivery|orders)\/laravel\/[^/]+-resource\.mjs$/.test(file);
 const gallery = uiFolder + '/gallery/';

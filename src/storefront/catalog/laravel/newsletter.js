@@ -1,6 +1,6 @@
 // POST /api/marketing/newsletter-subscriptions {email, name} -> 204
 /**
- * @param {ReturnType<typeof import('./request.js').createRequest>} request
+ * @param {ReturnType<typeof import('../../../platform/browser/integrations/request.js').createRequest>} request
  * @param {string} email
  * @param {string} [name]
  */
