@@ -3,9 +3,8 @@ import React from 'react';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
 import {vfProductImage, vfProductSub, vfSearchProducts} from '../catalog.js';
-import {vfShell} from '../../shell/shell-props.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {usePageLogic} from '../../shell/page-state.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfSelectItem, vfViewList} from '../../../platform/browser/list-tracking.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
@@ -19,7 +18,6 @@ export function useSearch(props) {
   const route = vfPageRoute(props);
   const [previewQuery, setPreviewQuery] = React.useState(() => route.q || '');
   const query = go ? route.q || '' : previewQuery;
-  const page = usePageLogic(props);
   const vfAnnouncement = useStorefrontPage(props, 'search');
 
   const pending = React.useRef(null);
@@ -45,7 +43,7 @@ export function useSearch(props) {
   }, [query, cancelPending, reportList]);
   React.useEffect(() => cancelPending, [cancelPending]);
 
-  const S = vfShell(page, 'search');
+  const S = vfShellNavigation(props, 'search');
   const L = S.lang;
   const q = query.trim().toLowerCase();
   const C = vfCopy(S);

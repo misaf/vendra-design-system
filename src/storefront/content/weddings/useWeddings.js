@@ -3,8 +3,7 @@ import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
 import {VF_PRODUCT_PLACEHOLDER} from '../../catalog/catalog.js';
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';
-import {vfShell} from '../../shell/shell-props.js';
-import {usePageLogic} from '../../shell/page-state.js';
+import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfAssetBase, vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfInquiryFailure} from '../../../platform/browser/integrations/api-errors.js';
@@ -19,9 +18,8 @@ const FIELDS = [
 
 export function useWeddings(props) {
   const getApi = useStorefrontApi();
-  const page = usePageLogic(props, () => {});
   const vfAnnouncement = useStorefrontPage(props, 'weddings');
-  const S = vfShell(page, 'weddings');
+  const S = vfShellNavigation(props, 'weddings');
   const [form, setForm] = React.useState({
     sent: false,
     email: '',
