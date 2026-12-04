@@ -1,4 +1,3 @@
-// Verify the pinned compilers and keep React context dependencies on one installation.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,6 +6,14 @@ const repo = path.resolve(import.meta.dirname, '..');
 const readJson = file => JSON.parse(fs.readFileSync(path.join(repo, file), 'utf8'));
 const storefront = readJson('package.json');
 const pins = {...storefront.dependencies, ...storefront.devDependencies};
+
+const {tailwindcss, '@tailwindcss/postcss': tailwindPostcss} = storefront.devDependencies;
+assert.match(tailwindcss ?? '', /^\d+\.\d+\.\d+$/, 'Tailwind should be pinned exactly');
+assert.equal(
+  tailwindPostcss,
+  tailwindcss,
+  'Tailwind and its PostCSS plugin should use the same version'
+);
 
 // These must resolve to one instance at runtime, whoever declares them.
 const singletons = [
