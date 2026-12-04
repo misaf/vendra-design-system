@@ -125,8 +125,10 @@ demo product and localized details to the product screen. Both paths render the 
 `ProductDetailsData` model with the shared `ProductDetails` view. The catalog feature's
 [`LiveCatalogPage.tsx`](../src/storefront/catalog/LiveCatalogPage.tsx) composes the live product and
 listing views. The App Router selects the mode and issues the 404 for a confirmed miss. In the
-demo, changing size updates the displayed unit price. The query-driven product preview also uses
-the demo reader and the demo product screen.
+demo, changing size updates the displayed unit price. The standalone `?page=product` preview
+uses the same demo reader and product screen. The localized route smoke tests check both demo entry
+points and verify that the retired `/apps/storefront/app/` product address returns 404. The Laravel
+fixture covers the production catalog route, including localized descriptions and price lookup.
 
 ### Tracing feature changes
 

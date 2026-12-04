@@ -34,6 +34,32 @@ for (const [locale, direction] of [
     expect(legacy.status()).toBe(404);
   });
 
+  test(
+    'the standalone product preview uses the same localized details in ' + locale,
+    async ({page}) => {
+      const root = base + '/' + locale + '/';
+      await page.goto(root + 'product/' + product + '/');
+      const details = page.locator('.vf-product-heading');
+      const title = details.getByRole('heading', {level: 1});
+      const description = details.locator('.vf-product-description');
+      const price = details.locator('.vf-product-price');
+      await expect(title).toHaveText(product);
+      await expect(description).toBeVisible();
+      await expect(price).toBeVisible();
+      const expectedDescription = await description.innerText();
+      const expectedPrice = await price.innerText();
+
+      const preview = await page.goto(root + '?page=product&lang=' + locale);
+      expect(preview.status()).toBe(200);
+      await expect(page.locator('#root')).not.toHaveAttribute('inert', '');
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('html')).toHaveAttribute('dir', direction);
+      await expect(title).toHaveText(product);
+      await expect(description).toHaveText(expectedDescription);
+      await expect(price).toHaveText(expectedPrice);
+    }
+  );
+
   test('missing routes return HTTP 404 in ' + locale, async ({page, request}) => {
     for (const segment of [
       'product/does-not-exist',
