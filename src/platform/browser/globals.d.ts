@@ -10,7 +10,7 @@ interface Window {
     api: import('./integrations/api.js').VfApi | null;
   };
   __vfDevStore?: typeof import('../../storefront/store/store-config.js').VF_STORE;
-  // The click-through site's page object (src/storefront/session/useStorefrontSession.js), for tests.
+  // The storefront session bridge exposed to browser fixtures.
   __vfSite?: any;
   // The standalone map fixtures use Leaflet's browser global.
   L: any;

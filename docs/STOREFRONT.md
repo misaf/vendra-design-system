@@ -42,13 +42,13 @@ Route validation requires an enabled locale. Content resolves the exact tag, the
 
 ### Page state and lifecycle
 
-Hooks that use [`usePageLogic`](../src/storefront/shell/page-state.js) share a mutable page object. `page.setState(patch, done)` shallow-merges the patch into `page.state` synchronously and schedules a React render. A function patch receives the current state, including earlier updates from the same event. Code can read the merged state immediately. If the work needs the updated DOM, such as focusing a newly rendered button, pass a completion callback. React drains the queued callbacks in order from a passive effect after a render commits. React can batch multiple updates into one commit.
+Storefront screens use React state and effects for interaction and lifecycle. The browser session and presentation controllers subscribe React to per-instance snapshots with `useSyncExternalStore`. Session actions and presentation timers can read the current snapshot between commits. Effects handle work that needs the committed DOM, including focusing presentation search after the controls mount.
 
 Run `npm test` for direct module tests and static contracts. Use mounted React fixtures or storefront browser flows for hydration, commit timing, focus, cleanup, and interactions that cross routes. [Customer state integrity](../e2e/customer/customer-state-integrity.spec.mjs) exercises persistence and request races in the browser, and [checkout timeout and receipt tests](../e2e/checkout/checkout-timeout.spec.mjs) exercise unconfirmed submissions and retries against a controlled response.
 
 `StorefrontSession` provides session restoration and tracks whether a heading has already been shown. A page or its error fallback requests restoration after mounting. The prerendered `#root` stays inert until session restoration completes. `useStorefrontPage` schedules metadata, focus, and announcements with the committed page props, and cancels pending updates when the effect is replaced or the screen unmounts. The session announces headings for routed screens. The hook returns the announcement for standalone screens to render in their own live region. View and list analytics are reported by the features that own those events.
 
-When migrating a consumer away from the page lifecycle, extract the pure state transitions first and test them with direct imports from their owning modules. For example, [the delivery rules suite](../src/storefront/delivery/delivery-rules.test.mjs) imports the same validation and scheduling modules as the app. Check both immediate state reads and post-commit callbacks in a browser before changing hook timing.
+Test pure state transitions by importing their owning modules. The [delivery rules suite](../src/storefront/delivery/delivery-rules.test.mjs) uses the same validation and scheduling modules as the app. Use browser flows to verify that effects run against committed state and that timers and subscriptions are cleaned up.
 
 ### Import boundaries
 
