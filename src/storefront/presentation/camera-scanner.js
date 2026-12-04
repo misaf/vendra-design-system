@@ -1,7 +1,7 @@
-export function vfCreateCamera(page, findProduct, setScanError) {
+export function vfCreateCamera({isScanning, showProduct, findProduct, setScanError}) {
   let active;
 
-  const isCurrent = session => active === session && page.state.panel === 'scan';
+  const isCurrent = session => active === session && isScanning();
 
   function stop() {
     if (!active) return;
@@ -41,12 +41,7 @@ export function vfCreateCamera(page, findProduct, setScanError) {
             const product = findProduct(code.rawValue);
             if (product) {
               stop();
-              page.setState({
-                panel: null,
-                source: 'only',
-                only: product.id,
-                open: 0
-              });
+              showProduct(product.id);
               return;
             }
             setScanError('unknown');

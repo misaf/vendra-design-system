@@ -39,7 +39,8 @@ export function vfDisplayImageKey(product, lang) {
   return JSON.stringify([product.id, image.src, image.srcSet, image.sources]);
 }
 // Owns the TV rotation, decoded images, and the pending replacement deadline.
-export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
+export function vfCreateDisplay({getState, update}, restartPreload, landscapeSnapshot, language) {
+  let lang = language;
   const ready = new Set();
   const failures = new Map();
   let waitTimer;
@@ -47,7 +48,7 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
   let contextKey;
   let timerKey;
   let disposed = false;
-  const itemsAt = index => vfDisplayItems(page.state, index, landscapeSnapshot());
+  const itemsAt = index => vfDisplayItems(getState(), index, landscapeSnapshot());
 
   function mount() {
     disposed = false;
@@ -62,19 +63,16 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
   }
 
   function commit() {
-    const {pendingIndex} = page.state;
+    const {pendingIndex} = getState();
     if (pendingIndex == null) return;
     const items = itemsAt(pendingIndex);
-    if (
-      !items.length ||
-      !items.every(product => ready.has(vfDisplayImageKey(product, page.props.lang)))
-    )
+    if (!items.length || !items.every(product => ready.has(vfDisplayImageKey(product, lang))))
       return;
     clearTimeout(waitTimer);
-    page.setState({
+    update({
       displayIndex: pendingIndex,
       pendingIndex: null,
-      displayIssue: !!page.state.failedImageKeys.length
+      displayIssue: !!getState().failedImageKeys.length
     });
     // Give the newly decoded product its full dwell, including after manual navigation.
     timerKey = null;
@@ -88,28 +86,25 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
       attempts,
       retryAt: Date.now() + Math.min(300000, 30000 * 2 ** Math.min(attempts - 1, 4))
     });
-    const failedImageKeys = [...new Set([...page.state.failedImageKeys, key])];
+    const failedImageKeys = [...new Set([...getState().failedImageKeys, key])];
     const pending =
-      page.state.pendingIndex != null &&
-      itemsAt(page.state.pendingIndex).some(
-        product => vfDisplayImageKey(product, page.props.lang) === key
-      );
+      getState().pendingIndex != null &&
+      itemsAt(getState().pendingIndex).some(product => vfDisplayImageKey(product, lang) === key);
     if (pending) clearTimeout(waitTimer);
-    page.setState({failedImageKeys, displayIssue: true, ...(pending ? {pendingIndex: null} : {})});
+    update({failedImageKeys, displayIssue: true, ...(pending ? {pendingIndex: null} : {})});
   }
   function step(delta, automatic = false) {
-    const count = vfDisplayProducts(page.state).length;
-    if (!count || (automatic && page.state.pendingIndex != null)) return;
+    const count = vfDisplayProducts(getState()).length;
+    if (!count || (automatic && getState().pendingIndex != null)) return;
     clearTimeout(waitTimer);
     // A new gesture replaces a slow request. Never let one bad photo block the whole collection.
-    const stride = vfDisplayPair(page.state, landscapeSnapshot()) ? 2 : 1;
+    const stride = vfDisplayPair(getState(), landscapeSnapshot()) ? 2 : 1;
     let index = null;
     for (let offset = 0; offset < count; offset++) {
-      const candidate = (page.state.displayIndex + delta * (stride + offset) + count * 3) % count;
+      const candidate = (getState().displayIndex + delta * (stride + offset) + count * 3) % count;
       if (
         itemsAt(candidate).every(
-          product =>
-            (failures.get(vfDisplayImageKey(product, page.props.lang))?.retryAt || 0) <= Date.now()
+          product => (failures.get(vfDisplayImageKey(product, lang))?.retryAt || 0) <= Date.now()
         )
       ) {
         index = candidate;
@@ -117,17 +112,17 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
       }
     }
     if (index == null) {
-      page.setState({pendingIndex: null});
+      update({pendingIndex: null});
       return;
     }
-    page.setState({pendingIndex: index});
+    update({pendingIndex: index});
     restartPreload();
     commit();
-    if (page.state.pendingIndex != null)
+    if (getState().pendingIndex != null)
       waitTimer = setTimeout(() => {
-        if (page.state.pendingIndex !== index) return;
+        if (getState().pendingIndex !== index) return;
         for (const product of itemsAt(index)) {
-          const key = vfDisplayImageKey(product, page.props.lang);
+          const key = vfDisplayImageKey(product, lang);
           if (!ready.has(key)) failed(key);
         }
       }, 15000);
@@ -136,36 +131,36 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
     if (disposed) return;
     // Cancel a pending replacement if the seller changes the pool, layout, or opens another task.
     const context = JSON.stringify([
-      page.state.browsing,
-      page.state.panel,
-      page.state.send?.kind,
-      page.state.settings.displayMode,
-      page.state.settings.displayLayout,
+      getState().browsing,
+      getState().panel,
+      getState().send?.kind,
+      getState().settings.displayMode,
+      getState().settings.displayLayout,
       landscapeSnapshot(),
-      vfDisplayProducts(page.state).map(product => product.id)
+      vfDisplayProducts(getState()).map(product => product.id)
     ]);
     if (contextKey !== context) {
       contextKey = context;
       clearTimeout(waitTimer);
-      if (page.state.pendingIndex != null) page.setState({pendingIndex: null});
+      if (getState().pendingIndex != null) update({pendingIndex: null});
     }
     const playing =
-      !page.state.browsing &&
-      page.state.settings.displayMode === 'tv' &&
-      !page.state.panel &&
-      !page.state.send &&
+      !getState().browsing &&
+      getState().settings.displayMode === 'tv' &&
+      !getState().panel &&
+      !getState().send &&
       document.visibilityState !== 'hidden';
-    const nextTimerKey = JSON.stringify([playing, page.state.settings.slideSeconds]);
+    const nextTimerKey = JSON.stringify([playing, getState().settings.slideSeconds]);
     if (timerKey === nextTimerKey) return;
     timerKey = nextTimerKey;
     clearInterval(rotationTimer);
     if (playing)
-      rotationTimer = setInterval(() => step(1, true), page.state.settings.slideSeconds * 1000);
+      rotationTimer = setInterval(() => step(1, true), getState().settings.slideSeconds * 1000);
   }
 
   function retry() {
     failures.clear();
-    page.setState({
+    update({
       failedImageKeys: [],
       displayIssue: false
     });
@@ -175,15 +170,14 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
     if (disposed) return;
     ready.add(key);
     failures.delete(key);
-    if (page.state.failedImageKeys.includes(key)) {
-      const failedImageKeys = page.state.failedImageKeys.filter(value => value !== key);
-      page.setState({failedImageKeys, displayIssue: !!failedImageKeys.length});
+    if (getState().failedImageKeys.includes(key)) {
+      const failedImageKeys = getState().failedImageKeys.filter(value => value !== key);
+      update({failedImageKeys, displayIssue: !!failedImageKeys.length});
     }
     commit();
   }
 
-  function preloadProducts(landscape) {
-    const st = page.state;
+  function preloadProducts(st, lang, landscape) {
     return vfDisplayItems(
       st,
       st.pendingIndex ?? st.displayIndex + (vfDisplayPair(st, landscape) ? 2 : 1),
@@ -191,9 +185,21 @@ export function vfCreateDisplay(page, restartPreload, landscapeSnapshot) {
     ).filter(
       product =>
         st.pendingIndex != null ||
-        (failures.get(vfDisplayImageKey(product, page.props.lang))?.retryAt || 0) <= Date.now()
+        (failures.get(vfDisplayImageKey(product, lang))?.retryAt || 0) <= Date.now()
     );
   }
 
-  return {mount, dispose, sync, step, preloadProducts, retry, loaded, failed};
+  return {
+    mount,
+    dispose,
+    sync,
+    step,
+    preloadProducts,
+    retry,
+    loaded,
+    failed,
+    setLanguage(value) {
+      lang = value;
+    }
+  };
 }

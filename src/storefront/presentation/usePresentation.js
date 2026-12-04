@@ -52,7 +52,6 @@ import {vfShellNavigation} from '../shell/navigation.js';
 import {vfSeparator} from '../pricing/formatting.js';
 import {vfReadRoute, vfRouteUrl} from '../shell/routing.js';
 import {VF_CATEGORY_COPY} from '../catalog/categories.js';
-import {usePageLogic} from '../shell/page-state.js';
 import {vfLocation, vfStoredValue} from '../../platform/browser/environment.js';
 import {useStorefrontPage} from '../shell/page-lifecycle.js';
 import {useStorefrontApi} from '../session/useStorefrontApi.js';
@@ -198,17 +197,17 @@ function useScreenWakeLock(mounted, enabled) {
 // during the day leaves the presentation (with "Hide sold-out designs") or shows as sold out. The
 // design on screen stays on screen as the list around it changes; if it left the list, the
 // full-screen view closes.
-function applyPresentationStock(page, stock) {
-  const {open} = page.state;
-  const onScreen = open == null ? null : vfViewerProducts(page.state)[open];
+function applyPresentationStock(state, update, stock) {
+  const {open} = state;
+  const onScreen = open == null ? null : vfViewerProducts(state)[open];
   VF_PRODUCTS.forEach(product => {
     if (stock[product.id]) product.inStock = stock[product.id].inStock;
   });
-  const index = onScreen ? vfViewerProducts(page.state).indexOf(onScreen) : -1;
-  if (onScreen) page.setState(index >= 0 ? {open: index} : vfViewerClosed());
+  const index = onScreen ? vfViewerProducts(state).indexOf(onScreen) : -1;
+  if (onScreen) update(index >= 0 ? {open: index} : vfViewerClosed());
 }
 
-function usePresentationStock(page) {
+function usePresentationStock({getState, update}) {
   const getApi = useStorefrontApi();
   const [status, setStatus] = React.useState({updatedAt: 0, issue: false});
   React.useEffect(() => {
@@ -218,7 +217,7 @@ function usePresentationStock(page) {
       try {
         const stock = await getApi()?.loadStock();
         if (request === latestRequest && stock) {
-          applyPresentationStock(page, stock);
+          applyPresentationStock(getState(), update, stock);
           setStatus({updatedAt: Date.now(), issue: false});
         }
       } catch {
@@ -239,7 +238,7 @@ function usePresentationStock(page) {
       clearInterval(timer);
       window.removeEventListener('online', onReconnect);
     };
-  }, [getApi, page]);
+  }, [getApi, getState, update]);
   return status;
 }
 
@@ -256,6 +255,38 @@ const VF_DISPLAY_LANDSCAPE = '(min-width: 768px) and (min-aspect-ratio: 4/3)';
 const displayLandscapeSnapshot = () => window.matchMedia(VF_DISPLAY_LANDSCAPE).matches;
 const serverDisplayLandscapeSnapshot = () => false;
 
+// Display, camera and viewer callbacks need the latest state even between React commits.
+function createPresentationState() {
+  let snapshot = {
+    ...VF_CUSTOMER,
+    ...vfViewerClosed(),
+    browsing: false,
+    displayIndex: 0,
+    pendingIndex: null,
+    displayIssue: false,
+    failedImageKeys: [],
+    settings: vfReadSettings(),
+    only: '',
+    panel: null,
+    // What the send dialog hands over: a product, shortlist or order.
+    send: null
+  };
+  const listeners = new Set();
+  return {
+    getState: () => snapshot,
+    update(patch) {
+      snapshot = {...snapshot, ...patch};
+      listeners.forEach(listener => listener());
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    }
+  };
+}
+
 export function usePresentation(props) {
   const track = useStorefrontAnalytics();
   const [browserReady, setBrowserReady] = React.useState(false);
@@ -269,59 +300,73 @@ export function usePresentation(props) {
   );
   const [activeCollection, setActiveCollection] = React.useState('');
   const restartPreload = React.useCallback(() => setPreloadVersion(version => version + 1), []);
-  const page = usePageLogic(props, page => {
-    page.state = {
-      q: '',
-      cat: 'all',
-      browsing: false,
-      displayIndex: 0,
-      pendingIndex: null,
-      displayIssue: false,
-      failedImageKeys: [],
-      settings: vfReadSettings(),
-      source: 'shown',
-      only: '',
-      open: null,
-      pick: {size: VF_SIZES[0].id, addons: []},
-      // The size and extras choices stay folded away, so the photo keeps the screen.
-      optionsOpen: false,
-      shortlist: [],
-      order: [],
-      // A dialog over the page: settings, unlock, shortlist, order or scan.
-      panel: null,
-      // What the send dialog hands over: {kind: 'product' | 'shortlist' | 'order', id}.
-      send: null
+  const [stateAccess] = React.useState(createPresentationState);
+  const {getState, update, subscribe} = stateAccess;
+  const state = React.useSyncExternalStore(subscribe, getState, getState);
+  const [{display, camera, browsingViewer, toasts}] = React.useState(() => ({
+    display: vfCreateDisplay(stateAccess, restartPreload, displayLandscapeSnapshot, props.lang),
+    camera: vfCreateCamera({
+      isScanning: () => getState().panel === 'scan',
+      showProduct: only => update({panel: null, source: 'only', only, open: 0}),
+      findProduct: vfScannedProduct,
+      setScanError
+    }),
+    browsingViewer: vfCreateBrowsingViewer(stateAccess, setCalm, setSlideshowRunning),
+    toasts: new ToastQueue({maxVisibleToasts: 1})
+  }));
+  React.useLayoutEffect(() => display.setLanguage(props.lang), [display, props.lang]);
+  const isPersian = React.useEffectEvent(() => props.lang === 'fa');
+  const [browseFocus, setBrowseFocus] = React.useState(null);
+  const beginBrowsing = React.useCallback(
+    restartIdle => {
+      update({browsing: true, panel: null});
+      setBrowseFocus({restartIdle});
+    },
+    [update]
+  );
+  React.useEffect(() => {
+    if (!browseFocus) return;
+    if (browseFocus.restartIdle) browsingViewer.restartIdle();
+    const focusSearch = () => {
+      if (getState().browsing && !getState().panel)
+        document.getElementById('vf-presentation-q')?.focus();
     };
-    page.display = vfCreateDisplay(page, restartPreload, displayLandscapeSnapshot);
-    page.camera = vfCreateCamera(page, vfScannedProduct, setScanError);
-    page.browsingViewer = vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning);
-    page.toasts = new ToastQueue({maxVisibleToasts: 1});
-  });
+    if (!browseFocus.restartIdle) {
+      focusSearch();
+      return;
+    }
+    // Let the closing seller dialog finish restoring its own focus.
+    const timer = setTimeout(focusSearch, 0);
+    return () => clearTimeout(timer);
+  }, [browseFocus, browsingViewer, getState]);
   const vfAnnouncement = useStorefrontPage(props, 'presentation');
   const [justAdded, setJustAdded] = React.useState('');
   const addedTimer = React.useRef(
     /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
   );
   React.useEffect(() => () => clearTimeout(addedTimer.current), []);
-  const setOrderFeedback = lineId => {
+  const setOrderFeedback = React.useCallback(lineId => {
     clearTimeout(addedTimer.current);
     setJustAdded(lineId);
     if (lineId) addedTimer.current = setTimeout(() => setJustAdded(''), 2000);
-  };
+  }, []);
   const searchTimer = React.useRef(
     /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined)
   );
   React.useEffect(() => () => clearTimeout(searchTimer.current), []);
-  const reportSearch = text => {
-    clearTimeout(searchTimer.current);
-    if (!text.trim()) return;
-    searchTimer.current = setTimeout(() => {
-      track?.event('search', {
-        search_term: text,
-        results: vfShownProducts(page.state).length
-      });
-    }, VF_SEARCH_SETTLE_MS);
-  };
+  const reportSearch = React.useCallback(
+    text => {
+      clearTimeout(searchTimer.current);
+      if (!text.trim()) return;
+      searchTimer.current = setTimeout(() => {
+        track?.event('search', {
+          search_term: text,
+          results: vfShownProducts(getState()).length
+        });
+      }, VF_SEARCH_SETTLE_MS);
+    },
+    [getState, track]
+  );
   React.useEffect(
     function mountPresentation() {
       // What this browser can do (wake lock, clipboard, QR scanning) and its own address are read
@@ -329,20 +374,20 @@ export function usePresentation(props) {
       setBrowserReady(true);
       setCollections(vfReadCollections());
       setSetupDone(!!vfStoredValue('vf-display-setup-done'));
-      page.setState({settings: vfReadSettings()});
+      update({settings: vfReadSettings()});
       const onReconnect = () => {
         if (!onlineSnapshot()) return;
         restartPreload();
       };
       window.addEventListener('online', onReconnect);
       const onVisibility = () => {
-        page.display.sync();
+        display.sync();
       };
       // "/" jumps to the search, unless the seller is typing or a dialog is open.
       const onKey = event => {
         const target = /** @type {HTMLElement} */ (event.target);
         if (event.defaultPrevented) return;
-        if (page.state.settings.displayMode === 'tv' && page.state.panel) {
+        if (getState().settings.displayMode === 'tv' && getState().panel) {
           if (event.key === 'Enter' && target.matches('input[type=checkbox], input[type=radio]')) {
             event.preventDefault();
             target.click();
@@ -351,7 +396,7 @@ export function usePresentation(props) {
 
           if (['Escape', 'BrowserBack', 'GoBack'].includes(event.key)) {
             event.preventDefault();
-            page.setState({panel: 'tools' === page.state.panel ? null : 'tools'});
+            update({panel: 'tools' === getState().panel ? null : 'tools'});
             return;
           }
           const dialog = target.closest('[role=dialog]');
@@ -395,49 +440,47 @@ export function usePresentation(props) {
         }
 
         if (
-          !page.state.browsing &&
-          !page.state.panel &&
-          !page.state.send &&
+          !getState().browsing &&
+          !getState().panel &&
+          !getState().send &&
           !target.closest('input, textarea, select')
         ) {
           // A TV remote can open the seller drawer before anything on the page has focus.
           if (event.key === 'Enter' && !target.closest('button, a')) {
             event.preventDefault();
-            page.setState({panel: 'tools'});
+            update({panel: 'tools'});
             return;
           }
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault();
-            const next = (event.key === 'ArrowRight') !== (page.props.lang === 'fa');
-            page.display.step(next ? 1 : -1);
+            const next = (event.key === 'ArrowRight') !== isPersian();
+            display.step(next ? 1 : -1);
             return;
           }
         }
         if (event.key !== '/') return;
         if (target.closest('input, textarea, select, [role=dialog]')) return;
         event.preventDefault();
-        page.setState({browsing: true, panel: null}, () =>
-          document.getElementById('vf-presentation-q')?.focus()
-        );
+        beginBrowsing(false);
       };
       document.addEventListener('visibilitychange', onVisibility);
       document.addEventListener('keydown', onKey);
-      page.browsingViewer.mount();
-      page.display.mount();
+      browsingViewer.mount();
+      display.mount();
       return () => {
         window.removeEventListener('online', onReconnect);
-        page.browsingViewer.dispose();
-        page.display.dispose();
+        browsingViewer.dispose();
+        display.dispose();
         document.removeEventListener('visibilitychange', onVisibility);
         document.removeEventListener('keydown', onKey);
-        page.toasts.clear();
+        toasts.clear();
       };
     },
-    [page, restartPreload]
+    [beginBrowsing, browsingViewer, display, getState, restartPreload, toasts, update]
   );
-  const stock = usePresentationStock(page);
+  const stock = usePresentationStock(stateAccess);
   React.useEffect(function syncPresentation() {
-    page.display.sync();
+    display.sync();
   });
   const [collectionName, setCollectionName] = React.useState('');
   const [collectionQuery, setCollectionQuery] = React.useState('');
@@ -456,59 +499,66 @@ export function usePresentation(props) {
     onChange => {
       const media = window.matchMedia(VF_DISPLAY_LANDSCAPE);
       const onMedia = () => {
-        page.display.sync();
+        display.sync();
         onChange();
       };
       media.addEventListener('change', onMedia);
       return () => media.removeEventListener('change', onMedia);
     },
-    [page]
+    [display]
   );
   const displayLandscape = React.useSyncExternalStore(
     subscribeDisplayLandscape,
     displayLandscapeSnapshot,
     serverDisplayLandscapeSnapshot
   );
-  const wakeLock = useScreenWakeLock(browserReady, page.state.settings.keepAwake);
+  const wakeLock = useScreenWakeLock(browserReady, state.settings.keepAwake);
   const [transfer, setTransfer] = React.useState(() => ({
     text: vfSharedSetup(typeof location === 'undefined' ? '' : location.href),
     error: false
   }));
-  return vals(page, {
-    vfAnnouncement,
-    calm,
-    slideshowRunning,
-    browserReady,
-    setupDone,
-    setSetupDone,
-    scanError,
-    setScanError,
-    preloadVersion,
-    displayLandscape,
-    justAdded,
-    setOrderFeedback,
-    reportSearch,
-    online,
-    fullscreen,
-    stock,
-    wakeLock,
-    collections,
-    setCollections,
-    activeCollection,
-    setActiveCollection,
-    collectionName,
-    setCollectionName,
-    collectionQuery,
-    setCollectionQuery,
-    setupFullscreen,
-    setSetupFullscreen,
-    transfer,
-    setTransfer
-  });
+  return vals(
+    props,
+    state,
+    {getState, update, display, browsingViewer, camera, toasts, beginBrowsing},
+    {
+      vfAnnouncement,
+      calm,
+      slideshowRunning,
+      browserReady,
+      setupDone,
+      setSetupDone,
+      scanError,
+      setScanError,
+      preloadVersion,
+      displayLandscape,
+      justAdded,
+      setOrderFeedback,
+      reportSearch,
+      online,
+      fullscreen,
+      stock,
+      wakeLock,
+      collections,
+      setCollections,
+      activeCollection,
+      setActiveCollection,
+      collectionName,
+      setCollectionName,
+      collectionQuery,
+      setCollectionQuery,
+      setupFullscreen,
+      setSetupFullscreen,
+      transfer,
+      setTransfer
+    }
+  );
 }
 
 function vals(
-  page,
+  props,
+  st,
+  {getState, update, display, browsingViewer, camera, toasts, beginBrowsing},
   {
     vfAnnouncement,
     calm,
@@ -541,31 +591,30 @@ function vals(
     setTransfer
   }
 ) {
-  const S = vfShellNavigation(page.props, 'presentation');
+  const S = vfShellNavigation(props, 'presentation');
   const L = S.lang;
   const C = vfCopy(S);
-  const st = page.state;
   const products = vfShownProducts(st);
   const displayPool = vfDisplayProducts(st);
   const viewerProducts = vfViewerProducts(st);
   const setting = key => value => {
-    const settings = {...page.state.settings, [key]: value};
+    const settings = {...getState().settings, [key]: value};
     vfSaveSettings(settings);
     const collectionChanged = ['displayCollection', 'displayCategory', 'displayIds'].includes(key);
-    page.setState({
+    update({
       settings,
       ...vfViewerClosed(),
       ...(collectionChanged ? {displayIndex: 0, pendingIndex: null} : {})
     });
-    if (key === 'slideshow') page.browsingViewer.restartIdle();
-    page.display.sync();
+    if (key === 'slideshow') browsingViewer.restartIdle();
+    display.sync();
   };
   const absolute = href => new URL(href, location.href).href;
   const inShortlist = id => st.shortlist.includes(id);
   // From the latest state, so quick taps on several stars all count.
   const toggleShortlist = id => {
-    const shortlist = page.state.shortlist;
-    page.setState({
+    const shortlist = getState().shortlist;
+    update({
       shortlist: shortlist.includes(id) ? shortlist.filter(x => x !== id) : [...shortlist, id]
     });
   };
@@ -576,20 +625,20 @@ function vals(
   const lineSoldOut = line => vfFindProduct(line.productId)?.inStock === false;
   const available = st.order.filter(line => !lineSoldOut(line));
   const orderTotal = available.reduce((sum, line) => sum + line.unit * line.qty, 0);
-  const setOrder = order => page.setState({order});
+  const setOrder = order => update({order});
   // Clearing the shortlist or the order closes its dialog and can be undone, as one tap clears it. The
   // Undo toast stays until it is used, dismissed or replaced (a toast with an action never times out).
   const clearWithUndo = (patch, title) => {
-    const kept = vfCustomerKept(page.state, Object.keys(patch));
-    page.setState({...patch, ...vfViewerClosed(), panel: null});
-    page.toasts.clear();
-    page.toasts.add({
+    const kept = vfCustomerKept(getState(), Object.keys(patch));
+    update({...patch, ...vfViewerClosed(), panel: null});
+    toasts.clear();
+    toasts.add({
       title,
       action: {
         label: C.undo,
         onClick: () => {
-          page.setState(kept);
-          page.toasts.clear();
+          update(kept);
+          toasts.clear();
         }
       }
     });
@@ -655,20 +704,20 @@ function vals(
     ...S,
     vfAnnouncement,
     t: {...S.t, ...C},
-    toasts: page.toasts,
+    toasts: toasts,
     setupDone,
     isSetup: st.panel === 'setup',
-    openSetup: () => page.setState({panel: st.settings.pin ? 'unlock' : 'setup'}),
+    openSetup: () => update({panel: st.settings.pin ? 'unlock' : 'setup'}),
     setupFullscreen,
     setSetupFullscreen,
     startDisplay: () => {
-      if (!vfDisplayProducts(page.state).length) return;
+      if (!vfDisplayProducts(getState()).length) return;
       if (setupFullscreen && document.fullscreenEnabled) setFullscreen(true);
       try {
         localStorage.setItem('vf-display-setup-done', '1');
       } catch {}
       setSetupDone(true);
-      page.setState({panel: null, browsing: false});
+      update({panel: null, browsing: false});
     },
     canStartDisplay: !!displayPool.length,
     ...wakeLock,
@@ -681,12 +730,12 @@ function vals(
       if (!saved) return;
       const settings = {
         ...vfNormalizeSettings(saved.settings, VF_PRODUCTS),
-        pin: page.state.settings.pin
+        pin: getState().settings.pin
       };
       vfSaveSettings(settings);
       setCollectionName(name);
       setActiveCollection(name);
-      page.setState({
+      update({
         settings,
         displayIndex: 0,
         pendingIndex: null
@@ -699,12 +748,12 @@ function vals(
         collections.some(item => item.name === collectionName.trim())),
     saveCollection: () => {
       const name = collectionName.trim();
-      if (!name || !vfDisplayProducts(page.state).length) return;
+      if (!name || !vfDisplayProducts(getState()).length) return;
       if (collections.length >= VF_MAX_COLLECTIONS && !collections.some(item => item.name === name))
         return;
       const next = [
         ...collections.filter(item => item.name !== name),
-        {name, settings: vfPortableSettings(page.state.settings, VF_PRODUCTS)}
+        {name, settings: vfPortableSettings(getState().settings, VF_PRODUCTS)}
       ];
       vfStoreCollections(next);
       setCollections(next);
@@ -727,7 +776,7 @@ function vals(
     setTransferText: value =>
       setTransfer({text: value.slice(0, VF_SETUP_TEXT_LIMIT), error: false}),
     exportSetup: () => {
-      const text = vfSerializeSetup(page.state.settings, VF_PRODUCTS);
+      const text = vfSerializeSetup(getState().settings, VF_PRODUCTS);
       setTransfer(current => ({...current, text}));
     },
     setupLink: vfSetupLink(
@@ -737,13 +786,13 @@ function vals(
       VF_PRODUCTS
     ),
     importSetup: () => {
-      const settings = vfImportSetup(transfer.text, page.state.settings.pin, VF_PRODUCTS);
+      const settings = vfImportSetup(transfer.text, getState().settings.pin, VF_PRODUCTS);
       if (!settings) {
         setTransfer(current => ({...current, error: true}));
         return;
       }
       vfSaveSettings(settings);
-      page.setState({settings, displayIndex: 0, pendingIndex: null});
+      update({settings, displayIndex: 0, pendingIndex: null});
       setTransfer(current => ({...current, error: false}));
       try {
         const url = new URL(location.href);
@@ -777,7 +826,7 @@ function vals(
       ...card(product),
       selected: st.settings.displayIds.includes(product.id),
       toggle: checked => {
-        const ids = page.state.settings.displayIds;
+        const ids = getState().settings.displayIds;
         setting('displayIds')(
           checked ? [...new Set([...ids, product.id])] : ids.filter(id => id !== product.id)
         );
@@ -786,19 +835,19 @@ function vals(
     canUseShortlist: !!st.shortlist.length,
     useShortlist: () => {
       const settings = {
-        ...page.state.settings,
+        ...getState().settings,
         displayCollection: 'selected',
-        displayIds: [...page.state.shortlist]
+        displayIds: [...getState().shortlist]
       };
       vfSaveSettings(settings);
-      page.setState({settings, displayIndex: 0, pendingIndex: null});
+      update({settings, displayIndex: 0, pendingIndex: null});
     },
     captionMode: st.settings.captionMode,
     setCaptionMode: setting('captionMode'),
     displayLayout: st.settings.displayLayout,
     setDisplayLayout: setting('displayLayout'),
     displayProducts: vfDisplayItems(st, st.displayIndex, displayLandscape).map(card),
-    preloadProducts: page.display.preloadProducts(displayLandscape).map(card),
+    preloadProducts: display.preloadProducts(st, props.lang, displayLandscape).map(card),
     preloadVersion,
     online,
     displayIssue: st.displayIssue,
@@ -808,41 +857,37 @@ function vals(
           new Date(stock.updatedAt)
         )
       : '',
-    retryDisplay: page.display.retry,
-    displayLoaded: page.display.loaded,
-    displayFailed: page.display.failed,
+    retryDisplay: display.retry,
+    displayLoaded: display.loaded,
+    displayFailed: display.failed,
     slideSeconds: st.settings.slideSeconds,
     setSlideSeconds: value => setting('slideSeconds')(Number(value)),
-    previousDisplay: () => page.display.step(-1),
-    nextDisplay: () => page.display.step(1, true),
+    previousDisplay: () => display.step(-1),
+    nextDisplay: () => display.step(1, true),
     toolsOpen: st.panel === 'tools',
-    openTools: () => page.setState({panel: 'tools'}),
-    browse: () =>
-      page.setState({browsing: true, panel: null}, () => {
-        page.browsingViewer.restartIdle();
-        VF_NAV.focusById('vf-presentation-q');
-      }),
-    resumeDisplay: () => page.setState({browsing: false, panel: null, ...vfViewerClosed()}),
+    openTools: () => update({panel: 'tools'}),
+    browse: () => beginBrowsing(true),
+    resumeDisplay: () => update({browsing: false, panel: null, ...vfViewerClosed()}),
     setDisplayMode: setting('displayMode'),
     q: st.q,
     setQ: value => {
-      page.setState({q: value, open: null, source: 'shown'});
+      update({q: value, open: null, source: 'shown'});
       reportSearch(value);
     },
     // Enter opens the design straight away when the search found exactly one.
     submitQ: () => {
-      if (products.length === 1) page.setState({source: 'shown', open: 0});
+      if (products.length === 1) update({source: 'shown', open: 0});
     },
     kinds: kinds.map(cat => ({
       id: cat,
       label: vfLocalize(VF_CATEGORY_COPY, L, S.localeSettings)[cat],
       selected: st.cat === cat,
-      pick: () => page.setState({cat, open: null, source: 'shown'})
+      pick: () => update({cat, open: null, source: 'shown'})
     })),
     countLabel: C.count(products.length),
     noResults: !products.length,
     showAll: () => {
-      page.setState({q: '', cat: 'all'});
+      update({q: '', cat: 'all'});
       VF_NAV.focusById('vf-presentation-q');
     },
     showPrices: st.settings.showPrices,
@@ -850,7 +895,7 @@ function vals(
       ...card(product),
       // The visible caption names the button; describe its action separately.
       openDescription: C.open.replace('{code}', product.id),
-      open: () => page.setState({source: 'shown', open: index}),
+      open: () => update({source: 'shown', open: index}),
       starred: inShortlist(product.id),
       starLabel: (inShortlist(product.id) ? C.removeShortlist : C.addShortlist).replace(
         '{code}',
@@ -865,15 +910,15 @@ function vals(
     calm: calm || slideshowRunning,
     setOpen: index => {
       setOrderFeedback('');
-      page.setState({
+      update({
         open: index,
         pick: {size: VF_SIZES[0].id, addons: []},
         optionsOpen: false
       });
     },
-    closeViewer: () => page.setState(vfViewerClosed()),
+    closeViewer: () => update(vfViewerClosed()),
     optionsOpen: st.optionsOpen,
-    toggleOptions: () => page.setState({optionsOpen: !page.state.optionsOpen}),
+    toggleOptions: () => update({optionsOpen: !getState().optionsOpen}),
     viewer: viewerProducts.map(product => {
       const line = quote(product);
       const addons = VF_ADDONS.filter(addon => !(product.noAddons || []).includes(addon.id));
@@ -894,7 +939,7 @@ function vals(
                 vfSeparator(L) +
                 vfLocalize(size.detail, L, S.localeSettings),
               selected: line.size === size.id,
-              pick: () => page.setState({pick: {...page.state.pick, size: size.id}})
+              pick: () => update({pick: {...getState().pick, size: size.id}})
             }))
           : [],
         addons: addons.map(addon => ({
@@ -902,10 +947,10 @@ function vals(
           label: vfLocalize(addon.name, L, S.localeSettings),
           selected: line.addons.includes(addon.id),
           pick: () => {
-            const chosen = page.state.pick.addons;
-            page.setState({
+            const chosen = getState().pick.addons;
+            update({
               pick: {
-                ...page.state.pick,
+                ...getState().pick,
                 addons: chosen.includes(addon.id)
                   ? chosen.filter(id => id !== addon.id)
                   : [...chosen, addon.id]
@@ -917,9 +962,9 @@ function vals(
         added: justAdded === line.id,
         addToOrder: () => {
           if (product.inStock === false) return;
-          const current = page.state.order;
+          const current = getState().order;
           const same = current.find(item => item.id === line.id);
-          page.setState({
+          update({
             order: same
               ? current.map(item => (item.id === line.id ? {...item, qty: item.qty + 1} : item))
               : [...current, line]
@@ -927,7 +972,7 @@ function vals(
           setOrderFeedback(line.id);
         },
         sendIt: () =>
-          page.setState({
+          update({
             send: {kind: 'product', id: product.id, size: line.size, addons: line.addons}
           })
       };
@@ -945,7 +990,7 @@ function vals(
           print: () => window.print()
         }
       : null,
-    closeSend: () => page.setState({send: null}),
+    closeSend: () => update({send: null}),
     // The shortlist, side by side.
     shortlistCount: st.shortlist.length,
     shortlistLabel: C.shortlistCount(st.shortlist.length),
@@ -954,15 +999,15 @@ function vals(
       .filter(Boolean)
       .map((product, index) => ({
         ...card(product),
-        show: () => page.setState({panel: null, source: 'shortlist', open: index}),
+        show: () => update({panel: null, source: 'shortlist', open: index}),
         remove: () => toggleShortlist(product.id)
       })),
     shortlistOpen: st.panel === 'shortlist',
-    openShortlist: () => page.setState({panel: 'shortlist'}),
+    openShortlist: () => update({panel: 'shortlist'}),
     clearShortlist: () => clearWithUndo({shortlist: []}, C.shortlistCleared),
     sendShortlist: () => {
-      page.browsingViewer.rememberHandoff('shortlist', st.shortlist);
-      page.setState({panel: null, send: {kind: 'shortlist', id: ''}});
+      browsingViewer.rememberHandoff('shortlist', st.shortlist);
+      update({panel: null, send: {kind: 'shortlist', id: ''}});
     },
     // The order built at the counter.
     orderCount: st.order.reduce((sum, line) => sum + line.qty, 0),
@@ -977,29 +1022,29 @@ function vals(
       price: S.m(line.unit * line.qty),
       quantity: line.qty,
       setQuantity: qty =>
-        setOrder(page.state.order.map(item => (item.id === line.id ? {...item, qty} : item))),
-      remove: () => setOrder(page.state.order.filter(item => item.id !== line.id))
+        setOrder(getState().order.map(item => (item.id === line.id ? {...item, qty} : item))),
+      remove: () => setOrder(getState().order.filter(item => item.id !== line.id))
     })),
     orderTotal: S.m(orderTotal),
     canHandOver: !!available.length,
     orderOpen: st.panel === 'order',
-    openOrder: () => page.setState({panel: 'order'}),
+    openOrder: () => update({panel: 'order'}),
     clearOrder: () => clearWithUndo({order: []}, C.orderCleared),
     // "Next customer" clears what the last one left, with an Undo.
     canStartOver: !!st.shortlist.length || !!st.order.length || !!st.q.trim() || st.cat !== 'all',
     startOver: () => clearWithUndo(VF_CUSTOMER, C.startedOver),
     handOver: () => {
-      page.browsingViewer.rememberHandoff('order', st.order);
-      page.setState({panel: null, send: {kind: 'order', id: ''}});
+      browsingViewer.rememberHandoff('order', st.order);
+      update({panel: null, send: {kind: 'order', id: ''}});
     },
-    closePanel: () => page.setState({panel: null}),
+    closePanel: () => update({panel: null}),
     // Settings, behind the PIN when one is set.
     settingsOpen: ['settings', 'setup'].includes(st.panel),
     unlockOpen: st.panel === 'unlock',
-    openSettings: () => page.setState({panel: st.settings.pin ? 'unlock' : 'settings'}),
+    openSettings: () => update({panel: st.settings.pin ? 'unlock' : 'settings'}),
     unlockSettings: value => {
-      if (value !== page.state.settings.pin) return false;
-      page.setState({panel: 'settings'});
+      if (value !== getState().settings.pin) return false;
+      update({panel: 'settings'});
       return true;
     },
     settings: st.settings,
@@ -1019,9 +1064,9 @@ function vals(
     scanOpen: st.panel === 'scan',
     openScan: () => {
       setScanError('');
-      page.setState({panel: 'scan'});
+      update({panel: 'scan'});
     },
-    scanVideoRef: page.camera,
+    scanVideoRef: camera,
     scanMessage:
       scanError === 'unknown' ? C.scanUnknown : scanError === 'blocked' ? C.scanBlocked : ''
   };

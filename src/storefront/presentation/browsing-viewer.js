@@ -44,7 +44,7 @@ export function vfViewerClosed() {
   };
 }
 
-export function vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning) {
+export function vfCreateBrowsingViewer({getState, update}, setCalm, setSlideshowRunning) {
   let idleTimer;
   let slideTimer;
   let calmTimer;
@@ -52,14 +52,14 @@ export function vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning) {
 
   // When the slideshow starts, clear the handed-over lists that the seller has not edited.
   function forgetHandedOver() {
-    const {shortlist, order} = page.state;
+    const {shortlist, order} = getState();
     const patch = {};
     if (shortlist.length && handed.shortlist === shortlist) patch.shortlist = [];
     if (order.length && handed.order === order) patch.order = [];
     if (!Object.keys(patch).length) return;
     handed.shortlist = null;
     handed.order = null;
-    page.setState({...patch, q: '', cat: 'all'});
+    update({...patch, q: '', cat: 'all'});
   }
 
   // The slideshow: after VF_IDLE_MS without a touch or key it opens the first design and moves on
@@ -68,19 +68,19 @@ export function vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning) {
     clearTimeout(idleTimer);
     clearInterval(slideTimer);
     setSlideshowRunning(false);
-    if (!page.state.browsing || !page.state.settings.slideshow) return;
+    if (!getState().browsing || !getState().settings.slideshow) return;
     idleTimer = setTimeout(() => {
-      if (page.state.panel || page.state.send) return restartIdle();
-      const count = vfShownProducts(page.state).length;
+      if (getState().panel || getState().send) return restartIdle();
+      const count = vfShownProducts(getState()).length;
       if (!count) return;
       forgetHandedOver();
       // The slideshow shows each design at its own price, whatever was last chosen on screen.
-      page.setState({...vfViewerClosed(), open: 0});
+      update({...vfViewerClosed(), open: 0});
       setSlideshowRunning(true);
       slideTimer = setInterval(
         () =>
-          page.setState({
-            open: ((page.state.open || 0) + 1) % (vfShownProducts(page.state).length || 1)
+          update({
+            open: ((getState().open || 0) + 1) % (vfShownProducts(getState()).length || 1)
           }),
         VF_SLIDE_MS
       );
@@ -93,7 +93,7 @@ export function vfCreateBrowsingViewer(page, setCalm, setSlideshowRunning) {
     clearTimeout(calmTimer);
     setCalm(false);
     calmTimer = setTimeout(() => {
-      const {open, optionsOpen, send, panel} = page.state;
+      const {open, optionsOpen, send, panel} = getState();
       if (open != null && !optionsOpen && !send && !panel) setCalm(true);
     }, VF_CALM_MS);
   }
