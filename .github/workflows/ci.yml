@@ -186,6 +186,55 @@ jobs:
             e2e/test-results
           retention-days: 14
 
+  summary:
+    name: Summary
+    if: ${{ always() }}
+    needs: [check, changes, e2e, e2e-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      UNIT: ${{ needs.check.result }}
+      FILES: ${{ needs.changes.result }}
+      BROWSER_REQUIRED: ${{ needs.changes.outputs.e2e }}
+      DEV_BROWSER: ${{ needs.e2e.result }}
+      PROD_BROWSER: ${{ needs.e2e-build.result }}
+    steps:
+      - name: Require all applicable CI jobs to pass
+        shell: bash
+        run: |
+          {
+            printf '## CI result\n\n'
+            printf '| Check | Result |\n| --- | --- |\n'
+            printf '| Unit checks | %s |\n' "$UNIT"
+            printf '| Change detection | %s |\n' "$FILES"
+            printf '| Development browser tests | %s |\n' "$DEV_BROWSER"
+            printf '| Production browser tests | %s |\n' "$PROD_BROWSER"
+            printf '\nBrowser tests required: %s\n' "$BROWSER_REQUIRED"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$UNIT" != success || "$FILES" != success ]]; then
+            echo '::error::Unit checks and change detection must both succeed.'
+            exit 1
+          fi
+
+          case "$BROWSER_REQUIRED" in
+            true)
+              if [[ "$DEV_BROWSER" == success && "$PROD_BROWSER" == success ]]; then
+                exit 0
+              fi
+              ;;
+            false)
+              # Only the change-detection job may authorize a browser skip.
+              if [[ "$DEV_BROWSER" =~ ^(success|skipped)$ && "$PROD_BROWSER" =~ ^(success|skipped)$ ]]; then
+                exit 0
+              fi
+              ;;
+          esac
+
+          echo '::error::Browser results do not satisfy the CI policy.'
+          exit 1
+
   pages-deploy:
     name: Deploy the Pages demo
     needs: [check, e2e, e2e-build]
