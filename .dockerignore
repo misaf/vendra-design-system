@@ -1,0 +1,13 @@
+.git
+.github
+.env*
+**/.env*
+**/node_modules
+.next
+.generated/export
+.next-types.tsbuildinfo
+next-env.d.ts
+e2e
+public/*
+!public/assets
+**/.DS_Store
