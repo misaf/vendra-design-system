@@ -37,13 +37,13 @@ The [OpenAPI snapshot](../tests/fixtures/vendra-openapi.json) describes the JSON
 
 ## B. Backend requests (vendra)
 
-These request numbers are used in source comments. They originated with the OpenAPI snapshot. See the [pilot audit](PILOT-AUDIT.md#laravel-contract-findings) for evidence and outstanding acceptance checks.
+These requirement numbers are used in source comments. They originated with the OpenAPI snapshot. See the [pilot audit](PILOT-AUDIT.md#laravel-contract-findings) for earlier findings and staging acceptance checks.
 
 ### Cart and checkout
 
 1. **Cart writes.** Issue server carts and support line creation, updates, and removal. Return server prices, totals, and expiry.
 2. **Delivery quote result.** The audited response supplies zone, distance, fee, currency, and a manual-quote flag. Bind the reviewed quote to checkout and surface changes before placing an order.
-3. **Checkout result.** Authenticated checkout returns the created order. Supply its number and totals and, for online payment, the redirect described in B30. [Checkout decoder](../src/storefront/checkout/laravel/checkout-response.js)
+3. **Checkout result.** Authenticated checkout returns the created order. Online gateways also need the redirect described in [B30](#online-payment-and-wallet-top-ups). [Checkout decoder](../src/storefront/checkout/laravel/checkout-response.js)
 4. **Checkout fields.** Agree on sender and recipient contacts, address details, per-line choices and card messages, promo codes, and balance use. The sample gateway values are `card`, `online`, `cod`, `wallet`, and `whatsapp`. For manual transfer, the sample `paymentReference` combines the last four card digits and transfer reference.
 
 ### Delivery
@@ -91,25 +91,30 @@ These request numbers are used in source comments. They originated with the Open
 24. **Wedding inquiries.** The demo places event details in the message. Structured fields are optional for filtering.
 25. **Exchange rates.** A store switching beyond Rial and Toman needs rates, decimal precision, formatting, and an update timestamp.
 
-### Not built yet (no data)
+### Available in Vendra v3.0.0
 
-26. **Reviews.** A review resource needs localized text, a rating, moderation, and product-level counts and averages.
-27. **Customer uploads.** An authenticated endpoint should validate file type and size and return a media reference.
-28. **Earlier prices.** Supply an explicit compare-at amount and optional sale dates. Price history alone cannot identify a promotion.
-29. **Trust seals.** Supply the exact panel-issued link and image for each seal.
-30. **Online payment.** Checkout returns the order number and a `payment` redirect with `url`, `method`, and `fields`. Laravel verifies the provider callback once and returns the browser to `/<lang>/checkout/?payment=return&order=<number>`. Read payment state by authorized order number. A failed or cancelled payment can request a new redirect for the same order via `POST /api/sales/payments`. Balance top-ups also need a server-confirmed result. The demo bank is simulated.
-31. **Analytics.** A consented collector at `VF_STORE.analyticsUrl` accepts event batches via `sendBeacon`. Include documented event parameters and currency. Keep names, phones, addresses, and card messages out of events. [Analytics client](../src/platform/browser/integrations/analytics.js)
-32. **Featured products.** Provide a ready-made flag and sort order or a tenant list of product references.
-33. **Category photos.** Embed square responsive images with alt text.
-34. **Display photos.** Add a 2400px candidate for large counter screens.
-35. **Stock refresh.** The browser polls product stock every two minutes when configured with an API. A lightweight conditional request would reduce repeated catalog reads.
-36. **Counter handover.** The demo transfers product selections via `bag/?lines=…`. A server-issued cart token could replace the encoded lines.
+These contracts ship in [Vendra v3.0.0](https://github.com/misaf/vendra/tree/v3.0.0). Storefront adoption and staging verification are still pending. For example, featured products and trust seals come from local store configuration, the counter polls the full catalog for stock, and its bag handover uses `bag/?lines=…`.
+
+- **B26. Reviews.** `GET /api/catalog/product-reviews?productId={id}` lists published reviews with a rating and optional localized text. The product exposes `reviewCount` and `averageRating`. Store administrators moderate reviews in the product editor. [Catalog API](https://github.com/misaf/vendra/blob/v3.0.0/packages/vendra-product-api/README.md#product-reviews)
+- **B27. Customer uploads.** Authenticated customers can send a multipart `file` to `POST /api/customer/media`. It accepts JPEG, PNG, or WebP up to 5 MiB and 4096 pixels per side. The response includes a private media reference as a UUID. [Multimedia API](https://github.com/misaf/vendra/blob/v3.0.0/packages/vendra-multimedia-api/README.md#customer-uploads)
+- **B28. Earlier prices.** Active promotions expose `compareAtMinorAmount` in the selling currency and optional `saleStartsAt` and `saleEndsAt` timestamps. The start is inclusive and the end is exclusive. [Vendra #116](https://github.com/misaf/vendra/pull/116)
+- **B29. Trust seals.** `GET /api/storefront/settings` returns the active tenant's `trustSeals` with `kind`, `verificationUrl`, and `imageUrl`. Unconfigured tenants return an empty list. [Vendra #118](https://github.com/misaf/vendra/pull/118)
+- **B31. Analytics.** `POST /api/storefront/analytics` accepts consented batches of up to 20 events and 64 KiB from a configured storefront origin. Events use ISO currency codes. Keep names, phones, addresses, and card messages out of the payload. Send the JSON string as `text/plain` with `sendBeacon` to avoid a cross-origin preflight. The [storefront client](../src/platform/browser/integrations/analytics.js) leaves `VF_STORE.analyticsUrl` unset by default and currently sends an `application/json` blob. [Collector contract](https://github.com/misaf/vendra/blob/v3.0.0/README.md#storefront-analytics)
+- **B32. Featured products.** `GET /api/catalog/featured-products` returns public products in the tenant's curated order. Sold-out products keep their position and expose `inStock: false`. [Vendra #117](https://github.com/misaf/vendra/pull/117)
+- **B33. Category photos.** Inline category media can include responsive `category-square` image candidates with dimensions and localized alternative text. [Vendra #121](https://github.com/misaf/vendra/pull/121)
+- **B34. Display photos.** Public product media can include `counter-display` image candidates up to 2400 pixels wide. Existing media URLs remain available as fallbacks. [Multimedia API](https://github.com/misaf/vendra/blob/v3.0.0/packages/vendra-multimedia-api/README.md)
+- **B35. Stock refresh.** `GET /api/catalog/product-stock` and `GET /api/catalog/product-stock/{id}` return compact records with `id`, `inStock`, and `quantity`. Match `id` to the catalog product ID. [Vendra #115](https://github.com/misaf/vendra/pull/115)
+- **B36. Counter handover.** `POST /api/sales/cart-handoffs` issues a 15-minute token for up to 20 product selections. The customer uses `POST /api/sales/cart-handoffs/redeem` once while signed in. Redemption checks current prices and stock and returns a separate cart. [Cart handoff contract](https://github.com/misaf/vendra/blob/v3.0.0/README.md#counter-cart-handoffs)
+
+### Online payment and wallet top-ups
+
+30. **Online payment.** Checkout still needs to return the order number and a `payment` redirect with `url`, `method`, and `fields`. Laravel must verify the provider callback once and return the browser to `/<lang>/checkout/?payment=return&order=<number>`. The customer needs to read payment status by order number and request a new redirect for the same order after a failed or cancelled payment via `POST /api/sales/payments`. Wallet top-ups also need server confirmation. The storefront simulates the bank flow. [Order payments #96](https://github.com/misaf/vendra/issues/96) · [Wallet top-ups #106](https://github.com/misaf/vendra/issues/106)
 
 ### Repeated requests
 
 37. **Idempotency keys.** Checkout and inquiries send a UUID `Idempotency-Key`. The [browser helper](../src/platform/browser/integrations/idempotency.js) reuses the key for the same request fingerprint and scope while the attempt is unsettled. It persists the fingerprint and key when storage is available. The [checkout retry work](https://github.com/misaf/vendra-design-system/issues/435) owns persisting the original payload across reloads. Reads time out after 10 seconds and writes after 20 seconds.
 
-   The backend needs a scoped, atomic replay record that returns the original result, distinguishes in-flight retries and changed payloads, and permits the header in CORS. Confirm retention and conflict responses with the backend owners. [Observed replay failure](ORDER-CONTRACT.md#lost-response-checkout-replay)
+   Vendra v3.0.0 scopes checkout replay to the tenant and customer. Retrying a committed checkout with the same key and payload returns the original order with HTTP 201. Reusing the committed key with a different payload returns HTTP 409. Inquiry replay still needs backend support. Verify checkout recovery on the deployed tenant. [Vendra #114](https://github.com/misaf/vendra/pull/114) · [Earlier checkout replay probe](ORDER-CONTRACT.md#lost-response-checkout-replay)
 
 ### Channels
 
