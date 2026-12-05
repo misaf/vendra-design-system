@@ -113,6 +113,19 @@ npm run test:e2e:dev  # source fixtures, components, guidelines and gateway test
 
 Where to edit storefront pages, Tailwind conventions and preview URLs: [docs/STOREFRONT.md](./docs/STOREFRONT.md). Preview states and integration boundaries: [Demo behavior](./docs/STOREFRONT.md#demo-behavior).
 
+## Run the storefront from Docker
+
+CI publishes the Linux `amd64` storefront to GitHub Container Registry after the applicable checks pass on a push to `master`. Pull the `master` tag for the published branch image, or use the full commit SHA as the tag to select a specific build.
+
+```sh
+docker pull ghcr.io/misaf/vendra-design-system:master
+docker run --rm -p 3000:3000 ghcr.io/misaf/vendra-design-system:master
+```
+
+Open `http://localhost:3000/`. On ARM hosts, add `--platform linux/amd64` to both commands. GitHub Packages defaults to private visibility. For a private package, sign in with `docker login ghcr.io` using your GitHub username and a personal access token (classic) with `read:packages`.
+
+For the live catalog, pass `VF_API_BASE` and `VF_ORIGIN` as container environment variables. See [production integration](./docs/STOREFRONT.md#production-integration).
+
 ## License
 
 The project's original software and documentation are available under the [MIT License](./LICENSE).
