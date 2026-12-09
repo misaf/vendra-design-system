@@ -5,10 +5,13 @@ import type {VF_SEO} from '../shell/seo.js';
 
 type StorefrontPageProps = Pick<
   ReturnType<typeof useStorefrontSession>,
-  'routeInfo' | 'lang' | 'tenant' | 'go' | 'store' | 'bagCount' | 'ready' | 'setLang'
+  'routeInfo' | 'lang' | 'tenant' | 'go' | 'ready' | 'setLang'
 > & {
+  live?: boolean;
+  store?: ReturnType<typeof useStorefrontSession>['store'];
+  bagCount?: number;
   localeSettings?: StorefrontLocaleSettings;
-  updateHead: (head: Parameters<typeof VF_SEO.headTags>[0]) => void;
+  updateHead?: (head: Parameters<typeof VF_SEO.headTags>[0]) => void;
 };
 
 export const StorefrontPageContext = createContext<StorefrontPageProps | null>(null);

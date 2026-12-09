@@ -59,7 +59,9 @@ export function StorefrontScreen({
   };
   const values = useContext(StorefrontContext);
   if (!values) throw new Error('StorefrontScreen requires a StorefrontSession');
-  const {routeInfo, store, go, tenant, setLang, preview} = values;
+  const {routeInfo, go, tenant, setLang, live} = values;
+  const demo = live ? null : values;
+  const {store, preview} = demo ?? {};
   const localeSettings: StorefrontLocaleSettings = values.localeSettings ?? VF_STORE;
   useLayoutEffect(() => {
     if (values.ready) document.documentElement.removeAttribute('data-vf-consent-known');
@@ -69,7 +71,7 @@ export function StorefrontScreen({
   const locales = Object.fromEntries(
     localeSettings.languages.map(code => [code, vfLocale(code, localeSettings)])
   );
-  const name = restoringFallback ? 'notfound' : routeInfo.view;
+  const name = restoringFallback || (live && view === 'notfound') ? 'notfound' : routeInfo.view;
   const Preview = previews[preview?.name];
   const pageProps = {
     routeInfo: restoringFallback ? {view: 'notfound', lang} : routeInfo,
@@ -78,14 +80,17 @@ export function StorefrontScreen({
     tenant,
     go,
     store,
-    bagCount: values.bagCount,
+    bagCount: demo?.bagCount,
+    live,
     ready: values.ready,
     setLang,
-    updateHead
+    updateHead: live ? undefined : updateHead
   };
-  const key = ['account', 'bag', 'checkout', 'track'].includes(name) ? store.customerId : undefined;
+  const key = ['account', 'bag', 'checkout', 'track'].includes(name)
+    ? store?.customerId
+    : undefined;
   const Alternate = alternateScreens[name];
-  const useAlternate = !(view === name && children) && Alternate;
+  const useAlternate = !live && !(view === name && children) && Alternate;
   const screen = Preview ? (
     <Preview
       lang={vfLanguage(preview.lang || lang, localeSettings)}
@@ -109,19 +114,19 @@ export function StorefrontScreen({
         lang={lang}
       />
       <LiveRegion>{values.announcement}</LiveRegion>
-      {values.checkoutNotice && (
+      {demo?.checkoutNotice && (
         <Alert
           tone="info"
-          title={values.checkoutNotice.title}
-          onClose={values.dismissCheckoutNotice}
+          title={demo?.checkoutNotice.title}
+          onClose={demo.dismissCheckoutNotice}
           action={
-            <Button variant="secondary" href={values.checkoutNotice.href}>
-              {values.checkoutNotice.label}
+            <Button variant="secondary" href={demo?.checkoutNotice.href}>
+              {demo?.checkoutNotice.label}
             </Button>
           }
         />
       )}
-      {values.integrationError && <Alert tone="danger" title={values.integrationErrorText} />}
+      {demo?.integrationError && <Alert tone="danger" title={demo.integrationErrorText} />}
       <PageBoundary view={name} localeSettings={localeSettings}>
         <StorefrontPageContext.Provider value={Preview ? null : pageProps}>
           <Fragment key={key}>

@@ -10,6 +10,7 @@ export function StorefrontProductHeading({
   badge,
   unitPriceLabel,
   stock,
+  stockNotice = undefined,
   copyLabel,
   onCopyCode
 }) {
@@ -18,20 +19,24 @@ export function StorefrontProductHeading({
       product={product}
       titleId="vf-product-code"
       titleAction={
-        <Button iconStart="copy" variant="ghost" onClick={onCopyCode}>
-          <>{copyLabel}</>
-        </Button>
+        onCopyCode && (
+          <Button iconStart="copy" variant="ghost" onClick={onCopyCode}>
+            <>{copyLabel}</>
+          </Button>
+        )
       }
       subtitle={
         <div className="vf-product-category tw:flex tw:flex-wrap tw:gap-2 tw:items-center">
           <span className="vf-product-subtitle tw:text-sm tw:text-quiet">{subtitle}</span>
-          <Badge tone="accent">
-            <>{badge}</>
-          </Badge>
+          {badge && (
+            <Badge tone="accent">
+              <>{badge}</>
+            </Badge>
+          )}
         </div>
       }
       priceLabel={unitPriceLabel}
-      stock={<StockStatus stock={stock} />}
+      stock={stockNotice ? <span>{stockNotice}</span> : <StockStatus stock={stock} />}
     />
   );
 }

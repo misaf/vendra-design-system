@@ -57,7 +57,7 @@ async function readPrice(catalog, id, signal) {
 
 /**
  * @param {unknown} record
- * @returns {record is {id: number, slug: Record<string, unknown>, name: Record<string, unknown>, active?: boolean}}
+ * @returns {record is {id: number, slug: Record<string, unknown>, name: Record<string, unknown>, active?: boolean, multimedia?: unknown}}
  */
 function isCategory(record) {
   return (

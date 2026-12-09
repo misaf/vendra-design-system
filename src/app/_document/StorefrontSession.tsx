@@ -1,4 +1,12 @@
-import {createContext, Suspense, useCallback, useEffect, useLayoutEffect, useRef} from 'react';
+import {
+  createContext,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import type {ComponentPropsWithoutRef, ReactNode} from 'react';
 import Link from 'next/link';
@@ -11,14 +19,28 @@ import {StorefrontLinkContext} from '../../storefront/shell/ui/StorefrontLink';
 import {VF_STORE} from '../../storefront/store/store-config.js';
 import {StorefrontApiContext} from '../../storefront/session/useStorefrontApi.js';
 import {StorefrontAnalyticsContext} from '../../storefront/session/useStorefrontAnalytics.js';
-import {base, getStorefrontApi, storefrontTracker} from './browser-runtime';
+import {base, getStorefrontApi, initializeDemoRuntime} from './browser-runtime';
 import {useTenantTheme} from './tenant-theme';
 
-export const StorefrontContext = createContext<ReturnType<typeof useStorefrontSession> | null>(
+type DemoSession = ReturnType<typeof useStorefrontSession>;
+type LiveSession = Pick<
+  DemoSession,
+  | 'lang'
+  | 'localeSettings'
+  | 'tenant'
+  | 'routeInfo'
+  | 'go'
+  | 'setLang'
+  | 'routerNavigate'
+  | 'ready'
+  | 'announcement'
+> & {live: true};
+
+export const StorefrontContext = createContext<(DemoSession & {live?: false}) | LiveSession | null>(
   null
 );
 
-function AppLink({href, ...props}: ComponentPropsWithoutRef<'a'>) {
+export function AppLink({href, ...props}: ComponentPropsWithoutRef<'a'>) {
   if (
     typeof href !== 'string' ||
     !href.startsWith(base + '/') ||
@@ -54,6 +76,7 @@ export function StorefrontSession({
   localeSettings: StorefrontLocaleSettings;
   configuredTenant: string;
 }) {
+  const [storefrontTracker] = useState(initializeDemoRuntime);
   const router = useRouter();
   const pathname = usePathname();
   const values = useStorefrontSession({
@@ -92,7 +115,7 @@ export function StorefrontSession({
     };
     document.addEventListener('click', trackContactClick);
     return () => document.removeEventListener('click', trackContactClick);
-  }, []);
+  }, [storefrontTracker]);
   const restore = useCallback(() => {
     vfSetHydrating(false);
     if (process.env.NODE_ENV === 'development') window.__vfDevStore = VF_STORE;

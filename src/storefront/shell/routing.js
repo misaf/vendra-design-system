@@ -49,7 +49,11 @@ const PATH_NAME = {post: 'journal'};
 const REQUIRED = {product: 'id', post: 'post', moment: 'm'};
 const SAFE = /^[\w:-]{1,40}$/;
 const DIGITS = /^\d{1,40}$/;
-const validSegment = (key, value) => SAFE.test(value) && (key !== 'm' || DIGITS.test(value));
+const CATALOG_SEGMENT = /^[^/\\\p{Cc}]{1,255}$/u;
+const validSegment = (view, key, value, live) =>
+  live && (view === 'shop' || view === 'product')
+    ? CATALOG_SEGMENT.test(value) && value !== '.' && value !== '..'
+    : SAFE.test(value) && (key !== 'm' || DIGITS.test(value));
 
 export function vfAppBase() {
   const base = vfAssetBase();
@@ -79,7 +83,7 @@ export function vfInApp(url) {
   }
 }
 
-function readPath(pathname) {
+function readPath(pathname, live) {
   const route = {view: 'notfound'};
   const suffix = routeSuffix(pathname);
   if (suffix == null) return route;
@@ -99,7 +103,8 @@ function readPath(pathname) {
   const key = SEGMENT[route.view];
   if (parts.length) {
     const value = parts.shift();
-    if (!key || !validSegment(key, value) || parts.length) return {...route, view: 'notfound'};
+    if (!key || !validSegment(route.view, key, value, live) || parts.length)
+      return {...route, view: 'notfound'};
     route[key] = value;
   }
   if (REQUIRED[route.view] && !route[REQUIRED[route.view]]) route.view = 'notfound';
@@ -113,8 +118,9 @@ export function vfRoutePath(route = {}) {
   if (route.view && route.view !== 'home' && SAFE.test(route.view)) {
     parts.push(PATH_NAME[route.view] || route.view);
     const key = SEGMENT[route.view];
-    const value = key == null || (key === 'cat' && route.cat === 'all') ? undefined : route[key];
-    if (value != null && value !== '' && validSegment(key, String(value)))
+    const value =
+      key == null || (key === 'cat' && route.cat === 'all' && !route.live) ? undefined : route[key];
+    if (value != null && value !== '' && validSegment(route.view, key, String(value), route.live))
       parts.push(String(value));
   }
   return vfAppBase() + parts.map(part => encodeURIComponent(part) + '/').join('');
@@ -301,13 +307,22 @@ const ROUTE_QUERY = {
 /**
  * @param {string} [url]
  * @param {import('../store/locale-settings.js').StorefrontLocaleSettings} [settings]
+ * @param {boolean} [live]
  */
-export function vfReadRoute(url = vfCurrentUrl(), settings) {
+export function vfReadRoute(url = vfCurrentUrl(), settings, live = false) {
   const {pathname, searchParams} = new URL(url, vfLocation());
-  const route = readPath(pathname);
+  const route = readPath(pathname, live);
   const features = vfFeatures();
   if (route.lang) route.lang = vfLanguage(route.lang, settings);
   if (!vfRouteOffered(route.view, features)) route.view = 'notfound';
+  if (live) {
+    if (route.view === 'shop') {
+      route.page = readRoutePage(searchParams);
+      route.stock = searchParams.get('stock') === '1';
+    }
+    if (route.view === 'search') ROUTE_QUERY.search.read(route, searchParams);
+    return {...route, live};
+  }
 
   const demo = searchParams.get('demo');
   route.demo = ['loading', 'error'].includes(demo) ? demo : undefined;

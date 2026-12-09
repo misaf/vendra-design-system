@@ -25,12 +25,14 @@ export function StorefrontHomeLayout({
           </div>
         </section>
       ) : null}
-      <section
-        aria-labelledby="vf-home-occasions-title"
-        className="vf-home-categories tw:mx-auto tw:flex tw:flex-col tw:gap-6 tw:max-w-page tw:pt-9 tw:px-gutter tw:pb-0"
-      >
-        {occasions}
-      </section>
+      {occasions && (
+        <section
+          aria-labelledby="vf-home-occasions-title"
+          className="vf-home-categories tw:mx-auto tw:flex tw:flex-col tw:gap-6 tw:max-w-page tw:pt-9 tw:px-gutter tw:pb-0"
+        >
+          {occasions}
+        </section>
+      )}
       <section
         aria-labelledby="vf-home-studio-title"
         className="vf-home-arrivals tw:mx-auto tw:flex tw:flex-col tw:gap-6 tw:max-w-page tw:pt-8 tw:px-gutter tw:pb-0"

@@ -1,35 +1,93 @@
 import 'server-only';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import {loadLocaleSettings} from '../../platform/locale/server-settings';
-import {VF_STORE} from '../../storefront/store/store-config.js';
+import {VF_STORE, vfLocalize} from '../../storefront/store/store-config.js';
 import {notFound} from 'next/navigation';
 import type {ComponentType, ReactNode} from 'react';
 import {StorefrontScreen} from '../_document/StorefrontScreen';
 import {routeHead} from './route-head.mjs';
 import {requireLocale} from '@storefront/src/platform/locale/route-locale';
-import {liveCatalogBase} from '../_live-catalog/catalog-mode';
-import {liveCatalogPage} from '../../storefront/catalog/LiveCatalogPage';
+import {storefrontApiBase} from '../../platform/server/catalog-mode';
+import {CatalogNotice} from '../../storefront/catalog/CatalogNotice.jsx';
+import {liveCatalogCopy} from '../../storefront/catalog/live-copy.js';
+import {VF_SEO} from '../../storefront/shell/seo.js';
+import type {StorefrontPreviewProps} from '../../storefront/session/page-context';
+import {storefrontCatalog} from '../../storefront/catalog/laravel/storefront-catalog';
 
 // Route files select their page component. Next.js serializes only that route's component
 // reference, with the persistent storefront session supplied by the shared layout.
 export function storefrontPage<Segments extends object = Record<never, never>>(
   path: string | ((params: Segments) => string),
-  Screen: ComponentType,
-  {fallback = false} = {}
+  Screen: ComponentType<StorefrontPreviewProps & {catalog?: Catalog}>,
+  {fallback = false, catalog = false} = {}
 ) {
   return async function Page({params}: {params: Promise<{locale: string} & Segments>}) {
     const values = await params;
     const settings = await loadLocaleSettings(VF_STORE.tenant);
     const lang = requireLocale(values.locale, settings);
     const segment = typeof path === 'function' ? path(values) : path;
-    const apiBase = await liveCatalogBase();
+    const apiBase = await storefrontApiBase();
     if (apiBase) {
       if (fallback) notFound();
-      const screen = await liveCatalogPage(apiBase, lang, segment, settings);
-      return screen ?? notFound();
+      const copy = liveCatalogCopy(lang, settings);
+      if (!catalog) {
+        const ordering = /^(bag|checkout)$/.test(segment);
+        const reason = ordering ? 'restricted' : 'featureUnavailable';
+        return renderLiveScreen(
+          lang,
+          segment,
+          <CatalogNotice reason={reason} />,
+          settings,
+          copy[reason]
+        );
+      }
+      const result = await storefrontCatalog(
+        {apiBase, lang, settings},
+        'category' in values ? decodeCatalogSegment(String(values.category)) : undefined
+      );
+      if (result.kind === 'missing') notFound();
+      if (result.kind === 'unavailable')
+        return renderLiveScreen(lang, segment, <CatalogNotice />, settings, copy.error);
+      const title =
+        result.catalog.categories.find(category => category.active)?.label ?? copy.catalog;
+      return renderLiveScreen(lang, segment, <Screen catalog={result.catalog} />, settings, title);
     }
     return renderDemoScreen(lang, segment, <Screen />, fallback, settings);
   };
+}
+
+// App Router can retain percent escapes in dynamic parameters, particularly on direct
+// requests for non-ASCII slugs. Query Laravel with the catalog's actual identifier.
+export function decodeCatalogSegment(segment: string) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+type Catalog = Extract<Awaited<ReturnType<typeof storefrontCatalog>>, {kind: 'found'}>['catalog'];
+
+export function renderLiveScreen(
+  lang: string,
+  segment: string,
+  screen: ReactNode,
+  settings: StorefrontLocaleSettings,
+  title: string
+) {
+  return (
+    <StorefrontScreen
+      initialTags={VF_SEO.headTags({
+        title: title + ' · ' + vfLocalize(VF_STORE.brand, lang, settings),
+        noindex: true
+      })}
+      address={[lang, segment].filter(Boolean).join('/') + '/'}
+      view={segment.split('/')[0] || 'home'}
+      fallbackLang={null}
+    >
+      {screen}
+    </StorefrontScreen>
+  );
 }
 
 export function renderDemoScreen(

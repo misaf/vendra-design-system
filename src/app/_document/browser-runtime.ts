@@ -9,13 +9,15 @@ vfConfigureRendering(base + '/', Number(process.env.NEXT_PUBLIC_VF_RENDER_TIME))
 
 let api: VfApi | null = null;
 export const getStorefrontApi = () => api;
-export const storefrontTracker = typeof window === 'undefined' ? null : vfCreateTracker();
+let tracker: ReturnType<typeof vfCreateTracker> | null = null;
 
-if (typeof window !== 'undefined') {
+export function initializeDemoRuntime() {
+  if (typeof window === 'undefined' || window.__vfRuntime) return tracker;
+  tracker = vfCreateTracker();
   api = vfCreateApi();
   // Keep the QA bridge able to configure or replace the client between interactions.
   window.__vfRuntime = {
-    track: storefrontTracker,
+    track: tracker,
     payment: vfPayment,
     get api() {
       return api;
@@ -26,4 +28,5 @@ if (typeof window !== 'undefined') {
   };
   vfSetHydrating(true);
   vfApplyTvMode();
+  return tracker;
 }

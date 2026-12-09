@@ -80,11 +80,13 @@ export function StorefrontShopResults({
             titleAccent={labels.emptyAccent}
             body={labels.emptyBody}
           />
-          <div className="tw:flex tw:justify-center">
-            <Button variant="secondary" onClick={feedback.onClear}>
-              <>{labels.clear}</>
-            </Button>
-          </div>
+          {feedback.onClear && (
+            <div className="tw:flex tw:justify-center">
+              <Button variant="secondary" onClick={feedback.onClear}>
+                <>{labels.clear}</>
+              </Button>
+            </div>
+          )}
         </>
       ) : null}
     </>

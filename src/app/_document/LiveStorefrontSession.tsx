@@ -1,0 +1,79 @@
+import {usePathname, useRouter, useSearchParams} from 'next/navigation';
+import {useRef, useTransition, type ReactNode} from 'react';
+import {vfInApp, vfReadRoute, vfRouteUrl} from '../../storefront/shell/routing.js';
+import {PageSessionContext} from '../../storefront/shell/page-lifecycle.js';
+import {StorefrontLinkContext} from '../../storefront/shell/ui/StorefrontLink';
+import {vfLocalize} from '../../storefront/store/store-config.js';
+import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
+import {AppLink, StorefrontContext} from './StorefrontSession';
+import {base} from './browser-runtime';
+
+export function LiveStorefrontSession({
+  children,
+  lang,
+  localeSettings,
+  configuredTenant
+}: {
+  children: ReactNode;
+  lang: string;
+  localeSettings: StorefrontLocaleSettings;
+  configuredTenant: string;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const routeInfo = vfReadRoute(
+    base + pathname + (search ? '?' + search : ''),
+    localeSettings,
+    true
+  );
+  const viewed = useRef(false);
+  const [pending, startTransition] = useTransition();
+  const announcement = pending
+    ? vfLocalize(
+        {en: 'Loading page', fa: 'در حال بارگذاری صفحه', ar: 'جارٍ تحميل الصفحة'},
+        lang,
+        localeSettings
+      )
+    : '';
+
+  function navigate(href: string, replace = false) {
+    const target = new URL(href, location.href);
+    if (!vfInApp(target) || target.hash) {
+      location.assign(target.href);
+      return;
+    }
+    const method = replace ? 'replace' : 'push';
+    if (target.pathname === location.pathname) {
+      if (target.search !== location.search)
+        history[replace ? 'replaceState' : 'pushState'](null, '', href);
+      return;
+    }
+    startTransition(() => router[method](href.slice(base.length)));
+  }
+
+  return (
+    <StorefrontContext.Provider
+      value={{
+        live: true,
+        ready: true,
+        routeInfo,
+        lang,
+        tenant: configuredTenant,
+        localeSettings,
+        announcement,
+        go: (route, replace) => navigate(vfRouteUrl(route), replace),
+        setLang: language => navigate(vfRouteUrl({...routeInfo, lang: language}), true),
+        routerNavigate: navigate
+      }}
+    >
+      <div id="root" aria-busy={pending || undefined}>
+        <PageSessionContext.Provider value={{viewed}}>
+          <StorefrontLinkContext.Provider value={AppLink}>
+            {children}
+          </StorefrontLinkContext.Provider>
+        </PageSessionContext.Provider>
+      </div>
+    </StorefrontContext.Provider>
+  );
+}

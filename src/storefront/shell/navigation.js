@@ -56,15 +56,18 @@ function vfAnnouncementText(lang, money, phone = false, settings = undefined) {
 // Assemble the shell's routes, links, and navigation controls for this page.
 export function vfShellNavigation(props, page) {
   const settings = props.localeSettings || VF_STORE;
-  const tenant = vfTenant(props.tenant);
+  const tenant = props.live ? props.tenant : vfTenant(props.tenant);
   const L = vfLanguage(props.lang, settings);
   const fa = L.split('-')[0] === 'fa';
   const locale = vfLocale(L, settings);
   const moneyLang = locale.code.split('-')[0];
   const m = value => vfMoney(value, moneyLang, locale);
-  const features = vfFeatures();
+  const features = props.live
+    ? {...vfFeatures(), weddings: false, journal: false, newsletter: false}
+    : vfFeatures();
   // Pages a store can turn off, and their links with them.
-  const offered = route => features[route] !== false;
+  const offered = route =>
+    props.live ? ['home', 'shop', 'search', 'product'].includes(route) : features[route] !== false;
   const T = vfShellCopy(L, settings);
   const tab =
     page === 'home'
@@ -77,7 +80,8 @@ export function vfShellNavigation(props, page) {
   /** @type {Record<string, string>} */
   const href = {};
   VF_ROUTES.forEach(r => {
-    href[r] = vfRoutePath({lang: L, view: r, ...VF_ROUTE_EXTRA[r]});
+    if (!offered(r)) return;
+    href[r] = vfRoutePath({lang: L, view: r, ...(!props.live && VF_ROUTE_EXTRA[r])});
   });
   const isCurrent = {
     home: page === 'home',
@@ -125,7 +129,7 @@ export function vfShellNavigation(props, page) {
   const langOpts = settings.languages.map(id => ({id, label: vfLocale(id, settings).label}));
   const alternative = langOpts.find(option => option.id !== L);
   const shopLink = cat => ({
-    href: vfRouteUrl({lang: L, view: 'shop', cat})
+    href: vfRouteUrl({lang: L, view: 'shop', cat, live: props.live})
   });
   // Footer link columns, social links, contact lines and the bottom line.
   const F = T.footer;
@@ -145,8 +149,8 @@ export function vfShellNavigation(props, page) {
     tagline: VF_STORE.tagline ? vfLocalize(VF_STORE.tagline, L, settings) : '',
     faqCurrent: isCurrent.faq ? 'page' : undefined,
     shop: [
-      {...shopLink('all'), label: F.allFlowers},
-      ...['bouquets', 'boxes', 'orchids', 'bridal'].map(cat => ({
+      {...shopLink(props.live ? undefined : 'all'), label: F.allFlowers},
+      ...(props.live ? [] : ['bouquets', 'boxes', 'orchids', 'bridal']).map(cat => ({
         ...shopLink(cat),
         label: vfLocalize(VF_CATEGORY_COPY, L, settings)[cat]
       }))
@@ -179,7 +183,7 @@ export function vfShellNavigation(props, page) {
       ? {before: F.credit, name: VF_STORE.credit.name, url: VF_STORE.credit.url}
       : null
   };
-  const count = props.bagCount ?? (props.store ? 0 : 2);
+  const count = props.bagCount ?? (props.live || props.store ? 0 : 2);
   const numbers =
     locale.digits !== 'latn'
       ? new Intl.NumberFormat(locale.tag, {numberingSystem: locale.digits, useGrouping: false})
@@ -192,7 +196,7 @@ export function vfShellNavigation(props, page) {
   return {
     href,
     policyLink,
-    policyLinks: VF_POLICIES.map(doc => ({
+    policyLinks: (props.live ? [] : VF_POLICIES).map(doc => ({
       ...policyLink(doc),
       label: T.policies[doc],
       current: /** @type {'page' | undefined} */ (doc === policyDoc ? 'page' : undefined)
@@ -201,8 +205,9 @@ export function vfShellNavigation(props, page) {
       href: vfRouteUrl({
         lang: L,
         view: 'product',
-        id: vfProductId(id) || id,
-        cat: (vfFindProduct(id) || {}).cat,
+        live: props.live,
+        id: props.live ? id : vfProductId(id) || id,
+        cat: props.live ? undefined : (vfFindProduct(id) || {}).cat,
         date: vfPageRoute(props).date,
         ...context
       })
@@ -234,11 +239,13 @@ export function vfShellNavigation(props, page) {
     },
     standalone: !props.store,
     // Both versions render; CSS shows the phone one below 768px.
-    announcement: vfAnnouncementText(L, m, false, settings),
-    announcementPhone: vfAnnouncementText(L, m, true, settings),
+    live: props.live,
+    announcement: !props.live && vfAnnouncementText(L, m, false, settings),
+    announcementPhone: !props.live && vfAnnouncementText(L, m, true, settings),
     announcementKey: VF_STORE.announcement?.en,
     // While same-day delivery is open, a delivery announcement links to the same-day designs.
     announcementLink:
+      !props.live &&
       vfAnnouncementSource(L, false, settings).includes('{delivery}') &&
       vfNextDelivery(L, settings).sameDay
         ? {
@@ -295,14 +302,18 @@ export function vfShellNavigation(props, page) {
             }
           ]
         : []),
-      {
-        id: 'bag',
-        icon: 'shopping-bag',
-        label: T.bag,
-        href: href.bag,
-        count: bagCount,
-        current: tab === 'bag'
-      }
+      ...(href.bag
+        ? [
+            {
+              id: 'bag',
+              icon: 'shopping-bag',
+              label: T.bag,
+              href: href.bag,
+              count: bagCount,
+              current: tab === 'bag'
+            }
+          ]
+        : [])
     ],
     n,
     m,

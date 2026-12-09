@@ -34,13 +34,17 @@ export function View({v}: {v: ReturnType<typeof useNotFound>}) {
               searchHref={v.href?.search}
             />
           }
-          recommendationHeading={<SectionHeader title={v.t?.popA} accent={v.t?.popB} />}
+          recommendationHeading={
+            v.items.length > 0 && <SectionHeader title={v.t?.popA} accent={v.t?.popB} />
+          }
           recommendations={
-            <StorefrontNotfoundProducts
-              products={asList(v.items)}
-              photoLabel={v.t?.photo}
-              saveLabel={v.t?.save}
-            />
+            v.items.length > 0 && (
+              <StorefrontNotfoundProducts
+                products={asList(v.items)}
+                photoLabel={v.t?.photo}
+                saveLabel={v.t?.save}
+              />
+            )
           }
         />
       }

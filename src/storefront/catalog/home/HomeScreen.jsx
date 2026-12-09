@@ -9,6 +9,6 @@ import {View} from './HomeView.jsx';
 export const defaults = {lang: 'en', tenant: 'default', mobile: false, frame: 'soft'};
 
 export default function StorefrontHome(props) {
-  props = useStorefrontPageProps(props);
+  props = {...useStorefrontPageProps(props), catalog: props.catalog};
   return <View v={{...props, ...useHome(props)}} />;
 }

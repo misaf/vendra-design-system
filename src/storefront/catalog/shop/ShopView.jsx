@@ -27,27 +27,29 @@ export function View({v}) {
           sidebar={
             <>
               <StorefrontShopCategories categories={asList(v.categories)} label={v.t?.cats} />
-              <StorefrontShopSidebarFilters
-                occasion={{label: v.t?.occasion, options: asList(v.occasionOptions)}}
-                date={{
-                  label: v.t?.deliverOn,
-                  hint: v.t?.dateHint,
-                  value: v.date,
-                  options: v.dateOptions,
-                  onChange: v.setDate
-                }}
-                price={{
-                  label: v.migration?.price,
-                  min: 0,
-                  max: v.priceMax,
-                  step: 100000,
-                  value: v.price,
-                  onChange: v.setPrice,
-                  formatValue: v.formatPrice,
-                  labels: v.priceLabels
-                }}
-                stock={{label: v.migration?.stock, checked: v.inStock, onChange: v.setStock}}
-              />
+              {!v.live && (
+                <StorefrontShopSidebarFilters
+                  occasion={{label: v.t?.occasion, options: asList(v.occasionOptions)}}
+                  date={{
+                    label: v.t?.deliverOn,
+                    hint: v.t?.dateHint,
+                    value: v.date,
+                    options: v.dateOptions,
+                    onChange: v.setDate
+                  }}
+                  price={{
+                    label: v.migration?.price,
+                    min: 0,
+                    max: v.priceMax,
+                    step: 100000,
+                    value: v.price,
+                    onChange: v.setPrice,
+                    formatValue: v.formatPrice,
+                    labels: v.priceLabels
+                  }}
+                  stock={{label: v.migration?.stock, checked: v.inStock, onChange: v.setStock}}
+                />
+              )}
             </>
           }
           categories={
@@ -65,12 +67,16 @@ export function View({v}) {
                   quickFilters: v.t?.quickFilters,
                   count: v.countLabel
                 }}
-                sort={{
-                  label: v.t?.sort,
-                  value: v.sort,
-                  options: v.sortOptions,
-                  onChange: v.setSort
-                }}
+                sort={
+                  v.live
+                    ? undefined
+                    : {
+                        label: v.t?.sort,
+                        value: v.sort,
+                        options: v.sortOptions,
+                        onChange: v.setSort
+                      }
+                }
                 activeFilters={asList(v.activeFilters)}
                 quickFilters={asList(v.chips)}
                 onOpenFilters={v.openFilters}
@@ -109,31 +115,33 @@ export function View({v}) {
             </>
           }
           filters={
-            <StorefrontShopFilterDialog
-              open={v.filterOpen}
-              onClose={v.closeFilters}
-              onClear={v.clearFilters}
-              labels={{title: v.migration?.filters, show: v.showResults, clear: v.t?.clear}}
-              occasion={{label: v.t?.occasion, options: asList(v.occasionOptions)}}
-              date={{
-                label: v.t?.deliverOn,
-                hint: v.t?.dateHint,
-                value: v.date,
-                options: v.dateOptions,
-                onChange: v.setDate
-              }}
-              price={{
-                label: v.migration?.price,
-                min: 0,
-                max: v.priceMax,
-                step: 100000,
-                value: v.price,
-                onChange: v.setPrice,
-                formatValue: v.formatPrice,
-                labels: v.priceLabels
-              }}
-              stock={{label: v.migration?.stock, checked: v.inStock, onChange: v.setStock}}
-            />
+            !v.live && (
+              <StorefrontShopFilterDialog
+                open={v.filterOpen}
+                onClose={v.closeFilters}
+                onClear={v.clearFilters}
+                labels={{title: v.migration?.filters, show: v.showResults, clear: v.t?.clear}}
+                occasion={{label: v.t?.occasion, options: asList(v.occasionOptions)}}
+                date={{
+                  label: v.t?.deliverOn,
+                  hint: v.t?.dateHint,
+                  value: v.date,
+                  options: v.dateOptions,
+                  onChange: v.setDate
+                }}
+                price={{
+                  label: v.migration?.price,
+                  min: 0,
+                  max: v.priceMax,
+                  step: 100000,
+                  value: v.price,
+                  onChange: v.setPrice,
+                  formatValue: v.formatPrice,
+                  labels: v.priceLabels
+                }}
+                stock={{label: v.migration?.stock, checked: v.inStock, onChange: v.setStock}}
+              />
+            )
           }
         />
       }

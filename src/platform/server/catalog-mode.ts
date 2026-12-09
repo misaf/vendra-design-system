@@ -2,7 +2,7 @@ import 'server-only';
 import {connection} from 'next/server';
 import {VF_STORE} from '../../storefront/store/store-config.js';
 
-export async function liveCatalogBase() {
+export async function storefrontApiBase() {
   if (process.env.NEXT_PUBLIC_VF_NEXT_EXPORT === 'true') return '';
   // Read the deployment's configuration at request time, including when the image was built
   // without a backend. Static exports always stay in demo mode.
