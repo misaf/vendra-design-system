@@ -105,17 +105,20 @@ export function StorefrontSession({
   useTenantTheme(values.tenant, configuredTenant, values.ready);
   const {restoreAddress} = values;
   const viewed = useRef(false);
-  useEffect(function trackWhatsAppClicks() {
-    const whatsapp = VF_STORE.whatsapp;
-    if (!whatsapp) return;
-    const trackContactClick = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
-      const link = event.target.closest<HTMLAnchorElement>('a[href]');
-      if (link?.href.startsWith(whatsapp)) storefrontTracker?.event('contact_whatsapp');
-    };
-    document.addEventListener('click', trackContactClick);
-    return () => document.removeEventListener('click', trackContactClick);
-  }, [storefrontTracker]);
+  useEffect(
+    function trackWhatsAppClicks() {
+      const whatsapp = VF_STORE.whatsapp;
+      if (!whatsapp) return;
+      const trackContactClick = (event: MouseEvent) => {
+        if (!(event.target instanceof Element)) return;
+        const link = event.target.closest<HTMLAnchorElement>('a[href]');
+        if (link?.href.startsWith(whatsapp)) storefrontTracker?.event('contact_whatsapp');
+      };
+      document.addEventListener('click', trackContactClick);
+      return () => document.removeEventListener('click', trackContactClick);
+    },
+    [storefrontTracker]
+  );
   const restore = useCallback(() => {
     vfSetHydrating(false);
     if (process.env.NODE_ENV === 'development') window.__vfDevStore = VF_STORE;
