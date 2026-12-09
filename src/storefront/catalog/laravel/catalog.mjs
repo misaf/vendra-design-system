@@ -1,47 +1,12 @@
 // @ts-check
 
 import {laravelDeadline} from '../../../platform/server/laravel-http.ts';
+import {readLaravelCollection} from '../../../platform/server/laravel/collection.mjs';
 import {isRecord, VendraApiError} from '../../../platform/server/laravel/errors.mjs';
 import {currentProductPrice, productPriceReferenceId} from './price.js';
 export {currentProductPrice};
 
 /** @typedef {import('../../../platform/server/laravel-http.ts').LaravelHttp} LaravelHttp */
-
-/**
- * @param {LaravelHttp} catalog
- * @param {string} resource
- * @param {Record<string, string>} [query]
- */
-async function readCollection(catalog, resource, query = {}) {
-  const url = catalog.url('/api/catalog/' + resource);
-  url.search = new URLSearchParams(query).toString();
-  const deadline = laravelDeadline();
-  const seen = new Set();
-  /** @type {unknown[]} */
-  const records = [];
-  /** @type {URL | null} */
-  let page = url;
-  while (page) {
-    if (
-      page.origin !== url.origin ||
-      page.pathname !== url.pathname ||
-      seen.has(page.href) ||
-      seen.size >= 50
-    )
-      throw new Error('Invalid florist catalog pagination');
-    seen.add(page.href);
-    const data = await catalog.request(page, {signal: deadline});
-    const members = isRecord(data) ? (data.member ?? data['hydra:member']) : null;
-    if (!Array.isArray(members)) throw new Error('Invalid florist catalog collection');
-    records.push(...members);
-    const view = isRecord(data) ? (data.view ?? data['hydra:view']) : null;
-    const next = isRecord(view) ? (view.next ?? view['hydra:next']) : null;
-    if (next != null && (typeof next !== 'string' || !next))
-      throw new Error('Invalid florist catalog page link');
-    page = typeof next === 'string' ? new URL(next, page) : null;
-  }
-  return records;
-}
 
 /** @param {LaravelHttp} catalog @param {number} id @param {AbortSignal} signal */
 async function readPrice(catalog, id, signal) {
@@ -70,7 +35,7 @@ function isCategory(record) {
 
 /** @param {LaravelHttp} catalog */
 export async function loadLiveCategories(catalog) {
-  const records = await readCollection(catalog, 'product-categories');
+  const records = await readLaravelCollection(catalog, '/api/catalog/product-categories');
   if (!records.every(isCategory)) throw new Error('Invalid florist category');
   return records.filter(record => record.active !== false);
 }
@@ -99,7 +64,7 @@ function isProduct(record) {
  * @returns {Promise<CatalogProduct[]>}
  */
 async function readProducts(catalog, query) {
-  const records = await readCollection(catalog, 'products', query);
+  const records = await readLaravelCollection(catalog, '/api/catalog/products', query);
   if (!records.every(isProduct)) throw new Error('Invalid florist product');
   return records;
 }

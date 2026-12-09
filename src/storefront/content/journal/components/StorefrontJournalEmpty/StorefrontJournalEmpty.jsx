@@ -6,9 +6,7 @@ export function StorefrontJournalEmpty({title, clearLabel, onClear}) {
   return (
     <>
       <EmptyState title={title} headingLevel={2} />
-      <Button onClick={onClear}>
-        <>{clearLabel}</>
-      </Button>
+      {onClear ? <Button onClick={onClear}>{clearLabel}</Button> : null}
     </>
   );
 }

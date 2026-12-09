@@ -29,7 +29,9 @@ export function lazyPage(name: string, preview = false) {
     if (!Object.hasOwn(modules, name)) throw new Error('Unknown storefront preview: ' + name);
     const {default: Page, defaults} = await modules[name as keyof typeof modules]();
     return {
-      default: preview ? props => React.createElement(Page, {...defaults, ...props}) : Page
+      default: preview
+        ? (props: Record<string, unknown>) => React.createElement(Page, {...defaults, ...props})
+        : Page
     };
   });
 }

@@ -8,6 +8,7 @@ type StorefrontPageProps = Pick<
   'routeInfo' | 'lang' | 'tenant' | 'go' | 'ready' | 'setLang'
 > & {
   live?: boolean;
+  liveJournal?: boolean;
   store?: ReturnType<typeof useStorefrontSession>['store'];
   bagCount?: number;
   localeSettings?: StorefrontLocaleSettings;

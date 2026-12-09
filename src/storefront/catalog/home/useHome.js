@@ -100,18 +100,19 @@ export function useHome(props) {
     products: props.live ? liveProducts : studio.map(card('home_studio')),
     weddings: S.features.weddings ? {href: S.href.weddings} : null,
     // The latest journal posts, newest first as the journal lists them.
-    posts: S.features.journal
-      ? VF_POSTS.slice(0, VF_STORE.homePosts).map(post => {
-          const category = VF_JCATS.find(item => item[0] === post.cat);
-          return {
-            href: vfRouteUrl({view: 'post', post: post.id, lang: S.lang}),
-            title: post[L][0],
-            image: vfJournalImage(post.image),
-            excerpt: post[L][1],
-            meta: (fa ? category[2] : category[1]) + vfSeparator(L) + post[L][3]
-          };
-        })
-      : [],
+    posts:
+      !props.live && S.features.journal
+        ? VF_POSTS.slice(0, VF_STORE.homePosts).map(post => {
+            const category = VF_JCATS.find(item => item[0] === post.cat);
+            return {
+              href: vfRouteUrl({view: 'post', post: post.id, lang: S.lang}),
+              title: post[L][0],
+              image: vfJournalImage(post.image),
+              excerpt: post[L][1],
+              meta: (fa ? category[2] : category[1]) + vfSeparator(L) + post[L][3]
+            };
+          })
+        : [],
     newsletter: S.features.newsletter && newsletter
   };
 }

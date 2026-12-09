@@ -31,12 +31,16 @@ export function View({v}) {
               }}
             />
           }
-          search={<SearchField label={v.migration?.search} value={v.q} onChange={v.setQ} />}
+          search={
+            v.showSearch ? (
+              <SearchField label={v.migration?.search} value={v.q} onChange={v.setQ} />
+            ) : null
+          }
           feedback={
             <>
               {v.noStories ? (
                 <StorefrontJournalEmpty
-                  title={v.migration?.empty}
+                  title={v.emptyMessage}
                   clearLabel={v.migration?.clear}
                   onClear={v.clear}
                 />

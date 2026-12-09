@@ -27,6 +27,47 @@ const richDescription = {
   fa: document(['هر صبح ', 'تازه چیده می‌شوند.'], ['در گلدان تمیز بچینید.'])
 };
 
+const post = {
+  id: 21,
+  active: true,
+  slug: {en: 'garden-notes', fa: 'یادداشت‌های-باغ'},
+  name: {en: 'Notes from the garden', fa: 'یادداشت‌هایی از باغ'},
+  description: {
+    en: {
+      type: 'doc',
+      content: [
+        ...document(['Fresh notes from our tenant garden.']).content,
+        {type: 'heading', content: [{type: 'text', text: 'Choosing a vase'}]},
+        {
+          type: 'orderedList',
+          content: [{type: 'listItem', content: document(['Rinse the vase.']).content}]
+        },
+        {type: 'blockquote', content: document(['Change the water daily.']).content}
+      ]
+    },
+    fa: 'یادداشت‌های تازه از باغ فروشگاه.'
+  },
+  multimedia: [
+    '/api/content/multimedia/60',
+    {url: '/unused.mp4', mimeType: 'video/mp4'},
+    '/api/content/multimedia/61'
+  ]
+};
+const draft = {
+  id: 22,
+  slug: {en: 'unpublished', fa: 'منتشرنشده'},
+  name: {en: 'Unpublished article', fa: 'مطلب منتشرنشده'},
+  active: false
+};
+const englishOnlyPost = {
+  ...post,
+  id: 23,
+  slug: {en: 'english-only'},
+  name: {en: 'An English-only article'},
+  multimedia: []
+};
+let journalMode = 'published';
+
 createServer((request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1');
   if (request.method !== 'GET') {
@@ -35,6 +76,10 @@ createServer((request, response) => {
     return response.end();
   }
   if (url.pathname === '/') return response.end('Catalog fixture ready');
+  if (url.pathname === '/journal-mode') {
+    journalMode = url.searchParams.get('mode') ?? 'published';
+    return response.end(journalMode);
+  }
   if (url.pathname === '/writes') return response.end(JSON.stringify(writes));
   if (url.pathname === '/fixture-photo.svg') {
     response.writeHead(200, {'Content-Type': 'image/svg+xml'});
@@ -64,6 +109,30 @@ createServer((request, response) => {
     response.writeHead(200, {'Content-Type': 'application/ld+json'});
     response.end(JSON.stringify(data));
   };
+  if (url.pathname === '/store/api/content/multimedia/61') {
+    return jsonLd({
+      id: 61,
+      url: '/fixture-photo.svg',
+      mimeType: 'image/svg+xml',
+      alt: {en: 'Garden roses cover', fa: 'تصویر رزهای باغ'}
+    });
+  }
+  if (url.pathname === '/store/api/content/blog-posts') {
+    const slug = url.searchParams.get('slug');
+    if (slug === 'unavailable' || journalMode === 'unavailable') {
+      response.writeHead(503);
+      return response.end();
+    }
+    if (!slug && journalMode === 'empty') return jsonLd({member: []});
+    const posts = [post, englishOnlyPost].map(article => ({
+      ...article,
+      blogPostCategory: {id: 5, label: locale === 'fa' ? 'باغبانی' : 'Gardening'}
+    }));
+    if (slug)
+      return jsonLd({member: [...posts, draft].filter(article => article.slug[locale] === slug)});
+    if (url.searchParams.get('page') === '2') return jsonLd({'hydra:member': posts});
+    return jsonLd({member: [draft], view: {next: '?page=2'}});
+  }
   if (url.pathname === '/store' + price['@id']) return jsonLd(price);
   if (url.pathname === '/store/api/catalog/product-categories') return jsonLd({member: categories});
   if (url.pathname !== '/store/api/catalog/products') {

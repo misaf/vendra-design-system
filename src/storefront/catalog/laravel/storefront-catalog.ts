@@ -1,6 +1,6 @@
 import 'server-only';
 
-import {createLaravelHttp} from '../../../platform/server/laravel-http';
+import {createStorefrontLaravelHttp} from '../../../platform/server/laravel-http';
 import type {StorefrontLocaleSettings} from '../../store/locale-settings.js';
 import {vfLocale, vfLocalize} from '../../store/store-config.js';
 import type {CatalogPrice, LiveCatalogProduct} from '../product';
@@ -18,17 +18,6 @@ type CatalogRequest = {
   lang: string;
   settings: StorefrontLocaleSettings;
 };
-
-function catalogHttp({apiBase, lang}: CatalogRequest) {
-  // Laravel resolves the tenant by Origin. Never send an unscoped catalog request or
-  // derive its tenant from the visitor's host, cookies, or query string.
-  const storefrontOrigin = process.env.VF_ORIGIN?.trim();
-  if (!storefrontOrigin) throw new Error('Missing storefront Origin');
-  const origin = new URL(storefrontOrigin);
-  if (!['http:', 'https:'].includes(origin.protocol) || origin.username || origin.password)
-    throw new Error('Invalid storefront Origin');
-  return createLaravelHttp({base: apiBase, storefrontOrigin, locale: lang});
-}
 
 function formatPrice(price: CatalogPrice | null, {lang, settings}: CatalogRequest) {
   if (!price) return liveCatalogCopy(lang, settings).priceUnavailable;
@@ -74,7 +63,7 @@ function card(product: LiveCatalogProduct, request: CatalogRequest) {
 export async function storefrontCatalog(request: CatalogRequest, slug?: string) {
   const {lang, settings, apiBase} = request;
   try {
-    const http = catalogHttp(request);
+    const http = createStorefrontLaravelHttp(request);
     const rawCategories = await loadLiveCategories(http);
     const selected =
       slug === undefined
@@ -111,7 +100,7 @@ export async function storefrontCatalog(request: CatalogRequest, slug?: string) 
 export async function storefrontProduct(request: CatalogRequest, code: string) {
   const {lang, settings} = request;
   try {
-    const result = await lookupLiveProduct(catalogHttp(request), code);
+    const result = await lookupLiveProduct(createStorefrontLaravelHttp(request), code);
     if (result.kind !== 'found') return result;
     const product = card(result.product, request);
     return {

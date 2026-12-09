@@ -48,8 +48,24 @@ function usePostClipboard() {
   return {status, copy};
 }
 
-export function usePost(props) {
-  const S = vfShellNavigation(props, 'post');
+/** @param {import('../../laravel/journal').JournalArticle} [article] */
+export function usePost(props, article) {
+  const live = props.live;
+  const S = vfShellNavigation(
+    article
+      ? {
+          ...props,
+          setLang(lang) {
+            const post = article.slugs[lang];
+            props.go?.(
+              post ? {view: 'post', lang, post, live: true} : {view: 'journal', lang},
+              true
+            );
+          }
+        }
+      : props,
+    'post'
+  );
   const L = S.lang;
   const copyLanguage = vfCopyLanguage(L, S.localeSettings);
   const fa = copyLanguage === 'fa';
@@ -62,9 +78,9 @@ export function usePost(props) {
     h2: undefined
   };
   const route = vfPageRoute(props);
-  const id = route.post || 'morning-at-the-studio',
-    post = VF_POSTS.find(p => p.id === id),
-    missing = id !== 'morning-at-the-studio' && !post,
+  const id = article?.slug ?? (route.post || 'morning-at-the-studio'),
+    post = live ? undefined : VF_POSTS.find(p => p.id === id),
+    missing = live ? !article : id !== 'morning-at-the-studio' && !post,
     loading = route.demo === 'loading';
   const cover = post && vfJournalImage(post.image);
   const vfAnnouncement = useStorefrontPage(
@@ -78,11 +94,15 @@ export function usePost(props) {
     getBrowserOrigin,
     getPrerenderOrigin
   );
-  const articlePath = vfRouteUrl({lang: L, view: 'post', post: id});
+  const articlePath = vfRouteUrl({lang: L, view: 'post', post: id, live});
   const shareUrl = origin ? new URL(articlePath, origin).href : articlePath;
   const {status, copy} = usePostClipboard();
   // Everything the article shows is the post's own; the page copy holds only its chrome.
   const classic = post && !post.body ? vfLocalize(post.classic, L, S.localeSettings) : undefined;
+  if (article) {
+    C.title = article.title;
+    C.meta = article.category?.label;
+  }
   if (post) {
     C.title = post[copyLanguage][0];
     C.lede = post[copyLanguage][1];
@@ -103,20 +123,23 @@ export function usePost(props) {
       ...S.t,
       ...C
     },
-    hasBlocks: !!post?.body,
+    hasBlocks: !!article?.blocks.length || !!post?.body,
+    cover: article?.image,
     hasClassic: !!classic,
     image: vfJournalImage(post?.image),
-    blocks: (vfLocalize(post?.body, L, S.localeSettings) || []).map(([type, value, caption]) => ({
-      paragraph: type === 'p',
-      heading: type === 'h',
-      quote: type === 'quote',
-      image: type === 'img',
-      tips: type === 'tips',
-      value,
-      caption,
-      photo:
-        type === 'img' ? vfJournalImage(typeof value === 'string' ? value : value.src) : undefined
-    })),
+    blocks:
+      article?.blocks ??
+      (vfLocalize(post?.body, L, S.localeSettings) || []).map(([type, value, caption]) => ({
+        paragraph: type === 'p',
+        heading: type === 'h',
+        quote: type === 'quote',
+        image: type === 'img',
+        tips: type === 'tips',
+        value,
+        caption,
+        photo:
+          type === 'img' ? vfJournalImage(typeof value === 'string' ? value : value.src) : undefined
+      })),
     storyProducts: (post?.products || []).map(id => {
       const p = vfProduct(id);
       return {
@@ -132,21 +155,23 @@ export function usePost(props) {
     paras2: classic?.after || [],
     copyLabel: C[status],
     copy,
-    related: VF_POSTS.filter(p => p.id !== id)
-      .slice(0, 3)
-      .map(p => {
-        const c = VF_JCATS.find(x => x[0] === p.cat);
-        return {
-          href: vfRouteUrl({
-            view: 'post',
-            post: p.id,
-            lang: L
-          }),
-          title: p[copyLanguage][0],
-          image: vfJournalImage(p.image),
-          excerpt: p[copyLanguage][1],
-          meta: (fa ? c[2] : c[1]) + vfSeparator(L) + p[copyLanguage][2]
-        };
-      })
+    related: live
+      ? []
+      : VF_POSTS.filter(p => p.id !== id)
+          .slice(0, 3)
+          .map(p => {
+            const c = VF_JCATS.find(x => x[0] === p.cat);
+            return {
+              href: vfRouteUrl({
+                view: 'post',
+                post: p.id,
+                lang: L
+              }),
+              title: p[copyLanguage][0],
+              image: vfJournalImage(p.image),
+              excerpt: p[copyLanguage][1],
+              meta: (fa ? c[2] : c[1]) + vfSeparator(L) + p[copyLanguage][2]
+            };
+          })
   };
 }

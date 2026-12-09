@@ -50,9 +50,12 @@ const REQUIRED = {product: 'id', post: 'post', moment: 'm'};
 const SAFE = /^[\w:-]{1,40}$/;
 const DIGITS = /^\d{1,40}$/;
 const CATALOG_SEGMENT = /^[^/\\\p{Cc}]{1,255}$/u;
+/** @param {string} value */
+export const vfLiveRouteSegment = value =>
+  CATALOG_SEGMENT.test(value) && value !== '.' && value !== '..';
 const validSegment = (view, key, value, live) =>
-  live && (view === 'shop' || view === 'product')
-    ? CATALOG_SEGMENT.test(value) && value !== '.' && value !== '..'
+  live && ['shop', 'product', 'post'].includes(view)
+    ? vfLiveRouteSegment(value)
     : SAFE.test(value) && (key !== 'm' || DIGITS.test(value));
 
 export function vfAppBase() {
@@ -321,6 +324,7 @@ export function vfReadRoute(url = vfCurrentUrl(), settings, live = false) {
       route.stock = searchParams.get('stock') === '1';
     }
     if (route.view === 'search') ROUTE_QUERY.search.read(route, searchParams);
+    if (route.view === 'journal') ROUTE_QUERY.journal.read(route, searchParams);
     return {...route, live};
   }
 

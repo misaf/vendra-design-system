@@ -8,7 +8,10 @@ import {View} from './PostView.jsx';
 // Props a standalone preview starts with.
 export const defaults = {lang: 'en', tenant: 'default', mobile: false};
 
+/** @param {import('../../../session/page-context').StorefrontPreviewProps & {
+ * article?: import('../../laravel/journal').JournalArticle
+ * }} props */
 export default function StorefrontPost(props) {
-  props = useStorefrontPageProps(props);
-  return <View v={{...props, ...usePost(props)}} />;
+  const page = useStorefrontPageProps(props);
+  return <View v={{...page, ...usePost(page, props.article)}} />;
 }

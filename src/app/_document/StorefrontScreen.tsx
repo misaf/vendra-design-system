@@ -82,6 +82,7 @@ export function StorefrontScreen({
     store,
     bagCount: demo?.bagCount,
     live,
+    liveJournal: live && values.liveJournal,
     ready: values.ready,
     setLang,
     updateHead: live ? undefined : updateHead

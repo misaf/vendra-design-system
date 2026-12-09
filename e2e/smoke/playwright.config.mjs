@@ -11,7 +11,7 @@ const cwd = fileURLToPath(new URL('../../', import.meta.url));
 
 export default defineConfig({
   testMatch: catalog
-    ? 'product-lookup.spec.mjs'
+    ? ['product-lookup.spec.mjs', 'live-journal.spec.mjs']
     : live
       ? 'localized-routes.spec.mjs'
       : ['export.spec.mjs', 'localized-routes.spec.mjs'],
@@ -38,7 +38,13 @@ export default defineConfig({
       command: `npm ${live || catalog ? 'start' : 'run preview:demo'} -- --port 3034 --hostname 127.0.0.1`,
       url: url + base + (catalog ? '/en/product/PRICED-en/' : '/'),
       ...(catalog
-        ? {env: {VF_API_BASE: fixtureUrl + '/store', VF_ORIGIN: 'https://florist.example.test/'}}
+        ? {
+            env: {
+              VF_API_BASE: fixtureUrl + '/store',
+              VF_ORIGIN: 'https://florist.example.test/',
+              VF_JOURNAL_ENABLED: '1'
+            }
+          }
         : live
           ? {env: {VF_API_BASE: ''}}
           : {}),
