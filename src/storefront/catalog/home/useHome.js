@@ -18,12 +18,15 @@ import {vfFloristData} from '../../shell/structured-data.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
 import {vfStoredValue} from '../../../platform/browser/environment.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
+import {liveCatalogCopy} from '../live-copy.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 
 export function useHome(props) {
   const track = useStorefrontAnalytics();
   const vfAnnouncement = useStorefrontPage(props, 'home', {
-    structuredData: [vfFloristData(props.lang, undefined, props.localeSettings)]
+    structuredData: props.live
+      ? undefined
+      : [vfFloristData(props.lang, undefined, props.localeSettings)]
   });
   const savedItems = useSavedItems(props.store);
   const S = vfShellNavigation(props, 'home');
@@ -31,7 +34,7 @@ export function useHome(props) {
   const fa = L === 'fa';
   const C = vfCopy(S);
   const newsletter = useNewsletter(S.features.newsletter && props.ready !== false, C, S.lang);
-  const inStock = VF_PRODUCTS.filter(p => p.inStock !== false);
+  const inStock = props.live ? [] : VF_PRODUCTS.filter(p => p.inStock !== false);
   const featured = VF_STORE.featuredProducts
     .map(id => inStock.find(p => p.id === id))
     .filter(Boolean);
@@ -51,34 +54,50 @@ export function useHome(props) {
     price: S.m(p.price),
     stock: p.stock
   });
+  const liveCopy = props.live && liveCatalogCopy(S.lang, S.localeSettings);
+  const catalog = props.catalog;
+  const liveProducts = catalog?.products.map(product => ({
+    ...product,
+    ...S.productLink(product.id)
+  }));
   return {
     ...S,
     vfAnnouncement,
     frame: props.frame ?? 'soft',
     t: {
       ...S.t,
-      ...C
+      ...C,
+      ...(liveCopy && {
+        newEb: undefined,
+        newA: liveCopy.catalog,
+        newB: undefined,
+        newText: liveProducts?.length ? undefined : liveCopy.empty
+      })
     },
     // The shop's categories, in the store's order, as the round row at the top.
-    categories: VF_CATEGORY_SLUGS.map(slug => ({
-      ...S.shopLink(slug),
-      label: vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings)[slug],
-      image: vfCategoryImage(slug)
-    })),
-    occasions: VF_SHOP_OCCASIONS.map(id => {
-      const designs = VF_PRODUCTS.filter(product => product.occasions.includes(id));
-      return {
-        ...S.occasionLink(id),
-        label: vfLocalize(VF_SHOP_OCCASION_COPY, S.lang, S.localeSettings)[id],
-        count: C.designCount(designs.length),
-        image: designs.length ? vfProductImage(designs[0], L) : undefined
-      };
-    }),
+    categories: props.live
+      ? catalog?.categories.map(category => ({...category, ...S.shopLink(category.slug)}))
+      : VF_CATEGORY_SLUGS.map(slug => ({
+          ...S.shopLink(slug),
+          label: vfLocalize(VF_CATEGORY_COPY, S.lang, S.localeSettings)[slug],
+          image: vfCategoryImage(slug)
+        })),
+    occasions: props.live
+      ? []
+      : VF_SHOP_OCCASIONS.map(id => {
+          const designs = VF_PRODUCTS.filter(product => product.occasions.includes(id));
+          return {
+            ...S.occasionLink(id),
+            label: vfLocalize(VF_SHOP_OCCASION_COPY, S.lang, S.localeSettings)[id],
+            count: C.designCount(designs.length),
+            image: designs.length ? vfProductImage(designs[0], L) : undefined
+          };
+        }),
     // The studio's ready-made designs, in its order; the studio collection leaves them
     // out while at least four other designs remain (a small catalogue shows them all).
     featured: featured.map(card('home_featured')),
     readyHref: vfRouteUrl({view: 'shop', lang: S.lang, cat: 'all', filters: ['ready']}),
-    products: studio.map(card('home_studio')),
+    products: props.live ? liveProducts : studio.map(card('home_studio')),
     weddings: S.features.weddings ? {href: S.href.weddings} : null,
     // The latest journal posts, newest first as the journal lists them.
     posts: S.features.journal

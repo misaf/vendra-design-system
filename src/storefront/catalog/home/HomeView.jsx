@@ -57,19 +57,21 @@ export function View({v}) {
             />
           }
           occasions={
-            <StorefrontHomeOccasions
-              occasions={asList(v.occasions)}
-              frame={v.frame}
-              labels={{
-                title: v.t?.catA,
-                accent: v.t?.catB,
-                description: v.t?.catText,
-                count: v.t?.occasionCount(asList(v.occasions).length),
-                region: v.t?.catLabel,
-                previous: v.t?.catPrev,
-                next: v.t?.catNext
-              }}
-            />
+            !!v.occasions?.length && (
+              <StorefrontHomeOccasions
+                occasions={asList(v.occasions)}
+                frame={v.frame}
+                labels={{
+                  title: v.t?.catA,
+                  accent: v.t?.catB,
+                  description: v.t?.catText,
+                  count: v.t?.occasionCount(asList(v.occasions).length),
+                  region: v.t?.catLabel,
+                  previous: v.t?.catPrev,
+                  next: v.t?.catNext
+                }}
+              />
+            )
           }
           arrivals={
             <StorefrontHomeStudio

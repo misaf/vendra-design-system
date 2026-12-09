@@ -6,7 +6,7 @@ Launch a fresh bilingual storefront with one configured Laravel tenant. The pilo
 
 | Build | Purpose | Smoke test |
 | --- | --- | --- |
-| `npm run build` | Node-hosted storefront. Enable the read-only Laravel catalog with [tenant API settings](API.md#server-catalog-mode). | `npm run test:smoke:app` and `npm run test:smoke:catalog` |
+| `npm run build` | Node-hosted storefront. Use the Laravel catalog in the shared storefront with [tenant API settings](API.md#server-catalog-mode). | `npm run test:smoke:app` and `npm run test:smoke:catalog` |
 | `npm run build:demo` | Static export with samples. The Pages build uses the repository base path. | `npm run test:smoke:demo` |
 
 See the [build and smoke commands](STOREFRONT.md#nextjs-development-and-static-export). The catalog smoke test uses a loopback Laravel fixture. Confirm tenant configuration, payment, and fulfillment on the florist's deployment.

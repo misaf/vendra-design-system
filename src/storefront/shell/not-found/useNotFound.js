@@ -1,4 +1,5 @@
 // Page behavior. Edit here, then run npm run build.
+import {vfLocalize} from '../../store/store-config.js';
 import {vfCopy} from './copy.js';
 import {VF_PRODUCTS, vfProductImage, vfProductSub} from '../../catalog/catalog.js';
 import {vfShellNavigation} from '../navigation.js';
@@ -14,15 +15,26 @@ export function useNotFound(props) {
     vfAnnouncement,
     t: {
       ...S.t,
-      ...C
+      ...C,
+      ...(props.live && {
+        hA: vfLocalize(
+          {en: 'Page not found', fa: 'صفحه پیدا نشد', ar: 'الصفحة غير موجودة'},
+          L,
+          S.localeSettings
+        ),
+        hB: undefined,
+        hP: undefined
+      })
     },
-    items: VF_PRODUCTS.slice(0, 4).map(p => ({
-      ...S.productLink(p.id),
-      images: [vfProductImage(p, L)],
-      name: p.id,
-      sub: vfProductSub(p, L),
-      price: S.m(p.price),
-      stock: p.stock
-    }))
+    items: props.live
+      ? []
+      : VF_PRODUCTS.slice(0, 4).map(p => ({
+          ...S.productLink(p.id),
+          images: [vfProductImage(p, L)],
+          name: p.id,
+          sub: vfProductSub(p, L),
+          price: S.m(p.price),
+          stock: p.stock
+        }))
   };
 }

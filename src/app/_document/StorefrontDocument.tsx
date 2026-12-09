@@ -8,6 +8,7 @@ import {vfReadRoute} from '../../storefront/shell/routing.js';
 import {vfDefaultLanguage, vfLocale} from '../../storefront/store/store-config.js';
 import {base} from './browser-runtime';
 import {StorefrontSession} from './StorefrontSession';
+import {LiveStorefrontSession} from './LiveStorefrontSession';
 import {tenantThemeBase} from './tenant-theme';
 
 // Keep the session above the language segment so pending checkout and navigation state
@@ -15,16 +16,19 @@ import {tenantThemeBase} from './tenant-theme';
 export function StorefrontDocument({
   children,
   tenant,
-  localeSettings
+  localeSettings,
+  live
 }: {
   children: ReactNode;
   tenant: string;
+  live: boolean;
   localeSettings: StorefrontLocaleSettings;
 }) {
   const pathname = usePathname();
-  const route = vfReadRoute(base + pathname, localeSettings);
+  const route = vfReadRoute(base + pathname, localeSettings, live);
   const lang = 'lang' in route && typeof route.lang === 'string' ? route.lang : '';
   const locale = vfLocale(lang || vfDefaultLanguage(localeSettings), localeSettings);
+  const Session = live ? LiveStorefrontSession : StorefrontSession;
   return (
     <html lang={locale.code} dir={locale.dir} data-lang={locale.code} suppressHydrationWarning>
       <head>
@@ -37,6 +41,7 @@ export function StorefrontDocument({
     if (consent === 'essential' || consent === 'all' || sessionStorage.getItem('vf-consent-dismissed') === '1')
       root.setAttribute('data-vf-consent-known', '');
   } catch {}
+  if (${JSON.stringify(live)}) return;
   const tenant = new URLSearchParams(location.search).get('tenant');
   if (tenant === ${JSON.stringify(tenant)} || !${JSON.stringify(VF_TENANT_SLUGS)}.includes(tenant)) return;
   root.setAttribute('data-vf-tenant-loading', 'initial');
@@ -63,13 +68,9 @@ export function StorefrontDocument({
         )}
       </head>
       <body>
-        <StorefrontSession
-          lang={locale.code}
-          localeSettings={localeSettings}
-          configuredTenant={tenant}
-        >
+        <Session lang={locale.code} localeSettings={localeSettings} configuredTenant={tenant}>
           {children}
-        </StorefrontSession>
+        </Session>
       </body>
     </html>
   );

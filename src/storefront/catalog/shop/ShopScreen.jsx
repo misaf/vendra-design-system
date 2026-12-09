@@ -2,6 +2,7 @@
 
 import React from 'react';
 import {useStorefrontPageProps} from '../../session/page-context';
+import {useLiveShop} from './useLiveShop.js';
 import {useShop} from './useShop.js';
 import {View} from './ShopView.jsx';
 
@@ -9,6 +10,18 @@ import {View} from './ShopView.jsx';
 export const defaults = {lang: 'en', tenant: 'default', mobile: false, frame: 'soft'};
 
 export default function StorefrontShop(props) {
-  props = useStorefrontPageProps(props);
+  const pageProps = useStorefrontPageProps(props);
+  return props.catalog ? (
+    <LiveShop props={pageProps} catalog={props.catalog} />
+  ) : (
+    <DemoShop props={pageProps} />
+  );
+}
+
+function LiveShop({props, catalog}) {
+  return <View v={{...props, ...useLiveShop(props, catalog)}} />;
+}
+
+function DemoShop({props}) {
   return <View v={{...props, ...useShop(props)}} />;
 }

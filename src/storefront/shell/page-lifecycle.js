@@ -45,16 +45,18 @@ function syncPage(props, view, pageHead, previousHeading, viewed, announce) {
   document.documentElement.dir = locale.dir;
   document.documentElement.dataset.lang = lang;
   const h = /** @type {HTMLElement} */ (document.querySelector('main h1'));
-  const tenant = vfTenant(props.tenant);
-  if (!props.updateHead) vfBrandHead(tenant, lang);
+  const tenant = props.live ? props.tenant : vfTenant(props.tenant);
+  if (!props.live && !props.updateHead) vfBrandHead(tenant, lang);
   if (!h) return;
   const title = h.innerText.replace(/\s+/g, ' ').trim();
   const identity = title + lang + tenant;
   // The head follows the route, not only the heading: a shop whose filters change keeps its h1
   // but gains or loses noindex, its canonical and its alternates. syncHead only writes changes.
-  const head = vfPageHead(props, view, title, pageHead);
-  if (props.updateHead) props.updateHead(head);
-  else VF_SEO.syncHead(head);
+  if (!props.live) {
+    const head = vfPageHead(props, view, title, pageHead);
+    if (props.updateHead) props.updateHead(head);
+    else VF_SEO.syncHead(head);
+  }
   if (identity === previousHeading.current) return;
   previousHeading.current = identity;
   // On the first view of a document, leave focus at the top so Tab reaches the

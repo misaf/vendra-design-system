@@ -11,9 +11,9 @@ npm run build
 VF_API_BASE=https://backend.example.test VF_ORIGIN=https://florist.example.test npm start
 ```
 
-Include any deployment path in `VF_API_BASE` and omit the trailing `/api`. One server deployment uses one configured backend. Laravel resolves the tenant from the storefront `Origin` header. Catalog requests send the route locale as `Accept-Language`.
+Include any deployment path in `VF_API_BASE` and omit the trailing `/api`. One server deployment uses one configured backend. Laravel resolves the tenant from the configured storefront `Origin` header. Set `VF_ORIGIN` to the tenant’s public storefront URL. A missing or invalid origin prevents live catalog requests. Catalog requests send the route locale as `Accept-Language`.
 
-Home, shop, categories, and products read `GET /api/catalog/products` and `GET /api/catalog/product-categories`. The catalog resolves referenced current prices through `GET /api/catalog/product-prices/{id}` and displays the reported currency. Failed requests offer a retry. The catalog is read-only and bypasses the demo session. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
+The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. The catalog resolves referenced current prices through `GET /api/catalog/product-prices/{id}` and displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Bag, checkout, payment returns, sign-in, saved items, and tracking remain unavailable until their integrations are ready. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
 
 With no backend configured, the server runs the sample flow. The Pages export always uses samples. Run `npm run test:smoke:app` and `npm run test:smoke:catalog` after the server build.
 

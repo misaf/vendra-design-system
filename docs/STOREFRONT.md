@@ -59,7 +59,7 @@ The server can read tenant locale settings per request from `VF_TENANT_LOCALE_SE
 
 React owns screen state and effects. The browser session and presentation controllers expose per-instance snapshots with `useSyncExternalStore`. Session actions can read the latest snapshot between commits.
 
-The shared layout mounts the demo session above locale routes, so drafts survive route and language changes. The prerendered root stays inert until session restore completes. The [page lifecycle hook](../src/storefront/shell/page-lifecycle.js) updates metadata, focus, and announcements after commit and cleans up on navigation. Features report their own view and list analytics.
+The shared document mounts the demo session above locale routes, so drafts survive route and language changes. The prerendered demo root stays inert until session restore completes. Live browsing uses the same document with a navigation-only session. The router owns the locale, search query, category, stock filter, and paging. The deployment owns the tenant, theme, and API settings. The [page lifecycle hook](../src/storefront/shell/page-lifecycle.js) updates metadata, focus, and announcements after commit and cleans up on navigation. Features report their own view and list analytics.
 
 Use [`store.cart`](../src/storefront/cart/cart-session.js) for selected lines and changes and [`store.delivery`](../src/storefront/delivery/delivery-draft.js) for the active customer's draft. Session updates can invalidate checkout state atomically. The header receives the computed bag count. Verify cross-route changes with the [customer state suite](../e2e/customer/customer-state-integrity.spec.mjs).
 
@@ -73,7 +73,9 @@ The [import checker](../tools/app-dependencies.mjs) follows static re-exports an
 
 ## Production integration
 
-`npm run build` creates the Next.js server. Set `VF_API_BASE` and `VF_ORIGIN` when starting it to enable the [read-only Laravel catalog](API.md#server-catalog-mode). Live catalog routes bypass the demo browser session. See the [order contract](ORDER-CONTRACT.md) for what live checkout requires.
+`npm run build` creates the Next.js server. Set `VF_API_BASE` and `VF_ORIGIN` when starting it to use Laravel data in the shared home, shop, search, and product screens. The [live catalog adapter](../src/storefront/catalog/laravel/storefront-catalog.ts) gives those screens localized categories, products, prices, and stock. It uses embedded image URLs when supplied and the shared image placeholders otherwise. Missing product records return 404, missing prices are marked unavailable, and catalog request failures offer a retry.
+
+Live browsing supports category navigation, search by name or product code, and filtering to products confirmed in stock. Ordering, payment returns, customer account actions, and demo-dependent content show an unavailable screen on direct visits. The shared navigation omits links to those features. See the [order contract](ORDER-CONTRACT.md) for the remaining checkout requirements and [#435](https://github.com/misaf/vendra-design-system/issues/435), [#439](https://github.com/misaf/vendra-design-system/issues/439), and [#441](https://github.com/misaf/vendra-design-system/issues/441) for recovery work.
 
 ### Tracing feature changes
 
@@ -87,7 +89,7 @@ The demo product screen and standalone `?page=product` preview share the same sc
 
 ## Runtime and export
 
-- [`src/app/_document/`](../src/app/_document/) mounts the demo session and renders page metadata. [`src/app/_routing/`](../src/app/_routing/) resolves initial route state. [`src/app/_live-catalog/`](../src/app/_live-catalog/) selects live catalog mode and provides its document.
+- [`src/app/_document/`](../src/app/_document/) mounts the session for the selected data source and renders page metadata. [`src/app/_routing/`](../src/app/_routing/) resolves initial route state. [`catalog-mode.ts`](../src/platform/server/catalog-mode.ts) reads the deployment API settings at request time.
 - [StorefrontSession.tsx](../src/app/_document/StorefrontSession.tsx) uses Next.js navigation for path changes and browser history for query-only updates. Runtime order tracking links use full-page navigation. `SearchState` feeds the current address into the session.
 - The demo document provides the API client and analytics tracker to features through React context. Browser fixtures may configure the same client through `window.__vfRuntime.api`. Analytics events and attribution are recorded only with consent.
 - Turbopack bundles styles and fonts and loads Leaflet on demand. The gallery prepares its standalone fixture styles separately. Asset preparation writes tenant stylesheets to `public/`. Edit the source and regenerate `.generated/` instead of editing the output.
@@ -108,7 +110,7 @@ npm run test:smoke:catalog
 )
 ```
 
-The app smoke suite uses sample mode. The catalog smoke suite uses a Laravel-shaped fixture that checks origin and locale headers. The demo suite checks the exported artifact. Smoke reports are written under `e2e/test-results/next/`.
+The app smoke suite uses sample mode. The catalog smoke suite checks the shared screens in English and Persian, localized category links, upstream failures, and the checkout capability gate. Its Laravel-shaped fixture checks origin and locale headers and records any attempted writes. The demo suite checks the exported artifact. Smoke reports are written under `e2e/test-results/next/`.
 
 ### GitHub Pages demo
 

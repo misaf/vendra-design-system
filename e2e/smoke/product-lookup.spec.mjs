@@ -4,7 +4,13 @@ const base = process.env.VF_BASE_PATH || '';
 const localized = {
   en: {
     direction: 'ltr',
-    catalog: 'Flower catalog',
+    category: 'Garden',
+    categorySlug: 'garden',
+    emptySlug: 'empty',
+    empty: 'No products are available in this selection.',
+    soldOut: 'Sold out',
+    stockFilter: 'In stock only',
+    featureUnavailable: 'This feature is currently unavailable.',
     name: 'Garden roses',
     description: 'A bouquet of fresh roses.',
     richDescription: ['Cut fresh each morning.', 'Arrange in a clean vase.'],
@@ -17,7 +23,11 @@ const localized = {
   },
   fa: {
     direction: 'rtl',
-    catalog: 'فهرست گل‌ها',
+    category: 'گل‌های باغی',
+    categorySlug: 'گل‌های-باغی',
+    emptySlug: 'خالی',
+    empty: 'در این بخش محصولی موجود نیست.',
+    featureUnavailable: 'این قابلیت در حال حاضر در دسترس نیست.',
     name: 'رزهای باغی',
     description: 'دسته‌گلی از رزهای تازه.',
     richDescription: ['هر صبح تازه چیده می‌شوند.', 'در گلدان تمیز بچینید.'],
@@ -49,29 +59,67 @@ for (const [locale, strings] of Object.entries(localized)) {
     await expect(page.getByRole('heading', {level: 1})).toHaveText(strings.name);
     await expect(page.getByText(strings.priceUnavailable, {exact: true})).toBeVisible();
     await expect(page.getByText(strings.orderingUnavailable, {exact: true})).toBeVisible();
-    await expect(page.getByRole('button')).toHaveCount(0);
+    await expect(page.locator('.vf-product-details button')).toHaveCount(0);
   });
 
-  test(
-    'opens a product with localized description paragraphs from the catalog in ' + locale,
-    async ({page}) => {
-      const response = await page.goto(`${base}/${locale}/shop/`);
-      expect(response.status()).toBe(200);
-      const heading = page.getByRole('heading', {level: 1});
-      await expect(heading).toHaveText(strings.catalog);
-      const product = page.getByRole('link', {name: strings.name});
-      await expect(product).toHaveAttribute('href', productPath('RICH-' + locale));
-      await expect(page.getByText(strings.price, {exact: false})).toBeVisible();
-      await product.click();
-      await expect(heading).toHaveText(strings.name);
-      const paragraphs = page.getByRole('paragraph');
-      for (const text of strings.richDescription) {
-        await expect(paragraphs.and(page.getByText(text, {exact: true}))).toBeVisible();
-      }
-      const otherLocale = locale === 'en' ? 'fa' : 'en';
-      await expect(page.getByText(localized[otherLocale].richDescription[0])).toHaveCount(0);
+  test('shares home, catalog and product layouts in ' + locale, async ({page}) => {
+    if (locale === 'fa') await page.setViewportSize({width: 390, height: 844});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const storePath = base + '/' + locale;
+    await page.goto(storePath + '/?tenant=fern&page=checkout');
+    const shell = page.locator('.vf-shell-container');
+    await expect(shell).toHaveAttribute('data-tenant', 'default');
+    await expect(page.locator('html')).toHaveAttribute('dir', strings.direction);
+    await expect(page.locator('.vf-shell-header')).toBeVisible();
+    await expect(page.locator('.vf-shopping--home')).toBeVisible();
+    await expect(page.locator('.vf-home-arrivals a.ag-product__link').first()).toHaveAttribute(
+      'href',
+      productPath('RICH')
+    );
+    await expect(shell.locator('a[href$="/bag/"], a[href$="/account/"]')).toHaveCount(0);
+    await expect(page.locator('#vf-tenant-css')).toHaveCount(0);
+    await page.getByRole('link', {name: strings.category, exact: true}).click();
+    await expect(page).toHaveURL(
+      storePath + '/shop/' + encodeURIComponent(strings.categorySlug) + '/'
+    );
+    await expect(page.locator('.vf-shopping--shop')).toBeVisible();
+    await expect(page.locator('.vf-shop-product-grid .ag-product')).toHaveCount(1);
+
+    const product = page.getByRole('link', {name: new RegExp(strings.name)});
+    await expect(product).toHaveAttribute('href', productPath('RICH'));
+    await expect(page.getByText(strings.price, {exact: false})).toBeVisible();
+    await product.click();
+    await expect(page.locator('.vf-product-columns')).toBeVisible();
+    await expect(page.getByRole('heading', {level: 1})).toHaveText(strings.name);
+    await expect(page.locator('.vf-product-columns img')).toHaveAttribute(
+      'src',
+      /fixture-photo\.svg$/
+    );
+    for (const paragraph of strings.richDescription) {
+      await expect(page.getByText(paragraph, {exact: true})).toBeVisible();
     }
-  );
+    await expect(page.getByText(strings.orderingUnavailable, {exact: true})).toBeVisible();
+    await expect(page.locator('.vf-product-details form')).toHaveCount(0);
+    await expect(shell).toHaveAttribute('data-tenant', 'default');
+    expect(errors).toEqual([]);
+
+    if (locale === 'fa') {
+      await page.locator('.vf-shell-mobile-lang').click();
+      await expect(page).toHaveURL(base + '/en/product/RICH/');
+      await expect(page.getByRole('heading', {level: 1})).toHaveText(localized.en.name);
+      await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    }
+  });
+
+  test('keeps an empty live category empty in ' + locale, async ({page}) => {
+    const response = await page.goto(
+      `${base}/${locale}/shop/${encodeURIComponent(strings.emptySlug)}/`
+    );
+    expect(response.status()).toBe(200);
+    await expect(page.getByText(strings.empty, {exact: true})).toBeVisible();
+    await expect(page.locator('.ag-product')).toHaveCount(0);
+  });
 
   if (locale === 'fa') {
     test('shows the English document when the Persian description is absent', async ({page}) => {
@@ -86,26 +134,40 @@ for (const [locale, strings] of Object.entries(localized)) {
     });
   }
 
-  test('keeps commerce routes read-only in a live catalog in ' + locale, async ({page}) => {
-    for (const segment of [
-      'bag/',
-      'checkout/',
-      'checkout/?payment=return&order=DEMO1234&result=paid',
-      'signin/',
-      'account/',
-      'saved/',
-      'track/'
-    ]) {
-      const path = base + '/' + locale + '/' + segment;
-      const response = await page.goto(path);
-      expect(response.status(), path).toBe(200);
-      await expect(page).toHaveURL(url => url.pathname + url.search === path);
-      await expect(page.getByRole('heading', {level: 1})).toHaveText(strings.catalog);
-      await expect(page.getByText(strings.orderingUnavailable, {exact: true})).toBeVisible();
-      await expect(page.locator('form')).toHaveCount(0);
-      await expect(page.getByRole('button')).toHaveCount(0);
+  test(
+    'keeps commerce routes read-only in a live catalog in ' + locale,
+    async ({page, request}) => {
+      const writes = [];
+      page.on('request', request => {
+        if (request.method() !== 'GET') writes.push(request.url());
+      });
+      for (const segment of [
+        'bag/',
+        'checkout/',
+        'checkout/?payment=return&order=DEMO1234&result=paid',
+        'signin/',
+        'account/',
+        'saved/',
+        'track/'
+      ]) {
+        const path = base + '/' + locale + '/' + segment;
+        const response = await page.goto(path);
+        expect(response.status(), path).toBe(200);
+        await expect(page).toHaveURL(url => url.pathname + url.search === path);
+        await expect(page.getByRole('heading', {level: 1})).toHaveText(
+          /^(bag|checkout)/.test(segment) ? strings.orderingUnavailable : strings.featureUnavailable
+        );
+        await expect(page.locator('main form')).toHaveCount(0);
+        await expect(page.locator('main button, main input')).toHaveCount(0);
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(url => url.pathname + url.search === path);
+      }
+      expect(await page.evaluate(() => typeof window.__vfRuntime)).toBe('undefined');
+      expect(writes).toEqual([]);
+      const recorded = await request.get('http://127.0.0.1:3035/writes');
+      expect(await recorded.json()).toEqual([]);
     }
-  });
+  );
 
   test('returns HTTP 404 for a missing product in ' + locale, async ({page}) => {
     const response = await page.goto(productPath('MISSING-' + locale));
@@ -136,8 +198,7 @@ for (const [locale, strings] of Object.entries(localized)) {
         expect(response.status()).toBe(200);
         const heading = page.getByRole('heading', {level: 1});
         await expect(heading).toHaveText(strings.failure);
-        const retry = page.getByRole('link', {name: strings.retry});
-        await expect(retry).toHaveAttribute('href', path);
+        const retry = page.getByRole('button', {name: strings.retry});
         await retry.click();
         await expect(heading).toHaveText(strings.name);
         await expect(page.getByText(strings.price, {exact: true})).toBeVisible();
@@ -145,3 +206,22 @@ for (const [locale, strings] of Object.entries(localized)) {
     );
   }
 }
+
+test('filters and searches the Laravel catalog without sample products', async ({page}) => {
+  await page.goto(base + '/en/shop/');
+  await expect(page.locator('.vf-shop-product-grid .ag-product')).toHaveCount(2);
+  await expect(page.getByText(localized.en.soldOut, {exact: true})).toBeVisible();
+  await page.getByRole('button', {name: localized.en.stockFilter}).click();
+  await expect(page).toHaveURL(/stock=1/);
+  await expect(page.locator('.vf-shop-product-grid .ag-product')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('.vf-shop-product-grid .ag-product')).toHaveCount(1);
+
+  await page.goto(base + '/en/search/?q=RICH');
+  const results = page.locator('.vf-search-results');
+  await expect(results.getByRole('link')).toHaveCount(1);
+  await expect(results.getByRole('link')).toHaveAttribute('href', base + '/en/product/RICH/');
+  await page.locator('#vf-q').fill('VF-7K2M4Q');
+  await expect(results).toHaveCount(0);
+  await expect(page).toHaveURL(/q=VF-7K2M4Q/);
+});

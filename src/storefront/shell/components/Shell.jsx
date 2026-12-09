@@ -277,8 +277,8 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
                 {href: v.href?.contact, label: v.shellText?.contact}
               ]}
               seals={asList(v.footer?.seals)}
-              consentSettingsLabel={v.shellText?.consent?.settings}
-              onOpenConsent={consent.open}
+              consentSettingsLabel={v.live ? undefined : v.shellText?.consent?.settings}
+              onOpenConsent={v.live ? undefined : consent.open}
             />
           ) : (
             <StorefrontFooter
@@ -304,8 +304,12 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
               credit={v.footer?.credit}
               groups={[
                 {id: 'shop', title: v.shellText?.footer?.shop, links: asList(v.footer?.shop)},
-                {id: 'studio', title: v.shellText?.footer?.studio, links: asList(v.footer?.studio)},
-                {
+                !v.live && {
+                  id: 'studio',
+                  title: v.shellText?.footer?.studio,
+                  links: asList(v.footer?.studio)
+                },
+                !v.live && {
                   id: 'help',
                   title: v.shellText?.help,
                   links: [
@@ -313,9 +317,9 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
                     ...asList(v.policyLinks)
                   ]
                 }
-              ]}
-              consentSettingsLabel={v.shellText?.consent?.settings}
-              onOpenConsent={consent.open}
+              ].filter(Boolean)}
+              consentSettingsLabel={v.live ? undefined : v.shellText?.consent?.settings}
+              onOpenConsent={v.live ? undefined : consent.open}
             />
           )
         }
@@ -323,7 +327,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
           <StorefrontBottomBar
             consent={
               <StorefrontConsent
-                shown={consent.shown}
+                shown={!v.live && consent.shown}
                 title={v.shellText?.consent?.title}
                 closeLabel={v.shellText?.consent?.close}
                 onClose={consent.close}

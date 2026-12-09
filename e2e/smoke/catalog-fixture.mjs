@@ -1,6 +1,12 @@
 import {createServer} from 'node:http';
 
 const retried = new Set();
+const writes = [];
+const categories = [
+  {id: 42, slug: {en: 'garden', fa: 'گل‌های-باغی'}, name: {en: 'Garden', fa: 'گل‌های باغی'}},
+  {id: 43, slug: {en: 'empty', fa: 'خالی'}, name: {en: 'Empty', fa: 'خالی'}},
+  {id: 44, slug: {en: 'hidden', fa: 'پنهان'}, name: {en: 'Hidden', fa: 'پنهان'}, active: false}
+];
 const price = {'@id': '/api/catalog/product-prices/201', id: 201, amount: 240000, currency: 'IRT'};
 const product = {
   name: {en: 'Garden roses', fa: 'رزهای باغی'},
@@ -23,14 +29,26 @@ const richDescription = {
 
 createServer((request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1');
+  if (request.method !== 'GET') {
+    writes.push({method: request.method, path: url.pathname});
+    response.writeHead(405);
+    return response.end();
+  }
   if (url.pathname === '/') return response.end('Catalog fixture ready');
+  if (url.pathname === '/writes') return response.end(JSON.stringify(writes));
+  if (url.pathname === '/fixture-photo.svg') {
+    response.writeHead(200, {'Content-Type': 'image/svg+xml'});
+    return response.end(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="15" fill="pink"/></svg>'
+    );
+  }
   const token = url.searchParams.get('token');
   const locale = request.headers['accept-language'];
   const tokenLocale = /-(en|fa)(?:-|$)/.exec(token)?.[1];
   if (
     request.headers.origin !== 'https://florist.example.test' ||
     (locale !== 'en' && locale !== 'fa') ||
-    (token && tokenLocale !== locale) ||
+    (tokenLocale && tokenLocale !== locale) ||
     request.headers.accept !== 'application/ld+json'
   ) {
     console.error(`Unexpected catalog request headers for ${request.url}: %j`, {
@@ -47,7 +65,7 @@ createServer((request, response) => {
     response.end(JSON.stringify(data));
   };
   if (url.pathname === '/store' + price['@id']) return jsonLd(price);
-  if (url.pathname === '/store/api/catalog/product-categories') return jsonLd({member: []});
+  if (url.pathname === '/store/api/catalog/product-categories') return jsonLd({member: categories});
   if (url.pathname !== '/store/api/catalog/products') {
     response.writeHead(404);
     return response.end();
@@ -56,10 +74,22 @@ createServer((request, response) => {
   const richProduct = {
     ...product,
     description: richDescription,
-    token: `RICH-${locale}`,
+    token: 'RICH',
+    multimedia: [{url: '/fixture-photo.svg'}],
     latestProductPrice: price['@id']
   };
-  if (!token) return jsonLd({member: [richProduct]});
+  const soldOut = {
+    token: 'SOLD-OUT',
+    name: {en: 'Pastel lilies', fa: 'سوسن‌های روشن'},
+    inStock: false,
+    latestProductPrice: {amount: 59, currency: 'USD'}
+  };
+  if (!token) {
+    const category = url.searchParams.get('categoryId');
+    const member = category === '42' ? [richProduct] : category ? [] : [richProduct, soldOut];
+    return jsonLd({member});
+  }
+  if (token === soldOut.token) return jsonLd({member: [soldOut]});
   if (token === richProduct.token) return jsonLd({member: [richProduct]});
 
   const failure = /^(ERROR|TIMEOUT)-(en|fa)-\d+-\d+$/.exec(token)?.[1];

@@ -16,8 +16,12 @@ export function StorefrontShopCategories({categories, label, compact = false}) {
                 <span className="vf-shop-category-label tw:whitespace-nowrap">
                   <>
                     {c?.label}
-                    {' \u00b7 '}
-                    {c?.count}
+                    {c?.count != null && (
+                      <>
+                        {' '}
+                        {'·'} {c.count}
+                      </>
+                    )}
                   </>
                 </span>
               </Chip>

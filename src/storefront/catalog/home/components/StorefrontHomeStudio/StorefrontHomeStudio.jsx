@@ -18,7 +18,9 @@ export function StorefrontHomeStudio({products, labels, shopHref, frame}) {
           </Button>
         }
       />
-      <p className="tw:m-0 tw:text-secondary tw:max-w-measure">{labels.description}</p>
+      {labels.description && (
+        <p className="tw:m-0 tw:text-secondary tw:max-w-measure">{labels.description}</p>
+      )}
       <CollectionCarousel
         total={products.length}
         countLabel={labels.count}

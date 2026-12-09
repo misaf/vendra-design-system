@@ -56,8 +56,10 @@ export function StorefrontHeader({
             </div>
           ) : null}
           <IconButton icon="search" label={searchLabel} href={searchHref} />
-          <IconButton icon="user" label={accountLabel} href={accountHref} />
-          <IconButton icon="shopping-bag" label={bagLabel} href={bagHref} count={bagCount} />
+          {accountHref && <IconButton icon="user" label={accountLabel} href={accountHref} />}
+          {bagHref && (
+            <IconButton icon="shopping-bag" label={bagLabel} href={bagHref} count={bagCount} />
+          )}
         </div>
       </div>
       {/* Phones and portrait tablets (below 1024px): the menu button, the brand and the
@@ -102,13 +104,17 @@ export function StorefrontHeader({
             </div>
           ) : null}
           <IconButton icon="search" label={searchLabel} href={searchHref} />
-          <IconButton
-            icon="user"
-            label={accountLabel}
-            href={accountHref}
-            className="tw:max-md:hidden!"
-          />
-          <IconButton icon="shopping-bag" label={bagLabel} href={bagHref} count={bagCount} />
+          {accountHref && (
+            <IconButton
+              icon="user"
+              label={accountLabel}
+              href={accountHref}
+              className="tw:max-md:hidden!"
+            />
+          )}
+          {bagHref && (
+            <IconButton icon="shopping-bag" label={bagLabel} href={bagHref} count={bagCount} />
+          )}
         </div>
       </div>
     </header>

@@ -8,5 +8,6 @@ export function generateStaticParams() {
 
 export default storefrontPage(
   ({category}: {category: string}) => 'shop/' + encodeURIComponent(category),
-  ShopScreen
+  ShopScreen,
+  {catalog: true}
 );
