@@ -8,11 +8,10 @@ test('browses published tenant articles and switches to the localized article sl
   page
 }) => {
   await page.goto(base + '/en/');
-  await expect(
-    page.locator('header').getByRole('link', {name: 'Journal', exact: true})
-  ).toBeVisible();
+  const journal = page.locator('header').getByRole('link', {name: 'Journal', exact: true});
+  await expect(journal).toHaveAttribute('href', base + '/en/journal/');
   await expect(page.locator('main a[href*="/journal/morning-at-the-studio/"]')).toHaveCount(0);
-  await page.locator('header').getByRole('link', {name: 'Journal', exact: true}).click();
+  await journal.press('Enter');
   const main = page.getByRole('main');
   await expect(main.getByText('Fresh notes from our tenant garden.')).toBeVisible();
   await expect(main.getByText('Unpublished article')).toHaveCount(0);

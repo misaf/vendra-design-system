@@ -64,6 +64,7 @@ const englishOnlyPost = {
   id: 23,
   slug: {en: 'english-only'},
   name: {en: 'An English-only article'},
+  description: {en: 'A story without a Persian translation.'},
   multimedia: []
 };
 let journalMode = 'published';
