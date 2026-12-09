@@ -262,14 +262,29 @@ jobs:
             --tag "$image:$GITHUB_SHA" .
       - name: Smoke-test the container
         run: |
-          container=$(docker run --detach --publish 127.0.0.1::3000 "$IMAGE:$GITHUB_SHA")
-          trap 'docker logs "$container"; docker rm --force "$container"' EXIT
-          address=$(docker port "$container" 3000/tcp)
-          html=$(curl --fail --silent --show-error --retry 20 --retry-all-errors \
-            --retry-delay 1 --max-time 10 "http://$address/en/")
-          [[ "$html" =~ (/_next/static/[^\"[:space:]]+\.js) ]]
-          curl --fail --silent --show-error --output /dev/null "http://$address${BASH_REMATCH[1]}"
-          curl --fail --silent --show-error --output /dev/null "http://$address/assets/placeholder.svg"
+          # An empty API base enables demo mode. Port 1 has no backend in the live container.
+          for api_base in '' 'http://127.0.0.1:1'; do
+            (
+              container=$(docker run --detach --publish 127.0.0.1::3000 \
+                --env "VF_API_BASE=$api_base" "$IMAGE:$GITHUB_SHA")
+              trap 'docker logs "$container"; docker rm --force "$container"' EXIT
+              address=$(docker port "$container" 3000/tcp)
+              # Start at the provisioner's slashless URL and follow Next.js redirects.
+              health=$(curl --fail --silent --show-error --location --retry 20 --retry-all-errors \
+                --retry-delay 1 --max-time 10 --write-out '\n%{http_code}' "http://$address/api/health")
+              if [[ "$health" != $'{"status":"ok"}\n200' ]]; then
+                echo '::error::Expected HTTP 200 with the liveness response from /api/health.'
+                exit 1
+              fi
+
+              if [[ -z "$api_base" ]]; then
+                html=$(curl --fail --silent --show-error --max-time 10 "http://$address/en/")
+                [[ "$html" =~ (/_next/static/[^\"[:space:]]+\.js) ]]
+                curl --fail --silent --show-error --output /dev/null "http://$address${BASH_REMATCH[1]}"
+                curl --fail --silent --show-error --output /dev/null "http://$address/assets/placeholder.svg"
+              fi
+            )
+          done
       - name: Push to GitHub Container Registry
         env:
           GH_TOKEN: ${{ github.token }}
