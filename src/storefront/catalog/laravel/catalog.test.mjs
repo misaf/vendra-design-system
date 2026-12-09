@@ -107,7 +107,7 @@ test('rejects upstream errors and malformed collections', async t => {
   );
   await assert.rejects(loadLiveProducts(createLaravelHttp(context)), {kind: 'http', status: 503});
   fetchMock.mock.mockImplementation(async () => Response.json({unexpected: []}));
-  await assert.rejects(loadLiveProducts(createLaravelHttp(context)), /catalog collection/);
+  await assert.rejects(loadLiveProducts(createLaravelHttp(context)), /Laravel collection/);
 });
 
 test('rejects pagination that leaves the catalog endpoint or loops', async t => {
@@ -119,7 +119,7 @@ test('rejects pagination that leaves the catalog endpoint or loops', async t => 
     const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
       Response.json({member: [product], view: {next}})
     );
-    await assert.rejects(loadLiveProducts(createLaravelHttp(context)), /catalog pagination/);
+    await assert.rejects(loadLiveProducts(createLaravelHttp(context)), /Laravel pagination/);
     assert.equal(fetchMock.mock.callCount(), 1);
     fetchMock.mock.restore();
   }

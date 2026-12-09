@@ -9,12 +9,13 @@ import {vfShellNavigation} from '../shell/navigation.js';
 import {useStorefrontPage} from '../shell/page-lifecycle.js';
 import {liveCatalogCopy} from './live-copy.js';
 
-export function CatalogNotice({reason = 'error'}) {
+/** @param {{reason?: 'error' | 'restricted' | 'featureUnavailable', title?: string}} props */
+export function CatalogNotice({reason = 'error', title}) {
   const props = useContext(StorefrontPageContext);
-  return <Notice reason={reason} props={props} />;
+  return <Notice reason={reason} props={props} title={title} />;
 }
 
-function Notice({reason, props}) {
+function Notice({reason, props, title}) {
   const {lang, localeSettings, routeInfo} = props;
   const copy = liveCatalogCopy(lang, localeSettings);
   const view = routeInfo?.view ?? 'shop';
@@ -32,7 +33,7 @@ function Notice({reason, props}) {
           <EmptyState
             icon="flower-2"
             headingLevel={1}
-            title={copy[reason]}
+            title={title ?? copy[reason]}
             actions={
               reason === 'error' ? (
                 <Button variant="secondary" onClick={() => location.reload()}>

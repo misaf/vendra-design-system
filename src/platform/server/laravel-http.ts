@@ -84,3 +84,14 @@ export function createLaravelHttp({
 }
 
 export type LaravelHttp = ReturnType<typeof createLaravelHttp>;
+
+export function createStorefrontLaravelHttp({apiBase, lang}: {apiBase: string; lang: string}) {
+  // Laravel resolves the tenant by Origin. Never send an unscoped storefront request or
+  // derive its tenant from the visitor's host, cookies, or query string.
+  const storefrontOrigin = process.env.VF_ORIGIN?.trim();
+  if (!storefrontOrigin) throw new Error('Missing storefront Origin');
+  const origin = new URL(storefrontOrigin);
+  if (!['http:', 'https:'].includes(origin.protocol) || origin.username || origin.password)
+    throw new Error('Invalid storefront Origin');
+  return createLaravelHttp({base: apiBase, storefrontOrigin, locale: lang});
+}

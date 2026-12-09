@@ -75,6 +75,8 @@ The [import checker](../tools/app-dependencies.mjs) follows static re-exports an
 
 `npm run build` creates the Next.js server. Set `VF_API_BASE` and `VF_ORIGIN` when starting it to use Laravel data in the shared home, shop, search, and product screens. The [live catalog adapter](../src/storefront/catalog/laravel/storefront-catalog.ts) gives those screens localized categories, products, prices, and stock. It uses embedded image URLs when supplied and the shared image placeholders otherwise. Missing product records return 404, missing prices are marked unavailable, and catalog request failures offer a retry.
 
+Set `VF_JOURNAL_ENABLED=1` on live deployments whose Laravel tenant serves the blog-post collection. This enables journal navigation and both localized routes while the storefront's journal feature is enabled. The list shows published tenant articles or an empty state. Missing articles return 404, and failed reads offer a retry. See the [journal API contract](API.md#content).
+
 Live browsing supports category navigation, search by name or product code, and filtering to products confirmed in stock. Ordering, payment returns, customer account actions, and demo-dependent content show an unavailable screen on direct visits. The shared navigation omits links to those features. See the [order contract](ORDER-CONTRACT.md) for the remaining checkout requirements and [#435](https://github.com/misaf/vendra-design-system/issues/435), [#439](https://github.com/misaf/vendra-design-system/issues/439), and [#441](https://github.com/misaf/vendra-design-system/issues/441) for recovery work.
 
 ### Tracing feature changes

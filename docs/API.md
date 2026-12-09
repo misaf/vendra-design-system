@@ -81,8 +81,10 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Content
 
-20. **Rich content.** Give posts and pages localized summaries and structured blocks, plus a publication timestamp. Blocks can represent paragraphs, headings, lists, quotes, tips, and images.
-21. **Journal extras.** Include related products and an embedded cover image with alt text.
+The live journal reads `GET /api/content/blog-posts` as JSON-LD with the configured tenant `Origin` and the route locale in `Accept-Language`. Laravel scopes both the collection and numeric-ID detail endpoint to active posts in active categories. The collection follows Hydra pagination. Article routes use the collection's `slug` filter, which matches the active locale. Laravel returns all slug translations, so the language switch can link to the same article's translated slug. If that slug is missing, the switch opens the journal index in the destination language. [Laravel resource](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/ApiResource/BlogPostResource.php) · [Publication scope](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/State/BlogPostLinksHandler.php)
+
+20. **Rich content.** Laravel exposes localized `name`, `slug`, and `description`. The description can be a Tiptap document or a legacy string. The journal renders text, headings, quotes, lists, and public images from the document. It derives a list excerpt from the first paragraph or quote. A dedicated localized summary and publication timestamp remain open. `createdAt` and `updatedAt` record storage dates. [Laravel mapper](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/State/BlogPostMapper.php)
+21. **Journal extras.** Laravel lists public `multimedia` attachments. The storefront accepts embedded records and resolves JSON-LD references through the same tenant using `GET /api/content/multimedia/{id}`. Media supplies `url`, `mimeType`, and localized `alt` when available. The storefront uses the first usable attached image for the cover. An explicit cover designation and related products remain open. [Multimedia resource](https://github.com/misaf/vendra/blob/3.x/packages/vendra-multimedia-api/src/ApiResource/MultimediaResource.php)
 22. **Policy placeholders.** Expose the store settings and delivery rules needed to render current fees, zones, slots, contact details, and hours.
 
 ### Inquiries

@@ -17,11 +17,13 @@ export function StorefrontDocument({
   children,
   tenant,
   localeSettings,
-  live
+  live,
+  liveJournal
 }: {
   children: ReactNode;
   tenant: string;
   live: boolean;
+  liveJournal: boolean;
   localeSettings: StorefrontLocaleSettings;
 }) {
   const pathname = usePathname();
@@ -68,7 +70,12 @@ export function StorefrontDocument({
         )}
       </head>
       <body>
-        <Session lang={locale.code} localeSettings={localeSettings} configuredTenant={tenant}>
+        <Session
+          lang={locale.code}
+          localeSettings={localeSettings}
+          configuredTenant={tenant}
+          liveJournal={liveJournal}
+        >
           {children}
         </Session>
       </body>

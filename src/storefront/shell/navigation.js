@@ -63,11 +63,14 @@ export function vfShellNavigation(props, page) {
   const moneyLang = locale.code.split('-')[0];
   const m = value => vfMoney(value, moneyLang, locale);
   const features = props.live
-    ? {...vfFeatures(), weddings: false, journal: false, newsletter: false}
+    ? {...vfFeatures(), weddings: false, journal: !!props.liveJournal, newsletter: false}
     : vfFeatures();
   // Pages a store can turn off, and their links with them.
   const offered = route =>
-    props.live ? ['home', 'shop', 'search', 'product'].includes(route) : features[route] !== false;
+    props.live
+      ? ['home', 'shop', 'search', 'product'].includes(route) ||
+        (route === 'journal' && features.journal)
+      : features[route] !== false;
   const T = vfShellCopy(L, settings);
   const tab =
     page === 'home'

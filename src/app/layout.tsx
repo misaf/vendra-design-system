@@ -1,7 +1,7 @@
 import {loadLocaleSettings} from '../platform/locale/server-settings';
 import type {ReactNode} from 'react';
 import {StorefrontDocument} from './_document/StorefrontDocument';
-import {storefrontApiBase} from '../platform/server/catalog-mode';
+import {liveJournalEnabled, storefrontApiBase} from '../platform/server/catalog-mode';
 import {VF_STORE} from '@storefront/src/storefront/store/store-config.js';
 import './_styles/tailwind.css';
 import '@storefront/src/design-system/storefront.css';
@@ -15,6 +15,7 @@ export default async function Layout({children}: {children: ReactNode}) {
       localeSettings={settings}
       tenant={VF_STORE.tenant}
       live={Boolean(await storefrontApiBase())}
+      liveJournal={liveJournalEnabled()}
     >
       {children}
     </StorefrontDocument>

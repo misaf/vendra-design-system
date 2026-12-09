@@ -34,7 +34,7 @@ type LiveSession = Pick<
   | 'routerNavigate'
   | 'ready'
   | 'announcement'
-> & {live: true};
+> & {live: true; liveJournal: boolean};
 
 export const StorefrontContext = createContext<(DemoSession & {live?: false}) | LiveSession | null>(
   null

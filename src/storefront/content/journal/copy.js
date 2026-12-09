@@ -24,6 +24,10 @@ export function vfCopy(S) {
       en: {
         search: 'Search stories',
         empty: 'No stories match',
+        noPublished: 'No stories have been published yet',
+        unavailable: 'The journal is temporarily unavailable',
+        articleUnavailable: 'This story is temporarily unavailable',
+        all: 'All',
         clear: 'Clear search',
         loading: 'Loading stories',
         studio: 'Studio life'
@@ -31,6 +35,10 @@ export function vfCopy(S) {
       fa: {
         search: 'جست‌وجوی مطالب',
         empty: 'مطلبی پیدا نشد',
+        noPublished: 'هنوز مطلبی منتشر نشده است',
+        unavailable: 'دفترچه موقتاً در دسترس نیست',
+        articleUnavailable: 'این مطلب موقتاً در دسترس نیست',
+        all: 'همه',
         clear: 'پاک کردن جست‌وجو',
         loading: 'در حال بارگذاری مطالب',
         studio: 'پشت صحنه'

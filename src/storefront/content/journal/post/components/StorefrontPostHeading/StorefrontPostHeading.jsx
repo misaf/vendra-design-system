@@ -12,15 +12,19 @@ export function StorefrontPostHeading({journalHref, backLabel, meta, title, intr
         <Icon name="arrow-left" size={16} />
         <>{backLabel}</>
       </StorefrontLink>
-      <div className="vf-post-eyebrow tw:text-xs tw:font-medium tw:tracking-eyebrow tw:uppercase tw:text-quiet">
-        <>{meta}</>
-      </div>
+      {meta ? (
+        <div className="vf-post-eyebrow tw:text-xs tw:font-medium tw:tracking-eyebrow tw:uppercase tw:text-quiet">
+          {meta}
+        </div>
+      ) : null}
       <h1>
         <>{title}</>
       </h1>
-      <p className="vf-post-intro tw:text-secondary tw:m-0 tw:text-lg tw:leading-body tw:text-pretty">
-        <>{intro}</>
-      </p>
+      {intro ? (
+        <p className="vf-post-intro tw:text-secondary tw:m-0 tw:text-lg tw:leading-body tw:text-pretty">
+          {intro}
+        </p>
+      ) : null}
     </>
   );
 }

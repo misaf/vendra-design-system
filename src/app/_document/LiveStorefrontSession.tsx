@@ -12,12 +12,14 @@ export function LiveStorefrontSession({
   children,
   lang,
   localeSettings,
-  configuredTenant
+  configuredTenant,
+  liveJournal
 }: {
   children: ReactNode;
   lang: string;
   localeSettings: StorefrontLocaleSettings;
   configuredTenant: string;
+  liveJournal: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -56,6 +58,7 @@ export function LiveStorefrontSession({
     <StorefrontContext.Provider
       value={{
         live: true,
+        liveJournal,
         ready: true,
         routeInfo,
         lang,

@@ -1,5 +1,6 @@
 // StorefrontPost: the page inside the storefront shell.
 import React from 'react';
+import {Picture} from '../../../../design-system/components/Picture/Picture.jsx';
 import {asList} from '../../../shell/ui/as-list.js';
 import {StorefrontPostLayout} from './components/StorefrontPostLayout/StorefrontPostLayout.jsx';
 import {StorefrontPostLoading} from './components/StorefrontPostLoading/StorefrontPostLoading.jsx';
@@ -43,6 +44,14 @@ export function View({v}) {
                 title={v.t?.title}
                 intro={v.t?.lede}
               />
+              {v.cover ? (
+                <Picture
+                  image={v.cover}
+                  sizes="(max-width: 760px) 100vw, 720px"
+                  className="tw:w-full tw:h-auto tw:rounded-md"
+                  priority
+                />
+              ) : null}
               {v.hasBlocks ? (
                 <StorefrontPostBlocks
                   blocks={asList(v.blocks).map(block => ({
@@ -51,6 +60,7 @@ export function View({v}) {
                     quote: block?.quote,
                     image: block?.image,
                     tips: block?.tips,
+                    ordered: block?.ordered,
                     value: block?.value,
                     caption: block?.caption,
                     photo: block?.photo,
