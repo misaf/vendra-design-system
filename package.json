@@ -29,7 +29,7 @@
     "test:smoke:catalog": "VF_TEST_LIVE=catalog playwright test -c e2e/smoke/playwright.config.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.6",
