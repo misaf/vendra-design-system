@@ -21,6 +21,7 @@ export function StorefrontFooter({
   hours,
   phoneHref,
   phoneLabel,
+  secondaryPhone = null,
   emailHref,
   email,
   seals,
@@ -82,9 +83,9 @@ export function StorefrontFooter({
             <div className="vf-shell-footer-label tw:text-xs tw:tracking-eyebrow tw:uppercase tw:text-inverse-quiet tw:mb-1">
               <>{visitLabel}</>
             </div>
-            <address className="tw:not-italic tw:leading-body">
-              <>{address}</>
-            </address>
+            {address ? (
+              <address className="tw:not-italic tw:leading-body">{address}</address>
+            ) : null}
             {findUs ? (
               <p className="vf-shell-footer-find-us tw:m-0 tw:leading-body tw:text-inverse-quiet">
                 <>{findUs}</>
@@ -115,16 +116,19 @@ export function StorefrontFooter({
                 </ul>
               </div>
             ) : null}
-            <div className="tw:text-inverse-quiet">
-              <>{hours}</>
-            </div>
-            <StorefrontLink
-              href={phoneHref}
-              dir="ltr"
-              className="vf-shell-footer-contact-link vf-shell-footer-link tw:text-on-inverse! tw:no-underline! tw:hover:underline! tw:[text-underline-offset:4px]"
-            >
-              <>{phoneLabel}</>
-            </StorefrontLink>
+            {hours ? <div className="tw:text-inverse-quiet">{hours}</div> : null}
+            {[phoneHref && {href: phoneHref, label: phoneLabel}, secondaryPhone]
+              .filter(Boolean)
+              .map(phone => (
+                <StorefrontLink
+                  key={phone.href}
+                  href={phone.href}
+                  dir="ltr"
+                  className="vf-shell-footer-contact-link vf-shell-footer-link tw:text-on-inverse! tw:no-underline! tw:hover:underline! tw:[text-underline-offset:4px]"
+                >
+                  {phone.label}
+                </StorefrontLink>
+              ))}
             {email ? (
               <>
                 <StorefrontLink

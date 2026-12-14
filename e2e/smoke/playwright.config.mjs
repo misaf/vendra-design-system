@@ -6,12 +6,32 @@ const base = process.env.VF_BASE_PATH || '';
 const live = process.env.VF_TEST_LIVE === '1';
 const catalog = process.env.VF_TEST_LIVE === 'catalog';
 const fixturePort = 3035;
+const redeployedUrl = 'http://127.0.0.1:3036';
 const fixtureUrl = 'http://127.0.0.1:' + fixturePort;
 const cwd = fileURLToPath(new URL('../../', import.meta.url));
 
+const liveEnvironment = {
+  VF_API_BASE: fixtureUrl + '/store',
+  VF_ORIGIN: 'https://florist.example.test/',
+  VF_JOURNAL_ENABLED: '1'
+};
+const profile = {
+  name: {en: 'Rose & Garden', fa: 'باغ رز'},
+  address: {locality: 'Shiraz', country: 'IR'},
+  contact: {
+    mobilePhone: '+989121112233',
+    officePhone: '+987132221100',
+    email: 'hello@flowers.example',
+    hoursOpen: '09:00',
+    hoursClose: '18:00',
+    mapQuery: '29.59,52.58'
+  },
+  social: {whatsappPhone: '+989121112233', instagramUsername: 'rose_garden'}
+};
+
 export default defineConfig({
   testMatch: catalog
-    ? ['product-lookup.spec.mjs', 'live-journal.spec.mjs']
+    ? ['product-lookup.spec.mjs', 'live-journal.spec.mjs', 'storefront-profile.spec.mjs']
     : live
       ? 'localized-routes.spec.mjs'
       : ['export.spec.mjs', 'localized-routes.spec.mjs'],
@@ -40,15 +60,38 @@ export default defineConfig({
       ...(catalog
         ? {
             env: {
-              VF_API_BASE: fixtureUrl + '/store',
-              VF_ORIGIN: 'https://florist.example.test/',
-              VF_JOURNAL_ENABLED: '1'
+              ...liveEnvironment,
+              VF_STOREFRONT_PROFILE: JSON.stringify(profile)
             }
           }
         : live
           ? {env: {VF_API_BASE: ''}}
           : {}),
       reuseExistingServer: false
-    }
+    },
+    ...(catalog
+      ? [
+          {
+            cwd,
+            command: 'npm start -- --port 3036 --hostname 127.0.0.1',
+            url: redeployedUrl + base + '/en/product/PRICED-en/',
+            env: {
+              ...liveEnvironment,
+              VF_STOREFRONT_PROFILE: JSON.stringify({
+                ...profile,
+                name: {...profile.name, en: 'Rose House'},
+                contact: {
+                  ...profile.contact,
+                  officePhone: '+987133330000',
+                  email: '',
+                  mapQuery: ''
+                },
+                social: {whatsappPhone: '', instagramUsername: ''}
+              })
+            },
+            reuseExistingServer: false
+          }
+        ]
+      : [])
   ]
 });

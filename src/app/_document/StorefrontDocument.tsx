@@ -1,6 +1,7 @@
 'use client';
 
 import {usePathname} from 'next/navigation';
+import type {StorefrontProfile} from '../../platform/server/storefront-profile';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import type {ReactNode} from 'react';
 import {VF_TENANT_SLUGS} from '../../../.generated/tenant-slugs.js';
@@ -18,12 +19,14 @@ export function StorefrontDocument({
   tenant,
   localeSettings,
   live,
-  liveJournal
+  liveJournal,
+  profile
 }: {
   children: ReactNode;
   tenant: string;
   live: boolean;
   liveJournal: boolean;
+  profile?: StorefrontProfile;
   localeSettings: StorefrontLocaleSettings;
 }) {
   const pathname = usePathname();
@@ -75,6 +78,7 @@ export function StorefrontDocument({
           localeSettings={localeSettings}
           configuredTenant={tenant}
           liveJournal={liveJournal}
+          profile={profile}
         >
           {children}
         </Session>

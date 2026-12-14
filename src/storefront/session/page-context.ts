@@ -1,6 +1,7 @@
 import {createContext, useContext} from 'react';
 import type {useStorefrontSession} from './useStorefrontSession.js';
 import type {StorefrontLocaleSettings} from '../store/locale-settings.js';
+import type {StorefrontProfile} from '../../platform/server/storefront-profile';
 import type {VF_SEO} from '../shell/seo.js';
 
 type StorefrontPageProps = Pick<
@@ -9,6 +10,7 @@ type StorefrontPageProps = Pick<
 > & {
   live?: boolean;
   liveJournal?: boolean;
+  profile?: StorefrontProfile;
   store?: ReturnType<typeof useStorefrontSession>['store'];
   bagCount?: number;
   localeSettings?: StorefrontLocaleSettings;

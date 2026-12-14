@@ -1,4 +1,5 @@
 // Shared shell navigation: menus, tabs, store links and announcements.
+import {profileDetails, profileName} from '../store/profile-presentation.js';
 import {vfBrand} from '../store/brand.js';
 import {vfFindProduct, vfProductId} from '../catalog/catalog.js';
 import {VF_FREE_DELIVERY_THRESHOLD} from '../pricing/order-totals.js';
@@ -71,7 +72,19 @@ export function vfShellNavigation(props, page) {
       ? ['home', 'shop', 'search', 'product'].includes(route) ||
         (route === 'journal' && features.journal)
       : features[route] !== false;
-  const T = vfShellCopy(L, settings);
+  const profile = props.live ? props.profile : undefined;
+  const details = profile ? profileDetails(profile, L, locale.tag) : null;
+  const whatsapp = details ? details.whatsapp : VF_STORE.whatsapp;
+  const instagram = details ? details.instagram : VF_STORE.instagram;
+  const phone = details
+    ? details.phone
+    : {label: VF_STORE.phoneLabel, href: 'tel:' + VF_STORE.phone};
+  const T = {...vfShellCopy(L, settings)};
+  if (profile) {
+    T.brand = profileName(profile, L, settings);
+    T.hours = details.hours;
+    T.address = details.address;
+  }
   const tab =
     page === 'home'
       ? 'home'
@@ -147,9 +160,10 @@ export function vfShellNavigation(props, page) {
     current: isCurrent[r] ? 'page' : undefined
   });
   const footer = {
-    address: vfLocalize(VF_STORE.address, L, settings),
-    findUs: VF_STORE.findUs ? vfLocalize(VF_STORE.findUs, L, settings) : '',
-    tagline: VF_STORE.tagline ? vfLocalize(VF_STORE.tagline, L, settings) : '',
+    address: details ? details.address : vfLocalize(VF_STORE.address, L, settings),
+    findUs: !details && VF_STORE.findUs ? vfLocalize(VF_STORE.findUs, L, settings) : '',
+    tagline: !details && VF_STORE.tagline ? vfLocalize(VF_STORE.tagline, L, settings) : '',
+    secondaryPhone: details?.secondaryPhone,
     faqCurrent: isCurrent.faq ? 'page' : undefined,
     shop: [
       {...shopLink(props.live ? undefined : 'all'), label: F.allFlowers},
@@ -162,30 +176,35 @@ export function vfShellNavigation(props, page) {
       .filter(offered)
       .map(r => footerLink(r, T[r])),
     social: [
-      ...(VF_STORE.instagram
+      ...(instagram
         ? [
             {
               icon: 'instagram',
-              label: F.instagram + ' ' + VF_STORE.instagram.label,
-              href: VF_STORE.instagram.url,
+              label: F.instagram + ' ' + instagram.label,
+              href: instagram.url,
               target: '_blank'
             }
           ]
         : []),
-      ...(VF_STORE.whatsapp
-        ? [{icon: 'message-circle', label: T.wa, href: VF_STORE.whatsapp, target: '_blank'}]
+      ...(whatsapp
+        ? [{icon: 'message-circle', label: T.wa, href: whatsapp, target: '_blank'}]
         : []),
-      {icon: 'phone', label: F.call + ' ' + VF_STORE.phoneLabel, href: 'tel:' + VF_STORE.phone}
+      ...(details?.telegram
+        ? [{icon: 'send', label: 'Telegram', href: details.telegram, target: '_blank'}]
+        : []),
+      ...(phone ? [{icon: 'phone', label: F.call + ' ' + phone.label, href: phone.href}] : [])
     ],
-    directions: vfDirections(VF_STORE.studio, L),
-    email: VF_STORE.email || '',
-    emailHref: VF_STORE.email ? 'mailto:' + VF_STORE.email : '',
-    seals: VF_STORE.trustSeals || [],
+    directions: details ? details.directions : vfDirections(VF_STORE.studio, L),
+    email: details ? details.email : VF_STORE.email || '',
+    emailHref: '',
+    seals: details ? [] : VF_STORE.trustSeals || [],
     copyright: '© ' + year + ' ' + T.brand + '. ' + F.rights,
-    credit: VF_STORE.credit
-      ? {before: F.credit, name: VF_STORE.credit.name, url: VF_STORE.credit.url}
-      : null
+    credit:
+      !details && VF_STORE.credit
+        ? {before: F.credit, name: VF_STORE.credit.name, url: VF_STORE.credit.url}
+        : null
   };
+  footer.emailHref = footer.email ? 'mailto:' + footer.email : '';
   const count = props.bagCount ?? (props.live || props.store ? 0 : 2);
   const numbers =
     locale.digits !== 'latn'
@@ -269,16 +288,15 @@ export function vfShellNavigation(props, page) {
       pick: () => setLang(alternative.id)
     },
     langOpts,
-    waHref: VF_STORE.whatsapp || '',
-    checkoutHelp: VF_STORE.whatsapp
-      ? {href: VF_STORE.whatsapp, label: T.wa, target: '_blank'}
+    waHref: whatsapp || '',
+    checkoutHelp: whatsapp
+      ? {href: whatsapp, label: T.wa, target: '_blank'}
       : {href: href.contact, label: T.help},
     // A WhatsApp chat with the message already written; pages use it to quote product codes.
-    waWith: text =>
-      VF_STORE.whatsapp ? VF_STORE.whatsapp + '?text=' + encodeURIComponent(text) : '',
-    phoneHref: 'tel:' + VF_STORE.phone,
-    phoneLabel: VF_STORE.phoneLabel,
-    instagram: VF_STORE.instagram,
+    waWith: text => (whatsapp ? whatsapp + '?text=' + encodeURIComponent(text) : ''),
+    phoneHref: phone?.href || '',
+    phoneLabel: phone?.label || '',
+    instagram,
     tabs: [
       {
         id: 'home',
@@ -294,13 +312,13 @@ export function vfShellNavigation(props, page) {
         href: href.shop,
         current: tab === 'shop'
       },
-      ...(VF_STORE.whatsapp
+      ...(whatsapp
         ? [
             {
               id: 'wa',
               icon: 'message-circle',
               label: T.wa,
-              href: VF_STORE.whatsapp,
+              href: whatsapp,
               target: '_blank'
             }
           ]

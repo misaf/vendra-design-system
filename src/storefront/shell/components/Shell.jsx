@@ -297,6 +297,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
               hours={v.shellText?.hours}
               phoneHref={v.phoneHref}
               phoneLabel={v.phoneLabel}
+              secondaryPhone={v.footer?.secondaryPhone}
               emailHref={v.footer?.emailHref}
               email={v.footer?.email}
               seals={asList(v.footer?.seals)}

@@ -7,6 +7,8 @@ import type {ComponentType, ReactNode} from 'react';
 import {StorefrontScreen} from '../_document/StorefrontScreen';
 import {routeHead} from './route-head.mjs';
 import {requireLocale} from '@storefront/src/platform/locale/route-locale';
+import {profileName} from '../../storefront/store/profile-presentation.js';
+import {storefrontProfile} from '../../platform/server/storefront-profile';
 import {storefrontApiBase} from '../../platform/server/catalog-mode';
 import {CatalogNotice} from '../../storefront/catalog/CatalogNotice.jsx';
 import {liveCatalogCopy} from '../../storefront/catalog/live-copy.js';
@@ -75,10 +77,14 @@ export function renderLiveScreen(
   settings: StorefrontLocaleSettings,
   title: string
 ) {
+  const profile = storefrontProfile();
+  const brand = profile
+    ? profileName(profile, lang, settings)
+    : vfLocalize(VF_STORE.brand, lang, settings);
   return (
     <StorefrontScreen
       initialTags={VF_SEO.headTags({
-        title: title + ' · ' + vfLocalize(VF_STORE.brand, lang, settings),
+        title: brand ? title + ' · ' + brand : title,
         noindex: true
       })}
       address={[lang, segment].filter(Boolean).join('/') + '/'}
