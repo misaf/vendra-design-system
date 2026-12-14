@@ -171,6 +171,7 @@ export const VF_PRIVATE_LOCAL_KEYS = [
   'vf-account-phone',
   'vf-newsletter',
   'vendra-saved-map',
+  'vendra-saved-item-ids',
   'vendra-saved-map-owner'
 ];
 export function vfPrivateLocalKey(key) {

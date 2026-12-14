@@ -613,7 +613,7 @@ for (const lang of ['en', 'fa']) {
       );
       const initialMap = action === 'save' ? {[other]: 702} : {[other]: 702, [target]: 701};
       await page.evaluate(initialMap => {
-        localStorage.setItem('vendra-saved-map', JSON.stringify(initialMap));
+        localStorage.setItem('vendra-saved-item-ids', JSON.stringify(initialMap));
         window.__vfRuntime.api.setBase('/__offline-saved-api');
       }, initialMap);
       const privateState = () =>
@@ -627,7 +627,7 @@ for (const lang of ['en', 'fa']) {
       const before = await privateState();
       const saved = () => page.evaluate(() => window.__vfSite.state.saved);
       const mapping = () =>
-        page.evaluate(() => JSON.parse(localStorage.getItem('vendra-saved-map')));
+        page.evaluate(() => JSON.parse(localStorage.getItem('vendra-saved-item-ids')));
       const save = () => visibleButton(page, fa ? 'ذخیره این طرح' : 'Save this design');
       const card = () =>
         page
@@ -688,7 +688,13 @@ for (const lang of ['en', 'fa']) {
         await page.route('**/__offline-saved-api/**', async route => {
           if (route.request().method() === 'POST') {
             await held;
-            await route.fulfill({json: {id: 803}});
+            await route.fulfill({
+              json: {
+                id: 900,
+                isDefault: true,
+                items: [{id: 803, ...route.request().postDataJSON()}]
+              }
+            });
           } else await route.fulfill({status: 204});
         });
         for (let reconnect = 0; reconnect < 2; reconnect++) {

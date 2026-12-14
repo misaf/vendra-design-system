@@ -1,8 +1,23 @@
 import {VF_PRODUCTS, vfProductId} from '../../catalog/catalog.js';
 import {vfCustomerId} from '../account-data.js';
 
-const KEY = 'vendra-saved-map';
+// The old vendra-saved-map can contain wishlist IDs from POST responses.
+const KEY = 'vendra-saved-item-ids';
 const OWNER_KEY = 'vendra-saved-map-owner';
+const WISHLISTS = '/api/customers/wishlists';
+const SAVED_ITEMS = '/api/customers/saved-items';
+
+function productItems(wishlist) {
+  if (!Array.isArray(wishlist?.items)) throw new Error('Invalid Laravel wishlist');
+  return wishlist.items.filter(
+    item =>
+      item?.sellableType === 'product' &&
+      Number.isSafeInteger(item.sellableId) &&
+      item.sellableId > 0 &&
+      Number.isSafeInteger(item.id) &&
+      item.id > 0
+  );
+}
 
 /** @typedef {{customerId: string, owns: () => boolean}} SavedRequestScope */
 
@@ -56,7 +71,7 @@ export function createSavedItems(getLiveRequest) {
       const request = getLiveRequest();
       if (!request || id == null) return null;
       map(scope);
-      const r = await request('POST', '/api/customers/saved-items', {
+      const r = await request('POST', SAVED_ITEMS, {
         sellableType: 'product',
         sellableId: id,
         metadata: {
@@ -64,11 +79,12 @@ export function createSavedItems(getLiveRequest) {
         }
       });
       if (!scope.owns()) return null;
-      if (r && r.id != null) {
-        const m = map(scope);
-        m[slug] = r.id;
-        setMap(m);
-      }
+      // Laravel returns the default wishlist. DELETE needs the matching nested item's ID.
+      const item = productItems(r).find(item => item.sellableId === id);
+      if (!item) throw new Error('Saved product missing from Laravel wishlist');
+      const m = map(scope);
+      m[slug] = item.id;
+      setMap(m);
       return r;
     });
   // DELETE /api/customers/saved-items/{id}
@@ -79,7 +95,7 @@ export function createSavedItems(getLiveRequest) {
       const m = map(scope);
       const sid = m[slug];
       if (sid == null) return null;
-      await request('DELETE', '/api/customers/saved-items/' + sid);
+      await request('DELETE', SAVED_ITEMS + '/' + sid);
       if (!scope.owns()) return null;
       const latest = map(scope);
       delete latest[slug];
@@ -91,20 +107,33 @@ export function createSavedItems(getLiveRequest) {
     const request = getLiveRequest();
     if (!request || !scope.owns()) return null;
     map(scope);
-    const r = await request('GET', '/api/customers/wishlists');
-    if (!scope.owns()) return null;
-    const lists = (r && (r['hydra:member'] || r.member || r.data)) || [];
-    const w = lists.find(l => l.isDefault) || lists[0];
-    if (!w) return [];
+    const seen = new Set();
+    let path = WISHLISTS;
+    let wishlist;
+    while (!wishlist) {
+      if (seen.has(path) || seen.size >= 50) throw new Error('Invalid Laravel wishlist pagination');
+      seen.add(path);
+      const r = await request('GET', path);
+      if (!scope.owns()) return null;
+      const lists = r?.member ?? r?.['hydra:member'];
+      if (!Array.isArray(lists)) throw new Error('Invalid Laravel wishlist collection');
+      wishlist = lists.find(list => list?.isDefault === true);
+      const view = r.view ?? r['hydra:view'];
+      const next = view?.next ?? view?.['hydra:next'];
+      if (wishlist || next == null) break;
+      if (typeof next !== 'string' || !next) throw new Error('Invalid Laravel wishlist pagination');
+      const url = new URL(next, 'https://wishlist.invalid' + path);
+      if (url.pathname !== WISHLISTS) throw new Error('Invalid Laravel wishlist pagination');
+      // Keep requests on the configured API even when Laravel emits absolute links.
+      path = WISHLISTS + url.search;
+    }
+    if (!wishlist) return [];
     const m = map(scope);
-    const byApi = {};
-    VF_PRODUCTS.forEach(p => {
-      if (p.apiId != null) byApi[p.apiId] = p.id;
-    });
+    const byApi = new Map(VF_PRODUCTS.map(product => [product.apiId, product.id]));
     const slugs = [];
     // Items saved before products were known by code carry the old slug; read them as codes.
-    (w.items || []).forEach(it => {
-      const raw = (it.metadata && it.metadata.slug) || byApi[it.sellableId];
+    productItems(wishlist).forEach(it => {
+      const raw = byApi.get(it.sellableId) || it.metadata?.slug;
       const s = raw && (vfProductId(raw) || raw);
       if (s) {
         slugs.push(s);

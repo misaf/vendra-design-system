@@ -35,7 +35,7 @@ for (const lang of ['en', 'fa']) {
               JSON.stringify({bag: [], saved: ids, delivery: {address: 'Keep this address'}})
             );
             localStorage.setItem(
-              'vendra-saved-map',
+              'vendra-saved-item-ids',
               JSON.stringify(Object.fromEntries(ids.map((id, index) => [id, 701 + index])))
             );
           }
@@ -59,7 +59,8 @@ for (const lang of ['en', 'fa']) {
                       ? 803
                       : 702
                     : 703,
-              metadata: {slug: id}
+              sellableType: 'product',
+              sellableId: id === A ? 101 : id === B ? 102 : 103
             }))
           }
         ]
@@ -91,7 +92,9 @@ for (const lang of ['en', 'fa']) {
         } else if (method === 'POST') {
           await held;
           entry.status = 200;
-          await route.fulfill({json: {id: 803}});
+          await route.fulfill({
+            json: {id: 900, isDefault: true, items: [{id: 803, ...entry.body}]}
+          });
         } else throw new Error('Unexpected saved API request: ' + method + ' ' + path);
       });
       const card = id =>
@@ -114,7 +117,7 @@ for (const lang of ['en', 'fa']) {
         });
       const saved = () => page.evaluate(() => window.__vfSite.state.saved);
       const mapping = () =>
-        page.evaluate(() => JSON.parse(localStorage.getItem('vendra-saved-map')));
+        page.evaluate(() => JSON.parse(localStorage.getItem('vendra-saved-item-ids')));
       try {
         await openSite(page, 'saved', lang);
         await expect(card(C)).toHaveCount(1);

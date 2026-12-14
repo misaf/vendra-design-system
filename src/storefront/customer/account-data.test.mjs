@@ -114,6 +114,7 @@ test('sign-out removes stored customer data and keeps guest payment and device s
   vfAccountSave('09121112233', {profile: {}, addresses: [], reminders: []});
   localStorage.setItem('vf-newsletter', 'customer@example.com');
   localStorage.setItem('vendra-saved-map', '{"VF-7K2M4Q":7}');
+  localStorage.setItem('vendra-saved-item-ids', '{"VF-7K2M4Q":701}');
   localStorage.setItem('vendra-saved-map-owner', '09120000000');
   localStorage.setItem('vf-consent', 'essential');
   localStorage.setItem('vendra-recently-viewed', '["VF-7K2M4Q"]');
