@@ -54,7 +54,8 @@ test('loads active category data and keeps an empty live catalog empty', async t
 test('joins category media by relationship on each JSON:API page', async t => {
   const image = {url: 'storage/roses.jpg', mimeType: 'image/jpeg'};
   const imageId = '/api/content/multimedia/21';
-  const attributes = {...category, id: 8};
+  const {id, ...fields} = category;
+  const attributes = {...fields, _id: id + 1};
   const paths = [];
   t.mock.method(globalThis, 'fetch', async (url, {headers}) => {
     paths.push(url.pathname + url.search);
@@ -88,7 +89,7 @@ test('joins category media by relationship on each JSON:API page', async t => {
   });
   assert.deepEqual(await loadLiveCategories(createLaravelHttp(context)), [
     {...category, multimedia: []},
-    {...attributes, multimedia: [image]}
+    {...fields, id: 8, multimedia: [image]}
   ]);
   assert.equal(paths.length, 2);
 });

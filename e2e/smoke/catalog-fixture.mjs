@@ -6,13 +6,13 @@ const categories = [
   {id: 43, slug: {en: 'empty', fa: 'خالی'}, name: {en: 'Empty', fa: 'خالی'}},
   {id: 44, slug: {en: 'hidden', fa: 'پنهان'}, name: {en: 'Hidden', fa: 'پنهان'}, active: false},
   {id: 42, slug: {en: 'garden', fa: 'گل‌های-باغی'}, name: {en: 'Garden', fa: 'گل‌های باغی'}}
-].map(attributes => ({
+].map(({id, ...attributes}) => ({
   type: 'ProductCategory',
-  id: '/api/catalog/product-categories/' + attributes.id,
-  attributes,
+  id: '/api/catalog/product-categories/' + id,
+  attributes: {...attributes, _id: id},
   relationships: {
     multimedia: {
-      data: attributes.id === 42 ? [{type: 'Multimedia', id: '/api/content/multimedia/62'}] : []
+      data: id === 42 ? [{type: 'Multimedia', id: '/api/content/multimedia/62'}] : []
     }
   }
 }));

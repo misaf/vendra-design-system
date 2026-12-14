@@ -57,13 +57,15 @@ export async function loadLiveCategories(catalog) {
 
     for (const resource of page.data) {
       const {attributes, relationships} = resource ?? {};
-      if (!isCategory(attributes)) throw new Error('Invalid florist category');
-      if (attributes.active === false) continue;
+      const {_id, ...fields} = attributes ?? {};
+      const category = {...fields, id: _id ?? fields.id};
+      if (!isCategory(category)) throw new Error('Invalid florist category');
+      if (category.active === false) continue;
       const references = relationships?.multimedia?.data;
       const multimedia = (Array.isArray(references) ? references : [])
         .map(reference => (reference?.type === 'Multimedia' ? included.get(reference.id) : null))
         .filter(isRecord);
-      categories.push({...attributes, multimedia});
+      categories.push({...category, multimedia});
     }
   }
   return categories;
