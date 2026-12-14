@@ -3,10 +3,19 @@ import {createServer} from 'node:http';
 const retried = new Set();
 const writes = [];
 const categories = [
-  {id: 42, slug: {en: 'garden', fa: 'گل‌های-باغی'}, name: {en: 'Garden', fa: 'گل‌های باغی'}},
   {id: 43, slug: {en: 'empty', fa: 'خالی'}, name: {en: 'Empty', fa: 'خالی'}},
-  {id: 44, slug: {en: 'hidden', fa: 'پنهان'}, name: {en: 'Hidden', fa: 'پنهان'}, active: false}
-];
+  {id: 44, slug: {en: 'hidden', fa: 'پنهان'}, name: {en: 'Hidden', fa: 'پنهان'}, active: false},
+  {id: 42, slug: {en: 'garden', fa: 'گل‌های-باغی'}, name: {en: 'Garden', fa: 'گل‌های باغی'}}
+].map(attributes => ({
+  type: 'ProductCategory',
+  id: '/api/catalog/product-categories/' + attributes.id,
+  attributes,
+  relationships: {
+    multimedia: {
+      data: attributes.id === 42 ? [{type: 'Multimedia', id: '/api/content/multimedia/62'}] : []
+    }
+  }
+}));
 const price = {'@id': '/api/catalog/product-prices/201', id: 201, amount: 240000, currency: 'IRT'};
 const product = {
   name: {en: 'Garden roses', fa: 'رزهای باغی'},
@@ -82,7 +91,7 @@ createServer((request, response) => {
     return response.end(journalMode);
   }
   if (url.pathname === '/writes') return response.end(JSON.stringify(writes));
-  if (url.pathname === '/fixture-photo.svg') {
+  if (['/fixture-photo.svg', '/store/storage/category-photo.svg'].includes(url.pathname)) {
     response.writeHead(200, {'Content-Type': 'image/svg+xml'});
     return response.end(
       '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="15" fill="pink"/></svg>'
@@ -91,11 +100,13 @@ createServer((request, response) => {
   const token = url.searchParams.get('token');
   const locale = request.headers['accept-language'];
   const tokenLocale = /-(en|fa)(?:-|$)/.exec(token)?.[1];
+  const categoryCollection = url.pathname === '/store/api/catalog/product-categories';
+  const accept = categoryCollection ? 'application/vnd.api+json' : 'application/ld+json';
   if (
     request.headers.origin !== 'https://florist.example.test' ||
     (locale !== 'en' && locale !== 'fa') ||
     (tokenLocale && tokenLocale !== locale) ||
-    request.headers.accept !== 'application/ld+json'
+    request.headers.accept !== accept
   ) {
     console.error(`Unexpected catalog request headers for ${request.url}: %j`, {
       origin: request.headers.origin,
@@ -135,7 +146,27 @@ createServer((request, response) => {
     return jsonLd({member: [draft], view: {next: '?page=2'}});
   }
   if (url.pathname === '/store' + price['@id']) return jsonLd(price);
-  if (url.pathname === '/store/api/catalog/product-categories') return jsonLd({member: categories});
+  if (categoryCollection) {
+    if (url.searchParams.get('include') !== 'multimedia') {
+      response.writeHead(400);
+      return response.end();
+    }
+    const secondPage = url.searchParams.get('page[page]') === '2';
+    const document = secondPage
+      ? {
+          data: categories.slice(2),
+          included: [
+            {
+              type: 'Multimedia',
+              id: '/api/content/multimedia/62',
+              attributes: {id: 62, url: 'storage/category-photo.svg', mimeType: 'image/svg+xml'}
+            }
+          ]
+        }
+      : {data: categories.slice(0, 2), links: {next: '?include=multimedia&page%5Bpage%5D=2'}};
+    response.writeHead(200, {'Content-Type': accept});
+    return response.end(JSON.stringify(document));
+  }
   if (url.pathname !== '/store/api/catalog/products') {
     response.writeHead(404);
     return response.end();

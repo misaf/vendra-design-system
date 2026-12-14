@@ -47,7 +47,7 @@ export function createLaravelHttp({
       throw new TypeError('Laravel resource URL is outside the configured backend');
 
     const headers = new Headers(init.headers);
-    headers.set('Accept', 'application/ld+json');
+    if (!headers.has('Accept')) headers.set('Accept', 'application/ld+json');
     if (origin) headers.set('Origin', origin);
     if (locale) headers.set('Accept-Language', locale);
     if (customerAccessToken) headers.set('Authorization', `Bearer ${customerAccessToken}`);
