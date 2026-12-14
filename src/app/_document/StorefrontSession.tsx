@@ -7,6 +7,7 @@ import {
   useRef,
   useState
 } from 'react';
+import type {StorefrontProfile} from '../../platform/server/storefront-profile';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import type {ComponentPropsWithoutRef, ReactNode} from 'react';
 import Link from 'next/link';
@@ -34,7 +35,7 @@ type LiveSession = Pick<
   | 'routerNavigate'
   | 'ready'
   | 'announcement'
-> & {live: true; liveJournal: boolean};
+> & {live: true; liveJournal: boolean; profile?: StorefrontProfile};
 
 export const StorefrontContext = createContext<(DemoSession & {live?: false}) | LiveSession | null>(
   null
