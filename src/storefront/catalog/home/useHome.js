@@ -16,7 +16,7 @@ import {VF_JCATS, VF_POSTS} from '../../content/journal-content.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfFloristData} from '../../shell/structured-data.js';
 import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-tracking.js';
-import {vfStoredValue} from '../../../platform/browser/environment.js';
+import {vfAssetBase, vfStoredValue} from '../../../platform/browser/environment.js';
 import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 import {liveCatalogCopy} from '../live-copy.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
@@ -33,7 +33,12 @@ export function useHome(props) {
   const L = vfCopyLanguage(S.lang, S.localeSettings);
   const fa = L === 'fa';
   const C = vfCopy(S);
-  const newsletter = useNewsletter(S.features.newsletter && props.ready !== false, C, S.lang);
+  const newsletter = useNewsletter(
+    !props.live && S.features.newsletter && props.ready !== false,
+    C,
+    S.lang,
+    props.live
+  );
   const inStock = props.live ? [] : VF_PRODUCTS.filter(p => p.inStock !== false);
   const featured = VF_STORE.featuredProducts
     .map(id => inStock.find(p => p.id === id))
@@ -71,7 +76,8 @@ export function useHome(props) {
         newEb: undefined,
         newA: liveCopy.catalog,
         newB: undefined,
-        newText: liveProducts?.length ? undefined : liveCopy.empty
+        newText: liveProducts?.length ? undefined : liveCopy.empty,
+        newsBody: C.newsLiveBody
       })
     },
     // The shop's categories, in the store's order, as the round row at the top.
@@ -117,11 +123,24 @@ export function useHome(props) {
   };
 }
 
-function useNewsletter(readCustomerData, copy, lang) {
+async function submitLiveNewsletter(email, lang) {
+  const response = await fetch(vfAssetBase() + 'api/newsletter-subscriptions/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'Accept-Language': lang},
+    body: JSON.stringify({email}),
+    redirect: 'error'
+  });
+  if (response.status === 204) return;
+  if (response.status === 422) return 'invalid';
+  if (response.status === 429) return 'limited';
+  return 'failed';
+}
+
+function useNewsletter(readCustomerData, copy, lang, live) {
   const track = useStorefrontAnalytics();
   const getApi = useStorefrontApi();
   const [submission, setSubmission] = React.useState(
-    /** @type {{draft?: string, sending?: boolean, done?: string, error?: 'invalid' | 'failed'}} */ ({})
+    /** @type {{draft?: string, sending?: boolean, done?: string, error?: 'invalid' | 'limited' | 'failed'}} */ ({})
   );
   const pending = React.useRef(false);
   const signedUp = submission.done || (readCustomerData && vfStoredValue('vf-newsletter')) || '';
@@ -137,40 +156,51 @@ function useNewsletter(readCustomerData, copy, lang) {
   return {
     open: !signedUp,
     done: !!signedUp,
-    doneText: (vfLiveStore(getApi()) ? copy.newsDone : copy.newsDemo).replace(
+    doneText: (live || vfLiveStore(getApi()) ? copy.newsDone : copy.newsDemo).replace(
       '{email}',
       '\u2066' + signedUp + '\u2069'
     ),
     draft,
     sending: !!submission.sending,
-    error: submission.error && {invalid: copy.newsError, failed: copy.newsFailed}[submission.error],
+    error:
+      submission.error &&
+      {invalid: copy.newsError, limited: copy.newsLimited, failed: copy.newsFailed}[
+        submission.error
+      ],
     setDraft: value => setSubmission(current => ({...current, draft: value, error: undefined})),
     submit: async event => {
       event?.preventDefault();
       // An Enter press can submit again before React commits the disabled button.
       if (pending.current) return;
       const email = draft.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (live && email.length > 255)) {
         setSubmission({...submission, draft, error: 'invalid'});
         VF_NAV.focusById('vf-news-email');
         return;
       }
       const api = getApi();
-      if (!api) return;
+      if (!live && !api) return;
       pending.current = true;
       setSubmission({...submission, draft, error: undefined, sending: true});
+      let error;
       try {
-        await api.newsletter(email, profile.name);
+        if (live) error = await submitLiveNewsletter(email, lang);
+        else await api.newsletter(email, profile.name);
       } catch {
-        setSubmission(current => ({...current, sending: false, error: 'failed'}));
-        VF_NAV.focusById('vf-news-email');
-        return;
+        error = 'failed';
       } finally {
         pending.current = false;
       }
-      try {
-        localStorage.setItem('vf-newsletter', email);
-      } catch {}
+      if (error) {
+        setSubmission(current => ({...current, sending: false, error}));
+        VF_NAV.focusById('vf-news-email');
+        return;
+      }
+      if (!live) {
+        try {
+          localStorage.setItem('vf-newsletter', email);
+        } catch {}
+      }
       track?.event('generate_lead', {lead_source: 'newsletter'});
       setSubmission({done: email});
     }

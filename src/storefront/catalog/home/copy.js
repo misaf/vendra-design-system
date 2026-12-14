@@ -57,11 +57,13 @@ export function vfCopy(S) {
       postNext: 'More stories',
       newsTitle: 'Letters from the studio',
       newsBody: 'New seasonal designs and occasion reminders, about twice a month.',
+      newsLiveBody: 'Subscribe to get our newsletter by email. You can unsubscribe at any time.',
       newsLabel: 'Email address',
       newsSubmit: 'Subscribe',
       newsSending: 'Subscribing…',
       newsError: 'Enter an email address like name@example.com.',
       newsFailed: 'We couldn’t sign you up just now. Please try again.',
+      newsLimited: 'Too many sign-up attempts. Wait a minute and try again.',
       newsDone: 'Thanks! {email} is on the list. Every email has an unsubscribe link.'
     },
     fa: {
@@ -116,12 +118,16 @@ export function vfCopy(S) {
       postNext: 'روایت‌های بیشتر',
       newsTitle: 'نامه‌های استودیو',
       newsBody: 'طرح‌های تازه فصل و یادآور مناسبت‌ها، حدود دو بار در ماه.',
+      newsLiveBody:
+        'با عضویت، خبرنامهٔ ما را از طریق ایمیل دریافت می‌کنید. هر زمان بخواهید می‌توانید عضویت را لغو کنید.',
       newsLabel: 'نشانی ایمیل',
       newsSubmit: 'عضویت',
       newsSending: 'در حال عضویت…',
       newsError: 'ایمیلی مانند name@example.com وارد کنید.',
       newsFailed: 'الان نتوانستیم عضویت را ثبت کنیم. لطفاً دوباره امتحان کنید.',
-      newsDone: 'ممنون! {email} به فهرست اضافه شد. در هر ایمیل پیوند لغو عضویت هست.'
+      newsLimited:
+        'تعداد تلاش‌ها برای عضویت زیاد بوده است. یک دقیقه صبر کنید و دوباره امتحان کنید.',
+      newsDone: 'ممنون! {email} در فهرست خبرنامه است. در هر ایمیل پیوند لغو عضویت هست.'
     }
   };
   return vfLocalize(

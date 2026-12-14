@@ -77,6 +77,8 @@ The [import checker](../tools/app-dependencies.mjs) follows static re-exports an
 
 Set `VF_JOURNAL_ENABLED=1` on live deployments whose Laravel tenant serves the blog-post collection. This enables journal navigation and both localized routes while the storefront's journal feature is enabled. The list shows published tenant articles or an empty state. Missing articles return 404, and failed reads offer a retry. See the [journal API contract](API.md#content).
 
+Set `VF_NEWSLETTER_ENABLED=1` on live deployments whose Laravel tenant serves the newsletter subscriptions endpoint. The home form uses `VF_API_BASE` and `VF_ORIGIN` to submit to that tenant. The same-origin storefront route keeps the backend URL on the server. See the [newsletter API contract](API.md#marketing).
+
 Live browsing supports category navigation, search by name or product code, and filtering to products confirmed in stock. Ordering, payment returns, customer account actions, and demo-dependent content show an unavailable screen on direct visits. The shared navigation omits links to those features. See the [order contract](ORDER-CONTRACT.md) for the remaining checkout requirements and [#435](https://github.com/misaf/vendra-design-system/issues/435), [#439](https://github.com/misaf/vendra-design-system/issues/439), and [#441](https://github.com/misaf/vendra-design-system/issues/441) for recovery work.
 
 ### Tracing feature changes

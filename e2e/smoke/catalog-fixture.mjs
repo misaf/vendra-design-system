@@ -77,9 +77,46 @@ const englishOnlyPost = {
   multimedia: []
 };
 let journalMode = 'published';
+const subscribers = new Set(['existing-en@example.com', 'existing-fa@example.com']);
 
-createServer((request, response) => {
+async function subscribe(request, response) {
+  const locale = request.headers['accept-language'];
+  if (
+    request.headers.origin !== 'https://florist.example.test' ||
+    (locale !== 'en' && locale !== 'fa') ||
+    request.headers.accept !== 'application/ld+json' ||
+    request.headers['content-type'] !== 'application/json' ||
+    request.headers.authorization ||
+    request.headers.cookie
+  ) {
+    response.writeHead(400).end();
+    return;
+  }
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  const body = JSON.parse(Buffer.concat(chunks).toString());
+  if (body.name !== null || Object.keys(body).length !== 2) {
+    response.writeHead(400).end();
+    return;
+  }
+  const email = body.email.trim().toLowerCase();
+  if (email === `outage-${locale}@example.com`) return response.writeHead(503).end();
+  if (email === `limited-${locale}@example.com`) return response.writeHead(429).end();
+  if (email === `unexpected-${locale}@example.com`) return response.writeHead(200).end('{}');
+  if (email === `invalid..-${locale}@example.com`)
+    return response
+      .writeHead(422, {'Content-Type': 'application/ld+json'})
+      .end(JSON.stringify({violations: [{propertyPath: 'email', message: 'Backend wording'}]}));
+  if (email !== `new-${locale}@example.com` && !subscribers.has(email))
+    return response.writeHead(400).end();
+  subscribers.add(email);
+  return response.writeHead(204).end();
+}
+
+createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1');
+  if (request.method === 'POST' && url.pathname === '/store/api/marketing/newsletter-subscriptions')
+    return subscribe(request, response);
   if (request.method !== 'GET') {
     writes.push({method: request.method, path: url.pathname});
     response.writeHead(405);

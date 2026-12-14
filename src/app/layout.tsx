@@ -1,7 +1,11 @@
 import {loadLocaleSettings} from '../platform/locale/server-settings';
 import type {ReactNode} from 'react';
 import {StorefrontDocument} from './_document/StorefrontDocument';
-import {liveJournalEnabled, storefrontApiBase} from '../platform/server/catalog-mode';
+import {
+  liveJournalEnabled,
+  liveNewsletterHttp,
+  storefrontApiBase
+} from '../platform/server/catalog-mode';
 import {VF_STORE} from '@storefront/src/storefront/store/store-config.js';
 import {storefrontProfile} from '../platform/server/storefront-profile';
 import './_styles/tailwind.css';
@@ -11,7 +15,8 @@ import '@storefront/src/app/globals.css';
 
 export default async function Layout({children}: {children: ReactNode}) {
   const settings = await loadLocaleSettings(VF_STORE.tenant);
-  const live = Boolean(await storefrontApiBase());
+  const apiBase = await storefrontApiBase();
+  const live = Boolean(apiBase);
   return (
     <StorefrontDocument
       localeSettings={settings}
@@ -19,6 +24,7 @@ export default async function Layout({children}: {children: ReactNode}) {
       live={live}
       profile={live ? storefrontProfile() : undefined}
       liveJournal={liveJournalEnabled()}
+      liveNewsletter={Boolean(liveNewsletterHttp(apiBase))}
     >
       {children}
     </StorefrontDocument>

@@ -36,7 +36,11 @@ export function createLaravelHttp({
     return new URL(backend.origin + basePath + path);
   }
 
-  async function request(resource: string | URL, init: RequestInit = {}): Promise<unknown> {
+  async function request(
+    resource: string | URL,
+    init: RequestInit = {},
+    expectedStatus?: 204
+  ): Promise<unknown> {
     const target = typeof resource === 'string' ? url(resource) : resource;
     if (
       target.origin !== backend.origin ||
@@ -70,6 +74,10 @@ export function createLaravelHttp({
       throw new VendraApiError(signal.aborted ? 'timeout' : 'network');
     }
 
+    if (expectedStatus === 204 && response.status === 204) return null;
+    if (expectedStatus !== undefined && response.ok)
+      throw new VendraApiError('invalid-response', response.status);
+
     let data: unknown;
     try {
       data = JSON.parse(body);
@@ -85,7 +93,7 @@ export function createLaravelHttp({
 
 export type LaravelHttp = ReturnType<typeof createLaravelHttp>;
 
-export function createStorefrontLaravelHttp({apiBase, lang}: {apiBase: string; lang: string}) {
+export function createStorefrontLaravelHttp({apiBase, lang}: {apiBase: string; lang?: string}) {
   // Laravel resolves the tenant by Origin. Never send an unscoped storefront request or
   // derive its tenant from the visitor's host, cookies, or query string.
   const storefrontOrigin = process.env.VF_ORIGIN?.trim();
