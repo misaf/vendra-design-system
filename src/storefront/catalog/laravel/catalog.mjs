@@ -1,7 +1,10 @@
 // @ts-check
 
 import {laravelDeadline} from '../../../platform/server/laravel-http.ts';
-import {readLaravelCollection} from '../../../platform/server/laravel/collection.mjs';
+import {
+  readLaravelCollection,
+  readLaravelPages
+} from '../../../platform/server/laravel/collection.mjs';
 import {isRecord, VendraApiError} from '../../../platform/server/laravel/errors.mjs';
 import {currentProductPrice, productPriceReferenceId} from './price.js';
 export {currentProductPrice};
@@ -22,7 +25,7 @@ async function readPrice(catalog, id, signal) {
 
 /**
  * @param {unknown} record
- * @returns {record is {id: number, slug: Record<string, unknown>, name: Record<string, unknown>, active?: boolean, multimedia?: unknown}}
+ * @returns {record is {id: number, slug: Record<string, unknown>, name: Record<string, unknown>, active?: boolean}}
  */
 function isCategory(record) {
   return (
@@ -35,9 +38,37 @@ function isCategory(record) {
 
 /** @param {LaravelHttp} catalog */
 export async function loadLiveCategories(catalog) {
-  const records = await readLaravelCollection(catalog, '/api/catalog/product-categories');
-  if (!records.every(isCategory)) throw new Error('Invalid florist category');
-  return records.filter(record => record.active !== false);
+  const pages = readLaravelPages(
+    catalog,
+    '/api/catalog/product-categories',
+    {include: 'multimedia'},
+    'jsonapi'
+  );
+  const categories = [];
+  for await (const page of pages) {
+    if (!Array.isArray(page.data)) throw new Error('Invalid Laravel collection');
+    /** @type {Map<string, unknown>} */
+    const included = new Map();
+    for (const resource of Array.isArray(page.included) ? page.included : []) {
+      if (resource?.type === 'Multimedia' && typeof resource.id === 'string') {
+        included.set(resource.id, resource.attributes);
+      }
+    }
+
+    for (const resource of page.data) {
+      const {attributes, relationships} = resource ?? {};
+      const {_id, ...fields} = attributes ?? {};
+      const category = {...fields, id: _id ?? fields.id};
+      if (!isCategory(category)) throw new Error('Invalid florist category');
+      if (category.active === false) continue;
+      const references = relationships?.multimedia?.data;
+      const multimedia = (Array.isArray(references) ? references : [])
+        .map(reference => (reference?.type === 'Multimedia' ? included.get(reference.id) : null))
+        .filter(isRecord);
+      categories.push({...category, multimedia});
+    }
+  }
+  return categories;
 }
 
 /** @typedef {import('../product.js').CatalogPrice} ProductPrice */

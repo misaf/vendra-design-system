@@ -6,6 +6,7 @@ const localized = {
     direction: 'ltr',
     category: 'Garden',
     categorySlug: 'garden',
+    emptyCategory: 'Empty',
     emptySlug: 'empty',
     empty: 'No products are available in this selection.',
     soldOut: 'Sold out',
@@ -25,6 +26,7 @@ const localized = {
     direction: 'rtl',
     category: 'گل‌های باغی',
     categorySlug: 'گل‌های-باغی',
+    emptyCategory: 'خالی',
     emptySlug: 'خالی',
     empty: 'در این بخش محصولی موجود نیست.',
     featureUnavailable: 'این قابلیت در حال حاضر در دسترس نیست.',
@@ -79,7 +81,18 @@ for (const [locale, strings] of Object.entries(localized)) {
     );
     await expect(shell.locator('a[href$="/bag/"], a[href$="/account/"]')).toHaveCount(0);
     await expect(page.locator('#vf-tenant-css')).toHaveCount(0);
-    await page.getByRole('link', {name: strings.category, exact: true}).click();
+    const category = page.getByRole('link', {name: strings.category, exact: true});
+    const categoryImage = category.locator('img');
+    await expect(categoryImage).toHaveAttribute(
+      'src',
+      'http://127.0.0.1:3035/store/storage/category-photo.svg'
+    );
+    await categoryImage.scrollIntoViewIfNeeded();
+    await expect.poll(() => categoryImage.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    const emptyCategory = page.getByRole('link', {name: strings.emptyCategory, exact: true});
+    await expect(emptyCategory.locator('.ag-product__ph')).toBeVisible();
+    await expect(emptyCategory.locator('img')).toHaveCount(0);
+    await category.click();
     await expect(page).toHaveURL(
       storePath + '/shop/' + encodeURIComponent(strings.categorySlug) + '/'
     );

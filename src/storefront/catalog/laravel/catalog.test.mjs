@@ -41,15 +41,57 @@ test('loads active category data and keeps an empty live catalog empty', async t
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(options.headers.get('Origin'), null);
     assert.equal(options.headers.get('Accept-Language'), 'fa');
+    if (url.pathname.endsWith('/products')) return Response.json({member: []});
     return Response.json({
-      member: url.pathname.endsWith('/products')
-        ? []
-        : [category, {...category, id: 8, active: false}]
+      data: [category, {...category, id: 8, active: false}].map(attributes => ({attributes}))
     });
   });
   const tenantBackend = createLaravelHttp({base: context.base, locale: 'fa'});
-  assert.deepEqual(await loadLiveCategories(tenantBackend), [category]);
+  assert.deepEqual(await loadLiveCategories(tenantBackend), [{...category, multimedia: []}]);
   assert.deepEqual(await loadLiveProducts(tenantBackend), []);
+});
+
+test('joins category media by relationship on each JSON:API page', async t => {
+  const image = {url: 'storage/roses.jpg', mimeType: 'image/jpeg'};
+  const imageId = '/api/content/multimedia/21';
+  const {id, ...fields} = category;
+  const attributes = {...fields, _id: id + 1};
+  const paths = [];
+  t.mock.method(globalThis, 'fetch', async (url, {headers}) => {
+    paths.push(url.pathname + url.search);
+    assert.equal(headers.get('Accept'), 'application/vnd.api+json');
+    assert.equal(url.searchParams.get('include'), 'multimedia');
+    if (paths.length === 1) {
+      return Response.json({
+        data: [{attributes: category, relationships: {multimedia: {data: []}}}],
+        links: {next: '?page%5Bpage%5D=2'}
+      });
+    }
+    return Response.json({
+      data: [
+        {
+          attributes,
+          relationships: {
+            multimedia: {
+              data: [
+                {type: 'Multimedia', id: '/api/content/multimedia/99'},
+                {type: 'Multimedia', id: imageId}
+              ]
+            }
+          }
+        }
+      ],
+      included: [
+        {type: 'Unrelated', id: imageId, attributes: {url: '/wrong.jpg'}},
+        {type: 'Multimedia', id: imageId, attributes: image}
+      ]
+    });
+  });
+  assert.deepEqual(await loadLiveCategories(createLaravelHttp(context)), [
+    {...category, multimedia: []},
+    {...fields, id: 8, multimedia: [image]}
+  ]);
+  assert.equal(paths.length, 2);
 });
 
 test('reads each referenced price once from the configured backend', async t => {
