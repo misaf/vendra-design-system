@@ -79,6 +79,8 @@ These requirement numbers are used in source comments. They originated with the 
 
 19. **Promo codes.** Validate the code against the cart and return the discount.
 
+The optional Newsletter API accepts guest `POST /api/marketing/newsletter-subscriptions` with an email and an optional name. The live form sends the email with a null name and explains that subscribing opts in to newsletter emails. Laravel resolves the tenant from the configured storefront `Origin` and returns `204 No Content` for new, repeat, and restored subscriptions. Validation failures return `422`. Laravel throttles requests at ten per minute and returns `429`; behind a proxy the effective limit depends on the client IP Laravel sees. The browser displays localized feedback for validation, throttling, and backend failures. [Laravel newsletter contract](https://github.com/misaf/vendra/blob/3.x/packages/vendra-newsletter-api/README.md)
+
 ### Content
 
 The live journal reads `GET /api/content/blog-posts` as JSON-LD with the configured tenant `Origin` and the route locale in `Accept-Language`. Laravel scopes both the collection and numeric-ID detail endpoint to active posts in active categories. The collection follows Hydra pagination. Article routes use the collection's `slug` filter, which matches the active locale. Laravel returns all slug translations, so the language switch can link to the same article's translated slug. If that slug is missing, the switch opens the journal index in the destination language. [Laravel resource](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/ApiResource/BlogPostResource.php) · [Publication scope](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/State/BlogPostLinksHandler.php)

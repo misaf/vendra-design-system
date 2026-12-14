@@ -83,6 +83,7 @@ export function StorefrontScreen({
     bagCount: demo?.bagCount,
     live,
     liveJournal: live && values.liveJournal,
+    liveNewsletter: live && values.liveNewsletter,
     profile: live ? values.profile : undefined,
     ready: values.ready,
     setLang,

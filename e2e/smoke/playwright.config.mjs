@@ -31,7 +31,12 @@ const profile = {
 
 export default defineConfig({
   testMatch: catalog
-    ? ['product-lookup.spec.mjs', 'live-journal.spec.mjs', 'storefront-profile.spec.mjs']
+    ? [
+        'product-lookup.spec.mjs',
+        'live-journal.spec.mjs',
+        'live-newsletter.spec.mjs',
+        'storefront-profile.spec.mjs'
+      ]
     : live
       ? 'localized-routes.spec.mjs'
       : ['export.spec.mjs', 'localized-routes.spec.mjs'],
@@ -61,6 +66,7 @@ export default defineConfig({
         ? {
             env: {
               ...liveEnvironment,
+              VF_NEWSLETTER_ENABLED: '1',
               VF_STOREFRONT_PROFILE: JSON.stringify(profile)
             }
           }
@@ -77,6 +83,7 @@ export default defineConfig({
             url: redeployedUrl + base + '/en/product/PRICED-en/',
             env: {
               ...liveEnvironment,
+              VF_NEWSLETTER_ENABLED: '0',
               VF_STOREFRONT_PROFILE: JSON.stringify({
                 ...profile,
                 name: {...profile.name, en: 'Rose House'},

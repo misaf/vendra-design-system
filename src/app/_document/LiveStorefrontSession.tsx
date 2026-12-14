@@ -15,6 +15,7 @@ export function LiveStorefrontSession({
   localeSettings,
   configuredTenant,
   liveJournal,
+  liveNewsletter,
   profile
 }: {
   children: ReactNode;
@@ -22,6 +23,7 @@ export function LiveStorefrontSession({
   localeSettings: StorefrontLocaleSettings;
   configuredTenant: string;
   liveJournal: boolean;
+  liveNewsletter: boolean;
   profile?: StorefrontProfile;
 }) {
   const router = useRouter();
@@ -62,6 +64,7 @@ export function LiveStorefrontSession({
       value={{
         live: true,
         liveJournal,
+        liveNewsletter,
         profile,
         ready: true,
         routeInfo,
