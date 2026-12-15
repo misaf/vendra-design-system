@@ -29,13 +29,24 @@ export function Picture({
   const fallback = retry && failure.original;
   const src = fallback ? photo.fallbackSrc : photo.src;
   const srcSet = retry ? undefined : photo.srcSet;
-  // A photo from the cache can finish before hydration attaches onLoad.
+  const sources = retry ? [] : photo.sources || [];
+  const canRecover = photo.fallbackSrc && !fallback && photo.fallbackSrc !== src;
+  const failedOriginal = retry || (!srcSet && !sources.length);
+  // A photo may finish or fail before hydration attaches the browser handlers.
   React.useEffect(() => {
     const img = imgRef.current;
     setLoaded(!!(img && img.complete && img.naturalWidth));
-  }, [src]);
+    if (
+      canRecover &&
+      img?.complete &&
+      img.currentSrc &&
+      !img.naturalWidth &&
+      (!retry || img.currentSrc === img.src)
+    ) {
+      setFailure({src: photo.src, original: failedOriginal});
+    }
+  }, [src, photo.src, canRecover, retry, failedOriginal]);
   if (!src) return null;
-  const sources = retry ? [] : photo.sources || [];
   const img = (
     <img
       {...rest}
@@ -56,10 +67,8 @@ export function Picture({
           : style
       }
       onError={event => {
-        if (photo.fallbackSrc && !fallback && photo.fallbackSrc !== src) {
-          // A conversion may have disappeared while the original is still available.
-          setFailure({src: photo.src, original: retry || (!srcSet && !sources.length)});
-        }
+        // A conversion may have disappeared while the original is still available.
+        if (canRecover) setFailure({src: photo.src, original: failedOriginal});
         onPhotoError?.(event);
       }}
       onLoad={event => {

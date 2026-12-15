@@ -148,8 +148,13 @@ for (const [locale, strings] of Object.entries(localized)) {
     const gallery = page.locator('.vf-product-columns .ag-gallery img');
     await expect(gallery.first()).toHaveAttribute('srcset', /variant=480 480w$/);
     await expect.poll(() => gallery.first().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
-    await gallery.nth(1).scrollIntoViewIfNeeded();
-    await expect(gallery.nth(1)).toHaveAttribute('src', base + '/assets/placeholder.svg');
+    const missingImage = gallery.nth(1);
+    // Explicitly load the second slide without depending on the browser's lazy-loading distance.
+    await missingImage.evaluate(img => {
+      img.loading = 'eager';
+    });
+    await expect(missingImage).toHaveAttribute('src', base + '/assets/placeholder.svg');
+    await expect.poll(() => missingImage.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     expect(await page.content()).not.toContain('private-admin.invalid');
   });
 
