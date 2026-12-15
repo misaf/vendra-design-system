@@ -133,22 +133,6 @@
       }
     ]
   },
-  "replay": {
-    "@context": "/api/contexts/ValidationError",
-    "@id": "/api/validation_errors/cartToken",
-    "@type": "ValidationError",
-    "description": "سبد خرید باز با این توکن برای شما یافت نشد.",
-    "type": "/validation_errors/cartToken",
-    "title": "Validation Error",
-    "detail": "سبد خرید باز با این توکن برای شما یافت نشد.",
-    "status": 422,
-    "violations": [
-      {
-        "propertyPath": "cartToken",
-        "message": "سبد خرید باز با این توکن برای شما یافت نشد."
-      }
-    ]
-  },
   "other-customer": {
     "@context": "/api/contexts/Error",
     "@id": "/api/errors/404",
