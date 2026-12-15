@@ -128,6 +128,12 @@ The storefront still reads featured products and trust seals from local configur
 
 ### Online payment and wallet top-ups
 
+The audited order HTTP resource provides the order's fulfillment state and a payment reference.
+It does not provide authoritative payment state, amount paid, or a customer-scoped lookup by
+order number. A returned order number must be looked up through the verified customer session
+before the payment return is enabled. Keep the outstanding [Laravel contract #96](https://github.com/misaf/vendra/issues/96)
+as the release gate for [#441](https://github.com/misaf/vendra-design-system/issues/441).
+
 30. **Online payment.** Checkout still needs to return the order number and a `payment` redirect with `url`, `method`, and `fields`. Laravel must verify the provider callback once and return the browser to `/<lang>/checkout/?payment=return&order=<number>`. The customer needs to read payment status by order number and request a new redirect for the same order after a failed or cancelled payment via `POST /api/sales/payments`. Wallet top-ups also need server confirmation. The storefront simulates the bank flow. [Order payments #96](https://github.com/misaf/vendra/issues/96) · [Wallet top-ups #106](https://github.com/misaf/vendra/issues/106)
 
 ### Repeated requests

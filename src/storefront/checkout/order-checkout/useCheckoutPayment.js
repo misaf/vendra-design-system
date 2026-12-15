@@ -33,8 +33,8 @@ export function useCheckoutPayment(props, getApi, onPaid) {
     );
   }
 
+  const {paymentOrder, paymentResult} = vfPageRoute(props);
   const checkReturn = useEffectEvent(() => {
-    const {paymentOrder, paymentResult} = vfPageRoute(props);
     if (paymentOrder !== undefined) verify(paymentOrder, paymentResult, getApi());
   });
   useLayoutEffect(() => {
@@ -45,7 +45,7 @@ export function useCheckoutPayment(props, getApi, onPaid) {
       // Checkout remounts on a customer change.
       activeCheck.current?.abort();
     };
-  }, [getApi]);
+  }, [getApi, paymentOrder, paymentResult]);
 
   return {
     payment,
