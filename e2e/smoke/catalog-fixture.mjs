@@ -268,12 +268,14 @@ createServer(async (request, response) => {
     id: 71,
     description: richDescription,
     token: 'RICH',
+    productCategory: {id: 42, type: 'ProductCategory', label: 'Garden'},
     multimedia: richProductMedia.map(id => mediaReference(id).id),
     latestProductPrice: price['@id']
   };
   const soldOut = {
     token: 'SOLD-OUT',
     name: {en: 'Pastel lilies', fa: 'سوسن‌های روشن'},
+    productCategory: {id: 44, type: 'ProductCategory', label: 'Hidden'},
     inStock: false,
     latestProductPrice: {amount: 59, currency: 'USD'}
   };
@@ -285,6 +287,7 @@ createServer(async (request, response) => {
     const largeCatalog = Array.from({length: 765}, (_, i) => ({
       ...listedProduct,
       name: {en: 'Garden rose ' + (i + 1), fa: 'رز باغی ' + (i + 1)},
+      productCategory: {id: '45', type: 'ProductCategory', label: 'Large garden'},
       token: 'GARDEN-' + (i + 1)
     }));
     const byCategory = {42: [listedProduct], 45: largeCatalog};

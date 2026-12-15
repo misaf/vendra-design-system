@@ -77,18 +77,21 @@ export async function storefrontCatalog(
     page = 1,
     stock,
     sort,
-    search
+    search,
+    showCategory = false
   }: {
     slug?: string;
     page?: number;
     stock?: boolean;
     sort?: string;
     search?: string;
+    showCategory?: boolean;
   } = {}
 ) {
   const {lang, settings} = request;
   try {
     const http = createStorefrontLaravelHttp(request);
+    const searchTerm = search?.trim().slice(0, 255);
     const rawCategories = search === undefined ? await loadLiveCategories(http) : [];
     const selected =
       slug === undefined
@@ -118,15 +121,28 @@ export async function storefrontCatalog(
     };
     if (selected) query.categoryId = String(selected.id);
     if (stock) query.inStock = '1';
-    if (search?.trim()) query.search = search.trim().slice(0, 255);
-    const {products, total} =
-      search !== undefined && !query.search
+    if (searchTerm) query.search = searchTerm;
+    const [{products, total}, labelCategories] = await Promise.all([
+      search !== undefined && !searchTerm
         ? {products: [], total: 0}
-        : await loadLiveProductPage(http, query);
-    return {
-      kind: 'found',
-      catalog: {categories, products: products.map(product => card(product, request)), total, page}
-    } as const;
+        : loadLiveProductPage(http, query),
+      // Category names are optional in Search. A category API outage should not hide results.
+      showCategory && searchTerm ? loadLiveCategories(http).catch(() => []) : rawCategories
+    ]);
+    const categoryNames = new Map<number, string>();
+    if (showCategory) {
+      for (const category of labelCategories) {
+        const name = localized(category.name, lang, settings).trim();
+        if (name) categoryNames.set(category.id, name);
+      }
+    }
+    const cards = products.map(product => {
+      const reference = product.productCategory;
+      const id = isRecord(reference) ? publicRecordId(reference.id) : undefined;
+      const sub = id === undefined ? undefined : categoryNames.get(id);
+      return {...card(product, request), sub};
+    });
+    return {kind: 'found', catalog: {categories, products: cards, total, page}} as const;
   } catch {
     return {kind: 'unavailable'} as const;
   }

@@ -54,6 +54,15 @@ for (const lang of ['en', 'fa']) {
   const fa = lang === 'fa';
   const site = app + lang + '/';
 
+  test('the demo keeps its product category subtitles in ' + lang, async ({page}) => {
+    await page.goto(site + 'shop/');
+    const card = page.locator('.ag-product').filter({has: page.locator(`a[href$="/${product}/"]`)});
+    await expect(card.locator('.ag-product__sub')).toHaveText(fa ? 'باکس گل' : 'Flower box');
+
+    await page.goto(site + 'search/?q=' + product);
+    await expect(page.locator('.vf-search-subtitle')).toHaveText(fa ? 'باکس گل' : 'Flower box');
+  });
+
   test.describe('mobile pilot flow in ' + lang, () => {
     test.use({
       viewport: {width: 390, height: 844},
