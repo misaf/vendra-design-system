@@ -72,6 +72,12 @@ Live saved items depend on [live customer sign-in](https://github.com/misaf/vend
 
 ### Orders
 
+**Authenticated history.** Laravel exposes `GET /api/sales/orders` and `GET /api/sales/orders/{id}`.
+The collection is customer-scoped and the numeric resource ID is used for detail. The [server
+reader](../src/storefront/orders/laravel/order-history-resource.mjs) returns one page and decodes the order state,
+accepted lines, and amounts. Live history and detail still require [a storefront customer session](https://github.com/misaf/vendra-design-system/issues/648).
+The order resource has no delivery timeline for the storefront.
+
 16. **Track by order number and mobile.** Authorize a guest lookup using the sender or recipient number. A verified sender can see the full order. A recipient sees delivery status and details without sender details, prices, payment data, or card messages. Rate-limit lookups and use hard-to-guess references. [Demo tracking](../src/storefront/orders/tracking/useTrack.js)
 17. **Order detail.** Return status timestamps, delivery details, discounts, balance use, proof of delivery, and cancellation.
 
