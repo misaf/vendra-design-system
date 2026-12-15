@@ -56,6 +56,12 @@ for (const [lang, first] of [
     let release;
     const held = new Promise(resolve => (release = resolve));
     const requests = [];
+    const storedAttempts = () =>
+      page.evaluate(() =>
+        Object.keys(sessionStorage)
+          .filter(key => key.startsWith('vf-checkout-attempt:'))
+          .map(key => JSON.parse(sessionStorage.getItem(key)))
+      );
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/__slow-checkout-api/**', async route => {
@@ -120,6 +126,9 @@ for (const [lang, first] of [
         .poll(() => page.evaluate(() => window.__vfSite.state.checkoutPending))
         .toBe(false);
       expect(await page.evaluate(() => window.__vfSite.state.orders)).toHaveLength(0);
+      expect(await storedAttempts()).toMatchObject([
+        {key: requests[0].key, request: requests[0].body}
+      ]);
       expect(await scanAxe(page)).toEqual([]);
       await visibleButton(page, fa ? 'تلاش دوباره' : 'Try again').click();
       await expect(unconfirmed).toHaveCount(0);
@@ -140,11 +149,7 @@ for (const [lang, first] of [
         await expect(page.locator('.vf-track-summary')).toContainText(fa ? '۱٬۸۰۰' : '1,800');
       }
       // Confirmed: the key is dropped, so a later order of the same bag is a new request.
-      expect(
-        await page.evaluate(() =>
-          Object.keys(JSON.parse(localStorage.getItem('vendra-idempotency')))
-        )
-      ).toEqual([]);
+      expect(await storedAttempts()).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       release();

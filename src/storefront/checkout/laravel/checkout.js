@@ -10,7 +10,11 @@ export function createLiveCheckoutMethods(request, submit) {
   // POST /api/sales/checkout {cartToken, currencyCode, gateway, paymentReference, …} (vfCheckoutRequest)
   // -> the created order with accepted lines, totals and optional redirect (API.md B3, B30).
   // Retries reuse the same Idempotency-Key for the same customer and order content.
-  const checkout = async body => {
+  const checkout = async (body, idempotencyKey) => {
+    if (idempotencyKey)
+      return vfCheckoutResultFromApi(
+        await request('POST', '/api/sales/checkout', body, {idempotencyKey})
+      );
     return submit(
       'checkout:' + vfCustomerId(),
       '/api/sales/checkout',
