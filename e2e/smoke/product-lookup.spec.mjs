@@ -166,6 +166,20 @@ for (const [locale, strings] of Object.entries(localized)) {
     expect(await page.content()).not.toContain('private-admin.invalid');
   });
 
+  test('shows localized product categories in Shop and Search in ' + locale, async ({page}) => {
+    await page.goto(base + '/' + locale + '/shop/');
+    const cards = page.locator('.vf-shop-product-grid .ag-product');
+    await expect(cards.first().locator('.ag-product__sub')).toHaveText(strings.category);
+    await expect(cards.nth(1).locator('.ag-product__sub')).toBeEmpty();
+
+    await page.goto(base + '/' + locale + '/search/?q=RICH');
+    const subtitle = page.locator('.vf-search-result .vf-search-subtitle');
+    await expect(subtitle).toHaveText(strings.category);
+
+    await page.goto(base + '/' + locale + '/search/?q=SOLD-OUT');
+    await expect(subtitle).toBeEmpty();
+  });
+
   test('pages a large Laravel category in ' + locale, async ({page}) => {
     const slug = locale === 'fa' ? 'بزرگ' : 'large';
     const shopPath = base + '/' + locale + '/shop/';
@@ -183,6 +197,9 @@ for (const [locale, strings] of Object.entries(localized)) {
     await expect(cards).toHaveCount(12);
     await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-13'));
     await expect(cards.first()).toContainText(strings.price);
+    await expect(cards.first().locator('.ag-product__sub')).toHaveText(
+      locale === 'fa' ? 'باغ بزرگ' : 'Large garden'
+    );
     await page.getByRole('link', {name: locale === 'fa' ? 'صفحهٔ قبل' : 'Previous page'}).click();
     await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-1'));
     const sort = page.locator('.vf-shop-sorting').getByRole('button');

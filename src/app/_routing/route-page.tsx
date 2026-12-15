@@ -54,11 +54,13 @@ export function storefrontPage<Segments extends object = Record<never, never>>(
       for (const [key, value] of Object.entries(await searchParams)) {
         if (typeof value === 'string') query.set(key, value);
       }
+      const view = segment.split('/')[0] || 'home';
       const result = await storefrontCatalog(
         {apiBase, lang, settings},
         {
           slug: 'category' in values ? decodeCatalogSegment(String(values.category)) : undefined,
-          ...readLiveCatalogQuery(segment.split('/')[0] || 'home', query)
+          ...readLiveCatalogQuery(view, query),
+          showCategory: view === 'shop' || view === 'search'
         }
       );
       if (result.kind === 'missing') notFound();
