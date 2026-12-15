@@ -130,6 +130,23 @@ for (const [locale, strings] of Object.entries(localized)) {
     }
   });
 
+  test('pages a large Laravel category in ' + locale, async ({page}) => {
+    const slug = locale === 'fa' ? 'بزرگ' : 'large';
+    await page.goto(base + '/' + locale + '/shop/' + encodeURIComponent(slug) + '/');
+    const cards = page.locator('.vf-shop-product-grid .ag-product');
+    const links = cards.locator('a.ag-product__link');
+    await expect(cards).toHaveCount(12);
+    await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-1'));
+    await expect(cards.first()).toContainText(strings.price);
+    await page.getByRole('link', {name: locale === 'fa' ? 'صفحهٔ بعد' : 'Next page'}).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(cards).toHaveCount(12);
+    await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-13'));
+    await expect(cards.first()).toContainText(strings.price);
+    await page.getByRole('link', {name: locale === 'fa' ? 'صفحهٔ قبل' : 'Previous page'}).click();
+    await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-1'));
+  });
+
   test('keeps an empty live category empty in ' + locale, async ({page}) => {
     const response = await page.goto(
       `${base}/${locale}/shop/${encodeURIComponent(strings.emptySlug)}/`

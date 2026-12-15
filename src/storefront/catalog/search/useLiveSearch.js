@@ -1,10 +1,11 @@
+import {startTransition, useOptimistic} from 'react';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfLocalize} from '../../store/store-config.js';
 import {vfCopy} from './copy.js';
 
-export function useLiveSearch(props, products) {
+export function useLiveSearch(props, {products, total, page}) {
   const shell = vfShellNavigation(props, 'search');
   const vfAnnouncement = useStorefrontPage(props, 'search');
   const copy = vfCopy(shell);
@@ -13,14 +14,14 @@ export function useLiveSearch(props, products) {
     shell.lang,
     shell.localeSettings
   );
-  const query = props.routeInfo.q || '';
-  const text = query.trim().toLocaleLowerCase(shell.lang);
-  const setQ = q => props.go({view: 'search', lang: shell.lang, q}, true);
-  const results = !text
-    ? []
-    : products.filter(product =>
-        [product.id, product.name].some(value => value.toLocaleLowerCase(shell.lang).includes(text))
-      );
+  const route = props.routeInfo;
+  const [query, setQuery] = useOptimistic(route.q || '');
+  const setQ = q => {
+    startTransition(() => {
+      setQuery(q);
+      props.go({...route, q, page: 1}, true);
+    });
+  };
 
   return {
     ...shell,
@@ -40,10 +41,11 @@ export function useLiveSearch(props, products) {
       VF_NAV.focusById('vf-q');
     },
     closeHref: shell.href.shop,
-    hasResults: results.length > 0,
-    noResults: !!text && results.length === 0,
-    countLabel: copy.resultCount(results.length),
-    results: results.map(product => ({
+    hasResults: products.length > 0,
+    noResults: !!route.q?.trim() && products.length === 0,
+    countLabel: copy.resultCount(total),
+    livePaging: {route, page, total},
+    results: products.map(product => ({
       ...product,
       ...shell.productLink(product.id),
       image: product.images[0]

@@ -5,6 +5,7 @@ const writes = [];
 const categories = [
   {id: 43, slug: {en: 'empty', fa: 'خالی'}, name: {en: 'Empty', fa: 'خالی'}},
   {id: 44, slug: {en: 'hidden', fa: 'پنهان'}, name: {en: 'Hidden', fa: 'پنهان'}, active: false},
+  {id: 45, slug: {en: 'large', fa: 'بزرگ'}, name: {en: 'Large garden', fa: 'باغ بزرگ'}},
   {id: 42, slug: {en: 'garden', fa: 'گل‌های-باغی'}, name: {en: 'Garden', fa: 'گل‌های باغی'}}
 ].map(({id, ...attributes}) => ({
   type: 'ProductCategory',
@@ -138,7 +139,9 @@ createServer(async (request, response) => {
   const locale = request.headers['accept-language'];
   const tokenLocale = /-(en|fa)(?:-|$)/.exec(token)?.[1];
   const categoryCollection = url.pathname === '/store/api/catalog/product-categories';
-  const accept = categoryCollection ? 'application/vnd.api+json' : 'application/ld+json';
+  const productCollection = url.pathname === '/store/api/catalog/products' && !token;
+  const accept =
+    categoryCollection || productCollection ? 'application/vnd.api+json' : 'application/ld+json';
   if (
     request.headers.origin !== 'https://florist.example.test' ||
     (locale !== 'en' && locale !== 'fa') ||
@@ -224,8 +227,47 @@ createServer(async (request, response) => {
   };
   if (!token) {
     const category = url.searchParams.get('categoryId');
-    const member = category === '42' ? [richProduct] : category ? [] : [richProduct, soldOut];
-    return jsonLd({member});
+    const query = url.searchParams.get('search')?.toLowerCase();
+    const stock = url.searchParams.get('inStock') === '1';
+    const largeCatalog = Array.from({length: 765}, (_, i) => ({
+      ...richProduct,
+      name: {en: 'Garden rose ' + (i + 1), fa: 'رز باغی ' + (i + 1)},
+      token: 'GARDEN-' + (i + 1)
+    }));
+    const byCategory = {42: [richProduct], 45: largeCatalog};
+    const member = category ? (byCategory[category] ?? []) : [richProduct, soldOut];
+    const matches = member.filter(
+      item =>
+        (!stock || item.inStock) &&
+        (!query ||
+          [item.token, ...Object.values(item.name)].some(value =>
+            value.toLowerCase().includes(query)
+          ))
+    );
+    if (url.searchParams.get('sort[createdAt]') === 'desc') matches.reverse();
+    const page = Number(url.searchParams.get('page[page]'));
+    const size = Number(url.searchParams.get('page[itemsPerPage]'));
+    if (!page || size !== 12 || url.searchParams.get('include') !== 'latestProductPrice,multimedia')
+      return response.writeHead(400).end();
+    const included = [];
+    const data = matches
+      .slice((page - 1) * size, page * size)
+      .map(({latestProductPrice, multimedia, ...attributes}, index) => {
+        const currentPrice = typeof latestProductPrice === 'string' ? price : latestProductPrice;
+        const priceReference = {type: 'ProductPrice', id: String(index)};
+        const images = (multimedia ?? []).map((image, i) => {
+          const reference = {type: 'Multimedia', id: index + '-' + i};
+          included.push({...reference, attributes: image});
+          return reference;
+        });
+        included.push({...priceReference, attributes: currentPrice});
+        return {
+          attributes,
+          relationships: {latestProductPrice: {data: priceReference}, multimedia: {data: images}}
+        };
+      });
+    response.writeHead(200, {'Content-Type': accept});
+    return response.end(JSON.stringify({data, included, meta: {totalItems: matches.length}}));
   }
   if (token === soldOut.token) return jsonLd({member: [soldOut]});
   if (token === richProduct.token) return jsonLd({member: [richProduct]});

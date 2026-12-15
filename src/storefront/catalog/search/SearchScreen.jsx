@@ -12,14 +12,14 @@ export const defaults = {lang: 'en', tenant: 'default', mobile: false};
 export default function StorefrontSearch(props) {
   const pageProps = useStorefrontPageProps(props);
   return props.catalog ? (
-    <LiveSearch props={pageProps} products={props.catalog.products} />
+    <LiveSearch props={pageProps} catalog={props.catalog} />
   ) : (
     <DemoSearch props={pageProps} />
   );
 }
 
-function LiveSearch({props, products}) {
-  return <View v={{...props, ...useLiveSearch(props, products)}} />;
+function LiveSearch({props, catalog}) {
+  return <View v={{...props, ...useLiveSearch(props, catalog)}} />;
 }
 
 function DemoSearch({props}) {
