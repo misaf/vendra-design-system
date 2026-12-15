@@ -2,6 +2,7 @@ import {test, expect} from '@playwright/test';
 import {openSite, scanAxe, siteUrl, chooseDeliveryTime} from '../helpers.mjs';
 
 const MORNING = new Date('2026-10-05T09:00:00+03:30');
+const CHECKOUT_RECEIPT = {number: 'VN-TEST'};
 const visibleButton = (page, name) =>
   page.getByRole('button', {name, exact: true}).filter({visible: true});
 async function delivery(page, fa) {
@@ -211,7 +212,7 @@ for (const lang of ['en', 'fa']) {
       await page.route('**/__offline-checkout-api/**', async route => {
         if (isCheckout(route.request())) {
           await held;
-          await route.fulfill({json: null});
+          await route.fulfill({status: 201, json: CHECKOUT_RECEIPT});
         } else await route.fulfill({json: {}});
       });
       // Observe two reconnects without a retry. This is bounded client observation, not a queue.
@@ -250,7 +251,8 @@ for (const lang of ['en', 'fa']) {
       const after = await snapshot();
       expect(after.bag).toEqual([]);
       expect(after.orders).toHaveLength(1);
-      expect(after.order.id).toBe(after.orders[0].id);
+      expect(after.order.id).toBe(CHECKOUT_RECEIPT.number);
+      expect(after.orders[0].id).toBe(CHECKOUT_RECEIPT.number);
       expect(after.lastOrder.id).toBe(after.order.id);
       expect(after.order.customerId).toBe(before.customerId);
       expect(after.order.lines.map(line => line.qty)).toEqual(before.bag.map(line => line.qty));
@@ -294,7 +296,7 @@ for (const lang of ['en', 'fa']) {
       ) {
         requests.push(route.request().postDataJSON());
         await held;
-        await route.fulfill({json: null});
+        await route.fulfill({status: 201, json: CHECKOUT_RECEIPT});
       } else await route.fulfill({json: {}});
     });
     await page.evaluate(() => {
@@ -388,6 +390,7 @@ for (const lang of ['en', 'fa']) {
       ).toEqual(current);
       const orders = await page.evaluate(() => window.__vfSite.state.orders);
       expect(orders).toHaveLength(1);
+      expect(orders[0].id).toBe(CHECKOUT_RECEIPT.number);
       expect(orders[0].lines[0].qty).toBe(1);
       expect(orders[0].customerId).toBe(current.customerId);
       expect(await page.evaluate(() => window.__vfSite.state.lastOrder.id)).toBe(orders[0].id);
@@ -855,8 +858,9 @@ for (const lang of ['en', 'fa']) {
           requested();
           await held;
           await route.fulfill({
-            status: outcome === 'success' ? 200 : 503,
-            json: outcome === 'success' ? null : {message: 'Controlled checkout failure'}
+            status: outcome === 'success' ? 201 : 503,
+            json:
+              outcome === 'success' ? CHECKOUT_RECEIPT : {message: 'Controlled checkout failure'}
           });
         } else await route.fulfill({json: {}});
       });

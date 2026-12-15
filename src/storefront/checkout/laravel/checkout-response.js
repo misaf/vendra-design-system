@@ -28,6 +28,11 @@ export const vfGatewayRedirect = value => {
 // order may be the result itself or its `order`; parts the result doesn't carry are null.
 export const vfCheckoutResultFromApi = result => {
   const order = (result && typeof result === 'object' && (result.order || result)) || {};
+  if (typeof order.number !== 'string' || !order.number.trim()) {
+    throw Object.assign(new Error('Checkout response is missing its order number'), {
+      kind: 'invalid-response'
+    });
+  }
   const lines = Array.isArray(order.lines) ? order.lines.map(decodePurchasedOrderLine) : null;
   if (order.lines !== undefined && (!lines || lines.some(line => !line))) {
     throw Object.assign(new Error('Invalid order lines in checkout response'), {
@@ -37,7 +42,7 @@ export const vfCheckoutResultFromApi = result => {
   const amounts = [order.itemsAmount, order.deliveryAmount, order.totalAmount];
   return {
     lines: lines?.filter(line => line !== null) ?? null,
-    number: typeof order.number === 'string' && order.number ? order.number : null,
+    number: order.number,
     totals: amounts.every(Number.isFinite)
       ? {
           sub: order.itemsAmount,

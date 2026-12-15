@@ -131,7 +131,7 @@ export async function submitOrder(
     const placed = live
       ? {
           ...record,
-          id: result?.number || record.id,
+          id: result.number,
           lines: result?.lines?.map(line => vfPurchasedHistoryLine(line)) ?? record.lines,
           // Use the entire total from the API so discounts are only counted once.
           totals: result?.totals || record.totals
