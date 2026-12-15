@@ -12,13 +12,39 @@ import {
   vfUndoCardAddition
 } from './cart-lines.js';
 
+// A retained control can submit after the shopper switches accounts. Bind it to the cart owner
+// that rendered it, and reject it once another owner's actions have taken over.
+export function createCartActionOwner({getSnapshot, update, sampleLines, track}) {
+  let active;
+  return customerId => {
+    if (active?.customerId === customerId) return active.actions;
+    const owner = {customerId, actions: null};
+    const owns = snapshot => active === owner && snapshot.customerId === customerId;
+    owner.actions = createCartActions({
+      getSnapshot,
+      update: change =>
+        update(current => {
+          if (!owns(current)) return null;
+          return typeof change === 'function' ? change(current) : change;
+        }),
+      owns,
+      sampleLines,
+      track
+    });
+    active = owner;
+    return owner.actions;
+  };
+}
+
 // Cart actions share the session's atomic update so bag edits can invalidate checkout state.
-export function createCartActions({getSnapshot, update, sampleLines, track}) {
+function createCartActions({getSnapshot, update, owns, sampleLines, track}) {
   return {
     // Prices the bag from the current catalog and returns what changed, so a step can stop and
     // show the new prices before the customer continues.
     reprice: () => {
-      const {lines, changes} = vfRepriceLines(getSnapshot().bag);
+      const current = getSnapshot();
+      if (!owns(current)) return [];
+      const {lines, changes} = vfRepriceLines(current.bag);
       if (changes.length)
         update(current => ({
           order: null,
@@ -28,7 +54,8 @@ export function createCartActions({getSnapshot, update, sampleLines, track}) {
       return changes;
     },
     // The customer has seen the new prices and continued.
-    seenPrices: () => Object.keys(getSnapshot().priceChanges).length && update({priceChanges: {}}),
+    seenPrices: () =>
+      update(current => (Object.keys(current.priceChanges).length ? {priceChanges: {}} : null)),
     reorder: (order, mode = 'replace') =>
       update(current => {
         const bag = vfReorderBag(order.lines, current.bag, mode);
