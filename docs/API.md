@@ -25,8 +25,7 @@ the file. The storefront server needs access to Laravel's public `/storage/` pat
 
 The route serves AVIF, GIF, JPEG, PNG, and WebP files up to 20 MiB. A failed responsive variant
 falls back to its original image, then to the bundled placeholder if the original is unavailable.
-Inline Journal images must match a public attachment on that article. FAQ content remains demo-only
-and can use the same route when its live integration is available.
+Inline Journal images must match a public attachment on that article. Live FAQ answers display text from Laravel descriptions.
 
 With no backend configured, the server runs the sample flow. The Pages export always uses samples. Run `npm run test:smoke:app` and `npm run test:smoke:catalog` after the server build.
 
@@ -111,6 +110,8 @@ The order resource has no delivery timeline for the storefront.
 The optional Newsletter API accepts guest `POST /api/marketing/newsletter-subscriptions` with an email and an optional name. The live form sends the email with a null name and explains that subscribing opts in to newsletter emails. Laravel resolves the tenant from the configured storefront `Origin` and returns `204 No Content` for new, repeat, and restored subscriptions. Validation failures return `422`. Laravel throttles requests at ten per minute and returns `429`; behind a proxy the effective limit depends on the client IP Laravel sees. The browser displays localized feedback for validation, throttling, and backend failures. [Laravel newsletter contract](https://github.com/misaf/vendra/blob/3.x/packages/vendra-newsletter-api/README.md)
 
 ### Content
+
+**FAQ.** Live storefronts read `GET /api/content/faq-categories` and `GET /api/content/faqs` server-side using the configured storefront origin and route locale. The storefront follows pagination for both collections, groups active FAQs under active categories by ID, and sorts both by their saved positions. Localized descriptions can be strings or Tiptap documents. Empty and unavailable collections have localized states. [Laravel FAQ API](https://github.com/misaf/vendra/tree/3.x/packages/vendra-faq-api)
 
 The live journal reads `GET /api/content/blog-posts` as JSON-LD with the configured tenant `Origin` and the route locale in `Accept-Language`. Laravel scopes both the collection and numeric-ID detail endpoint to active posts in active categories. The collection follows Hydra pagination. Article routes use the collection's `slug` filter, which matches the active locale. Laravel returns all slug translations, so the language switch can link to the same article's translated slug. If that slug is missing, the switch opens the journal index in the destination language. [Laravel resource](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/ApiResource/BlogPostResource.php) · [Publication scope](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/State/BlogPostLinksHandler.php)
 

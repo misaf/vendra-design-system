@@ -5,7 +5,13 @@ import type {AccordionItem} from '../../../../../design-system/components/Accord
 
 type QuestionGroup = {id: string; title: ReactNode; open?: string; items: AccordionItem[]};
 
-export function StorefrontFaqQuestions({groups}: {groups: QuestionGroup[]}) {
+export function StorefrontFaqQuestions({
+  groups,
+  preserveLineBreaks = false
+}: {
+  groups: QuestionGroup[];
+  preserveLineBreaks?: boolean;
+}) {
   return (
     <>
       {groups.map((group, $index) => (
@@ -17,7 +23,18 @@ export function StorefrontFaqQuestions({groups}: {groups: QuestionGroup[]}) {
             <h2 id={group?.id}>
               <>{group?.title}</>
             </h2>
-            <Accordion items={group?.items} defaultValue={group?.open} headingLevel={3} />
+            <Accordion
+              items={
+                preserveLineBreaks
+                  ? group.items.map(item => ({
+                      ...item,
+                      content: <div className="tw:whitespace-pre-line">{item.content}</div>
+                    }))
+                  : group.items
+              }
+              defaultValue={group.open}
+              headingLevel={3}
+            />
           </section>
         </React.Fragment>
       ))}

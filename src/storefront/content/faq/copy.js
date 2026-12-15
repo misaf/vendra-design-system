@@ -160,9 +160,12 @@ function vfFaqGroups(lang, money, settings) {
   return groups.filter(group => group[2].length);
 }
 
-/** @param {{lang: string, localeSettings?: import('../../store/locale-settings.js').StorefrontLocaleSettings, m: (amount: number) => string}} S */
-export function vfCopy(S) {
-  const copy = {
+/**
+ * @param {string} lang
+ * @param {import('../../store/locale-settings.js').StorefrontLocaleSettings} [settings]
+ */
+export function faqPageCopy(lang, settings) {
+  return {
     en: {
       eyebrow: 'Here to help',
       titleA: 'Answers,',
@@ -174,6 +177,9 @@ export function vfCopy(S) {
         'Tell us what you have in mind. Our studio can help with a bouquet, a delivery question or flowers for a special day.',
       whatsapp: 'WhatsApp us',
       contactUs: 'Contact us',
+      empty: 'No frequently asked questions have been published yet.',
+      unavailable: 'Frequently asked questions are temporarily unavailable.',
+      retry: 'Try again',
       sample:
         'Sample FAQ for this storefront template. Confirm delivery, payment and service details with the florist before launch.'
     },
@@ -187,9 +193,19 @@ export function vfCopy(S) {
         'از چیزی که در ذهن دارید بگویید. برای انتخاب دسته‌گل، پرسش درباره ارسال یا گل‌های یک روز ویژه، استودیو کنار شماست.',
       whatsapp: 'پیام در واتساپ',
       contactUs: 'تماس با ما',
+      empty: 'هنوز هیچ پرسش متداولی منتشر نشده است.',
+      unavailable: 'پرسش‌های متداول موقتاً در دسترس نیستند.',
+      retry: 'تلاش دوباره',
       sample:
         'پرسش‌های متداول نمونه برای این قالب فروشگاه. پیش از راه‌اندازی، جزئیات ارسال، پرداخت و خدمات را با گل‌فروشی تأیید کنید.'
     }
-  }[vfCopyLanguage(S.lang, S.localeSettings)];
-  return {...copy, groups: vfFaqGroups(S.lang, S.m, S.localeSettings)};
+  }[vfCopyLanguage(lang, settings)];
+}
+
+/** @param {{lang: string, localeSettings?: import('../../store/locale-settings.js').StorefrontLocaleSettings, m: (amount: number) => string}} S */
+export function vfCopy(S) {
+  return {
+    ...faqPageCopy(S.lang, S.localeSettings),
+    groups: vfFaqGroups(S.lang, S.m, S.localeSettings)
+  };
 }

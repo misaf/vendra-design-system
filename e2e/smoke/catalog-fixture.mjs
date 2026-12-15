@@ -107,6 +107,46 @@ const englishOnlyPost = {
   description: {en: 'A story without a Persian translation.'},
   multimedia: []
 };
+const faqCategories = [
+  {id: 12, position: 2, active: true, name: {en: 'Care', fa: 'نگهداری'}},
+  {id: 13, position: 0, active: false, name: {en: 'Hidden category', fa: 'دستهٔ پنهان'}},
+  {id: 11, position: 1, active: true, name: {en: 'Orders', fa: 'سفارش‌ها'}}
+];
+const faqQuestions = [
+  {
+    id: 1,
+    position: 2,
+    category: 11,
+    name: {en: 'Can I add a card?', fa: 'می‌توانم کارت اضافه کنم؟'}
+  },
+  {
+    id: 2,
+    position: 1,
+    category: 11,
+    name: {en: 'Can I order in advance?', fa: 'می‌توانم از قبل سفارش بدهم؟'}
+  },
+  {
+    id: 3,
+    position: 1,
+    category: 12,
+    name: {en: 'How do I care for roses?', fa: 'چگونه از رزها نگهداری کنم؟'}
+  },
+  {
+    id: 4,
+    position: 0,
+    category: 11,
+    name: {en: 'Inactive question', fa: 'پرسش غیرفعال'},
+    active: false
+  },
+  {
+    id: 5,
+    position: 0,
+    category: 13,
+    name: {en: 'Question in hidden category', fa: 'پرسش دستهٔ پنهان'}
+  }
+];
+let faqMode = 'published';
+
 let journalMode = 'published';
 const subscribers = new Set(['existing-en@example.com', 'existing-fa@example.com']);
 
@@ -154,6 +194,10 @@ createServer(async (request, response) => {
     return response.end();
   }
   if (url.pathname === '/') return response.end('Catalog fixture ready');
+  if (url.pathname === '/faq-mode') {
+    faqMode = url.searchParams.get('mode') ?? 'published';
+    return response.end(faqMode);
+  }
   if (url.pathname === '/journal-mode') {
     journalMode = url.searchParams.get('mode') ?? 'published';
     return response.end(journalMode);
@@ -183,7 +227,9 @@ createServer(async (request, response) => {
       ? 'application/vnd.api+json'
       : 'application/ld+json';
   if (
-    request.headers.origin !== 'https://florist.example.test' ||
+    !['https://florist.example.test', 'https://rosehouse.example.test'].includes(
+      request.headers.origin
+    ) ||
     (!resourceDetail && locale !== 'en' && locale !== 'fa') ||
     (tokenLocale && tokenLocale !== locale) ||
     request.headers.accept !== accept
@@ -201,6 +247,55 @@ createServer(async (request, response) => {
     response.writeHead(200, {'Content-Type': 'application/ld+json'});
     response.end(JSON.stringify(data));
   };
+  if (/^\/store\/api\/content\/(faqs|faq-categories)$/.test(url.pathname)) {
+    const categories = url.pathname.endsWith('/faq-categories');
+    const pageTwo = url.searchParams.get('page') === '2';
+    if (faqMode === 'unavailable' && categories && pageTwo) return response.writeHead(503).end();
+    if (faqMode === 'empty') return jsonLd({member: []});
+
+    const secondTenant = request.headers.origin === 'https://rosehouse.example.test';
+    const records = categories
+      ? faqCategories
+      : secondTenant
+        ? [
+            {
+              id: 2,
+              position: 1,
+              category: 11,
+              name: {en: 'Rose House question', fa: 'پرسش خانهٔ رز'}
+            }
+          ]
+        : faqQuestions;
+    const localizedName = record => ({[locale]: record.name[locale]});
+    const members = records.map(record => ({
+      id: record.id,
+      position: record.position,
+      active: record.active ?? true,
+      name: localizedName(record),
+      ...(categories
+        ? {}
+        : {
+            faqCategory: {id: record.category, label: 'Reference label'},
+            description: {
+              [locale]: {
+                type: 'doc',
+                content: [
+                  {
+                    type: 'paragraph',
+                    content: [
+                      {type: 'text', text: locale === 'fa' ? 'بله، می‌توانید.' : 'Yes, you can.'}
+                    ]
+                  },
+                  {type: 'image', attrs: {src: adminOrigin + '/storage/faq.png'}}
+                ]
+              }
+            }
+          })
+    }));
+    return pageTwo
+      ? jsonLd({'hydra:member': members.slice(1)})
+      : jsonLd({member: members.slice(0, 1), view: {next: '?page=2'}});
+  }
   if (resourceDetail) {
     if (url.searchParams.get('include') !== 'multimedia') return response.writeHead(400).end();
     const id = Number(resourceDetail[1]);
