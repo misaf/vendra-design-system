@@ -4,10 +4,11 @@ const fixture = 'http://127.0.0.1:3035';
 const secondTenant = 'http://127.0.0.1:3036';
 const base = process.env.VF_BASE_PATH || '';
 
-test('opens the locale-specific FAQ from the header and renders active records in saved order', async ({
+test('opens the locale-specific FAQ from the menu and renders active records in saved order', async ({
   page
 }) => {
-  for (const [locale, menu, categories, questions, answer] of [
+  await page.setViewportSize({width: 390, height: 844});
+  for (const [locale, faqLabel, categories, questions, answer] of [
     [
       'en',
       'FAQ',
@@ -24,10 +25,15 @@ test('opens the locale-specific FAQ from the header and renders active records i
     ]
   ]) {
     await page.goto(base + '/' + locale + '/');
-    const link = page.locator('header').getByRole('link', {name: menu, exact: true});
     const path = base + '/' + locale + '/faq/';
+    const footerLink = page
+      .getByRole('contentinfo')
+      .getByRole('link', {name: faqLabel, exact: true});
+    await expect(footerLink).toHaveAttribute('href', path);
+    await page.getByRole('button', {name: locale === 'fa' ? 'منو' : 'Menu', exact: true}).click();
+    const link = page.getByRole('dialog').getByRole('link', {name: faqLabel, exact: true});
     await expect(link).toHaveAttribute('href', path);
-    await link.press('Enter');
+    await link.click();
     await expect(page).toHaveURL(path);
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', {level: 2})).toHaveText(categories);
