@@ -9,7 +9,7 @@ The [pilot audit](PILOT-AUDIT.md) covers launch readiness. This guide records th
 | Product | `GET /api/catalog/products?token=…` finds the exact product code. Seeded line metadata survived checkout. Laravel priced the product and quantity. [Pricing processor](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-order-api/src/State/PlaceOrderProcessor.php#L134-L167) | Validate and price size and add-on choices on the server. |
 | Cart | Sanctum scopes cart list and detail to the customer. Checkout requires a nonempty, unexpired cart that the customer owns. [Cart resource](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-cart-api/src/ApiResource/CartResource.php) | Issue carts to the storefront and support line writes, server totals, and continuity across refresh and language changes. |
 | Delivery | Quotes return zone, distance, fee, currency, and a manual-quote flag. The schedule returns dates and active slots. Checkout rejected a past date and accepted a changed fee. The quote ID `current` has no expiry. [Quote processor](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-delivery-api/src/State/QuoteDeliveryProcessor.php) | Bind the quote to checkout. Surface a changed or expired quote and a closed slot before order or inventory writes. |
-| Checkout | Authenticated `POST /api/sales/checkout` returns the created order and totals. A retry of a committed request returned `422` on the consumed cart. [Checkout processor](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-order-api/src/State/PlaceOrderProcessor.php) | Replay the original order in the same tenant and customer scope. Cover lost responses, concurrent retries, and changed payloads. |
+| Checkout | Authenticated `POST /api/sales/checkout` returns the created order and totals. At the original audit revision, retry returned `422` on the consumed cart. See the [verified replay](#lost-response-checkout-replay). [Checkout processor](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-order-api/src/State/PlaceOrderProcessor.php) | Verify the deployed tenant and storefront recovery before enabling customer ordering. |
 | Payment and tracking | Checkout stores the gateway and payment reference. Audited order detail by numeric ID returned `200` for the owner and `404` for another customer. The audited response exposes order status. [Order resource](https://github.com/misaf/vendra/blob/650c97403052b87a5fec7227a3a1f7183cfa5909/packages/vendra-order-api/src/ApiResource/OrderResource.php) | Confirm who updates manual payment status. Online payment also needs a redirect, repeat-safe callback, and authorized payment status by order number. Define guest tracking separately if offered. |
 
 Laravel owns authoritative amounts, inventory, delivery, orders, payments, and wallet balances. The storefront collects choices and presents those results. See [API requirements](API.md#cart-and-checkout) and the [purchase acceptance checks](PILOT-AUDIT.md#bilingual-purchase-acceptance).
@@ -30,65 +30,30 @@ The snapshot describes the two POST inputs as their responses. Runtime adapters 
 
 ## Lost-response checkout replay
 
-[#439](https://github.com/misaf/vendra-design-system/issues/439) repeated the checkout probe against
-[Laravel `c1fb736`](https://github.com/misaf/vendra/tree/c1fb73611c196dcf0e814e0616e74e7e958a1515)
-with PHP 8.4, Laravel 13.43.0, and an isolated in-memory SQLite database. The test used the Laravel
-HTTP kernel and discarded the first response after the endpoint committed a `201` order.
+[#439](https://github.com/misaf/vendra-design-system/issues/439) verified committed checkout replay
+on [Laravel `c8ba338`](https://github.com/misaf/vendra/tree/c8ba33889bd2f761f39b37e9be9dcaa87da6660e)
+with PHP 8.4 and an isolated in-memory SQLite database. The order API suite passed all 31 tests.
+The replay case commits the first checkout through the Laravel HTTP kernel and discards its
+response. The same tenant and customer retry with the same payload and `Idempotency-Key`. Laravel
+returns HTTP 201 and the original order number. Exactly one order exists, two units leave stock,
+and the cart is empty. The suite also checks that changing the payload with the same key returns
+409 and that the accepted result is scoped to the tenant and customer.
 
-The same tenant and customer retried with the original payload and `Idempotency-Key`. Laravel
-returned `422` on `cartToken` without an order number. The database still held one order for the
-cart, and stock stayed at eight after the first checkout removed two units. The consumed-cart
-check prevented the retry from reaching a successful response.
-
-The [Laravel replay fix](https://github.com/misaf/vendra/issues/90) must return the original order in the same tenant and customer scope before validating the consumed cart. After the fix lands:
-
-1. Rerun the Laravel acceptance test below and record the backend revision, replayed order number, and order count. [#439](https://github.com/misaf/vendra-design-system/issues/439)
-2. Persist the original checkout request and key in the active tenant and customer scope. Verify recovery after a timeout or reload. [#435](https://github.com/misaf/vendra-design-system/issues/435)
-3. Use the orders feature to read Laravel's status on payment return and verify that refreshing never resubmits checkout. [#441](https://github.com/misaf/vendra-design-system/issues/441)
-
-The final two steps also complete the checkout ownership trace for [#430](https://github.com/misaf/vendra-design-system/issues/430) and verify the cart-to-orders state boundary for [#433](https://github.com/misaf/vendra-design-system/issues/433).
+The earlier [probe on Laravel `c1fb736`](https://github.com/misaf/vendra/tree/c1fb73611c196dcf0e814e0616e74e7e958a1515)
+returned 422 after checkout consumed the cart. [Vendra #114](https://github.com/misaf/vendra/pull/114)
+added the committed checkout replay exercised by the current test.
 
 ### Repeat the acceptance test
 
-In a disposable Laravel checkout at the revision above, append this case to
-`packages/vendra-order-api/tests/Feature/CustomerOrderApiTest.php`. It uses that file's existing
-tenant setup and product factory helper.
-
-```php
-it('probes checkout replay after a discarded response', function (): void {
-    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
-
-    $user = createTestUser();
-    $product = orderApiProduct(price: 4800, quantity: 10);
-    $cart = CartFactory::new()->forOwner($user)->createOne();
-    CartItemFactory::new()->forCart($cart)->forSellable($product)->createOne(['quantity' => 2]);
-    $payload = ['cartToken' => $cart->token, 'currencyCode' => 'USD'];
-    $headers = ['Idempotency-Key' => 'f47e2fdf-0171-404e-a34a-0899d85d3e3f'];
-
-    // Release RefreshDatabase's transaction so checkout commits on its own.
-    DB::commit();
-    $this->actingAs($user)->postJson('/api/sales/checkout', $payload, $headers)->assertCreated();
-
-    expect(DB::transactionLevel())->toBe(0);
-    $orders = Order::query()->where('cart_id', $cart->getKey());
-    $order = $orders->sole();
-
-    $retry = $this->postJson('/api/sales/checkout', $payload, $headers);
-
-    expect($orders->count())->toBe(1);
-    expect($orders->sole()->number)->toBe($order->number);
-    expect($product->refresh()->quantity)->toBe(8);
-    $retry->assertSuccessful()->assertJsonPath('number', $order->number);
-});
-```
-
-Run from the Laravel repository root with its locked Composer dependencies installed.
+With the locked Composer dependencies installed, run this from the Laravel repository root:
 
 ```sh
 APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=:memory: DB_URL= \
   APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')" \
-  php artisan test --compact packages/vendra-order-api/tests/Feature/CustomerOrderApiTest.php \
-  --filter='probes checkout replay'
+  php artisan test --compact packages/vendra-order-api/tests/Feature/CustomerOrderApiTest.php
 ```
 
-On the pinned revision, the successful replay assertion fails with `422`. To verify the fix, run the same case at the Laravel revision that implements replay.
+The storefront adapter contract fixture models the verified 201 replay. The browser fixture checks
+that retries retain the original request. [#435](https://github.com/misaf/vendra-design-system/issues/435)
+covers durable storefront attempts and [#441](https://github.com/misaf/vendra-design-system/issues/441)
+covers the payment return. Validate the deployed tenant before enabling customer ordering.

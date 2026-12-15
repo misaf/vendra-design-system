@@ -122,7 +122,7 @@ The storefront still reads featured products and trust seals from local configur
 
 37. **Idempotency keys.** Checkout and inquiries send a UUID `Idempotency-Key`. The [browser helper](../src/platform/browser/integrations/idempotency.js) reuses the key for the same request fingerprint and scope while the attempt is unsettled. It persists the fingerprint and key when storage is available. The [checkout retry work](https://github.com/misaf/vendra-design-system/issues/435) owns persisting the original payload across reloads. Reads time out after 10 seconds and writes after 20 seconds.
 
-   Vendra scopes checkout replay to the tenant and customer. Retrying a committed checkout with the same key and payload returns the original order with HTTP 201. Reusing the committed key with a different payload returns HTTP 409. Inquiry replay still needs backend support. Verify checkout recovery on the deployed tenant. [Vendra #114](https://github.com/misaf/vendra/pull/114) · [Earlier checkout replay probe](ORDER-CONTRACT.md#lost-response-checkout-replay)
+   Vendra scopes checkout replay to the tenant and customer. Retrying a committed checkout with the same key and payload returns the original order with HTTP 201. Reusing the committed key with a different payload returns HTTP 409. Inquiry replay still needs backend support. Verify checkout recovery on the deployed tenant. [Vendra #114](https://github.com/misaf/vendra/pull/114) · [Laravel checkout replay verification](ORDER-CONTRACT.md#lost-response-checkout-replay)
 
 ### Channels
 
