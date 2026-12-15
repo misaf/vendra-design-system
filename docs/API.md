@@ -74,7 +74,7 @@ Live saved items depend on [live customer sign-in](https://github.com/misaf/vend
 
 **Authenticated history.** Laravel exposes `GET /api/sales/orders` and `GET /api/sales/orders/{id}`.
 The collection is customer-scoped and the numeric resource ID is used for detail. The [server
-reader](../src/storefront/orders/laravel/order-history.mjs) returns one page and decodes the order state,
+reader](../src/storefront/orders/laravel/order-history-resource.mjs) returns one page and decodes the order state,
 accepted lines, and amounts. Live history and detail still require [a storefront customer session](https://github.com/misaf/vendra-design-system/issues/648).
 The order resource has no delivery timeline for the storefront.
 

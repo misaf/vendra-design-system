@@ -8,7 +8,7 @@ import {
   quoteFromApi,
   scheduleFromApi
 } from '../../../storefront/delivery/laravel/delivery-resource.mjs';
-import {readOrderHistory} from '../../../storefront/orders/laravel/order-history.mjs';
+import {readOrderHistory} from '../../../storefront/orders/laravel/order-history-resource.mjs';
 import {orderFromApi} from '../../../storefront/orders/laravel/order-resource.mjs';
 import {createLaravelHttp} from '../laravel-http.ts';
 import {isRecord, VendraApiError} from './errors.mjs';
@@ -140,7 +140,7 @@ export function createVendraApi({apiOrigin, ...context}) {
     async listOrders(page = 1) {
       if (!context.storefrontOrigin || !context.customerAccessToken?.trim())
         throw new VendraApiError('unauthorized');
-      return readOrderHistory(request, page);
+      return readOrderHistory(request, page, context.locale);
     },
 
     /** @param {number} id Laravel's internal order resource ID. */
