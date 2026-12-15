@@ -88,7 +88,7 @@ for (const [locale, strings] of Object.entries(localized)) {
     const categoryImage = category.locator('img');
     await expect(categoryImage).toHaveAttribute(
       'src',
-      'http://127.0.0.1:3035/store/storage/category-photo.svg'
+      base + '/api/storefront-media/?owner=category&record=42&media=62'
     );
     await categoryImage.scrollIntoViewIfNeeded();
     await expect.poll(() => categoryImage.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
@@ -109,9 +109,9 @@ for (const [locale, strings] of Object.entries(localized)) {
     await product.click();
     await expect(page.locator('.vf-product-columns')).toBeVisible();
     await expect(page.getByRole('heading', {level: 1})).toHaveText(strings.name);
-    await expect(page.locator('.vf-product-columns img')).toHaveAttribute(
+    await expect(page.locator('.vf-product-columns img').first()).toHaveAttribute(
       'src',
-      /fixture-photo\.svg$/
+      base + '/api/storefront-media/?owner=product&record=71&media=63'
     );
     for (const paragraph of strings.richDescription) {
       await expect(page.getByText(paragraph, {exact: true})).toBeVisible();
@@ -128,6 +128,29 @@ for (const [locale, strings] of Object.entries(localized)) {
       await expect(page.getByRole('heading', {level: 1})).toHaveText(localized.en.name);
       await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     }
+  });
+
+  test('serves same-origin category and product media in ' + locale, async ({page}) => {
+    const storePath = base + '/' + locale;
+    await page.goto(storePath + '/');
+    const category = page.getByRole('link', {name: strings.category, exact: true});
+    const image = category.locator('img');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(image).toHaveAttribute(
+      'src',
+      base + '/api/storefront-media/?owner=category&record=42&media=62'
+    );
+    await page.goto(storePath + '/shop/' + encodeURIComponent(strings.categorySlug) + '/');
+    const productCard = page.locator('.vf-shop-product-grid img').first();
+    await expect.poll(() => productCard.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await page.goto(productPath('RICH'));
+    const gallery = page.locator('.vf-product-columns .ag-gallery img');
+    await expect(gallery.first()).toHaveAttribute('srcset', /variant=480 480w$/);
+    await expect.poll(() => gallery.first().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await gallery.nth(1).scrollIntoViewIfNeeded();
+    await expect(gallery.nth(1)).toHaveAttribute('src', base + '/assets/placeholder.svg');
+    expect(await page.content()).not.toContain('private-admin.invalid');
   });
 
   test('keeps an empty live category empty in ' + locale, async ({page}) => {
