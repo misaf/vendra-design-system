@@ -221,7 +221,14 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
                   href: v.href?.journal,
                   label: v.shellText?.journal,
                   current: v.nav?.journal
-                }
+                },
+                v.live &&
+                  v.href?.faq && {
+                    id: 'faq',
+                    href: v.href.faq,
+                    label: v.shellText?.faq,
+                    current: v.nav?.faq
+                  }
               ].filter(Boolean)}
               searchHref={v.href?.search}
               searchLabel={v.shellText?.search}

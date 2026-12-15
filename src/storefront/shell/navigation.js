@@ -252,7 +252,8 @@ export function vfShellNavigation(props, page) {
     nav: {
       shop: isCurrent.shop,
       weddings: isCurrent.weddings,
-      journal: isCurrent.journal
+      journal: isCurrent.journal,
+      faq: isCurrent.faq
     },
     bagCount,
     bagLabel: !count
