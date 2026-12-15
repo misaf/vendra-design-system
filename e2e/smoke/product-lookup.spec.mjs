@@ -131,6 +131,7 @@ for (const [locale, strings] of Object.entries(localized)) {
   });
 
   test('serves same-origin category and product media in ' + locale, async ({page}) => {
+    if (locale === 'fa') await page.setViewportSize({width: 390, height: 844});
     const storePath = base + '/' + locale;
     await page.goto(storePath + '/');
     const category = page.getByRole('link', {name: strings.category, exact: true});
@@ -151,7 +152,7 @@ for (const [locale, strings] of Object.entries(localized)) {
     await page.goto(productPath('RICH'));
     const gallery = page.locator('.vf-product-columns .ag-gallery img');
     await expect(gallery.first()).toHaveAttribute('srcset', /variant=480 480w$/);
-    await expect.poll(() => gallery.first().evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await gallery.first().evaluate(img => img.decode());
     const missingImage = gallery.nth(1);
     // Explicitly load the second slide without depending on the browser's lazy-loading distance.
     await missingImage.evaluate(img => {
@@ -159,6 +160,9 @@ for (const [locale, strings] of Object.entries(localized)) {
     });
     await expect(missingImage).toHaveAttribute('src', base + '/assets/placeholder.svg');
     await expect.poll(() => missingImage.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect
+      .poll(() => gallery.first().evaluate(img => img.currentSrc))
+      .toMatch(/variant=480$/);
     expect(await page.content()).not.toContain('private-admin.invalid');
   });
 

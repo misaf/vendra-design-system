@@ -36,15 +36,28 @@ export function Picture({
   React.useEffect(() => {
     const img = imgRef.current;
     setLoaded(!!(img && img.complete && img.naturalWidth));
-    if (
-      canRecover &&
-      img?.complete &&
-      img.currentSrc &&
-      !img.naturalWidth &&
-      (!retry || img.currentSrc === img.src)
-    ) {
-      setFailure({src: photo.src, original: failedOriginal});
-    }
+    if (!img?.complete || !img.currentSrc || img.naturalWidth) return;
+
+    // Density correction can round a valid responsive image's natural width to zero.
+    const candidate = img.currentSrc;
+    let active = true;
+    img.decode().then(
+      () => {
+        if (active && img.currentSrc === candidate) setLoaded(true);
+      },
+      () => {
+        if (
+          active &&
+          img.currentSrc === candidate &&
+          canRecover &&
+          (!retry || candidate === img.src)
+        )
+          setFailure({src: photo.src, original: failedOriginal});
+      }
+    );
+    return () => {
+      active = false;
+    };
   }, [src, photo.src, canRecover, retry, failedOriginal]);
   if (!src) return null;
   const img = (
