@@ -1,3 +1,15 @@
+export function createIdempotencyKey() {
+  const c = globalThis.crypto;
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+  const b = new Uint8Array(16);
+  if (c && typeof c.getRandomValues === 'function') c.getRandomValues(b);
+  else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const x = [...b].map(v => v.toString(16).padStart(2, '0')).join('');
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+
 /** @param {ReturnType<typeof import('./request.js').createRequest>} request */
 export function createIdempotentSubmission(request) {
   // Idempotency keys for requests that create something (an order, an inquiry). Resending the same
@@ -17,17 +29,6 @@ export function createIdempotentSubmission(request) {
     h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
     return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
-  };
-  const uuid = () => {
-    const c = globalThis.crypto;
-    if (c && typeof c.randomUUID === 'function') return c.randomUUID();
-    const b = new Uint8Array(16);
-    if (c && typeof c.getRandomValues === 'function') c.getRandomValues(b);
-    else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
-    b[6] = (b[6] & 0x0f) | 0x40;
-    b[8] = (b[8] & 0x3f) | 0x80;
-    const x = [...b].map(v => v.toString(16).padStart(2, '0')).join('');
-    return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
   };
   // This page's keys, the source of truth whenever the last write to storage failed (for example a
   // full quota), so a retry on this page still reuses its key.
@@ -56,7 +57,7 @@ export function createIdempotentSubmission(request) {
     const keys = readKeys();
     const kept = keys[scope];
     if (kept && kept.fingerprint === fingerprint && kept.key) return kept.key;
-    const key = uuid();
+    const key = createIdempotencyKey();
     writeKeys({...keys, [scope]: {fingerprint, key}});
     return key;
   };

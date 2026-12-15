@@ -1,3 +1,4 @@
+import {createIdempotencyKey} from '../../../platform/browser/integrations/idempotency.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {
   vfLineAvailable,
@@ -206,6 +207,6 @@ function createAttempt({
   return checkoutAttempt(
     record,
     vfCheckoutRequest(items, record.delivery, {method, last4, ref}),
-    globalThis.crypto.randomUUID()
+    createIdempotencyKey()
   );
 }

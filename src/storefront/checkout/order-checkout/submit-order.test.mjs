@@ -107,6 +107,18 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
   assert.equal(submission.unconfirmedAttempt, null);
 });
 
+test('live checkout creates an idempotency key without crypto.randomUUID', async t => {
+  t.mock.getter(globalThis, 'crypto', () => ({getRandomValues: bytes => bytes.fill(0xab)}));
+  const checkout = t.mock.fn(async () => ({number: 'VN-FALLBACK'}));
+  const {props, options, api, track} = setup(t, checkout);
+
+  await submitOrder(props, options, api, track);
+
+  assert.equal(checkout.mock.callCount(), 1);
+  assert.equal(checkout.mock.calls[0].arguments[1], 'abababab-abab-4bab-abab-abababababab');
+  assert.equal(options.completeOrder.mock.calls[0].arguments[0].id, 'VN-FALLBACK');
+});
+
 test('online checkout does not send an order if its recovery record cannot be saved', async t => {
   const checkout = t.mock.fn();
   const {props, submission, options, api, track} = setup(t, checkout);
