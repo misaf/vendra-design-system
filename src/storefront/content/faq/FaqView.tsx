@@ -1,6 +1,7 @@
 // StorefrontFaq: the page inside the storefront shell.
 import React from 'react';
-import {asList} from '../../shell/ui/as-list.js';
+import {Button} from '../../../design-system/components/Button/Button.jsx';
+import {EmptyState} from '../../../design-system/components/EmptyState/EmptyState.jsx';
 import {StorefrontFaqLayout} from './components/StorefrontFaqLayout/StorefrontFaqLayout';
 import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';
 import {StorefrontFaqQuestions} from './components/StorefrontFaqQuestions/StorefrontFaqQuestions';
@@ -24,15 +25,34 @@ export function View({v}: {v: ReturnType<typeof useFaq>}) {
               intro={v.t?.intro}
             />
           }
-          questions={<StorefrontFaqQuestions groups={asList(v.groups)} />}
+          questions={
+            v.live && !v.groups.length ? (
+              <EmptyState
+                icon="message-circle"
+                headingLevel={2}
+                title={v.unavailable ? v.t.unavailable : v.t.empty}
+                actions={
+                  v.unavailable ? (
+                    <Button variant="secondary" onClick={() => location.reload()}>
+                      {v.t.retry}
+                    </Button>
+                  ) : null
+                }
+              />
+            ) : (
+              <StorefrontFaqQuestions groups={v.groups} preserveLineBreaks={v.live} />
+            )
+          }
           contact={
-            <StorefrontFaqContact
-              title={v.t?.helpTitle}
-              body={v.t?.helpBody}
-              note={v.t?.sample}
-              whatsapp={v.waHref ? {href: v.waHref, label: v.t?.whatsapp} : null}
-              contact={{href: v.href?.contact, label: v.t?.contactUs}}
-            />
+            v.live ? null : (
+              <StorefrontFaqContact
+                title={v.t?.helpTitle}
+                body={v.t?.helpBody}
+                note={v.t?.sample}
+                whatsapp={v.waHref ? {href: v.waHref, label: v.t?.whatsapp} : null}
+                contact={{href: v.href?.contact, label: v.t?.contactUs}}
+              />
+            )
           }
         />
       }

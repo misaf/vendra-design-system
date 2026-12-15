@@ -34,6 +34,7 @@ export default defineConfig({
     ? [
         'product-lookup.spec.mjs',
         'live-journal.spec.mjs',
+        'live-faq.spec.mjs',
         'live-newsletter.spec.mjs',
         'storefront-profile.spec.mjs'
       ]
@@ -83,6 +84,7 @@ export default defineConfig({
             url: redeployedUrl + base + '/en/product/PRICED-en/',
             env: {
               ...liveEnvironment,
+              VF_ORIGIN: 'https://rosehouse.example.test/',
               VF_NEWSLETTER_ENABLED: '0',
               VF_STOREFRONT_PROFILE: JSON.stringify({
                 ...profile,

@@ -74,7 +74,7 @@ export function vfShellNavigation(props, page) {
   // Pages a store can turn off, and their links with them.
   const offered = route =>
     props.live
-      ? ['home', 'shop', 'search', 'product'].includes(route) ||
+      ? ['home', 'shop', 'search', 'product', 'faq'].includes(route) ||
         (route === 'journal' && features.journal)
       : features[route] !== false;
   const profile = props.live ? props.profile : undefined;
