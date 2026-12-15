@@ -60,11 +60,17 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Customers and accounts
 
-11. **Authentication.** Use customer-scoped sessions for private data. Audited carts and orders require authentication. For phone sign-in, format the SMS's last line as `@shop.example #12345` for WebOTP. A new code replaces the previous one. Load personal details from the server per session, keep them out of persistent browser storage, and clear them on sign-out.
-12. **Profile.** Provide `GET` and `PATCH /api/customers/me` for name, email, language, and SMS preferences.
+11. **Authentication.** Sanctum protects the cart, order, and wishlist resources. The audited tenant HTTP routes expose staff login and email-verification routes. The storefront still needs a tenant-scoped customer sign-in flow, a way to restore and verify identity on a fresh request, and sign-out that ends that session. For phone sign-in, format the SMS's last line as `@shop.example #12345` for WebOTP. A new code replaces the previous one.
+12. **Profile.** The audited customer API does not expose `GET` or `PATCH /api/customers/me`. Agree on the current-customer resource and enable only the fields Laravel can read or update. Keep personal details and credentials out of persistent browser storage and clear the rendered customer state on sign-out.
 13. **Addresses.** Manage addresses accessible by `Checkout.addressId`.
 14. **Reminders.** Manage annual occasion reminders.
 15. **Balance.** Return current balance and transaction history.
+
+For [live customer sign-in #648](https://github.com/misaf/vendra-design-system/issues/648) test each
+step in English and Persian. Establish a session, reload a private route, expire the credential,
+then check sign-out and switching to a second customer. Include separate tenants with the same
+customer identifier. An unauthenticated direct visit must return no private data. The live wrapper
+currently hides account links and serves the localized unavailable screen on direct visits.
 
 **Saved items.** Laravel exposes the customer's wishlists through `GET /api/customers/wishlists`. The storefront uses the list marked `isDefault`. `POST /api/customers/saved-items` accepts `sellableType: "product"` and the numeric catalog `sellableId`. It returns the default wishlist with its items and is safe to repeat for the same product. `DELETE /api/customers/saved-items/{id}` uses the nested saved item's `id` and returns `204`. The API requires Sanctum authentication. Laravel scopes the lists to the active tenant and signed-in owner. [Laravel wishlist API](https://github.com/misaf/vendra/tree/3.x/packages/vendra-wishlist-api)
 
