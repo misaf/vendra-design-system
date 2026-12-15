@@ -66,6 +66,10 @@ These requirement numbers are used in source comments. They originated with the 
 14. **Reminders.** Manage annual occasion reminders.
 15. **Balance.** Return current balance and transaction history.
 
+**Saved items.** Laravel exposes the customer's wishlists through `GET /api/customers/wishlists`. The storefront uses the list marked `isDefault`. `POST /api/customers/saved-items` accepts `sellableType: "product"` and the numeric catalog `sellableId`. It returns the default wishlist with its items and is safe to repeat for the same product. `DELETE /api/customers/saved-items/{id}` uses the nested saved item's `id` and returns `204`. The API requires Sanctum authentication. Laravel scopes the lists to the active tenant and signed-in owner. [Laravel wishlist API](https://github.com/misaf/vendra/tree/3.x/packages/vendra-wishlist-api)
+
+Live saved items depend on [live customer sign-in](https://github.com/misaf/vendra-design-system/issues/648). Before enabling the controls and saved route, verify tenant and customer session binding against Laravel, including expiry, sign-out, and account switching. The live integration must use the live catalog's numeric IDs and keep wishlist state within the authenticated session. Demo saved items stay in the demo.
+
 ### Orders
 
 16. **Track by order number and mobile.** Authorize a guest lookup using the sender or recipient number. A verified sender can see the full order. A recipient sees delivery status and details without sender details, prices, payment data, or card messages. Rate-limit lookups and use hard-to-guess references. [Demo tracking](../src/storefront/orders/tracking/useTrack.js)

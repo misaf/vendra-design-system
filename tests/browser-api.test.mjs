@@ -153,7 +153,7 @@ function mockStorage(t, entries = {}) {
 }
 
 function seedSavedItems(t, entries) {
-  const key = 'vendra-saved-map';
+  const key = 'vendra-saved-item-ids';
   const storage = mockStorage(t, {[key]: JSON.stringify(entries)});
   return () => JSON.parse(storage.get(key));
 }
@@ -307,14 +307,22 @@ test('queues saved-item Undo per product and continues after a failed delete', a
   const deleting = Promise.withResolvers();
   let failDelete = false;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
-    const slug = options.body && JSON.parse(options.body).metadata.slug;
+    const body = options.body && JSON.parse(options.body);
+    const slug = body?.metadata.slug;
     calls.push([options.method, slug || url.split('/').at(-1)]);
     if (options.method === 'DELETE') {
       if (failDelete) throw new Error('Temporary failure');
       await deleting.promise;
       return new Response(null, {status: 204});
     }
-    return Response.json({id: slug === other ? 802 : failDelete ? 803 : 801});
+    return Response.json({
+      id: 900,
+      isDefault: true,
+      items: [
+        {id: 703, sellableType: 'product', sellableId: 101},
+        {id: slug === other ? 802 : failDelete ? 803 : 801, ...body}
+      ]
+    });
   });
 
   const remove = unsaveItem(product);
@@ -366,7 +374,11 @@ test('queued saved-item writes recheck the active API base', async t => {
       await deleting.promise;
       return new Response(null, {status: 204});
     }
-    return Response.json({id: 802});
+    return Response.json({
+      id: 900,
+      isDefault: true,
+      items: [{id: 802, sellableType: 'product', sellableId: 103}]
+    });
   });
 
   setBase('https://example.test');
@@ -381,6 +393,88 @@ test('queued saved-item writes recheck the active API base', async t => {
   assert.deepEqual(calls, [['DELETE', 'https://example.test/api/customers/saved-items/701']]);
 
   setBase('https://example.test');
-  assert.equal((await saveItem(product)).id, 802);
+  assert.equal((await saveItem(product)).items[0].id, 802);
   assert.deepEqual(calls.at(-1), ['POST', 'https://example.test/api/customers/saved-items']);
+});
+
+test('reads the default wishlist across pages and distinguishes empty lists from failures', async t => {
+  const {setBase, loadSaved, unsaveItem} = vfCreateApi();
+  setBase('https://example.test/store');
+  let response = {member: []};
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(options.credentials, 'include');
+    calls.push([options.method, url]);
+    if (options.method === 'DELETE') return new Response(null, {status: 204});
+    if (url.endsWith('?page=2')) {
+      return Response.json({
+        member: [
+          {
+            id: 900,
+            isDefault: true,
+            items: [
+              {id: 701, sellableType: 'product', sellableId: 103, metadata: {slug: 'lavender'}},
+              {id: 702, sellableType: 'other', sellableId: 102}
+            ]
+          }
+        ]
+      });
+    }
+    return response instanceof Response ? response : Response.json(response);
+  });
+  mockStorage(t, {'vendra-saved-map': '{"VF-8RD5WN":900}'});
+
+  assert.deepEqual(await loadSaved(), []);
+  assert.equal(await unsaveItem('VF-8RD5WN'), null);
+  response = {};
+  await assert.rejects(loadSaved(), /Invalid Laravel wishlist collection/);
+  response = new Response(null, {status: 503});
+  await assert.rejects(loadSaved(), {status: 503});
+  response = {
+    'hydra:member': [
+      {isDefault: false, items: [{id: 705, sellableType: 'product', sellableId: 102}]}
+    ],
+    'hydra:view': {'hydra:next': 'https://laravel.example.test/api/customers/wishlists?page=2'}
+  };
+  assert.deepEqual(await loadSaved(), ['VF-8RD5WN']);
+  assert.equal(await unsaveItem('VF-8RD5WN'), true);
+  assert.deepEqual(calls.slice(-2), [
+    ['GET', 'https://example.test/store/api/customers/wishlists?page=2'],
+    ['DELETE', 'https://example.test/store/api/customers/saved-items/701']
+  ]);
+});
+
+test('ignores late responses and queued writes after a wishlist session ends', async t => {
+  const {setBase, loadSaved, saveItem, unsaveItem} = vfCreateApi();
+  setBase('https://example.test');
+  const storage = mockStorage(t);
+  let activeCustomer = 'first';
+  const first = {customerId: 'first', owns: () => activeCustomer === 'first'};
+  const second = {customerId: 'second', owns: () => activeCustomer === 'second'};
+  const saved = 'VF-8RD5WN';
+  const read = Promise.withResolvers();
+  const write = Promise.withResolvers();
+  const started = Promise.withResolvers();
+  const wishlist = {isDefault: true, items: [{id: 701, sellableType: 'product', sellableId: 103}]};
+  const fetch = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (options.method === 'GET') return Response.json(await read.promise);
+    started.resolve();
+    await write.promise;
+    return Response.json(wishlist);
+  });
+
+  const loading = loadSaved(first);
+  const saving = saveItem(saved, first);
+  const removing = unsaveItem(saved, first);
+  await started.promise;
+  activeCustomer = 'second';
+  read.resolve({member: [wishlist]});
+  assert.equal(await loading, null);
+  assert.deepEqual(await loadSaved(second), [saved]);
+  activeCustomer = null;
+  write.resolve();
+  assert.deepEqual(await Promise.all([saving, removing]), [null, null]);
+  assert.equal(await loadSaved(second), null);
+  assert.equal(storage.get('vendra-saved-map-owner'), 'second');
+  assert.equal(fetch.mock.callCount(), 3);
 });

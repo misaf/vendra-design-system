@@ -79,7 +79,10 @@ for (const [locale, strings] of Object.entries(localized)) {
       'href',
       productPath('RICH')
     );
-    await expect(shell.locator('a[href$="/bag/"], a[href$="/account/"]')).toHaveCount(0);
+    await expect(
+      shell.locator('a[href$="/bag/"], a[href$="/account/"], a[href$="/saved/"]')
+    ).toHaveCount(0);
+    await expect(page.locator('.ag-product__fav')).toHaveCount(0);
     await expect(page.locator('#vf-tenant-css')).toHaveCount(0);
     const category = page.getByRole('link', {name: strings.category, exact: true});
     const categoryImage = category.locator('img');
@@ -98,6 +101,7 @@ for (const [locale, strings] of Object.entries(localized)) {
     );
     await expect(page.locator('.vf-shopping--shop')).toBeVisible();
     await expect(page.locator('.vf-shop-product-grid .ag-product')).toHaveCount(1);
+    await expect(page.locator('.ag-product__fav')).toHaveCount(0);
 
     const product = page.getByRole('link', {name: new RegExp(strings.name)});
     await expect(product).toHaveAttribute('href', productPath('RICH'));
@@ -114,6 +118,7 @@ for (const [locale, strings] of Object.entries(localized)) {
     }
     await expect(page.getByText(strings.orderingUnavailable, {exact: true})).toBeVisible();
     await expect(page.locator('.vf-product-details form')).toHaveCount(0);
+    await expect(page.locator('.vf-product-save')).toHaveCount(0);
     await expect(shell).toHaveAttribute('data-tenant', 'default');
     expect(errors).toEqual([]);
 
