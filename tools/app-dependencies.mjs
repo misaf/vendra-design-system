@@ -44,8 +44,8 @@ function appDependencyViolation(source, target, local) {
       : ['react', 'react-dom', 'react-aria-components', '@internationalized/date'].includes(target);
     return allowed ? null : `${source}: forbidden reusable UI dependency ${target}`;
   }
-  if (isStorefrontUi(source) && local && target.startsWith('src/app/'))
-    return `${source}: shared storefront UI imports a route module: ${target}`;
+  if (source.startsWith(storefront) && local && target.startsWith('src/app/'))
+    return `${source}: storefront feature imports a route module: ${target}`;
   if (
     source.startsWith(laravel) &&
     local &&

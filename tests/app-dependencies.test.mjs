@@ -44,6 +44,14 @@ const allowed = {
   'src/storefront/shell/components/Label/index.jsx': `export const Label = () => null;`,
   'src/storefront/shell/components/Panel/Panel.jsx': `import React from 'react'; export const Panel = ({children}) => children;`
 };
+check(
+  'feature hooks cannot import a route',
+  {
+    'src/storefront/checkout/order-checkout/useCheckout.js': `import '@storefront/src/app/[locale]/checkout/page.tsx';`,
+    'src/app/[locale]/checkout/page.tsx': 'export default function Page() {}'
+  },
+  /storefront feature imports a route module/
+);
 check('shared UI, direct imports and index resolution', allowed);
 for (const [name, statement] of [
   ['static service import', `import '@storefront/src/platform/browser/integrations/api.js';`],
@@ -104,7 +112,7 @@ for (const source of [ui, 'src/storefront/shell/components/Shell.jsx']) {
       [source]: `export * from '@storefront/src/app/page.tsx';`,
       'src/app/page.tsx': ''
     },
-    /shared storefront UI imports a route module/
+    /storefront feature imports a route module/
   );
 }
 check(
