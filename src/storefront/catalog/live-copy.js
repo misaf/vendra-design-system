@@ -2,6 +2,10 @@ import {vfLocalize} from '../store/store-config.js';
 
 const copy = {
   en: {
+    newest: 'Newest',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
+    pages: 'Catalog pages',
     catalog: 'Flower catalog',
     empty: 'No products are available in this selection.',
     priceUnavailable: 'Price unavailable',
@@ -14,6 +18,10 @@ const copy = {
     photoUnavailable: 'No product photo available'
   },
   fa: {
+    newest: 'جدیدترین',
+    previousPage: 'صفحهٔ قبل',
+    nextPage: 'صفحهٔ بعد',
+    pages: 'صفحه‌های فهرست',
     catalog: 'فهرست گل‌ها',
     empty: 'در این بخش محصولی موجود نیست.',
     priceUnavailable: 'قیمت در دسترس نیست',
@@ -26,6 +34,10 @@ const copy = {
     photoUnavailable: 'عکس محصول در دسترس نیست'
   },
   ar: {
+    newest: 'الأحدث',
+    previousPage: 'الصفحة السابقة',
+    nextPage: 'الصفحة التالية',
+    pages: 'صفحات الكتالوج',
     catalog: 'كتالوج الزهور',
     empty: 'لا توجد منتجات في هذه المجموعة.',
     priceUnavailable: 'السعر غير متاح',

@@ -8,7 +8,7 @@ import {
 } from '../customer/account-data.js';
 import {vfProductIds} from '../catalog/catalog.js';
 import {vfReceiveBag, vfSampleBag} from '../cart/cart-lines.js';
-import {createCartActions} from '../cart/cart-session.js';
+import {createCartActionOwner} from '../cart/cart-session.js';
 import {vfLanguage} from '../store/store-config.js';
 import {vfCheckoutBlocked, vfCheckoutFallback} from '../checkout/checkout-guard.js';
 import {vfGuestCustomers, vfRestoreCustomer} from '../customer/customer-draft.js';
@@ -127,7 +127,7 @@ function createBrowserSession(initialProps) {
       listeners.delete(listener);
     };
   }
-  const cartActions = createCartActions({
+  const cartActionsFor = createCartActionOwner({
     getSnapshot,
     update,
     sampleLines: VF_BAG0,
@@ -251,7 +251,7 @@ function createBrowserSession(initialProps) {
     getSnapshot,
     update,
     subscribe,
-    cartActions,
+    cartActionsFor,
     savedSync,
     navigate,
     receiveAddress,
@@ -330,7 +330,7 @@ export function useStorefrontSession(props) {
 }
 
 function sessionValues(props, s, session) {
-  const {getSnapshot, update, cartActions, savedSync} = session;
+  const {getSnapshot, update, cartActionsFor, savedSync} = session;
   const navigate = (input, replace) => session.navigate(props, input, replace);
   return {
     ready: !!s.ready,
@@ -372,7 +372,7 @@ function sessionValues(props, s, session) {
       customerId: s.customerId,
       syncCustomer: options => session.syncCustomer(props, options),
       cart: {
-        ...cartActions,
+        ...cartActionsFor(s.customerId),
         lines: s.bag,
         priceChanges: s.priceChanges,
         cardAddition: s.cardAddition

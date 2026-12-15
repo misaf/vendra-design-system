@@ -1,3 +1,4 @@
+import {LiveCatalogPaging} from '../LiveCatalogPaging.jsx';
 // StorefrontSearch: the page inside the storefront shell.
 import React from 'react';
 import {asList} from '../../shell/ui/as-list.js';
@@ -32,9 +33,12 @@ export function View({v}) {
             ) : null
           }
           results={
-            v.hasResults ? (
-              <StorefrontSearchResults countLabel={v.countLabel} results={asList(v.results)} />
-            ) : null
+            <>
+              {v.hasResults && (
+                <StorefrontSearchResults countLabel={v.countLabel} results={asList(v.results)} />
+              )}
+              {v.livePaging && <LiveCatalogPaging {...v.livePaging} settings={v.localeSettings} />}
+            </>
           }
           empty={
             v.noResults ? (

@@ -241,6 +241,11 @@ test('checkout reuses a stored key after timeout and failed responses', async t 
   });
   assert.equal(keys.at(-1), originalKey);
 
+  respond = async () => Response.json({status: 'pending'}, {status: 201});
+  await assert.rejects(reloaded.checkout(order), {kind: 'invalid-response'});
+  assert.equal(keys.at(-1), originalKey);
+
+  respond = async () => Response.json({detail: 'busy'}, {status: 503});
   const changedOrder = {...order, paymentReference: '1234 78'};
   await assert.rejects(reloaded.checkout(changedOrder), {kind: 'server'});
   const changedKey = keys.at(-1);

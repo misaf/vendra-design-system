@@ -82,10 +82,11 @@ test('preserves the actual charged fee and sends the same key and payload on a c
     assert.equal(init.method, 'POST');
     assert.equal(init.headers.get('Content-Type'), 'application/json');
     submitted.push([init.headers.get('Idempotency-Key'), JSON.parse(init.body)]);
-    return submitted.length === 1
-      ? Response.json(wire.checkout, {status: 201})
-      : Response.json(wire.replay, {status: 422});
+    // Laravel committed the order but the caller never received the first response.
+    if (submitted.length === 1) throw new TypeError('Connection reset after commit');
+    return Response.json(wire.checkout, {status: 201});
   });
+  await assert.rejects(api.submitCheckout(checkoutInput, submissionKey), {kind: 'network'});
   const order = await api.submitCheckout(checkoutInput, submissionKey);
   assert.equal(order.number, 'ORD-FLORIST01');
   // Current Laravel behavior from the local trace. Pilot checkout requires re-review instead.
@@ -94,14 +95,6 @@ test('preserves the actual charged fee and sends the same key and payload on a c
   assert.equal(order.status, 'pending');
   assert.equal(order.lines[0].productCode, 'VF-7K2M4Q');
   assert.deepEqual(order.lines[0].selectedAddOns, ['card', 'chocolate']);
-  await assert.rejects(
-    api.submitCheckout(checkoutInput, submissionKey),
-    error =>
-      error instanceof VendraApiError &&
-      error.kind === 'validation' &&
-      error.status === 422 &&
-      error.issues[0].field === 'cartToken'
-  );
   assert.deepEqual(submitted, [
     [submissionKey, checkoutInput],
     [submissionKey, checkoutInput]

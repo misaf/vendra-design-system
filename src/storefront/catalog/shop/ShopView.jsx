@@ -1,3 +1,4 @@
+import {LiveCatalogPaging} from '../LiveCatalogPaging.jsx';
 // StorefrontShop: the page inside the storefront shell.
 import React from 'react';
 import {SectionHeader} from '../../../design-system/components/SectionHeader/SectionHeader.jsx';
@@ -67,16 +68,12 @@ export function View({v}) {
                   quickFilters: v.t?.quickFilters,
                   count: v.countLabel
                 }}
-                sort={
-                  v.live
-                    ? undefined
-                    : {
-                        label: v.t?.sort,
-                        value: v.sort,
-                        options: v.sortOptions,
-                        onChange: v.setSort
-                      }
-                }
+                sort={{
+                  label: v.t?.sort,
+                  value: v.sort,
+                  options: v.sortOptions,
+                  onChange: v.setSort
+                }}
                 activeFilters={asList(v.activeFilters)}
                 quickFilters={asList(v.chips)}
                 onOpenFilters={v.openFilters}
@@ -112,6 +109,7 @@ export function View({v}) {
                   clear: v.t?.clear
                 }}
               />
+              {v.livePaging && <LiveCatalogPaging {...v.livePaging} settings={v.localeSettings} />}
             </>
           }
           filters={

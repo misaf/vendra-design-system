@@ -67,6 +67,8 @@ Use [`store.cart`](../src/storefront/cart/cart-session.js) for selected lines an
 
 - Presentational files in capability `components/` directories receive business values and callbacks through props. They can import React, reusable design-system controls outside the gallery, shell UI helpers, and other presentational files. The shell's `Shell.jsx` coordinator sits outside that presentational rule.
 - Keep shared HTTP machinery under `src/platform/` and feature Laravel adapters under `src/storefront/<feature>/laravel/`. Browser and client modules cannot reach server-only modules.
+- Dependencies point from the route to the feature. Storefront code cannot import App Router pages,
+  layouts or route helpers. Keep business behavior in the feature so the app and previews can both use it.
 - Routes select the demo implementation when needed. Storefront features cannot import `src/demo/` at runtime.
 
 The [import checker](../tools/app-dependencies.mjs) follows static re-exports and literal dynamic imports and checks for missing imports and cycles. Run `node --test tests/app-dependencies.test.mjs` to verify its rules.

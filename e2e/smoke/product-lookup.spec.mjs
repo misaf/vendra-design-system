@@ -143,7 +143,11 @@ for (const [locale, strings] of Object.entries(localized)) {
     );
     await page.goto(storePath + '/shop/' + encodeURIComponent(strings.categorySlug) + '/');
     const productCard = page.locator('.vf-shop-product-grid img').first();
-    await expect.poll(() => productCard.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(productCard).toHaveAttribute(
+      'src',
+      base + '/api/storefront-media/?owner=product&record=71&media=63'
+    );
+    await productCard.evaluate(img => img.decode());
     await page.goto(productPath('RICH'));
     const gallery = page.locator('.vf-product-columns .ag-gallery img');
     await expect(gallery.first()).toHaveAttribute('srcset', /variant=480 480w$/);
@@ -156,6 +160,32 @@ for (const [locale, strings] of Object.entries(localized)) {
     await expect(missingImage).toHaveAttribute('src', base + '/assets/placeholder.svg');
     await expect.poll(() => missingImage.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     expect(await page.content()).not.toContain('private-admin.invalid');
+  });
+
+  test('pages a large Laravel category in ' + locale, async ({page}) => {
+    const slug = locale === 'fa' ? 'بزرگ' : 'large';
+    const shopPath = base + '/' + locale + '/shop/';
+    await page.goto(shopPath);
+    const cards = page.locator('.vf-shop-product-grid .ag-product');
+    const links = cards.locator('a.ag-product__link');
+    await expect(links.first()).toHaveAttribute('href', productPath('RICH'));
+    await expect(cards.first()).toContainText(strings.price);
+    await page.goto(shopPath + encodeURIComponent(slug) + '/');
+    await expect(cards).toHaveCount(12);
+    await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-1'));
+    await expect(cards.first()).toContainText(strings.price);
+    await page.getByRole('link', {name: locale === 'fa' ? 'صفحهٔ بعد' : 'Next page'}).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(cards).toHaveCount(12);
+    await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-13'));
+    await expect(cards.first()).toContainText(strings.price);
+    await page.getByRole('link', {name: locale === 'fa' ? 'صفحهٔ قبل' : 'Previous page'}).click();
+    await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-1'));
+    const sort = page.locator('.vf-shop-sorting').getByRole('button');
+    await sort.click();
+    await page.getByRole('option', {name: locale === 'fa' ? 'جدیدترین' : 'Newest'}).click();
+    await expect(page).toHaveURL(/sort=newest/);
+    await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-765'));
   });
 
   test('keeps an empty live category empty in ' + locale, async ({page}) => {

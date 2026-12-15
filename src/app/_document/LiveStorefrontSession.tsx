@@ -51,11 +51,7 @@ export function LiveStorefrontSession({
       return;
     }
     const method = replace ? 'replace' : 'push';
-    if (target.pathname === location.pathname) {
-      if (target.search !== location.search)
-        history[replace ? 'replaceState' : 'pushState'](null, '', href);
-      return;
-    }
+    if (target.href === location.href) return;
     startTransition(() => router[method](href.slice(base.length)));
   }
 

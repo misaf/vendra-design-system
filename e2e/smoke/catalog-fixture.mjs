@@ -5,6 +5,7 @@ const writes = [];
 const categories = [
   {id: 43, slug: {en: 'empty', fa: 'خالی'}, name: {en: 'Empty', fa: 'خالی'}},
   {id: 44, slug: {en: 'hidden', fa: 'پنهان'}, name: {en: 'Hidden', fa: 'پنهان'}, active: false},
+  {id: 45, slug: {en: 'large', fa: 'بزرگ'}, name: {en: 'Large garden', fa: 'باغ بزرگ'}},
   {id: 42, slug: {en: 'garden', fa: 'گل‌های-باغی'}, name: {en: 'Garden', fa: 'گل‌های باغی'}}
 ].map(({id, ...attributes}) => ({
   type: 'ProductCategory',
@@ -33,7 +34,10 @@ const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGO40TgTAAQnAfMpLRc3AAAAAElFTkSuQmCC',
   'base64'
 );
-const mediaResource = id => ({...mediaReference(id), attributes: media.get(id)});
+const mediaResource = id => {
+  const {id: _id, ...attributes} = media.get(id);
+  return {...mediaReference(id), attributes: {...attributes, _id}};
+};
 const inline = (src, alt) => ({type: 'image', attrs: {src, alt}});
 const price = {'@id': '/api/catalog/product-prices/201', id: 201, amount: 240000, currency: 'IRT'};
 const product = {
@@ -173,8 +177,11 @@ createServer(async (request, response) => {
     /\/api\/(?:catalog\/(?:products|product-categories)|content\/blog-posts)\/(\d+)$/.exec(
       url.pathname
     );
+  const productCollection = url.pathname === '/store/api/catalog/products' && !token;
   const accept =
-    categoryCollection || resourceDetail ? 'application/vnd.api+json' : 'application/ld+json';
+    categoryCollection || productCollection || resourceDetail
+      ? 'application/vnd.api+json'
+      : 'application/ld+json';
   if (
     request.headers.origin !== 'https://florist.example.test' ||
     (!resourceDetail && locale !== 'en' && locale !== 'fa') ||
@@ -255,12 +262,13 @@ createServer(async (request, response) => {
     return response.end();
   }
 
+  const richProductMedia = [63, 64];
   const richProduct = {
     ...product,
     id: 71,
     description: richDescription,
     token: 'RICH',
-    multimedia: ['/api/content/multimedia/63', '/api/content/multimedia/64'],
+    multimedia: richProductMedia.map(id => mediaReference(id).id),
     latestProductPrice: price['@id']
   };
   const soldOut = {
@@ -271,8 +279,47 @@ createServer(async (request, response) => {
   };
   if (!token) {
     const category = url.searchParams.get('categoryId');
-    const member = category === '42' ? [richProduct] : category ? [] : [richProduct, soldOut];
-    return jsonLd({member});
+    const query = url.searchParams.get('search')?.toLowerCase();
+    const stock = url.searchParams.get('inStock') === '1';
+    const listedProduct = {...richProduct, multimedia: richProductMedia};
+    const largeCatalog = Array.from({length: 765}, (_, i) => ({
+      ...listedProduct,
+      name: {en: 'Garden rose ' + (i + 1), fa: 'رز باغی ' + (i + 1)},
+      token: 'GARDEN-' + (i + 1)
+    }));
+    const byCategory = {42: [listedProduct], 45: largeCatalog};
+    const member = category ? (byCategory[category] ?? []) : [listedProduct, soldOut];
+    const matches = member.filter(
+      item =>
+        (!stock || item.inStock) &&
+        (!query ||
+          [item.token, ...Object.values(item.name)].some(value =>
+            value.toLowerCase().includes(query)
+          ))
+    );
+    if (url.searchParams.get('sort[createdAt]') === 'desc') matches.reverse();
+    const page = Number(url.searchParams.get('page[page]'));
+    const size = Number(url.searchParams.get('page[itemsPerPage]'));
+    if (!page || size !== 12 || url.searchParams.get('include') !== 'latestProductPrice,multimedia')
+      return response.writeHead(400).end();
+    const included = [];
+    const data = matches
+      .slice((page - 1) * size, page * size)
+      .map(({id, latestProductPrice, multimedia, ...attributes}, index) => {
+        const currentPrice = typeof latestProductPrice === 'string' ? price : latestProductPrice;
+        const priceReference = {type: 'ProductPrice', id: String(index)};
+        const images = (multimedia ?? []).map(mediaReference);
+        included.push({...priceReference, attributes: currentPrice});
+        return {
+          attributes: id === undefined ? attributes : {...attributes, _id: id},
+          relationships: {latestProductPrice: {data: priceReference}, multimedia: {data: images}}
+        };
+      });
+    response.writeHead(200, {'Content-Type': accept});
+    if (data.some(product => product.relationships.multimedia.data.length)) {
+      included.push(...richProductMedia.map(mediaResource));
+    }
+    return response.end(JSON.stringify({data, included, meta: {totalItems: matches.length}}));
   }
   if (token === soldOut.token) return jsonLd({member: [soldOut]});
   if (token === richProduct.token) return jsonLd({member: [richProduct]});

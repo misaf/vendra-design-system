@@ -14,6 +14,7 @@ import {CatalogNotice} from '../../storefront/catalog/CatalogNotice.jsx';
 import {liveCatalogCopy} from '../../storefront/catalog/live-copy.js';
 import {VF_SEO} from '../../storefront/shell/seo.js';
 import type {StorefrontPreviewProps} from '../../storefront/session/page-context';
+import {readLiveCatalogQuery} from '../../storefront/shell/routing.js';
 import {storefrontCatalog} from '../../storefront/catalog/laravel/storefront-catalog';
 
 // Route files select their page component. Next.js serializes only that route's component
@@ -23,7 +24,13 @@ export function storefrontPage<Segments extends object = Record<never, never>>(
   Screen: ComponentType<StorefrontPreviewProps & {catalog?: Catalog}>,
   {fallback = false, catalog = false} = {}
 ) {
-  return async function Page({params}: {params: Promise<{locale: string} & Segments>}) {
+  return async function Page({
+    params,
+    searchParams
+  }: {
+    params: Promise<{locale: string} & Segments>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }) {
     const values = await params;
     const settings = await loadLocaleSettings(VF_STORE.tenant);
     const lang = requireLocale(values.locale, settings);
@@ -43,9 +50,16 @@ export function storefrontPage<Segments extends object = Record<never, never>>(
           copy[reason]
         );
       }
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(await searchParams)) {
+        if (typeof value === 'string') query.set(key, value);
+      }
       const result = await storefrontCatalog(
         {apiBase, lang, settings},
-        'category' in values ? decodeCatalogSegment(String(values.category)) : undefined
+        {
+          slug: 'category' in values ? decodeCatalogSegment(String(values.category)) : undefined,
+          ...readLiveCatalogQuery(segment.split('/')[0] || 'home', query)
+        }
       );
       if (result.kind === 'missing') notFound();
       if (result.kind === 'unavailable')

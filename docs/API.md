@@ -13,7 +13,7 @@ VF_API_BASE=https://backend.example.test VF_ORIGIN=https://florist.example.test 
 
 Include any deployment path in `VF_API_BASE` and omit the trailing `/api`. One server deployment uses one configured backend. Laravel resolves the tenant from the configured storefront `Origin` header. Set `VF_ORIGIN` to the tenant’s public storefront URL. A missing or invalid origin prevents live catalog requests. Catalog requests send the route locale as `Accept-Language`.
 
-The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. The catalog resolves referenced current prices through `GET /api/catalog/product-prices/{id}` and displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Bag, checkout, payment returns, sign-in, saved items, and tracking remain unavailable until their integrations are ready. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
+The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. Shop and search request one Laravel product page at a time with the latest prices and media included. Product detail resolves a referenced current price through `GET /api/catalog/product-prices/{id}`. The storefront displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Bag, checkout, payment returns, sign-in, saved items, and tracking remain unavailable until their integrations are ready. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
 
 ### Public Media Library images
 
@@ -54,8 +54,8 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Cart and checkout
 
-1. **Cart writes.** Issue server carts and support line creation, updates, and removal. Return server prices, totals, and expiry.
-2. **Delivery quote result.** The audited response supplies zone, distance, fee, currency, and a manual-quote flag. Bind the reviewed quote to checkout and surface changes before placing an order.
+1. **Cart writes.** The Laravel cart API exposes owner-scoped collection and detail reads. Counter handoff redemption yields a separate cart. Storefront cart creation and line creation, updates, and removal still need a customer API that returns server prices, totals, and expiry.
+2. **Delivery quote result.** The audited response supplies zone, distance, fee, currency, and a manual-quote flag. The checkout input has no quote identifier to bind that result to the order. The API must let the customer review a changed fee and reject an expired quote before checkout writes.
 3. **Checkout result.** Authenticated checkout returns the created order. Online gateways also need the redirect described in [B30](#online-payment-and-wallet-top-ups). [Checkout decoder](../src/storefront/checkout/laravel/checkout-response.js)
 4. **Checkout fields.** Agree on sender and recipient contacts, address details, per-line choices and card messages, promo codes, and balance use. The sample gateway values are `card`, `online`, `cod`, `wallet`, and `whatsapp`. For manual transfer, the sample `paymentReference` combines the last four card digits and transfer reference.
 
@@ -73,17 +73,29 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Customers and accounts
 
-11. **Authentication.** Use customer-scoped sessions for private data. Audited carts and orders require authentication. For phone sign-in, format the SMS's last line as `@shop.example #12345` for WebOTP. A new code replaces the previous one. Load personal details from the server per session, keep them out of persistent browser storage, and clear them on sign-out.
-12. **Profile.** Provide `GET` and `PATCH /api/customers/me` for name, email, language, and SMS preferences.
+11. **Authentication.** Sanctum protects the cart, order, and wishlist resources. The audited tenant HTTP routes expose staff login and email-verification routes. The storefront still needs a tenant-scoped customer sign-in flow, a way to restore and verify identity on a fresh request, and sign-out that ends that session. For phone sign-in, format the SMS's last line as `@shop.example #12345` for WebOTP. A new code replaces the previous one.
+12. **Profile.** The audited customer API does not expose `GET` or `PATCH /api/customers/me`. Agree on the current-customer resource and enable only the fields Laravel can read or update. Keep personal details and credentials out of persistent browser storage and clear the rendered customer state on sign-out.
 13. **Addresses.** Manage addresses accessible by `Checkout.addressId`.
 14. **Reminders.** Manage annual occasion reminders.
 15. **Balance.** Return current balance and transaction history.
+
+For [live customer sign-in #648](https://github.com/misaf/vendra-design-system/issues/648) test each
+step in English and Persian. Establish a session, reload a private route, expire the credential,
+then check sign-out and switching to a second customer. Include separate tenants with the same
+customer identifier. An unauthenticated direct visit must return no private data. The live wrapper
+currently hides account links and serves the localized unavailable screen on direct visits.
 
 **Saved items.** Laravel exposes the customer's wishlists through `GET /api/customers/wishlists`. The storefront uses the list marked `isDefault`. `POST /api/customers/saved-items` accepts `sellableType: "product"` and the numeric catalog `sellableId`. It returns the default wishlist with its items and is safe to repeat for the same product. `DELETE /api/customers/saved-items/{id}` uses the nested saved item's `id` and returns `204`. The API requires Sanctum authentication. Laravel scopes the lists to the active tenant and signed-in owner. [Laravel wishlist API](https://github.com/misaf/vendra/tree/3.x/packages/vendra-wishlist-api)
 
 Live saved items depend on [live customer sign-in](https://github.com/misaf/vendra-design-system/issues/648). Before enabling the controls and saved route, verify tenant and customer session binding against Laravel, including expiry, sign-out, and account switching. The live integration must use the live catalog's numeric IDs and keep wishlist state within the authenticated session. Demo saved items stay in the demo.
 
 ### Orders
+
+**Authenticated history.** Laravel exposes `GET /api/sales/orders` and `GET /api/sales/orders/{id}`.
+The collection is customer-scoped and the numeric resource ID is used for detail. The [server
+reader](../src/storefront/orders/laravel/order-history-resource.mjs) returns one page and decodes the order state,
+accepted lines, and amounts. Live history and detail still require [a storefront customer session](https://github.com/misaf/vendra-design-system/issues/648).
+The order resource has no delivery timeline for the storefront.
 
 16. **Track by order number and mobile.** Authorize a guest lookup using the sender or recipient number. A verified sender can see the full order. A recipient sees delivery status and details without sender details, prices, payment data, or card messages. Rate-limit lookups and use hard-to-guess references. [Demo tracking](../src/storefront/orders/tracking/useTrack.js)
 17. **Order detail.** Return status timestamps, delivery details, discounts, balance use, proof of delivery, and cancellation.
@@ -129,13 +141,19 @@ The storefront still reads featured products and trust seals from local configur
 
 ### Online payment and wallet top-ups
 
+The audited order HTTP resource provides the order's fulfillment state and a payment reference.
+It does not provide authoritative payment state, amount paid, or a customer-scoped lookup by
+order number. A returned order number must be looked up through the verified customer session
+before the payment return is enabled. Keep the outstanding [Laravel contract #96](https://github.com/misaf/vendra/issues/96)
+as the release gate for [#441](https://github.com/misaf/vendra-design-system/issues/441).
+
 30. **Online payment.** Checkout still needs to return the order number and a `payment` redirect with `url`, `method`, and `fields`. Laravel must verify the provider callback once and return the browser to `/<lang>/checkout/?payment=return&order=<number>`. The customer needs to read payment status by order number and request a new redirect for the same order after a failed or cancelled payment via `POST /api/sales/payments`. Wallet top-ups also need server confirmation. The storefront simulates the bank flow. [Order payments #96](https://github.com/misaf/vendra/issues/96) · [Wallet top-ups #106](https://github.com/misaf/vendra/issues/106)
 
 ### Repeated requests
 
 37. **Idempotency keys.** Checkout and inquiries send a UUID `Idempotency-Key`. The [browser helper](../src/platform/browser/integrations/idempotency.js) reuses the key for the same request fingerprint and scope while the attempt is unsettled. It persists the fingerprint and key when storage is available. The [checkout retry work](https://github.com/misaf/vendra-design-system/issues/435) owns persisting the original payload across reloads. Reads time out after 10 seconds and writes after 20 seconds.
 
-   Vendra scopes checkout replay to the tenant and customer. Retrying a committed checkout with the same key and payload returns the original order with HTTP 201. Reusing the committed key with a different payload returns HTTP 409. Inquiry replay still needs backend support. Verify checkout recovery on the deployed tenant. [Vendra #114](https://github.com/misaf/vendra/pull/114) · [Earlier checkout replay probe](ORDER-CONTRACT.md#lost-response-checkout-replay)
+   Vendra scopes checkout replay to the tenant and customer. Retrying a committed checkout with the same key and payload returns the original order with HTTP 201. Reusing the committed key with a different payload returns HTTP 409. Inquiry replay still needs backend support. Verify checkout recovery on the deployed tenant. [Vendra #114](https://github.com/misaf/vendra/pull/114) · [Laravel checkout replay verification](ORDER-CONTRACT.md#lost-response-checkout-replay)
 
 ### Channels
 

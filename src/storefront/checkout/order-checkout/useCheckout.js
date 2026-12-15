@@ -38,6 +38,7 @@ import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {checkoutOrderReady, orderParams, submitOrder} from './submit-order.js';
 import {dismissCheckoutFailure} from './submission-state.js';
+import {findCheckoutAttempt} from './checkout-attempt-storage.js';
 import {useCheckoutPayment} from './useCheckoutPayment.js';
 
 export function useCheckout(props) {
@@ -74,6 +75,14 @@ export function useCheckout(props) {
   const st = props.store;
   const order = st ? st.order : standaloneOrder;
   const busy = submission.busy || !!st?.checkoutPending;
+  const liveApi = getApi();
+  const backend = liveApi?.live ? liveApi.base : null;
+  const tenant = props.tenant || 'default';
+  const customerId = st?.customerId || vfCustomerId();
+  React.useEffect(() => {
+    const restored = backend === null ? null : findCheckoutAttempt({tenant, backend, customerId});
+    setSubmission(current => ({...current, unconfirmedAttempt: restored}));
+  }, [tenant, backend, customerId]);
   const attempt = submission.unconfirmedAttempt;
   const methodLocked = !!attempt;
   const canEditPayment = () => !st?.checkoutPending && !submissionLock.current && !methodLocked;
@@ -392,7 +401,6 @@ export function useCheckout(props) {
           receipt: draft,
           done,
           failed: submission.failed,
-          unconfirmedAttempt: attempt,
           submissionLock,
           updateSubmission,
           paymentStatus: P.statuses[method],

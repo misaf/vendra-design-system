@@ -1,12 +1,9 @@
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
-import {vfRouteUrl} from '../../shell/routing.js';
-import {VF_STORE} from '../../store/store-config.js';
 import {liveCatalogCopy} from '../live-copy.js';
-import {page} from '../pagination.js';
 import {vfCopy} from './copy.js';
 
-export function useLiveShop(props, {categories, products}) {
+export function useLiveShop(props, {categories, products, total, page}) {
   const shell = vfShellNavigation(props, 'shop');
   const vfAnnouncement = useStorefrontPage(props, 'shop');
   const copy = vfCopy(shell);
@@ -14,8 +11,6 @@ export function useLiveShop(props, {categories, products}) {
   const route = props.routeInfo;
   const current = categories.find(category => category.active);
   const change = patch => props.go({...route, page: 1, ...patch}, true);
-  const matchingProducts = route.stock ? products.filter(p => p.stock?.status === 'in') : products;
-  const paged = page(matchingProducts, route.page, VF_STORE.shopPageSize);
   const all = {slug: undefined, label: liveCopy.all, active: !current};
   const stockFilter = {
     label: copy.migration.stock,
@@ -40,19 +35,15 @@ export function useLiveShop(props, {categories, products}) {
       off: !category.active,
       pick: () => props.go({lang: shell.lang, view: 'shop', cat: category.slug, live: true})
     })),
-    chips: products.length ? [stockFilter] : [],
-    countLabel: copy.designCount(matchingProducts.length),
-    items: paged.items.map(product => ({...product, ...shell.productLink(product.id)})),
-    hasItems: matchingProducts.length > 0,
-    noItems: matchingProducts.length === 0,
+    chips: products.length || route.stock ? [stockFilter] : [],
+    countLabel: copy.designCount(total),
+    items: products.map(product => ({...product, ...shell.productLink(product.id)})),
+    hasItems: products.length > 0,
+    noItems: products.length === 0,
     clear: route.stock ? () => change({stock: false}) : undefined,
-    showPaging: paged.hasMore,
-    paging: {
-      shown: paged.shown,
-      total: paged.total,
-      status: copy.showing(paged.shown, paged.total),
-      label: copy.showMore,
-      href: vfRouteUrl({...route, page: paged.page + 1})
-    }
+    sort: route.sort,
+    sortOptions: [copy.sortOptions[0], {value: 'newest', label: liveCopy.newest}],
+    setSort: sort => change({sort}),
+    livePaging: {route, page, total}
   };
 }

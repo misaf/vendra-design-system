@@ -102,34 +102,42 @@ async function readProducts(catalog, query) {
 
 /**
  * @param {LaravelHttp} catalog
- * @param {CatalogProduct[]} records
+ * @param {Record<string, string>} query
  */
-async function resolvePrices(catalog, records) {
-  const priceIds = records.map(record => productPriceReferenceId(record.latestProductPrice));
-  const uniqueIds = [...new Set(priceIds.filter(id => id !== null))];
-  const prices = new Map();
-  const deadline = laravelDeadline();
-  const batchSize = 10;
-  for (let start = 0; start < uniqueIds.length; start += batchSize) {
-    const batch = uniqueIds.slice(start, start + batchSize);
-    await Promise.all(
-      batch.map(async id => {
-        prices.set(id, await readPrice(catalog, id, deadline));
-      })
-    );
-  }
-  return records.map((record, index) => {
-    if (typeof record.latestProductPrice !== 'string') return record;
-    return {...record, latestProductPrice: prices.get(priceIds[index]) ?? null};
-  });
-}
+export async function loadLiveProductPage(catalog, query) {
+  const url = catalog.url('/api/catalog/products');
+  url.search = new URLSearchParams({...query, include: 'latestProductPrice,multimedia'}).toString();
+  const data = await catalog.request(url, {headers: {Accept: 'application/vnd.api+json'}});
+  if (!isRecord(data) || !Array.isArray(data.data) || !isRecord(data.meta))
+    throw new Error('Invalid Laravel catalog page');
+  const total = data.meta.totalItems;
+  if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < data.data.length)
+    throw new Error('Invalid Laravel catalog total');
 
-/**
- * @param {LaravelHttp} catalog
- * @param {Record<string, string>} [query]
- */
-export async function loadLiveProducts(catalog, query) {
-  return resolvePrices(catalog, await readProducts(catalog, query));
+  const included = new Map(
+    (Array.isArray(data.included) ? data.included : []).map(resource => [
+      resource.type + ':' + resource.id,
+      resource.attributes
+    ])
+  );
+  /** @param {unknown} reference */
+  function related(reference) {
+    return isRecord(reference) ? included.get(reference.type + ':' + reference.id) : null;
+  }
+
+  const products = data.data.map(resource => {
+    const {attributes, relationships} = resource ?? {};
+    const media = relationships?.multimedia?.data;
+    const product = {
+      ...attributes,
+      id: attributes?._id ?? attributes?.id,
+      multimedia: Array.isArray(media) ? media.map(related).filter(isRecord) : [],
+      latestProductPrice: related(relationships?.latestProductPrice?.data)
+    };
+    if (!isProduct(product)) throw new Error('Invalid florist product');
+    return product;
+  });
+  return {products, total};
 }
 
 /**
@@ -148,7 +156,16 @@ export async function lookupLiveProduct(catalog, token) {
     const records = await readProducts(catalog, {token});
     const match = records.find(record => record.token === token);
     if (!match) return {kind: 'missing'};
-    const [product] = await resolvePrices(catalog, [match]);
+    const reference = productPriceReferenceId(match.latestProductPrice);
+    const product =
+      typeof match.latestProductPrice === 'string'
+        ? {
+            ...match,
+            latestProductPrice: reference
+              ? await readPrice(catalog, reference, laravelDeadline())
+              : null
+          }
+        : match;
     return {kind: 'found', product, price: currentProductPrice(product.latestProductPrice)};
   } catch {
     return {kind: 'unavailable'};

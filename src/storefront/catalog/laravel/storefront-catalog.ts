@@ -8,13 +8,13 @@ import {
 } from '../../../platform/server/public-media';
 import {isRecord} from '../../../platform/server/laravel/errors.mjs';
 import type {StorefrontLocaleSettings} from '../../store/locale-settings.js';
-import {vfLocale, vfLocalize} from '../../store/store-config.js';
+import {VF_STORE, vfLocale, vfLocalize} from '../../store/store-config.js';
 import type {CatalogPrice, LiveCatalogProduct} from '../product';
 import {liveCatalogCopy} from '../live-copy.js';
 import {
   currentProductPrice,
   loadLiveCategories,
-  loadLiveProducts,
+  loadLiveProductPage,
   lookupLiveProduct
 } from './catalog.mjs';
 import {localized, liveProductDetails} from './product-details';
@@ -70,11 +70,26 @@ function card(product: LiveCatalogProduct, request: CatalogRequest) {
   };
 }
 
-export async function storefrontCatalog(request: CatalogRequest, slug?: string) {
+export async function storefrontCatalog(
+  request: CatalogRequest,
+  {
+    slug,
+    page = 1,
+    stock,
+    sort,
+    search
+  }: {
+    slug?: string;
+    page?: number;
+    stock?: boolean;
+    sort?: string;
+    search?: string;
+  } = {}
+) {
   const {lang, settings} = request;
   try {
     const http = createStorefrontLaravelHttp(request);
-    const rawCategories = await loadLiveCategories(http);
+    const rawCategories = search === undefined ? await loadLiveCategories(http) : [];
     const selected =
       slug === undefined
         ? undefined
@@ -94,13 +109,23 @@ export async function storefrontCatalog(request: CatalogRequest, slug?: string) 
         }
       ];
     });
-    const products = await loadLiveProducts(
-      http,
-      selected ? {categoryId: String(selected.id)} : {}
-    );
+    const query: Record<string, string> = {
+      'page[page]': String(page),
+      'page[itemsPerPage]': String(VF_STORE.shopPageSize),
+      [sort === 'newest' ? 'sort[createdAt]' : 'sort[position]']:
+        sort === 'newest' ? 'desc' : 'asc',
+      'sort[id]': 'asc'
+    };
+    if (selected) query.categoryId = String(selected.id);
+    if (stock) query.inStock = '1';
+    if (search?.trim()) query.search = search.trim().slice(0, 255);
+    const {products, total} =
+      search !== undefined && !query.search
+        ? {products: [], total: 0}
+        : await loadLiveProductPage(http, query);
     return {
       kind: 'found',
-      catalog: {categories, products: products.map(product => card(product, request))}
+      catalog: {categories, products: products.map(product => card(product, request)), total, page}
     } as const;
   } catch {
     return {kind: 'unavailable'} as const;

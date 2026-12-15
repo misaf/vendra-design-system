@@ -1,24 +1,10 @@
 import {VF_PRODUCTS, vfProductId} from '../../catalog/catalog.js';
+import {productItems, SAVED_ITEMS, WISHLISTS} from './wishlist-resource.js';
 import {vfCustomerId} from '../account-data.js';
 
 // The old vendra-saved-map can contain wishlist IDs from POST responses.
 const KEY = 'vendra-saved-item-ids';
 const OWNER_KEY = 'vendra-saved-map-owner';
-const WISHLISTS = '/api/customers/wishlists';
-const SAVED_ITEMS = '/api/customers/saved-items';
-
-function productItems(wishlist) {
-  if (!Array.isArray(wishlist?.items)) throw new Error('Invalid Laravel wishlist');
-  return wishlist.items.filter(
-    item =>
-      item?.sellableType === 'product' &&
-      Number.isSafeInteger(item.sellableId) &&
-      item.sellableId > 0 &&
-      Number.isSafeInteger(item.id) &&
-      item.id > 0
-  );
-}
-
 /** @typedef {{customerId: string, owns: () => boolean}} SavedRequestScope */
 
 function currentSavedScope() {

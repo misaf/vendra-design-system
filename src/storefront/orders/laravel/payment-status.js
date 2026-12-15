@@ -9,15 +9,18 @@ const VF_PAYMENT_STATUS = {
 };
 
 // An order's online payment as the backend reports it: {status, reference (the bank's tracking code),
-// amount (paid)}. An unknown or missing status is `pending`, never `paid`.
-const decodePaymentStatus = order => ({
-  status: (order && VF_PAYMENT_STATUS[order.paymentStatus]) || 'pending',
-  reference:
-    order && typeof order.paymentTrackingCode === 'string' && order.paymentTrackingCode
-      ? order.paymentTrackingCode
-      : null,
-  amount: order && Number.isFinite(order.paidAmount) ? order.paidAmount : null
-});
+// amount (paid)}. Missing payment state is unavailable and checkout keeps recovery open.
+const decodePaymentStatus = order => {
+  if (!Object.hasOwn(VF_PAYMENT_STATUS, order.paymentStatus)) return null;
+  return {
+    status: VF_PAYMENT_STATUS[order.paymentStatus],
+    reference:
+      typeof order.paymentTrackingCode === 'string' && order.paymentTrackingCode
+        ? order.paymentTrackingCode
+        : null,
+    amount: Number.isFinite(order.paidAmount) ? order.paidAmount : null
+  };
+};
 
 /**
  * Load the matching order's payment status after the customer returns from the gateway.
@@ -27,8 +30,11 @@ const decodePaymentStatus = order => ({
 export async function loadOrderPayment(request, number) {
   const response = await request('GET', '/api/sales/orders?number=' + encodeURIComponent(number));
   const orders =
-    (response && (response['hydra:member'] || response.member || response.data)) ||
-    (response && response.number ? [response] : []);
-  const order = orders.find(item => item && item.number === number);
-  return order ? decodePaymentStatus(order) : null;
+    response?.['hydra:member'] ??
+    response?.member ??
+    response?.data ??
+    (response?.number === number ? [response] : null);
+  if (!Array.isArray(orders)) return null;
+  const matches = orders.filter(item => item && item.number === number);
+  return matches.length === 1 ? decodePaymentStatus(matches[0]) : null;
 }
