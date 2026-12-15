@@ -12,6 +12,12 @@ import {snapshotDemoOrderLine} from '../../orders/order-line-view.js';
 import {vfPurchasedHistoryLine} from '../../orders/order-records.js';
 import {vfCheckoutRequest} from '../checkout-request.js';
 import {vfKeepPayment} from './payment-recovery.js';
+import {checkoutAttempt} from './checkout-attempt.js';
+import {
+  findCheckoutAttempt,
+  keepCheckoutAttempt,
+  clearCheckoutAttempt
+} from './checkout-attempt-storage.js';
 import {checkoutSubmissionFailure} from './submission-state.js';
 
 export function checkoutOrderReady({store, go}, items, delivery, event = undefined) {
@@ -52,7 +58,6 @@ export async function submitOrder(
     receipt,
     done,
     failed,
-    unconfirmedAttempt: previousAttempt,
     submissionLock,
     updateSubmission,
     paymentStatus,
@@ -70,6 +75,8 @@ export async function submitOrder(
 
   const live = !!api?.live;
   const customerId = store?.customerId || vfCustomerId();
+  const attemptScope = {tenant: props.tenant || 'default', backend: api?.base || '', customerId};
+  const previousAttempt = live ? findCheckoutAttempt(attemptScope) : null;
   if (previousAttempt) {
     // The original request may have succeeded. Only retry it in the same live customer scope.
     if (!live || previousAttempt.record.customerId !== customerId) return;
@@ -107,10 +114,15 @@ export async function submitOrder(
         live
       });
     const {record, request} = attempt;
+    if (live && !keepCheckoutAttempt(attemptScope, attempt)) {
+      updateSubmission({paymentSaveError: true});
+      return;
+    }
 
     track?.event('add_payment_info', {payment_type: record.method});
     // Save online recovery before the request or redirect can leave the page.
     if (record.method === 'online' && !vfKeepPayment(record)) {
+      if (!previousAttempt && live) clearCheckoutAttempt(attemptScope, attempt.key);
       updateSubmission({paymentSaveError: true});
       return;
     }
@@ -119,14 +131,17 @@ export async function submitOrder(
     let result = null;
     if (live) {
       try {
-        result = await api.checkout(request);
+        result = await api.checkout(request, attempt.key);
       } catch (error) {
-        updateSubmission(checkoutSubmissionFailure(error, attempt, previousAttempt));
+        const failure = checkoutSubmissionFailure(error, attempt, previousAttempt);
+        if (!failure.unconfirmedAttempt) clearCheckoutAttempt(attemptScope, attempt.key);
+        updateSubmission(failure);
         VF_NAV.focusById('vf-checkout-submit-error');
         return;
       }
     }
 
+    if (live) clearCheckoutAttempt(attemptScope, attempt.key);
     updateSubmission({unconfirmedAttempt: null});
     const placed = live
       ? {
@@ -187,8 +202,10 @@ function createAttempt({
     last4,
     ref
   };
-  return {
+  if (!live) return {record, request: null, key: null};
+  return checkoutAttempt(
     record,
-    request: live ? vfCheckoutRequest(items, record.delivery, {method, last4, ref}) : null
-  };
+    vfCheckoutRequest(items, record.delivery, {method, last4, ref}),
+    globalThis.crypto.randomUUID()
+  );
 }

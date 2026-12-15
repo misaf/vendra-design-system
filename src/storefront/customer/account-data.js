@@ -178,7 +178,10 @@ export function vfPrivateLocalKey(key) {
   return VF_PRIVATE_LOCAL_KEYS.includes(key) || key.startsWith('vf-account:');
 }
 export function vfPrivateSessionKey(key) {
-  return key.startsWith('vf-online-payment:') && key !== 'vf-online-payment:guest';
+  return (
+    (key.startsWith('vf-online-payment:') && key !== 'vf-online-payment:guest') ||
+    (key.startsWith('vf-checkout-attempt:') && !key.endsWith(':"guest"'))
+  );
 }
 export function vfAccountSignOut() {
   const phone = vfAccountPhone();

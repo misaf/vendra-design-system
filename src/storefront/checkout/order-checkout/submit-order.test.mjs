@@ -9,7 +9,16 @@ import {submitOrder} from './submit-order.js';
 function setup(t, checkout) {
   const track = {event: t.mock.fn()};
   const api = {live: true, checkout};
-  const globals = {window: {}, localStorage: {getItem: () => null}};
+  const saved = new Map();
+  const globals = {
+    window: {},
+    localStorage: {getItem: () => null},
+    sessionStorage: {
+      getItem: key => saved.get(key),
+      setItem: (key, value) => saved.set(key, value),
+      removeItem: key => saved.delete(key)
+    }
+  };
   for (const [name, value] of Object.entries(globals)) {
     const original = Object.getOwnPropertyDescriptor(globalThis, name);
     Object.defineProperty(globalThis, name, {value, configurable: true});
@@ -71,7 +80,6 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
 
   const newer = {
     ...options,
-    unconfirmedAttempt: submission.unconfirmedAttempt,
     receipt: {last4: '9999', ref: 'NEW-RECEIPT'},
     items: options.items.map(line => ({...line, qty: 2})),
     delivery: {...options.delivery, date: '2000-01-01', name: 'Another recipient'}
@@ -81,6 +89,9 @@ test('a checkout retry keeps the original receipt, lines and delivery while the 
   assert.equal(requests.length, 2);
   assert.equal(requests[0].paymentReference, '1234 ORIGINAL-RECEIPT');
   assert.deepEqual(requests[1], requests[0]);
+  const keys = checkout.mock.calls.map(call => call.arguments[1]);
+  assert.match(keys[0], /^[0-9a-f-]{36}$/);
+  assert.equal(keys[1], keys[0]);
   assert.deepEqual(
     track.event.mock.calls.map(call => call.arguments),
     [

@@ -17,7 +17,7 @@ import {createIdempotentSubmission} from './idempotency.js';
  * @property {boolean} live
  * @property {(base: string) => void} setBase
  * @property {{read: number, write: number}} timeouts
- * @property {(order: any) => Promise<any>} checkout
+ * @property {(order: any, idempotencyKey?: string) => Promise<any>} checkout
  * @property {(number: string) => Promise<any>} orderPayment
  * @property {(number: string) => Promise<any>} payAgain
  * @property {(payload: any) => Promise<any>} inquiry
@@ -55,7 +55,8 @@ export function vfCreateApi() {
     idempotencyKey,
     ...createSavedItems(() => (client.live ? request : null)),
     loadStock: () => (client.live ? loadCatalogStock(request) : Promise.resolve(null)),
-    checkout: body => (client.live ? liveCheckout.checkout(body) : Promise.resolve(null)),
+    checkout: (body, key) =>
+      client.live ? liveCheckout.checkout(body, key) : Promise.resolve(null),
     orderPayment: number =>
       client.live ? liveCheckout.orderPayment(number) : Promise.resolve(null),
     payAgain: number => (client.live ? liveCheckout.payAgain(number) : Promise.resolve(null)),
