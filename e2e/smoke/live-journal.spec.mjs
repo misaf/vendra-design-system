@@ -15,24 +15,42 @@ test('browses published tenant articles and switches to the localized article sl
   const main = page.getByRole('main');
   await expect(main.getByText('Fresh notes from our tenant garden.')).toBeVisible();
   await expect(main.getByText('Unpublished article')).toHaveCount(0);
+  const listingCover = main.locator('article img[src*="/api/storefront-media/"][src*="record=21"]');
+  await listingCover.scrollIntoViewIfNeeded();
+  await expect.poll(() => listingCover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await main.getByRole('link', {name: 'Notes from the garden'}).click();
   await expect(page).toHaveURL(/\/en\/journal\/garden-notes\/$/);
   await expect(main.getByRole('heading', {name: 'Notes from the garden'})).toBeVisible();
   await expect(main.getByRole('heading', {name: 'Choosing a vase'})).toBeVisible();
   await expect(main.locator('ol li')).toHaveText('Rinse the vase.');
   await expect(main.locator('blockquote')).toHaveText('Change the water daily.');
-  await expect(main.getByRole('img', {name: 'Garden roses cover'})).toBeVisible();
+  const cover = main.getByRole('img', {name: 'Garden roses cover'});
+  await expect(cover).toHaveAttribute(
+    'src',
+    base + '/api/storefront-media/?owner=article&record=21&media=61'
+  );
+  const inline = main.getByRole('img', {name: 'Roses in the article'});
+  await inline.scrollIntoViewIfNeeded();
+  await expect.poll(() => inline.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(main.getByRole('img', {name: 'Unattached image'})).toHaveCount(0);
+  expect(await page.content()).not.toContain('private-admin.invalid');
 
   await page.locator('header').getByRole('button', {name: 'فا', exact: true}).click();
   await expect(page).toHaveURL(persianPost);
   await expect(main.getByRole('heading', {name: 'یادداشت‌هایی از باغ'})).toBeVisible();
   await expect(main.getByText('یادداشت‌های تازه از باغ فروشگاه.')).toBeVisible();
   await expect(main.getByRole('img', {name: 'تصویر رزهای باغ'})).toBeVisible();
+  const persianInline = main.getByRole('img', {name: 'رزهای داخل مقاله'});
+  await persianInline.scrollIntoViewIfNeeded();
+  await expect.poll(() => persianInline.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.content()).not.toContain('private-admin.invalid');
   await main.getByRole('link', {name: 'دفترچه', exact: true}).click();
   await expect(main.getByRole('link', {name: 'یادداشت‌هایی از باغ'})).toHaveAttribute(
     'href',
     persianPost
   );
+  await listingCover.scrollIntoViewIfNeeded();
+  await expect.poll(() => listingCover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await expect(main.getByText('An English-only article')).toHaveCount(0);
 });
 
@@ -51,6 +69,20 @@ test('returns not found for missing, inactive and demo-only posts', async ({page
     expect(response.status()).toBe(404);
     await expect(page.getByRole('main').getByRole('heading', {level: 1})).toBeVisible();
     await expect(page.getByText('Unpublished article')).toHaveCount(0);
+  }
+});
+
+test('rejects direct media requests for unpublished and unrelated assets', async ({request}) => {
+  for (const [owner, record, media] of [
+    ['article', '22', '61'],
+    ['article', '21', '63'],
+    ['category', '44', '62'],
+    ['product', '71', '64'],
+    ['product', '880', '63']
+  ]) {
+    const query = new URLSearchParams({owner, record, media});
+    const result = await request.get(base + '/api/storefront-media/?' + query);
+    expect(result.status()).toBe(404);
   }
 });
 

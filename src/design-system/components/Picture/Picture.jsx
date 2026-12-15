@@ -16,6 +16,7 @@ export function Picture({
   className,
   style,
   onLoad: onPhotoLoad,
+  onError: onPhotoError,
   ref,
   ...rest
 }) {
@@ -23,21 +24,50 @@ export function Picture({
   const imgRef = React.useRef(null);
   const mergedRef = useMergedRef(imgRef, ref);
   const [loaded, setLoaded] = React.useState(false);
-  // A photo from the cache can finish before hydration attaches onLoad.
+  const [failure, setFailure] = React.useState(null);
+  const retry = !!photo.fallbackSrc && failure?.src === photo.src;
+  const fallback = retry && failure.original;
+  const src = fallback ? photo.fallbackSrc : photo.src;
+  const srcSet = retry ? undefined : photo.srcSet;
+  const sources = retry ? [] : photo.sources || [];
+  const canRecover = photo.fallbackSrc && !fallback && photo.fallbackSrc !== src;
+  const failedOriginal = retry || (!srcSet && !sources.length);
+  // A photo may finish or fail before hydration attaches the browser handlers.
   React.useEffect(() => {
     const img = imgRef.current;
     setLoaded(!!(img && img.complete && img.naturalWidth));
-  }, [photo.src]);
-  if (!photo.src) return null;
-  const sources = photo.sources || [];
+    if (!img?.complete || !img.currentSrc || img.naturalWidth) return;
+
+    // Density correction can round a valid responsive image's natural width to zero.
+    const candidate = img.currentSrc;
+    let active = true;
+    img.decode().then(
+      () => {
+        if (active && img.currentSrc === candidate) setLoaded(true);
+      },
+      () => {
+        if (
+          active &&
+          img.currentSrc === candidate &&
+          canRecover &&
+          (!retry || candidate === img.src)
+        )
+          setFailure({src: photo.src, original: failedOriginal});
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [src, photo.src, canRecover, retry, failedOriginal]);
+  if (!src) return null;
   const img = (
     <img
       {...rest}
       ref={mergedRef}
       className={cx(className, !loaded && photo.placeholder && 'ag-picture--waiting')}
-      src={photo.src}
-      srcSet={photo.srcSet}
-      sizes={photo.srcSet || sources.length ? sizes : undefined}
+      src={src}
+      srcSet={srcSet}
+      sizes={srcSet || sources.length ? sizes : undefined}
       width={photo.width}
       height={photo.height}
       alt={alt ?? photo.alt ?? ''}
@@ -49,6 +79,11 @@ export function Picture({
           ? {backgroundImage: 'url("' + photo.placeholder.replace(/"/g, '%22') + '")', ...style}
           : style
       }
+      onError={event => {
+        // A conversion may have disappeared while the original is still available.
+        if (canRecover) setFailure({src: photo.src, original: failedOriginal});
+        onPhotoError?.(event);
+      }}
       onLoad={event => {
         setLoaded(true);
         if (onPhotoLoad) onPhotoLoad(event);

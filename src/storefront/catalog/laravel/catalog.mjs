@@ -130,6 +130,7 @@ export async function loadLiveProductPage(catalog, query) {
     const media = relationships?.multimedia?.data;
     const product = {
       ...attributes,
+      id: attributes?._id ?? attributes?.id,
       multimedia: Array.isArray(media) ? media.map(related).filter(isRecord) : [],
       latestProductPrice: related(relationships?.latestProductPrice?.data)
     };

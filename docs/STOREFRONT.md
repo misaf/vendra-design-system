@@ -75,7 +75,7 @@ The [import checker](../tools/app-dependencies.mjs) follows static re-exports an
 
 ## Production integration
 
-`npm run build` creates the Next.js server. Set `VF_API_BASE` and `VF_ORIGIN` when starting it to use Laravel data in the shared home, shop, search, and product screens. The [live catalog adapter](../src/storefront/catalog/laravel/storefront-catalog.ts) gives those screens localized categories, products, prices, and stock. It uses embedded image URLs when supplied and the shared image placeholders otherwise. Missing product records return 404, missing prices are marked unavailable, and catalog request failures offer a retry.
+`npm run build` creates the Next.js server. Set `VF_API_BASE` and `VF_ORIGIN` when starting it to use Laravel data in the shared home, shop, search, and product screens. The [live catalog adapter](../src/storefront/catalog/laravel/storefront-catalog.ts) gives those screens localized categories, products, prices, and stock. It serves eligible Laravel Media Library images through the storefront’s own domain and falls back to the shared image placeholders when needed. Missing product records return 404, missing prices are marked unavailable, and catalog request failures offer a retry.
 
 Set `VF_JOURNAL_ENABLED=1` on live deployments whose Laravel tenant serves the blog-post collection. This enables journal navigation and both localized routes while the storefront's journal feature is enabled. The list shows published tenant articles or an empty state. Missing articles return 404, and failed reads offer a retry. See the [journal API contract](API.md#content).
 

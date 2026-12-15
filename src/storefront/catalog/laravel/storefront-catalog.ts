@@ -1,6 +1,12 @@
 import 'server-only';
 
 import {createStorefrontLaravelHttp} from '../../../platform/server/laravel-http';
+import {
+  publicMediaPhoto,
+  publicRecordId,
+  readPublicRecordMedia
+} from '../../../platform/server/public-media';
+import {isRecord} from '../../../platform/server/laravel/errors.mjs';
 import type {StorefrontLocaleSettings} from '../../store/locale-settings.js';
 import {VF_STORE, vfLocale, vfLocalize} from '../../store/store-config.js';
 import type {CatalogPrice, LiveCatalogProduct} from '../product';
@@ -32,29 +38,33 @@ function formatPrice(price: CatalogPrice | null, {lang, settings}: CatalogReques
   );
 }
 
-function catalogImages(media: unknown, apiBase: string, alt: string) {
+function catalogImages(
+  owner: 'product' | 'category',
+  id: unknown,
+  media: unknown,
+  request: CatalogRequest,
+  label: string
+) {
   if (!Array.isArray(media)) return [];
   return media.flatMap(record => {
-    if (typeof record?.url !== 'string' || !record.url.trim()) return [];
-    try {
-      const url = new URL(record.url, apiBase.replace(/\/?$/, '/'));
-      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return [];
-      return [{src: url.href, alt}];
-    } catch {
-      return [];
-    }
+    const alt =
+      isRecord(record) && isRecord(record.alt)
+        ? localized(record.alt, request.lang, request.settings) || label
+        : label;
+    const image = publicMediaPhoto(owner, id, record, {apiBase: request.apiBase, alt});
+    return image ? [image] : [];
   });
 }
 
 function card(product: LiveCatalogProduct, request: CatalogRequest) {
-  const {lang, settings, apiBase} = request;
+  const {lang, settings} = request;
   const name = localized(product.name, lang, settings) || product.token;
   const stock: {status: 'in' | 'out'} | undefined =
     typeof product.inStock === 'boolean' ? {status: product.inStock ? 'in' : 'out'} : undefined;
   return {
     id: product.token,
     name,
-    images: catalogImages(product.multimedia, apiBase, name),
+    images: catalogImages('product', product.id, product.multimedia, request, name),
     price: formatPrice(currentProductPrice(product.latestProductPrice), request),
     stock
   };
@@ -76,7 +86,7 @@ export async function storefrontCatalog(
     search?: string;
   } = {}
 ) {
-  const {lang, settings, apiBase} = request;
+  const {lang, settings} = request;
   try {
     const http = createStorefrontLaravelHttp(request);
     const rawCategories = search === undefined ? await loadLiveCategories(http) : [];
@@ -95,7 +105,7 @@ export async function storefrontCatalog(
           slug,
           label,
           active: category === selected,
-          image: catalogImages(category.multimedia, apiBase, label)[0]
+          image: catalogImages('category', category.id, category.multimedia, request, label)[0]
         }
       ];
     });
@@ -125,9 +135,17 @@ export async function storefrontCatalog(
 export async function storefrontProduct(request: CatalogRequest, code: string) {
   const {lang, settings} = request;
   try {
-    const result = await lookupLiveProduct(createStorefrontLaravelHttp(request), code);
+    const http = createStorefrontLaravelHttp(request);
+    const result = await lookupLiveProduct(http, code);
     if (result.kind !== 'found') return result;
-    const product = card(result.product, request);
+    const id = publicRecordId(result.product.id);
+    const media = result.product.multimedia;
+    // JSON-LD products carry relationship IDs. Fetch the gallery's variants together.
+    const gallery =
+      id && Array.isArray(media) && media.some(reference => typeof reference === 'string')
+        ? await readPublicRecordMedia(http, 'product', id).catch(() => media)
+        : media;
+    const product = card({...result.product, multimedia: gallery}, request);
     return {
       kind: 'found',
       product,

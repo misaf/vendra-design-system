@@ -17,6 +17,7 @@ export interface CatalogProduct {
 }
 
 export interface LiveCatalogProduct {
+  id?: number;
   token: ProductCode;
   name?: Record<string, unknown>;
   description?: Record<string, unknown>;

@@ -5,6 +5,8 @@ export type Photo =
   | string
   | {
       src: string;
+      /** Fallback image when the source becomes unavailable. */
+      fallbackSrc?: string;
       /** Candidates in the photo's own format, e.g. "rose-480.jpg 480w, rose-960.jpg 960w" */
       srcSet?: string;
       /** Smaller formats the browser picks first when it reads them, e.g. AVIF then WebP */

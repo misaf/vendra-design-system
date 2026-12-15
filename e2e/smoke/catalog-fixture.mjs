@@ -17,6 +17,28 @@ const categories = [
     }
   }
 }));
+const mediaReference = id => ({type: 'Multimedia', id: '/api/content/multimedia/' + id});
+const adminOrigin = 'https://private-admin.invalid';
+const media = new Map(
+  [
+    {id: 61, name: 'journal', alt: {en: 'Garden roses cover', fa: 'تصویر رزهای باغ'}},
+    {id: 62, name: 'category'},
+    {id: 63, name: 'product', responsiveImages: {480: adminOrigin + '/storage/product-480.png'}},
+    {id: 64, name: 'missing-file'}
+  ].map(({id, name, ...attrs}) => [
+    id,
+    {...attrs, id, url: adminOrigin + '/storage/' + name + '.png', mimeType: 'image/png'}
+  ])
+);
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGO40TgTAAQnAfMpLRc3AAAAAElFTkSuQmCC',
+  'base64'
+);
+const mediaResource = id => {
+  const {id: _id, ...attributes} = media.get(id);
+  return {...mediaReference(id), attributes: {...attributes, _id}};
+};
+const inline = (src, alt) => ({type: 'image', attrs: {src, alt}});
 const price = {'@id': '/api/catalog/product-prices/201', id: 201, amount: 240000, currency: 'IRT'};
 const product = {
   name: {en: 'Garden roses', fa: 'رزهای باغی'},
@@ -52,10 +74,18 @@ const post = {
           type: 'orderedList',
           content: [{type: 'listItem', content: document(['Rinse the vase.']).content}]
         },
-        {type: 'blockquote', content: document(['Change the water daily.']).content}
+        {type: 'blockquote', content: document(['Change the water daily.']).content},
+        inline('/api/content/multimedia/61', 'Roses in the article'),
+        inline(adminOrigin + '/storage/unrelated.png', 'Unattached image')
       ]
     },
-    fa: 'یادداشت‌های تازه از باغ فروشگاه.'
+    fa: {
+      type: 'doc',
+      content: [
+        ...document(['یادداشت‌های تازه از باغ فروشگاه.']).content,
+        inline(adminOrigin + '/storage/journal.png', 'رزهای داخل مقاله')
+      ]
+    }
   },
   multimedia: [
     '/api/content/multimedia/60',
@@ -129,22 +159,32 @@ createServer(async (request, response) => {
     return response.end(journalMode);
   }
   if (url.pathname === '/writes') return response.end(JSON.stringify(writes));
-  if (['/fixture-photo.svg', '/store/storage/category-photo.svg'].includes(url.pathname)) {
-    response.writeHead(200, {'Content-Type': 'image/svg+xml'});
-    return response.end(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="15" fill="pink"/></svg>'
-    );
+  if (
+    ['journal.png', 'category.png', 'product.png', 'product-480.png'].some(
+      name => url.pathname === '/storage/' + name
+    )
+  ) {
+    if (request.headers.authorization || request.headers.cookie)
+      return response.writeHead(400).end();
+    return response.writeHead(200, {'Content-Type': 'image/png'}).end(png);
   }
+  if (url.pathname === '/storage/missing-file.png') return response.writeHead(404).end();
   const token = url.searchParams.get('token');
   const locale = request.headers['accept-language'];
   const tokenLocale = /-(en|fa)(?:-|$)/.exec(token)?.[1];
   const categoryCollection = url.pathname === '/store/api/catalog/product-categories';
+  const resourceDetail =
+    /\/api\/(?:catalog\/(?:products|product-categories)|content\/blog-posts)\/(\d+)$/.exec(
+      url.pathname
+    );
   const productCollection = url.pathname === '/store/api/catalog/products' && !token;
   const accept =
-    categoryCollection || productCollection ? 'application/vnd.api+json' : 'application/ld+json';
+    categoryCollection || productCollection || resourceDetail
+      ? 'application/vnd.api+json'
+      : 'application/ld+json';
   if (
     request.headers.origin !== 'https://florist.example.test' ||
-    (locale !== 'en' && locale !== 'fa') ||
+    (!resourceDetail && locale !== 'en' && locale !== 'fa') ||
     (tokenLocale && tokenLocale !== locale) ||
     request.headers.accept !== accept
   ) {
@@ -161,14 +201,30 @@ createServer(async (request, response) => {
     response.writeHead(200, {'Content-Type': 'application/ld+json'});
     response.end(JSON.stringify(data));
   };
-  if (url.pathname === '/store/api/content/multimedia/61') {
-    return jsonLd({
-      id: 61,
-      url: '/fixture-photo.svg',
-      mimeType: 'image/svg+xml',
-      alt: {en: 'Garden roses cover', fa: 'تصویر رزهای باغ'}
-    });
+  if (resourceDetail) {
+    if (url.searchParams.get('include') !== 'multimedia') return response.writeHead(400).end();
+    const id = Number(resourceDetail[1]);
+    const records = {
+      21: {active: true, images: [61]},
+      22: {active: false, images: [61]},
+      42: {active: true, images: [62]},
+      44: {active: false, images: [62]},
+      71: {images: [63, 64]}
+    };
+    const record = records[id];
+    if (!record) return response.writeHead(404).end();
+    response.writeHead(200, {'Content-Type': accept});
+    return response.end(
+      JSON.stringify({
+        data: {
+          attributes: {_id: id, active: record.active},
+          relationships: {multimedia: {data: record.images.map(mediaReference)}}
+        },
+        included: record.images.map(mediaResource)
+      })
+    );
   }
+  if (url.pathname === '/store/api/content/multimedia/61') return jsonLd(media.get(61));
   if (url.pathname === '/store/api/content/blog-posts') {
     const slug = url.searchParams.get('slug');
     if (slug === 'unavailable' || journalMode === 'unavailable') {
@@ -195,13 +251,7 @@ createServer(async (request, response) => {
     const document = secondPage
       ? {
           data: categories.slice(2),
-          included: [
-            {
-              type: 'Multimedia',
-              id: '/api/content/multimedia/62',
-              attributes: {id: 62, url: 'storage/category-photo.svg', mimeType: 'image/svg+xml'}
-            }
-          ]
+          included: [mediaResource(62)]
         }
       : {data: categories.slice(0, 2), links: {next: '?include=multimedia&page%5Bpage%5D=2'}};
     response.writeHead(200, {'Content-Type': accept});
@@ -212,11 +262,13 @@ createServer(async (request, response) => {
     return response.end();
   }
 
+  const richProductMedia = [63, 64];
   const richProduct = {
     ...product,
+    id: 71,
     description: richDescription,
     token: 'RICH',
-    multimedia: [{url: '/fixture-photo.svg'}],
+    multimedia: richProductMedia.map(id => mediaReference(id).id),
     latestProductPrice: price['@id']
   };
   const soldOut = {
@@ -229,13 +281,14 @@ createServer(async (request, response) => {
     const category = url.searchParams.get('categoryId');
     const query = url.searchParams.get('search')?.toLowerCase();
     const stock = url.searchParams.get('inStock') === '1';
+    const listedProduct = {...richProduct, multimedia: richProductMedia};
     const largeCatalog = Array.from({length: 765}, (_, i) => ({
-      ...richProduct,
+      ...listedProduct,
       name: {en: 'Garden rose ' + (i + 1), fa: 'رز باغی ' + (i + 1)},
       token: 'GARDEN-' + (i + 1)
     }));
-    const byCategory = {42: [richProduct], 45: largeCatalog};
-    const member = category ? (byCategory[category] ?? []) : [richProduct, soldOut];
+    const byCategory = {42: [listedProduct], 45: largeCatalog};
+    const member = category ? (byCategory[category] ?? []) : [listedProduct, soldOut];
     const matches = member.filter(
       item =>
         (!stock || item.inStock) &&
@@ -252,21 +305,20 @@ createServer(async (request, response) => {
     const included = [];
     const data = matches
       .slice((page - 1) * size, page * size)
-      .map(({latestProductPrice, multimedia, ...attributes}, index) => {
+      .map(({id, latestProductPrice, multimedia, ...attributes}, index) => {
         const currentPrice = typeof latestProductPrice === 'string' ? price : latestProductPrice;
         const priceReference = {type: 'ProductPrice', id: String(index)};
-        const images = (multimedia ?? []).map((image, i) => {
-          const reference = {type: 'Multimedia', id: index + '-' + i};
-          included.push({...reference, attributes: image});
-          return reference;
-        });
+        const images = (multimedia ?? []).map(mediaReference);
         included.push({...priceReference, attributes: currentPrice});
         return {
-          attributes,
+          attributes: id === undefined ? attributes : {...attributes, _id: id},
           relationships: {latestProductPrice: {data: priceReference}, multimedia: {data: images}}
         };
       });
     response.writeHead(200, {'Content-Type': accept});
+    if (data.some(product => product.relationships.multimedia.data.length)) {
+      included.push(...richProductMedia.map(mediaResource));
+    }
     return response.end(JSON.stringify({data, included, meta: {totalItems: matches.length}}));
   }
   if (token === soldOut.token) return jsonLd({member: [soldOut]});
