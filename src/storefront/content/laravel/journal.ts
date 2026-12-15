@@ -3,6 +3,12 @@ import 'server-only';
 import {createStorefrontLaravelHttp, laravelDeadline} from '../../../platform/server/laravel-http';
 import {readLaravelCollection} from '../../../platform/server/laravel/collection.mjs';
 import {isRecord} from '../../../platform/server/laravel/errors.mjs';
+import {
+  publicMediaId,
+  publicMediaPhoto,
+  publicRecordId,
+  publicStorageUrl
+} from '../../../platform/server/public-media';
 import {vfLiveRouteSegment} from '../../shell/routing.js';
 import type {StorefrontLocaleSettings} from '../../store/locale-settings.js';
 import {vfLocalize} from '../../store/store-config.js';
@@ -11,7 +17,7 @@ const postsPath = '/api/content/blog-posts';
 const multimediaPath = '/api/content/multimedia/';
 
 type JournalRequest = {apiBase: string; lang: string; settings: StorefrontLocaleSettings};
-type Photo = {src: string; alt: string};
+type Photo = NonNullable<ReturnType<typeof publicMediaPhoto>>;
 type Block =
   | {paragraph: true; value: string}
   | {heading: true; value: string}
@@ -38,19 +44,6 @@ function localized(value: unknown, {lang, settings}: JournalRequest) {
   return isRecord(value) ? vfLocalize(value, lang, settings) : undefined;
 }
 
-function photo(value: unknown, alt: string, apiBase: string): Photo | undefined {
-  const src = string(value);
-  if (!src) return undefined;
-  try {
-    const url = new URL(src, apiBase.replace(/\/?$/, '/'));
-    if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) {
-      return {src: url.href, alt};
-    }
-  } catch {
-    // Older entries may have an embedded image without a public URL.
-  }
-}
-
 function children(node: Record<string, unknown>) {
   return Array.isArray(node.content) ? node.content : [];
 }
@@ -63,15 +56,23 @@ function textContent(node: unknown): string {
   return children(node).map(textContent).join(separator);
 }
 
-function blocksFromNode(node: unknown, apiBase: string): Block[] {
+function blocksFromNode(node: unknown, inlineImage: (src: string) => Photo | null): Block[] {
   if (!isRecord(node)) return [];
   switch (node.type) {
     case 'doc':
-      return children(node).flatMap(child => blocksFromNode(child, apiBase));
+      return children(node).flatMap(child => blocksFromNode(child, inlineImage));
     case 'image': {
       const attrs = isRecord(node.attrs) ? node.attrs : {};
-      const image = photo(attrs.src, string(attrs.alt), apiBase);
-      return image ? [{image: true, photo: image, caption: string(attrs.title)}] : [];
+      const image = inlineImage(string(attrs.src));
+      return image
+        ? [
+            {
+              image: true,
+              photo: {...image, alt: string(attrs.alt) || image.alt},
+              caption: string(attrs.title)
+            }
+          ]
+        : [];
     }
     case 'bulletList':
     case 'orderedList': {
@@ -94,7 +95,11 @@ function blocksFromNode(node: unknown, apiBase: string): Block[] {
   }
 }
 
-type ArticleWithMedia = Omit<JournalArticle, 'image'> & {multimedia: unknown[]};
+type ArticleWithMedia = Omit<JournalArticle, 'image' | 'blocks'> & {
+  id?: number;
+  content: unknown;
+  multimedia: unknown[];
+};
 
 function articleFromApi(record: unknown, request: JournalRequest): ArticleWithMedia | undefined {
   if (!isRecord(record) || typeof record.active !== 'boolean' || !isRecord(record.slug))
@@ -113,14 +118,7 @@ function articleFromApi(record: unknown, request: JournalRequest): ArticleWithMe
 
   const title = string(localized(record.name, request)) || slug;
   const content = localized(record.description, request);
-  const blocks: Block[] =
-    typeof content === 'string'
-      ? content
-          .split(/\n\s*\n/)
-          .map(string)
-          .filter(Boolean)
-          .map(value => ({paragraph: true, value}))
-      : blocksFromNode(content, request.apiBase);
+  const blocks = articleBlocks(content, () => null);
   const firstText = blocks.find(block => 'paragraph' in block || 'quote' in block);
   const intro = firstText?.value ?? '';
   const excerpt = intro.length > 180 ? intro.slice(0, 179).trimEnd() + '…' : intro;
@@ -133,7 +131,26 @@ function articleFromApi(record: unknown, request: JournalRequest): ArticleWithMe
       : undefined;
 
   const multimedia = Array.isArray(record.multimedia) ? record.multimedia : [];
-  return {slug, slugs, title, excerpt, category, blocks, multimedia};
+  return {
+    id: publicRecordId(record.id),
+    slug,
+    slugs,
+    title,
+    excerpt,
+    category,
+    content,
+    multimedia
+  };
+}
+
+function articleBlocks(content: unknown, inlineImage: (src: string) => Photo | null): Block[] {
+  return typeof content === 'string'
+    ? content
+        .split(/\n\s*\n/)
+        .map(string)
+        .filter(Boolean)
+        .map(value => ({paragraph: true, value}))
+    : blocksFromNode(content, inlineImage);
 }
 
 async function readArticles(request: JournalRequest, slug?: string): Promise<JournalArticle[]> {
@@ -148,9 +165,8 @@ async function readArticles(request: JournalRequest, slug?: string): Promise<Jou
   const signal = laravelDeadline();
   function readMedia(reference: unknown) {
     if (typeof reference !== 'string') return reference;
-    const match = /\/api\/content\/multimedia\/(\d+)$/.exec(reference);
-    const id = match ? Number(match[1]) : 0;
-    if (!Number.isSafeInteger(id) || id < 1 || signal.aborted) return undefined;
+    const id = publicMediaId(reference);
+    if (!id || signal.aborted) return undefined;
     if (!mediaRequests.has(id)) {
       // The reference provides an ID. Only the configured Laravel tenant supplies its URL.
       const pending = http
@@ -167,32 +183,37 @@ async function readArticles(request: JournalRequest, slug?: string): Promise<Jou
   for (let start = 0; start < articles.length; start += batchSize) {
     const batch = articles.slice(start, start + batchSize);
     const withCovers = await Promise.all(
-      batch.map(async ({multimedia, ...article}) => ({
-        ...article,
-        image: await firstImage(multimedia, request, readMedia)
-      }))
+      batch.map(async ({id, multimedia, content, ...article}) => {
+        let image: Photo | undefined;
+        const byId = new Map<number, Photo>();
+        const byPath = new Map<string, Photo>();
+        for (const reference of multimedia) {
+          const media = await readMedia(reference);
+          if (!isRecord(media)) continue;
+          const photo = publicMediaPhoto('article', id, media, {
+            apiBase: request.apiBase,
+            alt: string(localized(media.alt, request))
+          });
+          if (!photo) continue;
+          image ??= photo;
+          if (slug === undefined) break;
+          const mediaId = publicMediaId(media);
+          if (mediaId) byId.set(mediaId, photo);
+          const storage = publicStorageUrl(request.apiBase, media.url);
+          if (storage) byPath.set(storage.pathname, photo);
+        }
+        const blocks = articleBlocks(content, src => {
+          const mediaId = publicMediaId(src);
+          if (mediaId) return byId.get(mediaId) ?? null;
+          const storage = publicStorageUrl(request.apiBase, src);
+          return storage ? (byPath.get(storage.pathname) ?? null) : null;
+        });
+        return {...article, image, blocks};
+      })
     );
     result.push(...withCovers);
   }
   return result;
-}
-
-async function firstImage(
-  references: unknown[],
-  request: JournalRequest,
-  readMedia: (reference: unknown) => unknown
-) {
-  for (const reference of references) {
-    const media = await readMedia(reference);
-    if (
-      !isRecord(media) ||
-      typeof media.mimeType !== 'string' ||
-      !media.mimeType.startsWith('image/')
-    )
-      continue;
-    const image = photo(media.url, string(localized(media.alt, request)), request.apiBase);
-    if (image) return image;
-  }
 }
 
 export async function storefrontJournal(request: JournalRequest) {

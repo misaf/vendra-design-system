@@ -16,6 +16,7 @@ export function Picture({
   className,
   style,
   onLoad: onPhotoLoad,
+  onError: onPhotoError,
   ref,
   ...rest
 }) {
@@ -23,21 +24,26 @@ export function Picture({
   const imgRef = React.useRef(null);
   const mergedRef = useMergedRef(imgRef, ref);
   const [loaded, setLoaded] = React.useState(false);
+  const [failure, setFailure] = React.useState(null);
+  const retry = !!photo.fallbackSrc && failure?.src === photo.src;
+  const fallback = retry && failure.original;
+  const src = fallback ? photo.fallbackSrc : photo.src;
+  const srcSet = retry ? undefined : photo.srcSet;
   // A photo from the cache can finish before hydration attaches onLoad.
   React.useEffect(() => {
     const img = imgRef.current;
     setLoaded(!!(img && img.complete && img.naturalWidth));
-  }, [photo.src]);
-  if (!photo.src) return null;
-  const sources = photo.sources || [];
+  }, [src]);
+  if (!src) return null;
+  const sources = retry ? [] : photo.sources || [];
   const img = (
     <img
       {...rest}
       ref={mergedRef}
       className={cx(className, !loaded && photo.placeholder && 'ag-picture--waiting')}
-      src={photo.src}
-      srcSet={photo.srcSet}
-      sizes={photo.srcSet || sources.length ? sizes : undefined}
+      src={src}
+      srcSet={srcSet}
+      sizes={srcSet || sources.length ? sizes : undefined}
       width={photo.width}
       height={photo.height}
       alt={alt ?? photo.alt ?? ''}
@@ -49,6 +55,13 @@ export function Picture({
           ? {backgroundImage: 'url("' + photo.placeholder.replace(/"/g, '%22') + '")', ...style}
           : style
       }
+      onError={event => {
+        if (photo.fallbackSrc && !fallback && photo.fallbackSrc !== src) {
+          // A conversion may have disappeared while the original is still available.
+          setFailure({src: photo.src, original: retry || (!srcSet && !sources.length)});
+        }
+        onPhotoError?.(event);
+      }}
       onLoad={event => {
         setLoaded(true);
         if (onPhotoLoad) onPhotoLoad(event);

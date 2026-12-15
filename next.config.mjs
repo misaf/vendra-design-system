@@ -18,6 +18,8 @@ export default function config() {
       // Next builds both modes in .next. Keep demo exports from reusing server build cache.
       ...(demo ? {turbopackFileSystemCacheForBuild: false} : {})
     },
+    // The media route reads a tenant and request query at runtime. The Pages export has no proxy.
+    ...(!demo ? {pageExtensions: ['live.ts', 'tsx', 'ts', 'jsx', 'js']} : {}),
     agentRules: false,
     // Some storefront hooks read a mutable page object. Opt in where props drive rendering.
     reactCompiler: {compilationMode: 'annotation'},

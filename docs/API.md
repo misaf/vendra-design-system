@@ -15,6 +15,19 @@ Include any deployment path in `VF_API_BASE` and omit the trailing `/api`. One s
 
 The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. The catalog resolves referenced current prices through `GET /api/catalog/product-prices/{id}` and displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Bag, checkout, payment returns, sign-in, saved items, and tracking remain unavailable until their integrations are ready. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
 
+### Public Media Library images
+
+The live storefront uses its own `/api/storefront-media/` URLs for Journal covers, attached article
+images, catalog photos, and their supported variants. The media route rechecks the article, product,
+or category and its public media relationships using the configured Laravel tenant before streaming
+the file. The storefront server needs access to Laravel's public `/storage/` path through
+`VF_API_BASE`. A Laravel or Admin origin in a Media Library URL stays on the server.
+
+The route serves AVIF, GIF, JPEG, PNG, and WebP files up to 20 MiB. A failed responsive variant
+falls back to its original image, then to the bundled placeholder if the original is unavailable.
+Inline Journal images must match a public attachment on that article. FAQ content remains demo-only
+and can use the same route when its live integration is available.
+
 With no backend configured, the server runs the sample flow. The Pages export always uses samples. Run `npm run test:smoke:app` and `npm run test:smoke:catalog` after the server build.
 
 ## A. Sample data and adapters (this repo)
