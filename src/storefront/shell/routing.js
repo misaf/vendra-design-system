@@ -169,6 +169,7 @@ const ROUTE_QUERY = {
     },
     write(route, query) {
       if (route.q) query.set('q', route.q);
+      if (route.live) writeRoutePage(route, query);
     }
   },
   bag: {
@@ -291,7 +292,8 @@ const ROUTE_QUERY = {
       if (route.min > 0) query.set('min', route.min);
       if (route.max != null && route.max < vfShopPriceMax()) query.set('max', route.max);
       if (route.stock) query.set('stock', '1');
-      if (['low', 'high'].includes(route.sort)) query.set('sort', route.sort);
+      if (route.live ? route.sort === 'newest' : ['low', 'high'].includes(route.sort))
+        query.set('sort', route.sort);
       const filters = (route.filters || []).filter(id => VF_SHOP_FILTERS.includes(id));
       if (filters.length) query.set('filters', [...new Set(filters)].sort().join(','));
       if (VF_SHOP_OCCASIONS.includes(route.occasion)) query.set('occasion', route.occasion);
@@ -307,6 +309,18 @@ const ROUTE_QUERY = {
   }
 };
 
+export function readLiveCatalogQuery(view, query) {
+  if (view === 'shop') {
+    return {
+      page: readRoutePage(query),
+      stock: query.get('stock') === '1',
+      sort: query.get('sort') === 'newest' ? 'newest' : 'featured'
+    };
+  }
+  if (view === 'search') return {page: readRoutePage(query), search: query.get('q') || ''};
+  return {};
+}
+
 /**
  * @param {string} [url]
  * @param {import('../store/locale-settings.js').StorefrontLocaleSettings} [settings]
@@ -319,11 +333,11 @@ export function vfReadRoute(url = vfCurrentUrl(), settings, live = false) {
   if (route.lang) route.lang = vfLanguage(route.lang, settings);
   if (!vfRouteOffered(route.view, features)) route.view = 'notfound';
   if (live) {
-    if (route.view === 'shop') {
-      route.page = readRoutePage(searchParams);
-      route.stock = searchParams.get('stock') === '1';
-    }
-    if (route.view === 'search') ROUTE_QUERY.search.read(route, searchParams);
+    const catalog = readLiveCatalogQuery(route.view, searchParams);
+    if (catalog.search !== undefined) route.q = catalog.search;
+    if (catalog.stock !== undefined) route.stock = catalog.stock;
+    if (catalog.sort) route.sort = catalog.sort;
+    if (catalog.page) route.page = catalog.page;
     if (route.view === 'journal') ROUTE_QUERY.journal.read(route, searchParams);
     return {...route, live};
   }
