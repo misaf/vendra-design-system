@@ -41,8 +41,8 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Cart and checkout
 
-1. **Cart writes.** Issue server carts and support line creation, updates, and removal. Return server prices, totals, and expiry.
-2. **Delivery quote result.** The audited response supplies zone, distance, fee, currency, and a manual-quote flag. Bind the reviewed quote to checkout and surface changes before placing an order.
+1. **Cart writes.** The Laravel cart API exposes owner-scoped collection and detail reads. Counter handoff redemption yields a separate cart. Storefront cart creation and line creation, updates, and removal still need a customer API that returns server prices, totals, and expiry.
+2. **Delivery quote result.** The audited response supplies zone, distance, fee, currency, and a manual-quote flag. The checkout input has no quote identifier to bind that result to the order. The API must let the customer review a changed fee and reject an expired quote before checkout writes.
 3. **Checkout result.** Authenticated checkout returns the created order. Online gateways also need the redirect described in [B30](#online-payment-and-wallet-top-ups). [Checkout decoder](../src/storefront/checkout/laravel/checkout-response.js)
 4. **Checkout fields.** Agree on sender and recipient contacts, address details, per-line choices and card messages, promo codes, and balance use. The sample gateway values are `card`, `online`, `cod`, `wallet`, and `whatsapp`. For manual transfer, the sample `paymentReference` combines the last four card digits and transfer reference.
 
