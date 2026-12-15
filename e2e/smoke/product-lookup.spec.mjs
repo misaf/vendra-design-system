@@ -132,9 +132,13 @@ for (const [locale, strings] of Object.entries(localized)) {
 
   test('pages a large Laravel category in ' + locale, async ({page}) => {
     const slug = locale === 'fa' ? 'بزرگ' : 'large';
-    await page.goto(base + '/' + locale + '/shop/' + encodeURIComponent(slug) + '/');
+    const shopPath = base + '/' + locale + '/shop/';
+    await page.goto(shopPath);
     const cards = page.locator('.vf-shop-product-grid .ag-product');
     const links = cards.locator('a.ag-product__link');
+    await expect(links.first()).toHaveAttribute('href', productPath('RICH'));
+    await expect(cards.first()).toContainText(strings.price);
+    await page.goto(shopPath + encodeURIComponent(slug) + '/');
     await expect(cards).toHaveCount(12);
     await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-1'));
     await expect(cards.first()).toContainText(strings.price);
@@ -145,6 +149,11 @@ for (const [locale, strings] of Object.entries(localized)) {
     await expect(cards.first()).toContainText(strings.price);
     await page.getByRole('link', {name: locale === 'fa' ? 'صفحهٔ قبل' : 'Previous page'}).click();
     await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-1'));
+    const sort = page.locator('.vf-shop-sorting').getByRole('button');
+    await sort.click();
+    await page.getByRole('option', {name: locale === 'fa' ? 'جدیدترین' : 'Newest'}).click();
+    await expect(page).toHaveURL(/sort=newest/);
+    await expect(links.first()).toHaveAttribute('href', productPath('GARDEN-765'));
   });
 
   test('keeps an empty live category empty in ' + locale, async ({page}) => {
