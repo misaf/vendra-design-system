@@ -41,8 +41,12 @@ test('shows at most three localized Journal previews in listing order on both ho
     await journal.click();
     const listing = page.getByRole('main').locator('article h3');
     await expect(listing).toHaveText(
-      lang === 'en' ? [...titles, 'Spring flowers', 'Garden paths'] : [...titles, 'مسیرهای باغ']
+      lang === 'en' ? [...titles, 'Spring flowers'] : [...titles, 'مسیرهای باغ']
     );
+    if (lang === 'en') {
+      await page.getByRole('link', {name: 'Page 2', exact: true}).click();
+      await expect(listing).toHaveText(['Garden paths']);
+    }
   }
 });
 
