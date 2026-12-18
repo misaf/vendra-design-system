@@ -157,14 +157,11 @@ async function readArticles(
   {slug, limit}: {slug?: string; limit?: number} = {}
 ): Promise<JournalArticle[]> {
   const http = createStorefrontLaravelHttp(request);
-  const query: Record<string, string> = {};
+  const query: Record<string, string> = {active: '1'};
   if (slug !== undefined) query.slug = slug;
-  if (limit !== undefined) {
-    query.active = 'true';
-    query.itemsPerPage = String(limit);
-  }
+  if (limit !== undefined) query.itemsPerPage = String(limit);
   const articles: ArticleWithMedia[] = [];
-  for await (const page of readLaravelPages(http, postsPath, query)) {
+  for await (const page of readLaravelPages(http, postsPath, query, {preserveQuery: true})) {
     const records = page.member ?? page['hydra:member'];
     if (!Array.isArray(records)) throw new Error('Invalid Laravel collection');
     for (const record of records) {

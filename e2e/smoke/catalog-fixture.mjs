@@ -335,6 +335,7 @@ createServer(async (request, response) => {
   }
   if (url.pathname === '/store/api/content/multimedia/61') return jsonLd(media.get(61));
   if (url.pathname === '/store/api/content/blog-posts') {
+    if (url.searchParams.get('active') !== '1') return response.writeHead(422).end();
     const slug = url.searchParams.get('slug');
     const preview = url.searchParams.get('itemsPerPage') === '3';
     const page = url.searchParams.get('page');
@@ -354,17 +355,16 @@ createServer(async (request, response) => {
     if (slug)
       return jsonLd({member: [...posts, draft].filter(article => article.slug[locale] === slug)});
     if (preview) {
-      if (url.searchParams.get('active') !== 'true' || (page && page !== '2'))
-        return response.writeHead(400).end();
+      if (page && page !== '2') return response.writeHead(400).end();
       return page === '2'
         ? jsonLd({
             'hydra:member': posts.slice(3),
-            'hydra:view': {'hydra:next': '?active=true&itemsPerPage=3&page=3'}
+            'hydra:view': {'hydra:next': '?page=3'}
           })
-        : jsonLd({member: posts.slice(0, 3), view: {next: '?active=true&itemsPerPage=3&page=2'}});
+        : jsonLd({member: posts.slice(0, 3), view: {next: '?page=2'}});
     }
-    if (page === '2') return jsonLd({'hydra:member': posts});
-    return jsonLd({member: [draft], view: {next: '?page=2'}});
+    if (page === '2') return jsonLd({'hydra:member': posts.slice(2)});
+    return jsonLd({member: [draft, ...posts.slice(0, 2)], view: {next: '?active=0&page=2'}});
   }
   if (url.pathname === '/store' + price['@id']) return jsonLd(price);
   if (categoryCollection) {

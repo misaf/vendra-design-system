@@ -42,7 +42,7 @@ export async function loadLiveCategories(catalog) {
     catalog,
     '/api/catalog/product-categories',
     {include: 'multimedia'},
-    'jsonapi'
+    {format: 'jsonapi'}
   );
   const categories = [];
   for await (const page of pages) {

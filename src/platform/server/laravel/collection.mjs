@@ -27,9 +27,9 @@ export async function readLaravelCollection(http, path, query = {}) {
  * @param {LaravelHttp} http
  * @param {string} path
  * @param {Record<string, string>} query
- * @param {'jsonapi'} [format]
+ * @param {{format?: 'jsonapi', preserveQuery?: boolean}} [options]
  */
-export async function* readLaravelPages(http, path, query, format) {
+export async function* readLaravelPages(http, path, query, {format, preserveQuery} = {}) {
   const url = http.url(path);
   url.search = new URLSearchParams(query).toString();
   const deadline = laravelDeadline();
@@ -37,7 +37,11 @@ export async function* readLaravelPages(http, path, query, format) {
   /** @type {URL | null} */
   let page = url;
   while (page) {
-    if (format === 'jsonapi' && query.include) page.searchParams.set('include', query.include);
+    if (preserveQuery) {
+      for (const [name, value] of Object.entries(query)) page.searchParams.set(name, value);
+    } else if (format === 'jsonapi' && query.include) {
+      page.searchParams.set('include', query.include);
+    }
     if (
       page.origin !== url.origin ||
       page.pathname !== url.pathname ||
