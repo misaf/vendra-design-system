@@ -107,6 +107,17 @@ const englishOnlyPost = {
   description: {en: 'A story without a Persian translation.'},
   multimedia: []
 };
+const morePosts = [
+  ['Seedlings', 'نهال‌ها'],
+  ['Spring flowers', 'گل‌های بهاری'],
+  ['Garden paths', 'مسیرهای باغ']
+].map(([en, fa], index) => ({
+  id: 24 + index,
+  active: true,
+  slug: {en: en.toLowerCase().replace(' ', '-'), fa: fa.replace(' ', '-')},
+  name: {en, fa},
+  description: {en, fa}
+}));
 const faqCategories = [
   {id: 12, position: 2, active: true, name: {en: 'Care', fa: 'نگهداری'}},
   {id: 13, position: 0, active: false, name: {en: 'Hidden category', fa: 'دستهٔ پنهان'}},
@@ -148,6 +159,7 @@ const faqQuestions = [
 let faqMode = 'published';
 
 let journalMode = 'published';
+let otherTenantJournalReads = 0;
 const subscribers = new Set(['existing-en@example.com', 'existing-fa@example.com']);
 
 async function subscribe(request, response) {
@@ -202,6 +214,8 @@ createServer(async (request, response) => {
     journalMode = url.searchParams.get('mode') ?? 'published';
     return response.end(journalMode);
   }
+  if (url.pathname === '/other-tenant-journal-reads')
+    return response.end(String(otherTenantJournalReads));
   if (url.pathname === '/writes') return response.end(JSON.stringify(writes));
   if (
     ['journal.png', 'category.png', 'product.png', 'product-480.png'].some(
@@ -322,18 +336,34 @@ createServer(async (request, response) => {
   if (url.pathname === '/store/api/content/multimedia/61') return jsonLd(media.get(61));
   if (url.pathname === '/store/api/content/blog-posts') {
     const slug = url.searchParams.get('slug');
+    const preview = url.searchParams.get('itemsPerPage') === '3';
+    const page = url.searchParams.get('page');
+    if (request.headers.origin === 'https://rosehouse.example.test') {
+      otherTenantJournalReads++;
+      return jsonLd({member: [{...post, name: {en: 'Rose House journal', fa: 'دفترچهٔ خانهٔ رز'}}]});
+    }
     if (slug === 'unavailable' || journalMode === 'unavailable') {
       response.writeHead(503);
       return response.end();
     }
     if (!slug && journalMode === 'empty') return jsonLd({member: []});
-    const posts = [post, englishOnlyPost].map(article => ({
+    const posts = [post, englishOnlyPost, ...morePosts].map(article => ({
       ...article,
       blogPostCategory: {id: 5, label: locale === 'fa' ? 'باغبانی' : 'Gardening'}
     }));
     if (slug)
       return jsonLd({member: [...posts, draft].filter(article => article.slug[locale] === slug)});
-    if (url.searchParams.get('page') === '2') return jsonLd({'hydra:member': posts});
+    if (preview) {
+      if (url.searchParams.get('active') !== 'true' || (page && page !== '2'))
+        return response.writeHead(400).end();
+      return page === '2'
+        ? jsonLd({
+            'hydra:member': posts.slice(3),
+            'hydra:view': {'hydra:next': '?active=true&itemsPerPage=3&page=3'}
+          })
+        : jsonLd({member: posts.slice(0, 3), view: {next: '?active=true&itemsPerPage=3&page=2'}});
+    }
+    if (page === '2') return jsonLd({'hydra:member': posts});
     return jsonLd({member: [draft], view: {next: '?page=2'}});
   }
   if (url.pathname === '/store' + price['@id']) return jsonLd(price);

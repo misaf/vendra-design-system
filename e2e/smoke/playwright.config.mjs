@@ -85,6 +85,7 @@ export default defineConfig({
             env: {
               ...liveEnvironment,
               VF_ORIGIN: 'https://rosehouse.example.test/',
+              VF_JOURNAL_ENABLED: '0',
               VF_NEWSLETTER_ENABLED: '0',
               VF_STOREFRONT_PROFILE: JSON.stringify({
                 ...profile,
