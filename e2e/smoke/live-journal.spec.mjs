@@ -40,8 +40,13 @@ test('shows at most three localized Journal previews in listing order on both ho
     await expect(journal).toHaveAttribute('href', base + '/' + lang + '/journal/');
     await journal.click();
     const listing = page.getByRole('main').locator('article h3');
-    await expect(listing.first()).toHaveText(titles[0]);
-    expect((await listing.allTextContents()).slice(0, 3)).toEqual(titles);
+    await expect(listing).toHaveText(
+      lang === 'en' ? [...titles, 'Spring flowers'] : [...titles, 'مسیرهای باغ']
+    );
+    if (lang === 'en') {
+      await page.getByRole('link', {name: 'Page 2', exact: true}).click();
+      await expect(listing).toHaveText(['Garden paths']);
+    }
   }
 });
 
@@ -152,11 +157,16 @@ test('switches to the destination journal when an article has no localized slug'
 });
 
 test('returns not found for missing, inactive and demo-only posts', async ({page}) => {
-  for (const path of ['unpublished', 'missing', 'morning-at-the-studio']) {
-    const response = await page.goto(base + '/en/journal/' + path + '/');
+  for (const path of [
+    '/en/journal/unpublished/',
+    '/fa/journal/' + encodeURIComponent('منتشرنشده') + '/',
+    '/en/journal/missing/',
+    '/en/journal/morning-at-the-studio/'
+  ]) {
+    const response = await page.goto(base + path);
     expect(response.status()).toBe(404);
     await expect(page.getByRole('main').getByRole('heading', {level: 1})).toBeVisible();
-    await expect(page.getByText('Unpublished article')).toHaveCount(0);
+    await expect(page.getByText(/Unpublished article|مطلب منتشرنشده/)).toHaveCount(0);
   }
 });
 
