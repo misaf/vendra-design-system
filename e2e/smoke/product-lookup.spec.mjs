@@ -79,6 +79,12 @@ for (const [locale, strings] of Object.entries(localized)) {
       'href',
       productPath('RICH')
     );
+    const arrival = page.locator('.vf-home-arrivals .ag-product__name').first();
+    await expect(arrival).toHaveText(strings.name);
+    await expect(arrival).toHaveCSS(
+      'font-family',
+      locale === 'fa' ? /^Vazirmatn/ : /^ui-monospace/
+    );
     await expect(
       shell.locator('a[href$="/bag/"], a[href$="/account/"], a[href$="/saved/"]')
     ).toHaveCount(0);
@@ -228,6 +234,29 @@ for (const [locale, strings] of Object.entries(localized)) {
   });
 
   if (locale === 'fa') {
+    test('styles Persian titles by their field role in live shop cards', async ({page}) => {
+      await page.goto(base + '/fa/shop/');
+      const headings = page.locator('.vf-shop-product-grid .ag-product__name');
+      await expect(headings.first()).toHaveText('رزهای باغی');
+      await expect(headings.first()).toHaveCSS('font-family', /^Vazirmatn/);
+
+      await page.goto(base + '/fa/shop/' + encodeURIComponent('بزرگ') + '/');
+      for (const [index, title] of ['رز باغی 1', '000028'].entries()) {
+        const heading = headings.nth(index);
+        await expect(heading).toHaveText(title);
+        await expect(heading).toHaveCSS('font-family', /^Vazirmatn/);
+        await expect(heading).toHaveCSS('font-variant-numeric', 'normal');
+        await expect(heading).toHaveCSS('letter-spacing', 'normal');
+        await expect(heading.locator('a')).toHaveCSS('direction', 'rtl');
+      }
+
+      const fallback = headings.nth(2);
+      await expect(fallback).toHaveText('GARDEN-3');
+      await expect(fallback).toHaveCSS('font-family', /^ui-monospace/);
+      await expect(fallback).toHaveCSS('font-variant-numeric', /slashed-zero/);
+      await expect(fallback.locator('a')).toHaveCSS('direction', 'ltr');
+    });
+
     test('shows the English document when the Persian description is absent', async ({page}) => {
       const response = await page.goto(productPath('ENGLISH-ONLY-' + locale));
       expect(response.status()).toBe(200);

@@ -42,6 +42,7 @@ export function StorefrontShopResults({
                   images={p?.images}
                   priority={$index < 2}
                   name={p?.name}
+                  nameKind={p?.nameKind}
                   subtitle={p?.sub}
                   price={p?.price}
                   stock={p?.stock}

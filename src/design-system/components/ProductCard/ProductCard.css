@@ -127,6 +127,11 @@
   line-height: var(--lh-snug);
   margin: 0;
 }
+.ag-product__name--title:lang(fa) {
+  font-family: var(--font-body-fa), var(--font-body);
+  font-variant-numeric: normal;
+  letter-spacing: normal;
+}
 .ag-product__meta {
   display: flex;
   flex-direction: column;

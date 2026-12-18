@@ -14,6 +14,7 @@ import {messages} from './messages.js';
 // The product name is the one interactive target: a React Aria Link (or Button without href) with a stretched ::after covering the card.
 export function ProductCard({
   name,
+  nameKind = 'identifier',
   subtitle,
   price,
   compareAt,
@@ -116,7 +117,9 @@ export function ProductCard({
         )}
       </div>
       <div>
-        <h3 className="ag-product__name">{title}</h3>
+        <h3 className={cx('ag-product__name', nameKind === 'title' && 'ag-product__name--title')}>
+          {title}
+        </h3>
         <div className="ag-product__meta">
           <span className="ag-product__sub">{subtitle}</span>
           <Price value={price} compareAt={compareAt} size="md" className="ag-product__price" />

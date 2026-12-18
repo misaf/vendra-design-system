@@ -10,6 +10,8 @@ export interface ProductCardProps extends Omit<RootAttributes<HTMLDivElement>, '
   /** petal (default) or product (studio backdrop). */
   tone?: 'petal' | 'product';
   name: string;
+  /** Use title for a product name. In Persian it uses Vazirmatn. Defaults to identifier. */
+  nameKind?: 'title' | 'identifier';
   subtitle?: string;
   /** Pre-formatted price string (e.g. "$68" or "۱٬۲۰۰٬۰۰۰ تومان") */
   price: string;

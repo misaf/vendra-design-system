@@ -1,6 +1,6 @@
 # ProductCard
 
-Catalogue tile: 4:5 arch-framed image, product code as the name (`--font-code`, e.g. `VF-7K2M4Q`), muted subtitle, price. Use in grids of 3–4. The name is the link (`href`) or, with only `onClick`, a React Aria button.
+Catalogue tile with a 4:5 arch-framed image, a product name or identifier, a muted subtitle and a price. Use in grids of 3–4. The name is the link (`href`) or, with only `onClick`, a React Aria button.
 
 ```jsx
 <ProductCard
@@ -13,6 +13,8 @@ Catalogue tile: 4:5 arch-framed image, product code as the name (`--font-code`, 
 ```
 
 `frame="soft"` for dense grids; pass pre-formatted, localized price strings.
+
+Pass `nameKind="title"` for a product name. Persian titles use Vazirmatn even when the name consists entirely of digits. Cards default to `nameKind="identifier"` for product codes such as `VF-7K2M4Q`.
 
 Pass `href` (product URL): the name becomes `<a href>` stretched over the card; `onClick` goes on that link (never preventDefault-ed inside). `linkLabel` defaults to `name — price`. Without href, `onClick` renders a real `<button>`. Favourite stays clickable above the link; focus ring covers the card (8px radius).
 

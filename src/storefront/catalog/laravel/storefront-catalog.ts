@@ -58,12 +58,14 @@ function catalogImages(
 
 function card(product: LiveCatalogProduct, request: CatalogRequest) {
   const {lang, settings} = request;
-  const name = localized(product.name, lang, settings) || product.token;
+  const title = localized(product.name, lang, settings);
+  const name = title || product.token;
   const stock: {status: 'in' | 'out'} | undefined =
     typeof product.inStock === 'boolean' ? {status: product.inStock ? 'in' : 'out'} : undefined;
   return {
     id: product.token,
     name,
+    nameKind: title ? ('title' as const) : ('identifier' as const),
     images: catalogImages('product', product.id, product.multimedia, request, name),
     price: formatPrice(currentProductPrice(product.latestProductPrice), request),
     stock
