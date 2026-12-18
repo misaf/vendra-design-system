@@ -63,7 +63,7 @@ export function storefrontPage<Segments extends object = Record<never, never>>(
         storefrontCatalog(request, {
           slug: 'category' in values ? decodeCatalogSegment(String(values.category)) : undefined,
           ...readLiveCatalogQuery(view, query),
-          showCategory: view === 'shop' || view === 'search'
+          showCategory: view === 'home' || view === 'shop' || view === 'search'
         }),
         view === 'home' && liveJournalEnabled() ? storefrontJournal(request, 3) : undefined
       ]);
