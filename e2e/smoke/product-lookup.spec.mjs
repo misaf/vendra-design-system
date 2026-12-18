@@ -166,6 +166,15 @@ for (const [locale, strings] of Object.entries(localized)) {
     expect(await page.content()).not.toContain('private-admin.invalid');
   });
 
+  test('shows active localized product categories on Home in ' + locale, async ({page}) => {
+    await page.goto(base + '/' + locale + '/');
+    const cards = page.locator('.vf-home-arrivals .ag-product');
+    const card = code =>
+      cards.filter({has: page.locator(`a.ag-product__link[href="${productPath(code)}"]`)});
+    await expect(card('RICH').locator('.ag-product__sub')).toHaveText(strings.category);
+    await expect(card('SOLD-OUT').locator('.ag-product__sub')).toBeEmpty();
+  });
+
   test('shows localized product categories in Shop and Search in ' + locale, async ({page}) => {
     await page.goto(base + '/' + locale + '/shop/');
     const cards = page.locator('.vf-shop-product-grid .ag-product');
