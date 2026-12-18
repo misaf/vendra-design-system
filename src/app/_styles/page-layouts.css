@@ -1,6 +1,6 @@
 /* Three storefront page families. Exceptions are named and kept here. */
 
-/* Product codes take --font-code inside the components; the storefront's cards keep them at body size. */
+/* Keep product card headings at the storefront body size. */
 .vf-page .ag-product__name {
   font-size: var(--text-base);
   line-height: 1.5;
@@ -8,6 +8,9 @@
 .vf-page .ag-product__link {
   direction: ltr;
   unicode-bidi: isolate;
+}
+.vf-page .ag-product__name--title:lang(fa) > .ag-product__link {
+  direction: inherit;
 }
 
 .vf-page .vf-shopping,

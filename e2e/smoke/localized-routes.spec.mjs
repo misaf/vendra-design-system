@@ -11,6 +11,17 @@ for (const [locale, direction] of [
 ]) {
   const fa = locale === 'fa';
 
+  test('keeps demo product identifier typography in ' + locale, async ({page}) => {
+    await page.goto(base + '/' + locale + '/shop/');
+    const heading = page
+      .locator('.vf-shop-product-grid .ag-product__name')
+      .filter({hasText: product});
+    await expect(heading).toHaveText(product);
+    await expect(heading).toHaveCSS('font-family', /^ui-monospace/);
+    await expect(heading).toHaveCSS('font-variant-numeric', /slashed-zero/);
+    await expect(heading.locator('a')).toHaveCSS('direction', 'ltr');
+  });
+
   test('canonical product routes load in ' + locale, async ({page, request}) => {
     const path = '/' + locale + '/product/' + product + '/';
     const canonical = base + path;

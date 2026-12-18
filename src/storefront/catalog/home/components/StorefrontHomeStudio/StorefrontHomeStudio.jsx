@@ -41,6 +41,7 @@ export function StorefrontHomeStudio({products, labels, shopHref, frame}) {
               sizes="(max-width: 767px) 80vw, (max-width: 1023px) 33vw, 25vw"
               priority={$index < 2}
               name={p?.name}
+              nameKind={p?.nameKind}
               subtitle={p?.sub}
               price={p?.price}
               stock={p?.stock}

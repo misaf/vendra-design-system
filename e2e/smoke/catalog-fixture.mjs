@@ -409,9 +409,10 @@ createServer(async (request, response) => {
     const query = url.searchParams.get('search')?.toLowerCase();
     const stock = url.searchParams.get('inStock') === '1';
     const listedProduct = {...richProduct, multimedia: richProductMedia};
+    const sampleNames = [{en: 'Garden rose 1', fa: 'رز باغی 1'}, {en: '000028', fa: '000028'}, {}];
     const largeCatalog = Array.from({length: 765}, (_, i) => ({
       ...listedProduct,
-      name: {en: 'Garden rose ' + (i + 1), fa: 'رز باغی ' + (i + 1)},
+      name: sampleNames[i] ?? {en: 'Garden rose ' + (i + 1), fa: 'رز باغی ' + (i + 1)},
       productCategory: {id: '45', type: 'ProductCategory', label: 'Large garden'},
       token: 'GARDEN-' + (i + 1)
     }));
