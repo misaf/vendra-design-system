@@ -55,7 +55,7 @@ try {
   assertStorefrontFixturePairs(storefront);
 
   for (const file of [
-    '.prettierrc.json',
+    '.oxfmtrc.json',
     'tools/new-component.mjs',
     'tools/paths.mjs',
     'src/design-system/index.js',

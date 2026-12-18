@@ -12,7 +12,7 @@ fa:{h:'فارسی',d:fa,name:'نام گیرنده',ph:'مثلاً شیرین',wi
  kd:'انتخاب تاریخ · شمسی / میلادی',date:'تاریخ ارسال',kg:'گروه انتخاب · خطا',bs:'اندازهٔ دسته‌گل',bsErr:'یک اندازه انتخاب کنید.',bsz:['کوچک','پرپشت','لوکس'],
  kt:'کاشی انتخاب',dt:'زمان ارسال',slots:[['08','۸ تا ۱۲','رایگان'],['12','۱۲ تا ۱۶','رایگان'],['16','۱۶ تا ۲۰','+۸۰٬۰۰۰'],['20','۲۰ تا ۲۲','پر']],area:'منطقه',areas:['کرج مرکزی','عظیمیه','فردیس'],
  kr:'بازهٔ قیمت',money:v=>fa(v)+' تومان',rl:{min:'حداقل قیمت',max:'حداکثر قیمت'},kr1:'لغزنده · تک‌مقدار',stems:'تعداد شاخه',st:v=>fa(v)+' شاخه'}};
-function Side({l}){const t=T[l];const isFa=l==='fa';const f=isFa?fa:undefined;
+function Side({l}){const t=T[l];const isFa=l==='fa';
 const [one,setOne]=React.useState(40);const [slot,setSlot]=React.useState('12');const [r,setR]=React.useState([1500000,6000000]);const [z,setZ]=React.useState(0);
 return <div lang={l} dir={isFa?'rtl':'ltr'} data-lang={isFa?'fa':undefined}><div className="lh">{t.h}</div>
 <div className="g2">

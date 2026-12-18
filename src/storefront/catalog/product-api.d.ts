@@ -3,7 +3,7 @@ import type {Stock} from '../../design-system/utils/stock.js';
 /** Records as the Vendra API returns them (tests/fixtures/vendra-openapi.json). */
 export interface ApiRecord {
   id: number;
-  [field: string]: any;
+  [field: string]: unknown;
 }
 
 export interface ApiPhoto {
@@ -33,6 +33,18 @@ export declare function imageFromApi(
   lang?: 'en' | 'fa'
 ): ApiPhoto | null;
 
+export interface StorefrontApiProduct {
+  id: string;
+  stock: Stock;
+  price: number | null;
+  quantity?: number | null;
+  image: ApiPhoto;
+  cat: string;
+  occasions: string[];
+  noAddons?: string[];
+  [field: string]: unknown;
+}
+
 /** A storefront product from an API Product, with storefront-only `extras` by token. `image` and
  * `images` are photos for Picture; `en.alts` / `fa.alts` hold their alt text. */
 export declare function productFromApi(
@@ -41,7 +53,7 @@ export declare function productFromApi(
     prices: ApiRecord[];
     media: ApiRecord[];
     categories: ApiRecord[];
-    extras?: Record<string, Record<string, any>>;
+    extras?: Record<string, Record<string, unknown>>;
     placeholder: string;
   }
-): Record<string, any>;
+): StorefrontApiProduct;

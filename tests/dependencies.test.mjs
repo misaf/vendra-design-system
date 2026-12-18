@@ -18,8 +18,20 @@ const singletons = [
 ];
 const lock = readJson('package-lock.json');
 
-// TypeScript 7 runs typecheck. Next and ESLint also consume the TypeScript 6 API.
-// The CLI alias leaves typescript-eslint's experimental @typescript/native peer optional.
+// Oxc and its compatibility plugins are checked together with the lockfile.
+for (const name of ['oxlint', 'oxfmt', '@next/eslint-plugin-next', 'eslint-plugin-react']) {
+  const version = storefront.devDependencies[name];
+  assert.match(version, /^\d+\.\d+\.\d+$/, name + ' should be pinned exactly');
+  assert.equal(lock.packages[''].devDependencies[name], version, name + ' lockfile pin');
+  assert.equal(lock.packages['node_modules/' + name].version, version, name + ' lockfile version');
+}
+assert.equal(
+  storefront.devDependencies['@next/eslint-plugin-next'],
+  storefront.dependencies.next,
+  'The Next.js compatibility rule must track Next.js'
+);
+
+// TypeScript 7 runs typecheck. Next consumes the TypeScript 6 API.
 for (const [alias, target] of [
   ['@vendra/typescript-native', 'typescript'],
   ['typescript', '@typescript/typescript6']

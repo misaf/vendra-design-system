@@ -18,7 +18,7 @@ shade('#C8405F', {shift: 'lighter'});
 // @ts-expect-error Unknown controls are not silently accepted.
 shade('#C8405F', {opacity: 0.5});
 // @ts-expect-error There are four brand ramps; no invented ramp.
-RAMPS.other;
+void RAMPS.other;
 // @ts-expect-error A ramp's base names a CSS custom property.
 const invalid: ThemeRamp = {base: 'accent', steps: {}};
 void invalid;

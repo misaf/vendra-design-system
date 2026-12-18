@@ -81,8 +81,8 @@ for (const tenant of ['default', ...TENANTS]) {
       const wrap = document.createElement('div');
       if (tenant !== 'default') wrap.setAttribute('data-tenant', tenant);
       document.body.append(wrap);
-      const {disp: a, ...live} = VF_EMAIL.themeFromCSS(wrap);
-      const {disp: b, ...shipped} = VF_EMAIL.themes[tenant];
+      const {disp: _liveFont, ...live} = VF_EMAIL.themeFromCSS(wrap);
+      const {disp: _shippedFont, ...shipped} = VF_EMAIL.themes[tenant];
       return {live, shipped};
     }, tenant);
     expect(shipped).toEqual(live);

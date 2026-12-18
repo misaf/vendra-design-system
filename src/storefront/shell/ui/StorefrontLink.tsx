@@ -7,5 +7,5 @@ export const StorefrontLinkContext = createContext<'a' | ComponentType<LinkProps
 
 export function StorefrontLink(props: LinkProps) {
   const Link = useContext(StorefrontLinkContext);
-  return <Link {...props} />;
+  return React.createElement(Link, props);
 }

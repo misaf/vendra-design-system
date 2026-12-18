@@ -6,7 +6,7 @@ export function Fixture() {
   return (
     <div style={{display: 'grid', gap: 12}}>
       <Alert tone="success" title="Order placed">
-        We'll text you when it leaves.
+        We&apos;ll text you when it leaves.
       </Alert>
       <Alert tone="danger" title="Payment failed" action={<a href="#retry">Try again</a>}>
         Your card was not charged.

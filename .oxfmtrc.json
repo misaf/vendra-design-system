@@ -1,0 +1,27 @@
+{
+  "printWidth": 100,
+  "singleQuote": true,
+  "bracketSpacing": false,
+  "arrowParens": "avoid",
+  "trailingComma": "none",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/node_modules/",
+    ".generated/",
+    "e2e/__screenshots__/",
+    "e2e/test-results/",
+    "e2e/playwright-report/",
+    "tests/fixtures/vendra-openapi.json",
+    "src/design-system/gallery/",
+    "src/design-system/tokens/",
+    "src/design-system/storefront.css",
+    "**/package-lock.json",
+    "*.html",
+    "*.md",
+    "_app-build/",
+    ".next/",
+    "public/",
+    "next-env.d.ts",
+    ".next-types.tsbuildinfo"
+  ]
+}

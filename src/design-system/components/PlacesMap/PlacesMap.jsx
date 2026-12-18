@@ -28,7 +28,9 @@ export function PlacesMap({
   const view = React.useRef(null);
   // The latest places, for marker listeners Leaflet keeps from an earlier render.
   const latest = React.useRef(places);
-  latest.current = places;
+  React.useLayoutEffect(() => {
+    latest.current = places;
+  }, [places]);
   const pinned = places.filter(place => validLocation(place.location));
   const key = JSON.stringify(
     pinned.map(place => [place.id, place.label, place.title, place.location])
@@ -47,7 +49,7 @@ export function PlacesMap({
     shown.forEach(place => {
       const select = () => {
         const now = latest.current.find(item => item.id === place.id);
-        now && now.onSelect && now.onSelect();
+        now?.onSelect?.();
       };
       const icon = Leaflet.divIcon({
         className: 'ag-place-marker',

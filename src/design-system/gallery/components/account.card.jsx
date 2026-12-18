@@ -1,8 +1,8 @@
 import '../card-runtime.js';
-const NS=window.VendraDesignSystem;const DT=NS.dates||window.AG_DATES;
+const NS=window.VendraDesignSystem;
 const FA={dir:'rtl',lang:'fa','data-lang':'fa'};
 // Two panels: EN / FA. Each column is ~350px wide (mobile check).
-function Quad({render,note}){return <div style={{display:'flex',flexDirection:'column',gap:16}}>{['light'].map(t=><div key={t} className="q">{['en','fa'].map(l=><div key={l} className="p" {...(l==='fa'?FA:{lang:'en',dir:'ltr'})}><div className="k">{(l==='fa'?'FA':'EN')}</div>{render(l,t)}</div>)}</div>)}</div>;}
+function Quad({render}){return <div style={{display:'flex',flexDirection:'column',gap:16}}>{['light'].map(t=><div key={t} className="q">{['en','fa'].map(l=><div key={l} className="p" {...(l==='fa'?FA:{lang:'en',dir:'ltr'})}><div className="k">{(l==='fa'?'FA':'EN')}</div>{render(l,t)}</div>)}</div>)}</div>;}
 
 const S={en:{a:{label:'Home',line:'Azimiyeh, 14th St., No. 22, Unit 3, Karaj',recipient:'Shirin Ahmadi',zone:'Karaj — central'},b:{label:'Mum',line:'Niavaran, Bahonar St., No. 8, Tehran',recipient:'Mina Rahimi',zone:'Tehran'},
   al:{edit:'Edit {name}',delete:'Delete {name}',default:'Default',makeDefault:'Set as default'},

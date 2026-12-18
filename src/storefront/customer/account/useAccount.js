@@ -250,16 +250,18 @@ export function useAccount(props) {
         lang: L
       }),
       id: o.id,
-      status: (C.status[o.status] || [
-        o.status === 'cancelled'
-          ? S.fa
-            ? 'لغو شده'
-            : 'Cancelled'
-          : S.fa
-            ? 'دریافت شد'
-            : 'Received',
-        'neutral'
-      ])[0],
+      status: (
+        C.status[o.status] || [
+          o.status === 'cancelled'
+            ? S.fa
+              ? 'لغو شده'
+              : 'Cancelled'
+            : S.fa
+              ? 'دریافت شد'
+              : 'Received',
+          'neutral'
+        ]
+      )[0],
       tone: (C.status[o.status] || ['', 'neutral'])[1],
       meta: C.itemCount(o.lines.reduce((sum, l) => sum + l.qty, 0)),
       total: S.m(o.totals.total),

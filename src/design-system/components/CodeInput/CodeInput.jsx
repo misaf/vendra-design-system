@@ -22,12 +22,14 @@ export function CodeInput({
 }) {
   const change = typed => {
     const code = latin(typed).replace(/\D/g, '').slice(0, length);
-    onChange && onChange(code);
+    onChange?.(code);
     if (onComplete && code.length === length && code !== value) onComplete(code);
   };
   // The SMS can arrive after any number of renders; it fills the code with the latest handlers.
   const latestChange = React.useRef(change);
-  latestChange.current = change;
+  React.useLayoutEffect(() => {
+    latestChange.current = change;
+  });
   React.useEffect(() => {
     if (!webOtp || !('OTPCredential' in window) || !navigator.credentials) return;
     const abort = new AbortController();

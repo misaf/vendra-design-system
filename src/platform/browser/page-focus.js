@@ -41,8 +41,8 @@ export const VF_NAV = (() => {
         const targets = [...document.querySelectorAll('main ' + selector)];
         const target = /** @type {HTMLElement} */ (
           targets[Math.min(index, targets.length - 1)] ||
-            document.querySelector('main a[href]') ||
-            document.querySelector('main h1')
+          document.querySelector('main a[href]') ||
+          document.querySelector('main h1')
         );
         if (target) {
           if (!target.hasAttribute('tabindex') && target.tagName === 'H1')

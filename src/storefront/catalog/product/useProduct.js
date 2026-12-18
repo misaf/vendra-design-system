@@ -104,7 +104,7 @@ export function useProduct(props) {
       items: [track.item(product)],
       value: product.price
     });
-  }, [product]);
+  }, [product, track]);
 
   const recent = vfRecentlyViewed()
     .filter(id => id !== product.id)

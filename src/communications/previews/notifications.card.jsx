@@ -68,7 +68,7 @@ function App() {
   const saved = (() => {
     try {
       return JSON.parse(localStorage.getItem(KEY) || '{}');
-    } catch (e) {
+    } catch {
       return {};
     }
   })();
@@ -76,7 +76,7 @@ function App() {
   React.useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify({ch}));
-    } catch (e) {}
+    } catch {}
   }, [ch]);
   return (
     <>

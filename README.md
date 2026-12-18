@@ -103,8 +103,11 @@ npm run dev:gallery                     # storefront and design-system previews
 npm run generate                         # design tokens, tenant themes and brand assets
 npm run build                            # production storefront
 npm start                                # start the production storefront
-npm run format  # Prettier
-npm run check   # generated files current + formatting
+npm run format        # Write formatting with Oxfmt
+npm run format:check  # Check formatting without writing
+npm run lint          # Lint JavaScript and TypeScript with Oxlint
+npm run lint:fix      # Apply safe lint fixes
+npm run check         # Check docs, generated files, formatting, and lint
 npm test        # typecheck and unit tests
 npm run test:e2e  # static demo, then development fixtures and components
 npm run test:e2e:demo  # storefront, visual, accessibility and performance tests against the static demo

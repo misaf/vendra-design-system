@@ -10,8 +10,7 @@ export const isoDate = date =>
   String(date.getDate()).padStart(2, '0');
 
 // A cut-off time ("18:00") for a sentence; Persian digits, isolated so it stays left to right.
-export const cutoffText = (cutoff, persian) =>
-  persian ? '⁨' + persianDigits(cutoff) + '⁩' : cutoff;
+export const cutoffText = (cutoff, persian) => (persian ? '⁨' + persianDigits(cutoff) + '⁩' : cutoff);
 
 // The next `days` days for a zone's cut-off, each marked sold out or past today's cut-off. Without
 // `sameDay` the days start tomorrow.

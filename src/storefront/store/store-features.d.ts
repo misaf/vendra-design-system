@@ -1,6 +1,11 @@
 /** An optional part of the storefront a store turns on (STORE_FEATURES). */
 export type StoreFeature =
-  'promoCodes' | 'sameDay' | 'weddings' | 'journal' | 'reminders' | 'newsletter';
+  | 'promoCodes'
+  | 'sameDay'
+  | 'weddings'
+  | 'journal'
+  | 'reminders'
+  | 'newsletter';
 
 /** The optional features a store can turn on. */
 export declare const STORE_FEATURES: StoreFeature[];
