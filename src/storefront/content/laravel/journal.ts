@@ -1,7 +1,7 @@
 import 'server-only';
 
 import {createStorefrontLaravelHttp, laravelDeadline} from '../../../platform/server/laravel-http';
-import {readLaravelCollection} from '../../../platform/server/laravel/collection.mjs';
+import {readLaravelPages} from '../../../platform/server/laravel/collection.mjs';
 import {isRecord} from '../../../platform/server/laravel/errors.mjs';
 import {
   publicMediaId,
@@ -27,14 +27,13 @@ type Block =
 
 export type JournalStory = {
   slug: string;
-  slugs: Record<string, string>;
   title: string;
   excerpt: string;
   image?: Photo;
   category?: {id: string; label: string};
 };
 
-export type JournalArticle = JournalStory & {blocks: Block[]};
+export type JournalArticle = JournalStory & {slugs: Record<string, string>; blocks: Block[]};
 
 function string(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
@@ -153,13 +152,28 @@ function articleBlocks(content: unknown, inlineImage: (src: string) => Photo | n
     : blocksFromNode(content, inlineImage);
 }
 
-async function readArticles(request: JournalRequest, slug?: string): Promise<JournalArticle[]> {
+async function readArticles(
+  request: JournalRequest,
+  {slug, limit}: {slug?: string; limit?: number} = {}
+): Promise<JournalArticle[]> {
   const http = createStorefrontLaravelHttp(request);
-  const records = await readLaravelCollection(http, postsPath, slug === undefined ? {} : {slug});
-  const articles = records.flatMap(record => {
-    const article = articleFromApi(record, request);
-    return article && (slug === undefined || article.slug === slug) ? [article] : [];
-  });
+  const query: Record<string, string> = {};
+  if (slug !== undefined) query.slug = slug;
+  if (limit !== undefined) {
+    query.active = 'true';
+    query.itemsPerPage = String(limit);
+  }
+  const articles: ArticleWithMedia[] = [];
+  for await (const page of readLaravelPages(http, postsPath, query)) {
+    const records = page.member ?? page['hydra:member'];
+    if (!Array.isArray(records)) throw new Error('Invalid Laravel collection');
+    for (const record of records) {
+      const article = articleFromApi(record, request);
+      if (article && (slug === undefined || article.slug === slug)) articles.push(article);
+      if (articles.length === limit) break;
+    }
+    if (articles.length === limit) break;
+  }
 
   const mediaRequests = new Map<number, Promise<unknown>>();
   const signal = laravelDeadline();
@@ -216,9 +230,9 @@ async function readArticles(request: JournalRequest, slug?: string): Promise<Jou
   return result;
 }
 
-export async function storefrontJournal(request: JournalRequest) {
+export async function storefrontJournal(request: JournalRequest, limit?: number) {
   try {
-    const articles = await readArticles(request);
+    const articles = await readArticles(request, {limit});
     return {
       kind: 'found',
       stories: articles.map(({slug, title, excerpt, image, category}) => ({
@@ -237,7 +251,7 @@ export async function storefrontJournal(request: JournalRequest) {
 export async function storefrontArticle(request: JournalRequest, slug: string) {
   if (!vfLiveRouteSegment(slug)) return {kind: 'missing'} as const;
   try {
-    const articles = await readArticles(request, slug);
+    const articles = await readArticles(request, {slug});
     if (!articles.length) return {kind: 'missing'} as const;
     if (articles.length === 1) return {kind: 'found', article: articles[0]} as const;
   } catch {

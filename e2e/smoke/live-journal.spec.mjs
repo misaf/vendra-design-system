@@ -3,6 +3,96 @@ import {expect, test} from '@playwright/test';
 const fixture = 'http://127.0.0.1:3035';
 const base = process.env.VF_BASE_PATH || '';
 const persianPost = base + '/fa/journal/' + encodeURIComponent('یادداشت‌های-باغ') + '/';
+const preview = page =>
+  page.getByRole('main').locator('section[aria-labelledby="vf-home-journal-title"]');
+
+test('shows at most three localized Journal previews in listing order on both homepages', async ({
+  page
+}) => {
+  for (const {lang, titles, excerpt, category, href, read} of [
+    {
+      lang: 'en',
+      titles: ['Notes from the garden', 'An English-only article', 'Seedlings'],
+      excerpt: 'Fresh notes from our tenant garden.',
+      category: 'Gardening',
+      href: base + '/en/journal/garden-notes/',
+      read: 'Read the journal'
+    },
+    {
+      lang: 'fa',
+      titles: ['یادداشت‌هایی از باغ', 'نهال‌ها', 'گل‌های بهاری'],
+      excerpt: 'یادداشت‌های تازه از باغ فروشگاه.',
+      category: 'باغبانی',
+      href: persianPost,
+      read: 'خواندن دفترچه'
+    }
+  ]) {
+    await page.goto(base + '/' + lang + '/');
+    const section = preview(page);
+    await expect(section.getByRole('heading', {level: 3})).toHaveText(titles);
+    await expect(section.getByRole('link', {name: titles[0]})).toHaveAttribute('href', href);
+    await expect(section.getByText(excerpt)).toBeVisible();
+    await expect(section.getByText(category, {exact: true}).first()).toBeVisible();
+    const cover = section.locator('img[src*="/api/storefront-media/"][src*="record=21"]');
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => cover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    const journal = section.getByRole('link', {name: read});
+    await expect(journal).toHaveAttribute('href', base + '/' + lang + '/journal/');
+    await journal.click();
+    const listing = page.getByRole('main').locator('article h3');
+    await expect(listing.first()).toHaveText(titles[0]);
+    expect((await listing.allTextContents()).slice(0, 3)).toEqual(titles);
+  }
+});
+
+test('uses the configured Journal tenant and route locale even with different visitor headers', async ({
+  request
+}) => {
+  const response = await request.get(base + '/en/', {
+    headers: {Origin: 'https://rosehouse.example.test', 'Accept-Language': 'fa'}
+  });
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('Notes from the garden');
+  expect(html).not.toContain('Rose House journal');
+  expect(html).not.toContain('یادداشت‌هایی از باغ');
+});
+
+test('skips the Journal API and section when the live Journal is disabled', async ({
+  page,
+  request
+}) => {
+  const counter = fixture + '/other-tenant-journal-reads';
+  const before = await (await request.get(counter)).text();
+  const response = await page.goto('http://127.0.0.1:3036' + base + '/en/');
+  expect(response.status()).toBe(200);
+  await expect(page.getByRole('main').getByRole('heading', {level: 1})).toBeVisible();
+  await expect(preview(page)).toHaveCount(0);
+  expect(await (await request.get(counter)).text()).toBe(before);
+});
+
+test('keeps the catalog homepage available when the Journal is empty or unavailable', async ({
+  page,
+  request
+}) => {
+  try {
+    for (const mode of ['empty', 'unavailable']) {
+      await request.get(fixture + '/journal-mode?mode=' + mode);
+      for (const lang of ['en', 'fa']) {
+        const response = await page.goto(base + '/' + lang + '/');
+        expect(response.status()).toBe(200);
+        const main = page.getByRole('main');
+        await expect(main.getByRole('heading', {level: 1})).toBeVisible();
+        await expect(
+          main.getByRole('link', {name: lang === 'en' ? 'Garden roses' : 'رزهای باغی'}).first()
+        ).toBeVisible();
+        await expect(preview(page)).toHaveCount(0);
+      }
+    }
+  } finally {
+    await request.get(fixture + '/journal-mode');
+  }
+});
 
 test('browses published tenant articles and switches to the localized article slug', async ({
   page
@@ -16,7 +106,6 @@ test('browses published tenant articles and switches to the localized article sl
   await expect(main.getByText('Fresh notes from our tenant garden.')).toBeVisible();
   await expect(main.getByText('Unpublished article')).toHaveCount(0);
   const listingCover = main.locator('article img[src*="/api/storefront-media/"][src*="record=21"]');
-  await listingCover.scrollIntoViewIfNeeded();
   await expect.poll(() => listingCover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await main.getByRole('link', {name: 'Notes from the garden'}).click();
   await expect(page).toHaveURL(/\/en\/journal\/garden-notes\/$/);
@@ -49,7 +138,6 @@ test('browses published tenant articles and switches to the localized article sl
     'href',
     persianPost
   );
-  await listingCover.scrollIntoViewIfNeeded();
   await expect.poll(() => listingCover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await expect(main.getByText('An English-only article')).toHaveCount(0);
 });
