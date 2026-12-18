@@ -11,9 +11,9 @@ interface Window {
   };
   __vfDevStore?: typeof import('../../storefront/store/store-config.js').VF_STORE;
   // The storefront session bridge exposed to browser fixtures.
-  __vfSite?: any;
+  __vfSite?: object;
   // The standalone map fixtures use Leaflet's browser global.
-  L: any;
+  L: typeof import('leaflet');
 }
 
 // Turbopack loads styles imported by browser modules.

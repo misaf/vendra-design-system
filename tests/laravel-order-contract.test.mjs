@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {lookupLiveProduct} from '../src/storefront/catalog/laravel/catalog.mjs';
 import {createLaravelHttp} from '../src/platform/server/laravel-http.ts';
-import {createVendraApi, VendraApiError} from '../src/platform/server/laravel/index.mjs';
+import {createVendraApi} from '../src/platform/server/laravel/index.mjs';
 
 const wire = JSON.parse(
   readFileSync(new URL('./fixtures/laravel-order-contract.json', import.meta.url))

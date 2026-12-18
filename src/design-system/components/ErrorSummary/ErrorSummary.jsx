@@ -42,9 +42,10 @@ export function ErrorSummary({
   const own = React.useRef(null);
   const rootRef = useMergedRef(own, localeRef, ref);
   const count = errors.length;
+  const hasErrors = count > 0;
   React.useEffect(() => {
-    if (autoFocus && count && own.current) own.current.focus();
-  }, [autoFocus, count > 0]);
+    if (autoFocus && hasErrors && own.current) own.current.focus();
+  }, [autoFocus, hasErrors]);
   if (!count) return null;
   const heading =
     title ||

@@ -234,7 +234,7 @@ export function vfShellNavigation(props, page) {
         view: 'product',
         live: props.live,
         id: props.live ? id : vfProductId(id) || id,
-        cat: props.live ? undefined : (vfFindProduct(id) || {}).cat,
+        cat: props.live ? undefined : vfFindProduct(id)?.cat,
         date: vfPageRoute(props).date,
         ...context
       })

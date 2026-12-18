@@ -332,7 +332,7 @@ function vals(props, {filterOpen, setFilterOpen, savedItems, track}) {
         change({page: paged.page + 1});
         setTimeout(() => {
           const links = document.querySelectorAll('.vf-shop-product-grid .ag-product__link');
-          links[first] && /** @type {HTMLElement} */ (links[first]).focus();
+          if (links[first]) /** @type {HTMLElement} */ (links[first]).focus();
         }, 0);
       }
     },

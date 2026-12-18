@@ -26,6 +26,8 @@ updates:
         patterns: ['react-aria-components', '@internationalized/*']
       playwright:
         patterns: ['@playwright/test', '@axe-core/playwright']
+      next:
+        patterns: ['next', '@next/eslint-plugin-next']
       build-tools:
         patterns:
           [
@@ -33,7 +35,8 @@ updates:
             'tailwindcss',
             '@tailwindcss/*',
             'typescript',
-            'prettier',
+            'oxlint',
+            'oxfmt',
             'stylelint'
           ]
         update-types: [minor, patch]

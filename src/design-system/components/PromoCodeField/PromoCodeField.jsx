@@ -54,9 +54,11 @@ export function PromoCodeField({
   const focusOnOpen = React.useRef(false);
   // Each new code, refusal or applied code (a campaign link, an answer from the server) opens the
   // field, so it is still open after Remove.
-  React.useEffect(() => {
+  const [previous, setPrevious] = React.useState({value, error, applied});
+  if (value !== previous.value || error !== previous.error || applied !== previous.applied) {
+    setPrevious({value, error, applied});
     if (value || error || applied) setOpen(true);
-  }, [value, error, applied]);
+  }
   React.useEffect(() => {
     if (!open || !focusOnOpen.current) return;
     focusOnOpen.current = false;

@@ -1,8 +1,8 @@
 import '../card-runtime.js';
-const NS=window.VendraDesignSystem;const DT=NS.dates||window.AG_DATES;
+const NS=window.VendraDesignSystem;
 const FA={dir:'rtl',lang:'fa','data-lang':'fa'};
 // Two panels: EN / FA. Each column is ~350px wide (mobile check).
-function Quad({render,note}){return <div style={{display:'flex',flexDirection:'column',gap:16}}>{['light'].map(t=><div key={t} className="q">{['en','fa'].map(l=><div key={l} className="p" {...(l==='fa'?FA:{lang:'en',dir:'ltr'})}><div className="k">{(l==='fa'?'FA':'EN')}</div>{render(l,t)}</div>)}</div>)}</div>;}
+function Quad({render}){return <div style={{display:'flex',flexDirection:'column',gap:16}}>{['light'].map(t=><div key={t} className="q">{['en','fa'].map(l=><div key={l} className="p" {...(l==='fa'?FA:{lang:'en',dir:'ltr'})}><div className="k">{(l==='fa'?'FA':'EN')}</div>{render(l,t)}</div>)}</div>)}</div>;}
 
 const P='../../assets/placeholder-studio.svg';
 const S={en:{steps:['Order received','Being arranged','Ready — photo sent','On its way','Delivered'],times:['09:12','10:05','14:30'],sub:'Subtotal',del:'Delivery',tot:'Total',title:'Your order',lab:'Order progress',done:'done',

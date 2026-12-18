@@ -39,7 +39,9 @@ export function LocationPicker({
   const [locating, setLocating] = React.useState(false);
   // The latest callbacks and value, for listeners Leaflet keeps from the first render.
   const latest = React.useRef({});
-  latest.current = {value, onChange, onReady, onFail};
+  React.useLayoutEffect(() => {
+    latest.current = {value, onChange, onReady, onFail};
+  }, [value, onChange, onReady, onFail]);
 
   React.useEffect(() => {
     let alive = true,
@@ -61,7 +63,7 @@ export function LocationPicker({
         created.on('click', event => created.panTo(event.latlng));
         stopWatching = stop;
         map.current = created;
-        latest.current.onReady && latest.current.onReady();
+        latest.current.onReady?.();
       })
       .catch(() => {
         if (alive && latest.current.onFail) latest.current.onFail();
@@ -98,7 +100,7 @@ export function LocationPicker({
       },
       () => {
         setLocating(false);
-        onLocateError && onLocateError();
+        onLocateError?.();
       },
       {enableHighAccuracy: true, timeout: 10000}
     );

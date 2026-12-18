@@ -168,14 +168,13 @@ if (wording) {
 execFileSync(
   process.execPath,
   [
-    fileURLToPath(import.meta.resolve('prettier/bin/prettier.cjs')),
-    '--log-level=warn',
+    path.join(path.dirname(fileURLToPath(import.meta.resolve('oxfmt/package.json'))), 'bin/oxfmt'),
     '--write',
     folder,
     path.join(uiRoot, 'index.js'),
     path.join(uiRoot, 'utils/messages.d.ts')
   ],
-  {stdio: 'inherit'}
+  {cwd: repo, stdio: 'inherit'}
 );
 
 console.log(`Created ${componentPath}/ (${Object.keys(files).join(', ')}).

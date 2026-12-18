@@ -36,7 +36,7 @@ jobs:
           node-version: '22.22.2'
           cache: npm
       - run: npm ci
-      # Formatting, linting, and generated output.
+      # Oxfmt, Oxlint, Stylelint, and generated output.
       - run: npm run check
       # Types, storefront logic, tenants, the package's server render, its bundle size and the API
       # contract.

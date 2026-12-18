@@ -62,7 +62,7 @@ export function Tabs({
         onSelectionChange={key => {
           const id = String(key);
           if (value === undefined) setUncontrolledValue(id);
-          onChange && onChange(id);
+          onChange?.(id);
         }}
         className="ag-tabs-root"
       >

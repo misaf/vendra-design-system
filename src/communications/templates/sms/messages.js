@@ -1,4 +1,4 @@
-export default {
+const messages = {
   en: {
     received:
       'Vendra: Thanks {first}! Order {id} ({items}) is confirmed for {date}, {slot}. Track it: {link}',
@@ -32,3 +32,5 @@ export default {
       'وندرا: {occasion} {name} {date} است. تا ساعت ۱۸ روز قبل سفارش دهید تا همان روز برسد: {link}\nلغو۱۱'
   }
 };
+
+export default messages;

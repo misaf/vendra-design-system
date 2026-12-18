@@ -1,7 +1,7 @@
 import type {RootAttributes} from '../../utils/root-attributes.js';
 
 import type {LatLng} from '../../utils/coordinates.js';
-import type {MapTiles} from '../../utils/maps.js';
+import type {MapLibrary, MapTiles} from '../../utils/maps.js';
 export interface Place {
   id: string;
   /** Shown above the marker, e.g. "Home" or the store name. */
@@ -22,7 +22,7 @@ export interface PlacesMapProps extends Omit<RootAttributes<HTMLDivElement>, 'ch
   label: string;
   places: Place[];
   /** Resolves with Leaflet (window.L or the leaflet module), loading it however the app does. */
-  loadLeaflet: () => Promise<any>;
+  loadLeaflet: () => Promise<MapLibrary>;
   tiles: MapTiles;
   /** Where the map starts before the places fit it, [lat, lng]. */
   center: [number, number];

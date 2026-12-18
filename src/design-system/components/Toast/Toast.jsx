@@ -100,7 +100,9 @@ export function Toast({
   const text = useMessages('Toast', messages, {close: closeLabel});
   const key = React.useId();
   const latestClose = React.useRef(onClose);
-  latestClose.current = onClose;
+  React.useLayoutEffect(() => {
+    latestClose.current = onClose;
+  }, [onClose]);
   // React Aria's Toast reads its queue from context; this one holds just this toast.
   const toast = React.useMemo(() => ({key, content: null}), [key]);
   const state = React.useMemo(

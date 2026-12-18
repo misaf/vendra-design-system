@@ -63,9 +63,9 @@ export function PaymentStatus({
     firstStatus.current = null;
     const heading = rootRef.current && rootRef.current.querySelector('.ag-empty__title');
     if (!heading) return;
-    heading.tabIndex = -1;
+    heading.setAttribute('tabindex', '-1');
     heading.focus();
-  }, [status]);
+  }, [status, rootRef]);
 
   React.useEffect(() => {
     if (!RESULTS.includes(status) || reported.current === status) return;

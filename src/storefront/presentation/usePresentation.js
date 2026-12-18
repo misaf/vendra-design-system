@@ -134,6 +134,7 @@ function useScreenWakeLock(mounted, enabled) {
   React.useEffect(() => {
     if (!canWake) return;
     if (!enabled) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Publish the browser wake-lock status when the feature is switched off.
       setWakeStatus('inactive');
       return;
     }
@@ -371,6 +372,7 @@ export function usePresentation(props) {
     function mountPresentation() {
       // What this browser can do (wake lock, clipboard, QR scanning) and its own address are read
       // from here on: the build's prerender knows neither, and hydration renders as it did.
+      // oxlint-disable-next-line react/set-state-in-effect -- Apply browser capabilities and persisted settings after hydration.
       setBrowserReady(true);
       setCollections(vfReadCollections());
       setSetupDone(!!vfStoredValue('vf-display-setup-done'));
@@ -521,6 +523,7 @@ export function usePresentation(props) {
     props,
     state,
     {getState, update, display, browsingViewer, camera, toasts, beginBrowsing},
+    // oxlint-disable-next-line react/refs -- These controllers carry refs for post-render handlers. vals only passes them through.
     {
       vfAnnouncement,
       calm,

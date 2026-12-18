@@ -42,7 +42,7 @@ export function RangeSlider({
   const values = range ? current : [Number(current)];
   const commit = next => {
     if (value === undefined) setUncontrolledValue(next);
-    onChange && onChange(next);
+    onChange?.(next);
   };
   // React Aria reads values with its number formatter; screen readers get formatValue instead.
   const inputs = [React.useRef(null), React.useRef(null)];

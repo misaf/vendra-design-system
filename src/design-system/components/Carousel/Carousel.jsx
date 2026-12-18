@@ -54,7 +54,9 @@ export function Carousel({
   const [scrollState, setScrollState] = React.useState({canPrev: false, canNext: false});
   const lastState = React.useRef(null);
   const onChangeRef = React.useRef(onScrollStateChange);
-  onChangeRef.current = onScrollStateChange;
+  React.useLayoutEffect(() => {
+    onChangeRef.current = onScrollStateChange;
+  }, [onScrollStateChange]);
 
   const measure = React.useCallback(() => {
     const track = trackRef.current;
@@ -66,7 +68,7 @@ export function Carousel({
     if (previous && previous.canPrev === next.canPrev && previous.canNext === next.canNext) return;
     lastState.current = next;
     setScrollState(next);
-    onChangeRef.current && onChangeRef.current(next);
+    onChangeRef.current?.(next);
   }, []);
 
   // Scrolls most of a view back (-1) or forward (1), in reading direction.

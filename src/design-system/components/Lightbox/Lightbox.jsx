@@ -49,10 +49,15 @@ export function Lightbox({
   const item = open ? items[index] : null;
   const photos = item ? item.images || [] : [];
   const [photoIndex, setPhotoIndex] = React.useState(0);
+  const [previousIndex, setPreviousIndex] = React.useState(index);
+  if (index !== previousIndex) {
+    setPreviousIndex(index);
+    setPhotoIndex(0);
+  }
   const frameRef = React.useRef(null);
   const mergedRef = useMergedRef(frameRef, localeRef, ref);
   const swipe = React.useRef(null);
-  React.useEffect(() => setPhotoIndex(0), [index]);
+
   // Next or Previous turns disabled at either end and drops focus to the page; keep it in the
   // viewer, so the arrow keys and Esc still reach it.
   React.useEffect(() => {

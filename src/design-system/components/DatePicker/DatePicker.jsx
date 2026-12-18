@@ -35,7 +35,7 @@ const PERSIAN = new PersianCalendar();
 const toDateValue = iso => {
   try {
     return iso ? parseDate(iso) : null;
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -94,9 +94,11 @@ export function DatePicker({
   );
   React.useEffect(() => {
     if (yearly && !calendar && value && value.cal && value.cal !== uncontrolledCalendar)
+      // oxlint-disable-next-line react/set-state-in-effect -- The controlled yearly value can switch the calendar after mount.
       setUncontrolledCalendar(value.cal);
   }, [yearly && value && value.cal]);
   const activeCalendar = calendar || uncontrolledCalendar;
+  // oxlint-disable-next-line react/purity -- Calendar bounds and conversion use the current local day on each render.
   const today = new Date();
 
   // The current value as {year, month, day} in calendar `cal` (no year when yearly).
@@ -124,6 +126,7 @@ export function DatePicker({
     : value || '';
   const [draft, setDraft] = React.useState(() => partsFromValue(activeCalendar) || {});
   React.useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- External date changes replace the editable segmented draft.
     setDraft(partsFromValue(activeCalendar) || {});
   }, [valueKey, activeCalendar]);
 
@@ -151,7 +154,7 @@ export function DatePicker({
   const switchCalendar = cal => {
     if (cal === activeCalendar) return;
     if (!calendar) setUncontrolledCalendar(cal);
-    onCalendarChange && onCalendarChange(cal);
+    onCalendarChange?.(cal);
     if (yearly && draft.month && draft.day && onChange) {
       const thisYear = dates.yearOf(activeCalendar, today);
       const lastDay = dates.daysInMonth(activeCalendar, thisYear, draft.month);

@@ -1,5 +1,6 @@
 import type {RootAttributes} from '../../utils/root-attributes.js';
 
+import type {MapLibrary} from '../../utils/maps.js';
 import type {LatLng} from '../../utils/coordinates.js';
 export interface LocationPickerProps extends Omit<
   RootAttributes<HTMLDivElement>,
@@ -19,7 +20,7 @@ export interface LocationPickerProps extends Omit<
   /** The point under the pin whenever the map stops, rounded to six decimals. */
   onChange: (location: LatLng) => void;
   /** Resolves with Leaflet (window.L or the leaflet module), loading it however the app does. */
-  loadLeaflet: () => Promise<any>;
+  loadLeaflet: () => Promise<MapLibrary>;
   /** Map tiles: a Leaflet URL template, its attribution, and an optional maxZoom (default 19). */
   tiles: {url: string; attribution: string; maxZoom?: number};
   /** Where the map starts when nothing is chosen, [lat, lng]. */

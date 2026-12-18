@@ -27,12 +27,14 @@ export function ResendCode({seconds = 60, onResend, resendLabel, className, styl
   const [ready, setReady] = React.useState(false);
   const start = React.useCallback(() => {
     endsAt.current = Date.now() + seconds * 1000;
+    // oxlint-disable-next-line react/set-state-in-effect -- Reset against the actual mounted browser clock.
     setLeft(seconds);
     setReady(false);
   }, [seconds]);
   React.useEffect(start, [start]);
+  const ticking = left > 0;
   React.useEffect(() => {
-    if (left <= 0) return;
+    if (!ticking) return;
     const tick = () => {
       const remaining = Math.max(0, Math.ceil((endsAt.current - Date.now()) / 1000));
       setLeft(remaining);
@@ -45,7 +47,7 @@ export function ResendCode({seconds = 60, onResend, resendLabel, className, styl
       clearInterval(timer);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, [left > 0]);
+  }, [ticking]);
   const time =
     format.number(Math.floor(left / 60), language) +
     ':' +

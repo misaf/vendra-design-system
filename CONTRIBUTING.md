@@ -14,15 +14,28 @@ Use Node.js 22 (22.22.2 or later). The storefront browser suite uses Playwright'
 
 ### Verify a development dependency advisory
 
-Run `npm ci` with the proposed lockfile, then use `npm explain <package>` to see which versions the dependency tree uses and which packages bring them in. Run `npm audit --include=dev` so the report covers tools such as ESLint. Compare the report before and after the update by advisory ID. npm can list both an affected transitive dependency and the package that depends on it for a single advisory.
+Run `npm ci` with the proposed lockfile, then use `npm explain <package>` to see which versions the dependency tree uses and which packages bring them in. Run `npm audit --include=dev` so the report covers tools such as Oxlint and Oxfmt. Compare the report before and after the update by advisory ID. npm can list both an affected transitive dependency and the package that depends on it for a single advisory.
 
-For an ESLint dependency update, run `npm run check` to verify ESLint, CSS lint, formatting, and generated files with the installed versions. See [#428](https://github.com/misaf/vendra-design-system/issues/428) and [#398](https://github.com/misaf/vendra-design-system/pull/398) for the ESLint and `minimatch` audit and fix.
+For an Oxc dependency update, run `npm run check` and `npm test`. Keep `@next/eslint-plugin-next` at the same version as Next.js.
+
+Oxlint checks application, design-system, storefront, platform, gallery, tooling, and test
+JavaScript and TypeScript. `npm run lint:fix` applies safe fixes. Oxfmt uses the existing formatting
+scope and excludes rendered HTML, Markdown, generated output, fixtures listed in its config, and
+vendored assets. Tailwind class sorting is disabled so that class order is preserved. Stylelint
+checks CSS rules and the two TypeScript projects continue to check types. Editors with Oxc support
+can use the repository's `.oxlintrc.json` and `.oxfmtrc.json` directly. [Oxc editor setup](https://oxc.rs/docs/guide/usage/linter/editors)
+
+Oxlint runs the upstream Next.js relative-navigation rule and the upstream React deprecation rule
+through its JavaScript plugin interface. Their npm peer dependencies bring in ESLint. The lint
+command runs only Oxlint. The native React Compiler lint preset uses fixed compiler settings,
+so the ESLint rules validating plugin-specific compiler configuration and gating do not apply.
+The Next.js build still validates the compiler configuration it uses.
 
 ## Every change
 
 1. Edit the sources: `src/design-system/components/`, `src/design-system/tokens/`, `src/app/`, `src/design-system/gallery/`. Never edit `src/design-system/tokens/design/`, `.generated/` or a tenant's generated `.css`: the build writes them.
 2. `npm run format`, then `npm run generate`.
-3. Run `npm run check` to verify generated files, formatting, ESLint for `src/app/` and CSS lint (colours only from tokens, start/end instead of left/right).
+3. Run `npm run check` to verify generated files, formatting, Oxlint and CSS lint (colours only from tokens, start/end instead of left/right).
 4. `npm test`: types, storefront logic, copy parity, the package's server render, its size budget and the API contract.
 5. After a change to a component, its CSS, tokens or `src/design-system/storefront.css`: `npm run test:e2e`. Storefront tests run against a fresh production build, then source fixtures and component tests run on the development server. Every guideline card and storefront page is screenshot-compared and checked with axe, and every component's own spec runs. When a screenshot differs, open its `-actual.png` and accept it (`npm run test:e2e:update`) only if the change is the one you meant. The Linux baselines are refreshed by the **Update screenshots** workflow (or the same command inside Playwright's Docker image).
 6. Include updated generated tokens and tenant styles in the pull request.

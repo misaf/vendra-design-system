@@ -6,7 +6,7 @@ import {cx} from '../../utils/cx.js';
 // First element in <body>. Hidden until focused; moves focus to the target (adds tabindex="-1" if needed) without touching the URL.
 export function SkipLink({href = '#main', children, className = '', onClick, ...rest}) {
   const focusTarget = event => {
-    onClick && onClick(event);
+    onClick?.(event);
     if (event.defaultPrevented || !href.startsWith('#')) return;
     const target = document.getElementById(href.slice(1));
     if (!target) return;

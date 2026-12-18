@@ -11,12 +11,12 @@ export interface SnapScrollerHandle {
   readonly element: HTMLDivElement | null;
   readonly state: SnapScrollerState;
 }
-export interface SnapScrollerProps extends RootAttributes<HTMLDivElement> {
+export interface SnapScrollerProps<Item = unknown> extends RootAttributes<HTMLDivElement> {
   /** Each item becomes its own snap slot. Fragments, nested arrays and elements with data-snap-group are flattened first. */
   children?: React.ReactNode;
   /** Alternative to children: data array rendered with renderItem (keyed by item.id when present) */
-  items?: any[];
-  renderItem?: (item: any, i: number) => React.ReactNode;
+  items?: Item[];
+  renderItem?: (item: Item, i: number) => React.ReactNode;
   /** wrap (default) = each item in .ag-carousel__item · contents = no wrappers; every direct child of the track is a snap item */
   itemAs?: 'wrap' | 'contents';
   /** Minimum item width on desktop. Default "200px" (ignored on mobile) */
@@ -40,6 +40,6 @@ export interface SnapScrollerProps extends RootAttributes<HTMLDivElement> {
   className?: string;
   style?: React.CSSProperties;
 }
-export declare function Carousel(
-  props: SnapScrollerProps & {ref?: React.Ref<SnapScrollerHandle>}
+export declare function Carousel<Item>(
+  props: SnapScrollerProps<Item> & {ref?: React.Ref<SnapScrollerHandle>}
 ): React.JSX.Element;

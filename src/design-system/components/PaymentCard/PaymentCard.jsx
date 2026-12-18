@@ -34,7 +34,7 @@ export function PaymentCard({
       setCopied(true);
       clearTimeout(resetTimer.current);
       resetTimer.current = setTimeout(() => setCopied(false), 2000);
-      onCopy && onCopy(digits);
+      onCopy?.(digits);
     };
     const fallback = () => {
       const scratch = document.createElement('textarea');

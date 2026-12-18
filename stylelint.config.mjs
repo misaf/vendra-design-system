@@ -11,7 +11,7 @@ const PHYSICAL = [
   '/^border-(top|bottom)-(left|right)-radius$/'
 ];
 
-export default {
+const config = {
   rules: {
     'color-no-hex': [true, {message: 'Use a colour token (var(--…)), not a hex colour'}],
     'color-named': ['never', {message: 'Use a colour token (var(--…)), not a named colour'}],
@@ -40,3 +40,5 @@ export default {
     ]
   }
 };
+
+export default config;

@@ -20,16 +20,16 @@ export interface Addon {
 export declare function purchasedLineView(
   line: PurchasedOrderLine,
   options: {
-    products: Record<string, any>[];
+    products: Record<string, unknown>[];
     sizes: Size[];
     addons: Addon[];
     placeholder: string;
-    describe(product: any, size: Size | null, addons: Addon[], lang: 'en' | 'fa'): string;
+    describe(product: unknown, size: Size | null, addons: Addon[], lang: 'en' | 'fa'): string;
   }
-): Record<string, any>;
+): Record<string, unknown>;
 
 export declare function orderLineDisplay(
-  line: Record<string, any>,
+  line: Record<string, unknown>,
   locale: string,
   settings?: StorefrontLocaleSettings
 ): {name: string; detail: string; quantity: number; amount: number};

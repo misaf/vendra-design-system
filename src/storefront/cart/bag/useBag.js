@@ -190,6 +190,7 @@ export function useBag(props) {
   });
   React.useEffect(() => {
     // The exported bag mounts before the browser's saved bag has been restored.
+    // oxlint-disable-next-line react/set-state-in-effect -- Restore bag-derived state from the hydrated browser session.
     if (ready) openBag();
   }, [ready]);
 
@@ -323,7 +324,7 @@ export function useBag(props) {
     signinHref: vfRouteUrl({lang: S.lang, view: 'signin', next: 'delivery'}),
     goSignin: e => {
       if (!props.go) return;
-      e && e.preventDefault && e.preventDefault();
+      e?.preventDefault?.();
       props.go({view: 'signin', next: 'delivery'});
     },
     savedAddresses: saved.map(a => ({
@@ -392,7 +393,7 @@ export function useBag(props) {
       stepTo('delivery');
     },
     backToBag: e => {
-      e && e.preventDefault && e.preventDefault();
+      e?.preventDefault?.();
       stepTo('bag');
     },
     bagHref: vfRouteUrl({lang: S.lang, view: 'bag'}),
@@ -618,7 +619,7 @@ export function useBag(props) {
           : row
     ),
     restore: e => {
-      e && e.preventDefault && e.preventDefault();
+      e?.preventDefault?.();
       if (cart) {
         cart.reset();
         return;

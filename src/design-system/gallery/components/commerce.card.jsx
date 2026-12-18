@@ -25,7 +25,7 @@ return <div lang={l} dir={l==='fa'?'rtl':'ltr'} data-lang={l==='fa'?'fa':undefin
 <CategoryCard label={t.cat[0]} count={t.cat[1]} image={PH} href={'?lang='+l+'&view=shop&cat=orchids'} onClick={pd}/>
 </div></div>
 <div style={{display:'grid',gridTemplateColumns:'1fr 1.2fr',gap:20,alignItems:'start'}}>
-<div><div className="k">{t.kg}</div><Gallery label={t.gl} images={[1,2,3].map(n=>({src:P,alt:t.gl+' '+t.dig(n)}))}/><div style={{marginTop:12}}><Button variant="secondary" iconStart="image" onClick={()=>setLb(0)}>{t.lb}</Button></div><Lightbox index={lb} onIndexChange={setLb} onClose={()=>setLb(null)} items={t.p.map(([n,s,pr])=>({id:n,images:[{src:P,alt:n}],caption:<><strong>{n}</strong> · {m(pr)}</>}))}/></div>
+<div><div className="k">{t.kg}</div><Gallery label={t.gl} images={[1,2,3].map(n=>({src:P,alt:t.gl+' '+t.dig(n)}))}/><div style={{marginTop:12}}><Button variant="secondary" iconStart="image" onClick={()=>setLb(0)}>{t.lb}</Button></div><Lightbox index={lb} onIndexChange={setLb} onClose={()=>setLb(null)} items={t.p.map(([n,,pr])=>({id:n,images:[{src:P,alt:n}],caption:<><strong>{n}</strong> · {m(pr)}</>}))}/></div>
 <div><div className="k">{t.kp}</div><PaymentCard cardNumber={t.pay.card} holder={t.pay.holder} bank={t.pay.bank} amount={m(4600000)} labels={t.labels}/></div></div>
 <div><div className="k">{l==='fa'?'وضعیت پرداخت · تأییدنشده و ناموفق':'PaymentStatus · pending and failed'}</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20,alignItems:'start'}}>
 <PaymentStatus status="pending" headingLevel={3} amount={m(4600000)} orderNumber="VN-10522" reference={l==='fa'?'۱۲۳۴۵۶۷۸۹۰۱۲':'123456789012'} onCheckAgain={()=>{}} supportHref="tel:+989121234567"/>

@@ -21,13 +21,13 @@ export interface DeliverySlot {
 }
 
 export declare function checkoutRequest(
-  lines: Record<string, any>[],
-  delivery: Record<string, any>,
+  lines: Record<string, unknown>[],
+  delivery: Record<string, unknown>,
   options: {
     slots: DeliverySlot[];
     currencyCode?: string;
     deliveryDate?: string;
-    lineToken?(line: Record<string, any>): string;
+    lineToken?(line: Record<string, unknown>): string;
     method?: string;
     last4?: string;
     ref?: string;
@@ -36,7 +36,7 @@ export declare function checkoutRequest(
 ): CheckoutRequest;
 
 export declare function vfCheckoutRequest(
-  lines: Record<string, any>[],
-  delivery: Record<string, any>,
+  lines: Record<string, unknown>[],
+  delivery: Record<string, unknown>,
   options?: {method?: string; last4?: string; ref?: string; cartToken?: string}
 ): CheckoutRequest;

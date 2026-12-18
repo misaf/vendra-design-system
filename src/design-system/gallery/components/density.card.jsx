@@ -11,4 +11,4 @@ return <div lang={l} dir={l==='fa'?'rtl':'ltr'} data-lang={l==='fa'?'fa':undefin
 <div className="r" style={{alignItems:'flex-end'}}><div style={{flex:'1 1 220px',minWidth:0}}><Input id={'nm-'+d+'-'+l} label={t.name} placeholder={t.ph}/></div><Checkbox label={t.card} defaultChecked/><Switch label={t.wrap} defaultChecked/></div>
 </div>;}
 ReactDOM.createRoot(document.getElementById('root')).render(<>{D.map(([d,name,note])=>
-<section key={d} className="row" data-density={d}><p className="dh"><b>{name}</b><span>data-density="{d}" · {note}</span></p><div className="split"><Side l="en" d={d}/><Side l="fa" d={d}/></div></section>)}</>);
+<section key={d} className="row" data-density={d}><p className="dh"><b>{name}</b><span>data-density=&quot;{d}&quot; · {note}</span></p><div className="split"><Side l="en" d={d}/><Side l="fa" d={d}/></div></section>)}</>);

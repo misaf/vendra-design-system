@@ -9,7 +9,7 @@ import {VF_TENANT_EMAIL_THEMES} from '../../../../.generated/tenant-email-themes
 
 export const VF_EMAIL = (() => {
   // Keep the default here; tenant palettes come from their generated module.
-  // prettier-ignore
+  // oxfmt-ignore
   const THEMES={
  default:{bg:'#FBF8F6',card:'#FFFFFF',ink:'#17211C',ink2:'#33403A',muted:'#59655E',line:'#ECE4E0',sunk:'#F5F0ED',gold:'#C8405F',goldInk:'#FFFFFF',accent:'#A8304D',btnRadius:'999px',btnCase:'none',btnTrack:'.02em',cardRadius:'20px',disp:null,dispCase:'none'},
  ...VF_TENANT_EMAIL_THEMES
@@ -92,7 +92,7 @@ export const VF_EMAIL = (() => {
         subject: v => `Order ${v.id} is confirmed`,
         pre: v => `Delivery ${v.date}, ${v.slot}. We’ll text you when it’s on its way.`,
         h: v => `Thank you, ${v.first}.`,
-        p: v =>
+        p: () =>
           `Your order is confirmed. We’ll arrange it on the morning of delivery and send you a photo before it leaves the studio.`,
         cta: 'Track your order',
         rows: v => [
@@ -106,7 +106,7 @@ export const VF_EMAIL = (() => {
       delivered: {
         subject: v => `Delivered to ${v.recipient}`,
         pre: v => `Your flowers arrived at ${v.time}. Save the date for next year?`,
-        h: v => `Delivered.`,
+        h: () => `Delivered.`,
         p: v =>
           `Your flowers reached ${v.recipient} at ${v.time}. Thank you for choosing Vendra — we hope they were loved.`,
         cta: 'Remind me next year',
@@ -118,7 +118,7 @@ export const VF_EMAIL = (() => {
       },
       reminder: {
         subject: v => `${v.name}’s ${v.occasion} is on ${v.date}`,
-        pre: v => `Order by 18:00 the day before for same-day delivery.`,
+        pre: () => `Order by 18:00 the day before for same-day delivery.`,
         h: v => `${v.name}’s ${v.occasion} is coming up.`,
         p: v =>
           `It’s on ${v.date}. Order by 18:00 the day before and we’ll deliver on the day, with a handwritten card.`,
@@ -140,7 +140,7 @@ export const VF_EMAIL = (() => {
         subject: v => `سفارش ${v.id} ثبت شد`,
         pre: v => `ارسال ${v.date}، ${v.slot}. وقتی سفارش راه افتاد پیامک می‌دهیم.`,
         h: v => `${v.first} عزیز، ممنونیم.`,
-        p: v =>
+        p: () =>
           `سفارش شما ثبت شد. صبح روز ارسال آن را می‌چینیم و پیش از ارسال عکسش را برایتان می‌فرستیم.`,
         cta: 'پیگیری سفارش',
         rows: v => [
@@ -154,7 +154,7 @@ export const VF_EMAIL = (() => {
       delivered: {
         subject: v => `به ${v.recipient} تحویل شد`,
         pre: v => `گل‌ها ساعت ${v.time} رسید. برای سال بعد یادآور بگذاریم؟`,
-        h: v => `تحویل شد.`,
+        h: () => `تحویل شد.`,
         p: v =>
           `گل‌ها ساعت ${v.time} به ${v.recipient} رسید. ممنون که وندرا را انتخاب کردید؛ امیدواریم دوستشان داشته باشد.`,
         cta: 'یادآوری برای سال بعد',
@@ -166,7 +166,7 @@ export const VF_EMAIL = (() => {
       },
       reminder: {
         subject: v => `${v.occasion} ${v.name}، ${v.date}`,
-        pre: v => `تا ساعت ۱۸ روز قبل سفارش دهید تا همان روز برسد.`,
+        pre: () => `تا ساعت ۱۸ روز قبل سفارش دهید تا همان روز برسد.`,
         h: v => `${v.occasion} ${v.name} نزدیک است.`,
         p: v =>
           `${v.date} است. اگر تا ساعت ۱۸ روز قبل سفارش دهید، همان روز همراه با کارت دست‌نویس می‌رسانیم.`,
