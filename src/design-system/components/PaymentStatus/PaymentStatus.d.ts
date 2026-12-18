@@ -1,7 +1,12 @@
 import type {RootAttributes} from '../../utils/root-attributes.js';
 
 export type PaymentState =
-  'redirecting' | 'verifying' | 'paid' | 'cancelled' | 'failed' | 'pending';
+  | 'redirecting'
+  | 'verifying'
+  | 'paid'
+  | 'cancelled'
+  | 'failed'
+  | 'pending';
 
 export interface PaymentStatusProps extends RootAttributes<HTMLDivElement> {
   /** The outer element. */
