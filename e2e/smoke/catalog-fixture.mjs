@@ -196,10 +196,39 @@ async function subscribe(request, response) {
   return response.writeHead(204).end();
 }
 
+async function receiveInquiry(request, response) {
+  const locale = request.headers['accept-language'];
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  const body = JSON.parse(Buffer.concat(chunks).toString());
+  if (
+    request.headers.origin !== 'https://florist.example.test' ||
+    request.headers.accept !== 'application/ld+json' ||
+    request.headers['content-type'] !== 'application/json' ||
+    request.headers.authorization ||
+    request.headers.cookie ||
+    (locale !== 'en' && locale !== 'fa') ||
+    body.preferredLocale !== locale ||
+    body.name !== 'Staging fixture' ||
+    body.email !== 'contact-fixture@example.com' ||
+    body.phone !== null ||
+    Object.keys(body).length !== 5
+  )
+    return response.writeHead(400).end();
+  if (body.message === 'Invalid') return response.writeHead(422).end();
+  if (body.message === 'Limited') return response.writeHead(429).end();
+  if (body.message === 'Outage') return response.writeHead(503).end();
+  if (body.message === 'Unexpected success') return response.writeHead(200).end('{}');
+  if (body.message === 'Fixture inquiry') return response.writeHead(204).end();
+  return response.writeHead(400).end();
+}
+
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1');
   if (request.method === 'POST' && url.pathname === '/store/api/marketing/newsletter-subscriptions')
     return subscribe(request, response);
+  if (request.method === 'POST' && url.pathname === '/store/api/support/inquiries')
+    return receiveInquiry(request, response);
   if (request.method !== 'GET') {
     writes.push({method: request.method, path: url.pathname});
     response.writeHead(405);

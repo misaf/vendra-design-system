@@ -27,7 +27,7 @@ export function View({v}) {
             <StorefrontContactDetails
               rows={v.rows}
               whatsapp={v.waHref ? {label: v.t?.wa, href: v.waHref} : null}
-              phone={{label: v.t?.call, href: v.phoneHref}}
+              phone={v.phoneHref ? {label: v.t?.call, href: v.phoneHref} : null}
               instagram={v.instagram ? {label: v.t?.instagram, href: v.instagram?.url} : null}
               map={{
                 visible: v.studioMap,
@@ -48,7 +48,13 @@ export function View({v}) {
               {v.notSent ? (
                 <StorefrontContactFormControls
                   problems={v.problems}
-                  name={{label: v.t?.name, value: v.name, onChange: v.setName, error: v.nameErr}}
+                  name={{
+                    required: v.live,
+                    label: v.t?.name,
+                    value: v.name,
+                    onChange: v.setName,
+                    error: v.nameErr
+                  }}
                   phone={{
                     label: v.t?.phone,
                     value: v.phone,
@@ -57,6 +63,7 @@ export function View({v}) {
                     error: v.phoneErr
                   }}
                   email={{
+                    required: v.live,
                     label: v.t?.emailLabel,
                     value: v.email,
                     onChange: v.setEmail,
