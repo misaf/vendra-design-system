@@ -86,11 +86,15 @@ expiration and bearer credential, or `DELETE /api/customers/session/bff` to
 revoke it. All three calls use `VF_API_BASE`, `VF_ORIGIN`, and the per-store
 `VF_BFF_SECRET` from the deployment environment.
 
-The browser sign-in endpoints and CSRF controls are pending. Protected reads use
-fresh, private server responses.
-On expiry, revocation, or sign-out, clear the session cookie and private client
-state for that customer. Registration, recovery, verification, and profile
-editing stay unavailable until their Laravel contracts are verified.
+For a configured live storefront, the localized sign-in and account pages
+use the same-origin `/api/customer-session/` endpoint. Sign-in exchanges an
+email and password and sets a Secure, HttpOnly, host-only session cookie.
+Sign-out revokes the Laravel session before clearing the cookie. Both
+mutations require the exact configured `VF_ORIGIN`, and sign-in accepts
+JSON only. The account page restores identity on the server and renders
+only the customer's email. Session replies are private and non-cacheable.
+Registration, recovery, verification, and profile editing stay unavailable
+until their Laravel contracts are verified.
 
 For [live customer sign-in #648](https://github.com/misaf/vendra-design-system/issues/648) test each
 step in English and Persian. Establish a session, reload a private route, expire the credential,

@@ -1,3 +1,4 @@
+import {browserCustomerSession} from '../platform/server/browser-customer-session';
 import {loadLocaleSettings} from '../platform/locale/server-settings';
 import type {ReactNode} from 'react';
 import {StorefrontDocument} from './_document/StorefrontDocument';
@@ -24,6 +25,7 @@ export default async function Layout({children}: {children: ReactNode}) {
       live={live}
       profile={live ? storefrontProfile() : undefined}
       liveJournal={liveJournalEnabled()}
+      liveCustomerAccount={Boolean(apiBase && browserCustomerSession())}
       liveNewsletter={Boolean(liveNewsletterHttp(apiBase))}
     >
       {children}

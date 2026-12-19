@@ -75,7 +75,8 @@ export function vfShellNavigation(props, page) {
   const offered = route =>
     props.live
       ? ['home', 'shop', 'search', 'product', 'faq'].includes(route) ||
-        (route === 'journal' && features.journal)
+        (route === 'journal' && features.journal) ||
+        (props.liveCustomerAccount && ['account', 'signin'].includes(route))
       : features[route] !== false;
   const profile = props.live ? props.profile : undefined;
   const details = profile ? profileDetails(profile, L, locale.tag) : null;
