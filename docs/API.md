@@ -78,14 +78,16 @@ These requirement numbers are used in source comments. They originated with the 
 14. **Reminders.** Manage annual occasion reminders.
 15. **Balance.** Return current balance and transaction history.
 
-Laravel exposes `POST /api/customers/session` for the Next.js server to exchange
-an email and password for a one-hour, tenant-bound credential. The server
-transport uses `VF_API_BASE`, `VF_ORIGIN`, and the per-store `VF_BFF_SECRET` from
-the deployment environment. Laravel uses `GET` and `DELETE /api/customers/session`
-for server-side restoration and revocation.
+The Next.js server calls `POST /api/customers/session` to exchange an email and
+password for an opaque, one-hour session ID. Laravel stores the encrypted
+customer credential in its database. A storefront instance can use the ID in
+the JSON body of `POST /api/customers/session/restore` to retrieve the identity,
+expiration and bearer credential, or `DELETE /api/customers/session/bff` to
+revoke it. All three calls use `VF_API_BASE`, `VF_ORIGIN`, and the per-store
+`VF_BFF_SECRET` from the deployment environment.
 
-Browsers will use same-origin Next.js endpoints after durable storage and CSRF
-controls are in place. Protected reads use fresh, private server responses.
+The browser sign-in endpoints and CSRF controls are pending. Protected reads use
+fresh, private server responses.
 On expiry, revocation, or sign-out, clear the session cookie and private client
 state for that customer. Registration, recovery, verification, and profile
 editing stay unavailable until their Laravel contracts are verified.
