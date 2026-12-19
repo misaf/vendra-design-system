@@ -39,7 +39,7 @@ export function createLaravelHttp({
   async function request(
     resource: string | URL,
     init: RequestInit = {},
-    expectedStatus?: 201 | 204
+    expectedStatus?: 200 | 201 | 204
   ): Promise<unknown> {
     const target = typeof resource === 'string' ? url(resource) : resource;
     if (
