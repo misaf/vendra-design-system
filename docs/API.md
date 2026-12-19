@@ -72,11 +72,29 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Customers and accounts
 
-11. **Authentication.** Sanctum protects the cart, order, and wishlist resources. The audited tenant HTTP routes expose staff login and email-verification routes. The storefront still needs a tenant-scoped customer sign-in flow, a way to restore and verify identity on a fresh request, and sign-out that ends that session. For phone sign-in, format the SMS's last line as `@shop.example #12345` for WebOTP. A new code replaces the previous one.
+11. **Authentication.** The planned live boundary is a same-origin Next.js backend for frontend. The browser holds an opaque host-only, Secure, HttpOnly cookie. The Next.js server uses a tenant-bound Laravel Sanctum credential over TLS. The browser session has to survive storefront replacement and be usable by every instance serving that storefront. Laravel owns credential validation and revocation. See the [shared session contract](https://github.com/misaf/vendra/pull/270).
 12. **Profile.** The audited customer API does not expose `GET` or `PATCH /api/customers/me`. Agree on the current-customer resource and enable only the fields Laravel can read or update. Keep personal details and credentials out of persistent browser storage and clear the rendered customer state on sign-out.
 13. **Addresses.** Manage addresses accessible by `Checkout.addressId`.
 14. **Reminders.** Manage annual occasion reminders.
 15. **Balance.** Return current balance and transaction history.
+
+The Next.js server calls `POST /api/customers/session` to exchange an email and
+password for an opaque, one-hour session ID. Laravel stores the encrypted
+customer credential in its database. A storefront instance can use the ID in
+the JSON body of `POST /api/customers/session/restore` to retrieve the identity,
+expiration and bearer credential, or `DELETE /api/customers/session/bff` to
+revoke it. All three calls use `VF_API_BASE`, `VF_ORIGIN`, and the per-store
+`VF_BFF_SECRET` from the deployment environment.
+
+For a configured live storefront, the localized sign-in and account pages
+use the same-origin `/api/customer-session/` endpoint. Sign-in exchanges an
+email and password and sets a Secure, HttpOnly, host-only session cookie.
+Sign-out revokes the Laravel session before clearing the cookie. Both
+mutations require the exact configured `VF_ORIGIN`, and sign-in accepts
+JSON only. The account page restores identity on the server and renders
+only the customer's email. Session replies are private and non-cacheable.
+Registration, recovery, verification, and profile editing stay unavailable
+until their Laravel contracts are verified.
 
 For [live customer sign-in #648](https://github.com/misaf/vendra-design-system/issues/648) test each
 step in English and Persian. Establish a session, reload a private route, expire the credential,
