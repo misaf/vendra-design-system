@@ -1,0 +1,67 @@
+name: Publish authentication staging image
+on:
+  push:
+    branches:
+      - codex/publish-staging-648-7e1dfdb4
+permissions:
+  contents: read
+  packages: write
+env:
+  IMAGE: ghcr.io/misaf/vendra-design-system
+  TAG: staging-auth-7e1dfdb4
+  SOURCE: 7e1dfdb4003c0f9a521b3220b9a98af4fcd9fb1d
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7e1dfdb4003c0f9a521b3220b9a98af4fcd9fb1d
+          persist-credentials: false
+      - name: Build and verify the draft image
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(uname -m)" = "$(case "$ARCH" in amd64) echo x86_64;; arm64) echo aarch64;; esac)"
+          ref="$IMAGE:$TAG-$ARCH"
+          docker build --platform "linux/$ARCH" --label "org.opencontainers.image.source=https://github.com/misaf/vendra-design-system" --label "org.opencontainers.image.revision=$SOURCE" --tag "$ref" .
+          container="$(docker run --detach --publish 127.0.0.1::3000 "$ref")"
+          trap 'docker rm --force "$container" >/dev/null' EXIT
+          address="$(docker port "$container" 3000/tcp)"
+          health="$(curl -fsSL --retry 20 --retry-all-errors --retry-delay 1 --max-time 10 "http://$address/api/health")"
+          test "$health" = '{"status":"ok"}'
+          route_status="$(curl -sS -X PUT -o /dev/null -w '%{http_code}' "http://$address/api/customer-session/")"
+          test "$route_status" = 405
+      - name: Publish the tested architecture
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$TAG-$ARCH"
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Publish the staging image index
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:$TAG" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
+          docker buildx imagetools inspect "$IMAGE:$TAG"
+          docker buildx imagetools inspect --raw "$IMAGE:$TAG" | jq -e '[.manifests[] | select(.platform.os=="linux") | .platform.architecture] | sort == ["amd64","arm64"]'
