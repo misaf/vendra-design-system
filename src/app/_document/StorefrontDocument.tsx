@@ -20,6 +20,7 @@ export function StorefrontDocument({
   localeSettings,
   live,
   liveJournal,
+  liveCustomerAccount,
   liveNewsletter,
   profile
 }: {
@@ -27,6 +28,7 @@ export function StorefrontDocument({
   tenant: string;
   live: boolean;
   liveJournal: boolean;
+  liveCustomerAccount: boolean;
   liveNewsletter: boolean;
   profile?: StorefrontProfile;
   localeSettings: StorefrontLocaleSettings;
@@ -80,6 +82,7 @@ export function StorefrontDocument({
           localeSettings={localeSettings}
           configuredTenant={tenant}
           liveJournal={liveJournal}
+          liveCustomerAccount={liveCustomerAccount}
           liveNewsletter={liveNewsletter}
           profile={profile}
         >
