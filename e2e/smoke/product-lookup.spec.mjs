@@ -55,6 +55,41 @@ for (const [locale, strings] of Object.entries(localized)) {
     await expect(page.locator('.vf-product-price')).toHaveText(strings.price);
   });
 
+  test('shows only available, localized recently viewed products in ' + locale, async ({page}) => {
+    const historyKey = 'vendra-live-recently-viewed:' + base;
+    const recent = page.locator('.vf-product-recent');
+    const history = () =>
+      page.evaluate(key => JSON.parse(localStorage.getItem(key) || '[]'), historyKey);
+
+    await page.goto(productPath('RICH'));
+    await expect.poll(history).toContain('RICH');
+    await expect(recent).toHaveCount(0);
+
+    await page.goto(productPath('SOLD-OUT'));
+    await expect.poll(history).toContain('SOLD-OUT');
+    await page.evaluate(key => {
+      const current = JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key, JSON.stringify(['REMOVED', ...current]));
+    }, historyKey);
+
+    const otherStore = 'http://127.0.0.1:3036';
+    await page.goto(otherStore + productPath('PRICED-' + locale));
+    await expect.poll(history).toEqual(['PRICED-' + locale]);
+    await expect(recent).toHaveCount(0);
+
+    await page.goto(productPath('PRICED-' + locale));
+    const previous = recent.getByRole('link', {
+      name: strings.name + ' — ' + strings.price,
+      exact: true
+    });
+    await expect(previous).toHaveAttribute('href', productPath('RICH'));
+    await expect(recent.getByRole('link')).toHaveCount(1);
+
+    await page.reload();
+    await expect(previous).toBeVisible();
+    await expect(recent.getByRole('link')).toHaveCount(1);
+  });
+
   test('shows an existing product with no current price in ' + locale, async ({page}) => {
     const response = await page.goto(productPath('UNPRICED-' + locale));
     expect(response.status()).toBe(200);
