@@ -72,11 +72,19 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Customers and accounts
 
-11. **Authentication.** Sanctum protects the cart, order, and wishlist resources. The audited tenant HTTP routes expose staff login and email-verification routes. The storefront still needs a tenant-scoped customer sign-in flow, a way to restore and verify identity on a fresh request, and sign-out that ends that session. For phone sign-in, format the SMS's last line as `@shop.example #12345` for WebOTP. A new code replaces the previous one.
+11. **Authentication.** The planned live boundary is a same-origin Next.js backend for frontend. The browser holds an opaque host-only, Secure, HttpOnly cookie. The Next.js server uses a tenant-bound Laravel Sanctum credential over TLS. The browser session has to survive storefront replacement and be usable by every instance serving that storefront. Laravel owns credential validation and revocation. See the [shared session contract](https://github.com/misaf/vendra/pull/270).
 12. **Profile.** The audited customer API does not expose `GET` or `PATCH /api/customers/me`. Agree on the current-customer resource and enable only the fields Laravel can read or update. Keep personal details and credentials out of persistent browser storage and clear the rendered customer state on sign-out.
 13. **Addresses.** Manage addresses accessible by `Checkout.addressId`.
 14. **Reminders.** Manage annual occasion reminders.
 15. **Balance.** Return current balance and transaction history.
+
+The backend increment for #266 provides `GET` and `DELETE /api/customers/session`
+for server-side restoration and revocation. Browsers will use same-origin Next.js
+endpoints after trusted session issuance, durable storage, and CSRF controls are
+in place. Protected reads use fresh, private server responses. On expiry,
+revocation, or sign-out, clear the session cookie and private client state for
+that customer. Registration, recovery, verification, and profile editing stay
+unavailable until their Laravel contracts are verified.
 
 For [live customer sign-in #648](https://github.com/misaf/vendra-design-system/issues/648) test each
 step in English and Persian. Establish a session, reload a private route, expire the credential,
