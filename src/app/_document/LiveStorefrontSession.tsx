@@ -15,6 +15,7 @@ export function LiveStorefrontSession({
   localeSettings,
   configuredTenant,
   liveJournal,
+  liveCustomerAccount,
   liveNewsletter,
   profile
 }: {
@@ -23,6 +24,7 @@ export function LiveStorefrontSession({
   localeSettings: StorefrontLocaleSettings;
   configuredTenant: string;
   liveJournal: boolean;
+  liveCustomerAccount: boolean;
   liveNewsletter: boolean;
   profile?: StorefrontProfile;
 }) {
@@ -60,6 +62,7 @@ export function LiveStorefrontSession({
       value={{
         live: true,
         liveJournal,
+        liveCustomerAccount,
         liveNewsletter,
         profile,
         ready: true,

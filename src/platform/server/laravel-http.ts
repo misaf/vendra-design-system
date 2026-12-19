@@ -39,7 +39,7 @@ export function createLaravelHttp({
   async function request(
     resource: string | URL,
     init: RequestInit = {},
-    expectedStatus?: 204
+    expectedStatus?: 200 | 201 | 204
   ): Promise<unknown> {
     const target = typeof resource === 'string' ? url(resource) : resource;
     if (
@@ -75,7 +75,7 @@ export function createLaravelHttp({
     }
 
     if (expectedStatus === 204 && response.status === 204) return null;
-    if (expectedStatus !== undefined && response.ok)
+    if (expectedStatus !== undefined && response.ok && response.status !== expectedStatus)
       throw new VendraApiError('invalid-response', response.status);
 
     let data: unknown;
