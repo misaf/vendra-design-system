@@ -173,3 +173,16 @@ export async function storefrontProduct(request: CatalogRequest, code: string) {
     return {kind: 'unavailable'} as const;
   }
 }
+
+export async function storefrontRecentProducts(request: CatalogRequest, tokens: string[]) {
+  const http = createStorefrontLaravelHttp(request);
+  const results = await Promise.all(tokens.map(token => lookupLiveProduct(http, token)));
+
+  return results
+    .flatMap(result =>
+      result.kind === 'found' && result.product.inStock !== false
+        ? [card(result.product, request)]
+        : []
+    )
+    .slice(0, 4);
+}
