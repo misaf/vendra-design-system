@@ -4,12 +4,13 @@ import React, {useContext, useEffect, useState} from 'react';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {Input} from '../../../design-system/components/Input/Input.jsx';
 import {vfAssetBase} from '../../../platform/browser/environment.js';
+import {LiveOrders} from '../../orders/customer-orders/LiveOrders.jsx';
 import {StorefrontPageContext} from '../../session/page-context';
 import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 
-export function LiveCustomerSession({session, view, copy}) {
+export function LiveCustomerSession({session, view, copy, orderHistory = false}) {
   const props = useContext(StorefrontPageContext);
   const shell = vfShellNavigation(props, view);
   const vfAnnouncement = useStorefrontPage(props, view);
@@ -99,6 +100,9 @@ export function LiveCustomerSession({session, view, copy}) {
             <p role="alert">{copy.unavailable}</p>
           ) : (
             <Button href={shell.href.signin}>{copy.signIn}</Button>
+          )}
+          {orderHistory && session?.kind === 'customer' && (
+            <LiveOrders key={session.customer.id} customerId={session.customer.id} />
           )}
         </main>
       }

@@ -14,7 +14,7 @@ import {
   customerSessionCookie,
   restoreBrowserCustomer
 } from '../../platform/server/browser-customer-session';
-import {storefrontApiBase} from '../../platform/server/catalog-mode';
+import {liveOrderHistoryEnabled, storefrontApiBase} from '../../platform/server/catalog-mode';
 import {renderDemoScreen, renderLiveScreen} from './route-page';
 
 export function customerPage(view: 'signin' | 'account', DemoScreen: ComponentType) {
@@ -47,7 +47,12 @@ export function customerPage(view: 'signin' | 'account', DemoScreen: ComponentTy
     return renderLiveScreen(
       lang,
       view,
-      <LiveCustomerSession view={view} session={session} copy={copy} />,
+      <LiveCustomerSession
+        view={view}
+        session={session}
+        copy={copy}
+        orderHistory={view === 'account' && liveOrderHistoryEnabled()}
+      />,
       settings,
       view === 'signin' ? copy.signIn : copy.account
     );
