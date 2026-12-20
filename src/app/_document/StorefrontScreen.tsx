@@ -15,6 +15,8 @@ import type {StorefrontLocaleSettings} from '../../storefront/store/locale-setti
 import {VF_STORE, vfLanguage, vfLocale} from '../../storefront/store/store-config.js';
 import {PageHead, type HeadTags} from './PageHead';
 import {StorefrontContext} from './StorefrontSession';
+import {useLiveWishlist} from '../../storefront/customer/saved/live-wishlist-context';
+import {liveWishlistCopy} from '../../storefront/customer/saved/live-copy';
 import {lazyPage} from './preview-screens';
 
 const previews: Partial<Record<string, ReturnType<typeof lazyPage>>> = Object.fromEntries(
@@ -43,6 +45,7 @@ export function StorefrontScreen({
   initialTags,
   address
 }: StorefrontScreenProps) {
+  const wishlist = useLiveWishlist();
   const [head, setHead] = useState<{address: string; tags: HeadTags; serialized: string} | null>(
     null
   );
@@ -84,6 +87,7 @@ export function StorefrontScreen({
     live,
     liveJournal: live && values.liveJournal,
     liveCustomerAccount: live && values.liveCustomerAccount,
+    liveWishlist: wishlist?.state.kind === 'ready',
     liveNewsletter: live && values.liveNewsletter,
     profile: live ? values.profile : undefined,
     ready: values.ready,
@@ -131,6 +135,17 @@ export function StorefrontScreen({
         />
       )}
       {demo?.integrationError && <Alert tone="danger" title={demo.integrationErrorText} />}
+      {wishlist?.writeFailed && (
+        <Alert
+          tone="danger"
+          title={liveWishlistCopy(lang, localeSettings).writeFailed}
+          action={
+            <Button variant="secondary" onClick={wishlist.refresh}>
+              {liveWishlistCopy(lang, localeSettings).retry}
+            </Button>
+          }
+        />
+      )}
       <PageBoundary view={name} localeSettings={localeSettings}>
         <StorefrontPageContext.Provider value={Preview ? null : pageProps}>
           <Fragment key={key}>

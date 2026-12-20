@@ -46,14 +46,15 @@ function SavedBagAction({action}) {
   );
 }
 
-export function StorefrontSavedResults({products, labels}) {
+export function StorefrontSavedResults({products, labels, busy = false}) {
   return (
     <>
       {products.map((p, $index) => (
-        <div key={$index} className="vf-saved-card">
+        <div key={p?.id ?? $index} className="vf-saved-card">
           <ProductCard
             images={p?.images}
             name={p?.name}
+            nameKind={p?.nameKind}
             subtitle={p?.sub}
             price={p?.price}
             stock={p?.stock}
@@ -64,6 +65,7 @@ export function StorefrontSavedResults({products, labels}) {
             favLabel={labels.unsave}
             favorite={true}
             onFavorite={p?.remove}
+            favoriteDisabled={busy}
             href={p?.href}
           />
           <SavedBagAction action={p?.action} />

@@ -11,6 +11,10 @@ export async function storefrontApiBase() {
   return (process.env.VF_API_BASE?.trim() || VF_STORE.apiBase).trim();
 }
 
+export function liveWishlistEnabled() {
+  return process.env.VF_WISHLIST_ENABLED === '1';
+}
+
 export function liveJournalEnabled() {
   return process.env.VF_JOURNAL_ENABLED === '1' && vfFeatures().journal;
 }

@@ -119,7 +119,11 @@ export function createSavedItems(getLiveRequest) {
     const slugs = [];
     // Items saved before products were known by code carry the old slug; read them as codes.
     productItems(wishlist).forEach(it => {
-      const raw = byApi.get(it.sellableId) || it.metadata?.slug;
+      const legacy =
+        it.metadata && typeof it.metadata === 'object' && 'slug' in it.metadata
+          ? it.metadata.slug
+          : null;
+      const raw = byApi.get(it.sellableId) || (typeof legacy === 'string' ? legacy : null);
       const s = raw && (vfProductId(raw) || raw);
       if (s) {
         slugs.push(s);

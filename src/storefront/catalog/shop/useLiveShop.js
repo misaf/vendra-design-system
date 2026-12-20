@@ -1,9 +1,11 @@
+import {useLiveWishlist, wishlistControl} from '../../customer/saved/live-wishlist-context.ts';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {liveCatalogCopy} from '../live-copy.js';
 import {vfCopy} from './copy.js';
 
 export function useLiveShop(props, {categories, products, total, page}) {
+  const wishlist = useLiveWishlist();
   const shell = vfShellNavigation(props, 'shop');
   const vfAnnouncement = useStorefrontPage(props, 'shop');
   const copy = vfCopy(shell);
@@ -37,7 +39,11 @@ export function useLiveShop(props, {categories, products, total, page}) {
     })),
     chips: products.length || route.stock ? [stockFilter] : [],
     countLabel: copy.designCount(total),
-    items: products.map(product => ({...product, ...shell.productLink(product.id)})),
+    items: products.map(product => ({
+      ...product,
+      ...shell.productLink(product.id),
+      ...wishlistControl(wishlist, product.laravelId)
+    })),
     hasItems: products.length > 0,
     noItems: products.length === 0,
     clear: route.stock ? () => change({stock: false}) : undefined,

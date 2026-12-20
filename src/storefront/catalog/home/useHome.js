@@ -1,4 +1,5 @@
 import React from 'react';
+import {useLiveWishlist, wishlistControl} from '../../customer/saved/live-wishlist-context.ts';
 import {useSavedItems} from '../../customer/useSavedItems.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
@@ -22,6 +23,7 @@ import {liveCatalogCopy} from '../live-copy.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 
 export function useHome(props) {
+  const liveWishlist = useLiveWishlist();
   const track = useStorefrontAnalytics();
   const vfAnnouncement = useStorefrontPage(props, 'home', {
     structuredData: props.live
@@ -63,7 +65,8 @@ export function useHome(props) {
   const catalog = props.catalog;
   const liveProducts = catalog?.products.map(product => ({
     ...product,
-    ...S.productLink(product.id)
+    ...S.productLink(product.id),
+    ...wishlistControl(liveWishlist, product.laravelId)
   }));
   return {
     ...S,

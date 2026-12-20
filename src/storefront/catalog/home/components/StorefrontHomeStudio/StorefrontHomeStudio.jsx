@@ -51,6 +51,7 @@ export function StorefrontHomeStudio({products, labels, shopHref, frame}) {
               placeholder={labels.photo}
               favLabel={labels.save}
               favorite={p?.fav}
+              favoriteDisabled={p?.favoriteDisabled}
               onFavorite={p?.toggleFav}
               href={p?.href}
               onClick={p?.select}

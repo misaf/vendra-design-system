@@ -18,22 +18,32 @@ export function browserCustomerSession() {
 
 type SessionService = NonNullable<ReturnType<typeof browserCustomerSession>>;
 
-export async function restoreBrowserCustomer(
+export async function restoreCustomerCredential(
   id: string | undefined,
   client: SessionService['client']
 ) {
   if (id === undefined) return {kind: 'guest'} as const;
   if (!validId.test(id)) return {kind: 'rejected'} as const;
   try {
-    const {customer, expiresAt} = await client.restore(id);
-    return Date.parse(expiresAt) > Date.now()
-      ? ({kind: 'customer', customer} as const)
+    const credential = await client.restore(id);
+    return Date.parse(credential.expiresAt) > Date.now()
+      ? ({kind: 'customer', credential} as const)
       : ({kind: 'rejected'} as const);
   } catch (error) {
     return error instanceof VendraApiError && error.status === 401
       ? ({kind: 'rejected'} as const)
       : ({kind: 'unavailable'} as const);
   }
+}
+
+export async function restoreBrowserCustomer(
+  id: string | undefined,
+  client: SessionService['client']
+) {
+  const result = await restoreCustomerCredential(id, client);
+  return result.kind === 'customer'
+    ? ({kind: 'customer', customer: result.credential.customer} as const)
+    : result;
 }
 
 function reply(status: number, cookie?: string) {

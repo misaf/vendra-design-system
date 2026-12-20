@@ -22,6 +22,7 @@ export function StorefrontDocument({
   liveJournal,
   liveCustomerAccount,
   liveNewsletter,
+  liveWishlist,
   profile
 }: {
   children: ReactNode;
@@ -30,6 +31,7 @@ export function StorefrontDocument({
   liveJournal: boolean;
   liveCustomerAccount: boolean;
   liveNewsletter: boolean;
+  liveWishlist: boolean;
   profile?: StorefrontProfile;
   localeSettings: StorefrontLocaleSettings;
 }) {
@@ -84,6 +86,7 @@ export function StorefrontDocument({
           liveJournal={liveJournal}
           liveCustomerAccount={liveCustomerAccount}
           liveNewsletter={liveNewsletter}
+          liveWishlist={liveWishlist}
           profile={profile}
         >
           {children}

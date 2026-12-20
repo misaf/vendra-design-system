@@ -3,7 +3,6 @@
 import {createLaravelHttp} from '../../../platform/server/laravel-http.ts';
 import {readLaravelPages} from '../../../platform/server/laravel/collection.mjs';
 import {VendraApiError} from '../../../platform/server/laravel/errors.mjs';
-import {list} from '../../../platform/server/laravel/response-fields.mjs';
 import {productItems, SAVED_ITEMS, WISHLISTS} from './wishlist-resource.js';
 
 /** @param {number} id */
@@ -23,7 +22,8 @@ export function createCustomerWishlist(context) {
   return {
     async listProducts() {
       for await (const page of readLaravelPages(http, WISHLISTS, {})) {
-        const wishlists = list(page.member ?? page['hydra:member']);
+        const wishlists = page.member ?? page['hydra:member'];
+        if (!Array.isArray(wishlists)) throw new VendraApiError('invalid-response');
         const selected = wishlists.find(
           entry =>
             entry && typeof entry === 'object' && 'isDefault' in entry && entry.isDefault === true
