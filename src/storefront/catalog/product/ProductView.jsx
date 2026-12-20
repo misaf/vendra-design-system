@@ -3,6 +3,7 @@ import React from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {ArchFrame} from '../../../design-system/components/ArchFrame/ArchFrame.jsx';
 import {Breadcrumb} from '../../../design-system/components/Breadcrumb/Breadcrumb.jsx';
+import {IconButton} from '../../../design-system/components/IconButton/IconButton.jsx';
 import {ErrorBoundary} from '../../../design-system/components/ErrorBoundary/ErrorBoundary.jsx';
 import {ToastRegion} from '../../../design-system/components/ToastRegion/ToastRegion.jsx';
 import {asList} from '../../shell/ui/as-list.js';
@@ -58,7 +59,21 @@ export function View({v}) {
                 onCopyCode={v.copyCode}
               />
               {v.live ? (
-                <Alert tone="info" title={v.orderingUnavailable} />
+                <>
+                  {v.liveSave && (
+                    <IconButton
+                      icon="heart"
+                      label={v.t.saveDesign}
+                      variant="secondary"
+                      size="lg"
+                      active={v.liveSave.fav}
+                      onClick={v.liveSave.toggleFav}
+                      disabled={v.liveSave.favoriteDisabled}
+                      className="vf-product-save"
+                    />
+                  )}
+                  <Alert tone="info" title={v.orderingUnavailable} />
+                </>
               ) : (
                 <>
                   <StorefrontProductConfiguration

@@ -13,7 +13,7 @@ VF_API_BASE=https://backend.example.test VF_ORIGIN=https://florist.example.test 
 
 Include any deployment path in `VF_API_BASE` and omit the trailing `/api`. One server deployment uses one configured backend. Laravel resolves the tenant from the configured storefront `Origin` header. Set `VF_ORIGIN` to the tenant’s public storefront URL. A missing or invalid origin prevents live catalog requests. Catalog requests send the route locale as `Accept-Language`.
 
-The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. Shop and search request one Laravel product page at a time with the latest prices and media included. Product detail resolves a referenced current price through `GET /api/catalog/product-prices/{id}`. The storefront displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Bag, checkout, payment returns, sign-in, saved items, and tracking remain unavailable until their integrations are ready. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
+The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. Shop and search request one Laravel product page at a time with the latest prices and media included. Product detail resolves a referenced current price through `GET /api/catalog/product-prices/{id}`. The storefront displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Sign-in and saved items have separate live configuration. Bag, checkout, payment returns, and tracking remain unavailable until their integrations are ready. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
 
 ### Public Media Library images
 
@@ -99,12 +99,11 @@ until their Laravel contracts are verified.
 For [live customer sign-in #648](https://github.com/misaf/vendra-design-system/issues/648) test each
 step in English and Persian. Establish a session, reload a private route, expire the credential,
 then check sign-out and switching to a second customer. Include separate tenants with the same
-customer identifier. An unauthenticated direct visit must return no private data. The live wrapper
-currently hides account links and serves the localized unavailable screen on direct visits.
+customer identifier. An unauthenticated direct visit must return no private data.
 
 **Saved items.** Laravel exposes the customer's wishlists through `GET /api/customers/wishlists`. The storefront uses the list marked `isDefault`. `POST /api/customers/saved-items` accepts `sellableType: "product"` and the numeric catalog `sellableId`. It returns the default wishlist with its items and is safe to repeat for the same product. `DELETE /api/customers/saved-items/{id}` uses the nested saved item's `id` and returns `204`. The API requires Sanctum authentication. Laravel scopes the lists to the active tenant and signed-in owner. [Laravel wishlist API](https://github.com/misaf/vendra/tree/3.x/packages/vendra-wishlist-api)
 
-Live saved items depend on [live customer sign-in](https://github.com/misaf/vendra-design-system/issues/648). Before enabling the controls and saved route, verify tenant and customer session binding against Laravel, including expiry, sign-out, and account switching. The live integration must use the live catalog's numeric IDs and keep wishlist state within the authenticated session. Demo saved items stay in the demo.
+Set `VF_WISHLIST_ENABLED=1` after deploying Laravel's storefront-session authorization for the three wishlist operations and verifying live sign-in. The same-origin `/api/customer-wishlist/` endpoint restores the existing HttpOnly session on the server for each request. Writes require the configured storefront Origin and the customer ID from the last successful list read. A changed identity rejects a stale write. Responses are private and non-cacheable. Save controls appear after the authenticated list loads, and the saved list resolves product details by numeric catalog ID. Demo saved items stay in the demo.
 
 ### Orders
 
