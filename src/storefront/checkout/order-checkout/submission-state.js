@@ -24,7 +24,7 @@ export function checkoutSubmissionFailure(error, attempt, previousAttempt) {
   const recovery = checkoutValidation(error?.fields);
   const uncertain =
     ['timeout', 'network', 'conflict', 'server', 'invalid-response'].includes(kind) ||
-    (previousAttempt && kind === 'offline');
+    (previousAttempt && ['offline', 'http'].includes(kind));
   return {
     failed: true,
     apiFailure: {kind, recovery},
