@@ -82,7 +82,12 @@ export function useCheckout(props) {
   React.useEffect(() => {
     const restored = backend === null ? null : findCheckoutAttempt({tenant, backend, customerId});
     // oxlint-disable-next-line react/set-state-in-effect -- Restore a checkout attempt from browser storage for this tenant and customer.
-    setSubmission(current => ({...current, unconfirmedAttempt: restored}));
+    setSubmission(current => ({
+      ...current,
+      unconfirmedAttempt: restored,
+      failed: !!restored,
+      apiFailure: null
+    }));
   }, [tenant, backend, customerId]);
   const attempt = submission.unconfirmedAttempt;
   const methodLocked = !!attempt;

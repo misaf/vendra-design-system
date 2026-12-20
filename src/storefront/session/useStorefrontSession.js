@@ -11,6 +11,7 @@ import {vfReceiveBag, vfSampleBag} from '../cart/cart-lines.js';
 import {createCartActionOwner} from '../cart/cart-session.js';
 import {vfLanguage} from '../store/store-config.js';
 import {vfCheckoutBlocked, vfCheckoutFallback} from '../checkout/checkout-guard.js';
+import {findCheckoutAttempt} from '../checkout/order-checkout/checkout-attempt-storage.js';
 import {vfGuestCustomers, vfRestoreCustomer} from '../customer/customer-draft.js';
 import {vfEditDeliveryDraft} from '../delivery/delivery-draft.js';
 import {vfTenant} from '../../platform/tenant/tenant.js';
@@ -36,11 +37,17 @@ const VF_BAG0 = vfSampleBag();
 const VF_SESSION = 'vendra-template:' + vfAppBase();
 
 // The account needs a signed-in phone; signed-out customers see sign-in instead.
-function vfGuardRoute(state, r) {
+function vfGuardRoute(state, r, getApi) {
   // Back from the bank, checkout always opens: it says what happened to the payment, even in a tab
   // that no longer holds the bag.
-  if (r.view === 'checkout' && !r.paymentOrder && vfCheckoutBlocked(state))
-    return vfCheckoutFallback(state, r.lang);
+  if (r.view === 'checkout' && !r.paymentOrder && vfCheckoutBlocked(state)) {
+    const api = getApi();
+    const attempt =
+      !vfOnServer() &&
+      api?.live &&
+      findCheckoutAttempt({tenant: vfTenant(), backend: api.base, customerId: state.customerId});
+    if (!attempt) return vfCheckoutFallback(state, r.lang);
+  }
   if (r.view === 'account' && !vfAccountPhone()) return {lang: r.lang, view: 'signin'};
   return null;
 }
@@ -95,7 +102,7 @@ function vfSiteInitial(props, address = props.initialUrl) {
   };
   // Checkout without a bag or delivery details opens the step the customer needs straight away, as
   // the account opens sign-in (the build's prerendered checkout is that step for a first visit).
-  const guarded = vfGuardRoute(initial, route);
+  const guarded = vfGuardRoute(initial, route, props.getApi);
   if (guarded) {
     route = vfReadRoute(vfRouteUrl(guarded), props.localeSettings);
     Object.assign(initial, {route: route.view, routeInfo: route});
@@ -152,7 +159,7 @@ function createBrowserSession(initialProps) {
     update(patch);
     savedSync.load();
     const {routeInfo, route} = getSnapshot();
-    const guarded = vfGuardRoute(getSnapshot(), {...routeInfo, view: route});
+    const guarded = vfGuardRoute(getSnapshot(), {...routeInfo, view: route}, props.getApi);
     if (guarded) navigate(props, guarded, true);
   }
 
@@ -171,7 +178,7 @@ function createBrowserSession(initialProps) {
           };
 
     const route = vfReadRoute(vfRouteUrl(candidate), props.localeSettings);
-    const final = vfGuardRoute(getSnapshot(), route) || route;
+    const final = vfGuardRoute(getSnapshot(), route, props.getApi) || route;
     const url = vfRouteUrl(final);
     const previous = getSnapshot().routeInfo;
     const searchReturn =
@@ -194,7 +201,7 @@ function createBrowserSession(initialProps) {
     if (!getSnapshot().ready || address === lastAddress) return;
     lastAddress = address;
     const route = vfReadRoute(address, props.localeSettings);
-    const guarded = vfGuardRoute(getSnapshot(), route);
+    const guarded = vfGuardRoute(getSnapshot(), route, props.getApi);
     if (guarded) {
       navigate(props, guarded, true);
       return;
