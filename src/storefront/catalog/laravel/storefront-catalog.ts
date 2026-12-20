@@ -176,6 +176,19 @@ export async function storefrontProduct(request: CatalogRequest, code: string) {
   }
 }
 
+export async function storefrontRecentProducts(request: CatalogRequest, tokens: string[]) {
+  const http = createStorefrontLaravelHttp(request);
+  const results = await Promise.all(tokens.map(token => lookupLiveProduct(http, token)));
+
+  return results
+    .flatMap(result =>
+      result.kind === 'found' && result.product.inStock !== false
+        ? [card(result.product, request)]
+        : []
+    )
+    .slice(0, 4);
+}
+
 export async function storefrontSavedProducts(request: CatalogRequest, ids: number[]) {
   const http = createStorefrontLaravelHttp(request);
   const products: Record<number, ReturnType<typeof card>> = {};
