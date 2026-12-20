@@ -17,7 +17,8 @@ import {checkoutAttempt} from './checkout-attempt.js';
 import {
   clearCheckoutAttempt,
   findCheckoutAttempt,
-  keepCheckoutAttempt
+  keepCheckoutAttempt,
+  keepCheckoutReceipt
 } from './checkout-attempt-storage.js';
 import {orderingCopy} from './live-copy';
 import {isReceipt, orderingRequest} from './ordering-client';
@@ -89,12 +90,14 @@ function OrderingBody({view, shell, copy}) {
   const [error, setError] = useState(null);
   const [review, setReview] = useState(null);
   const [attempt, setAttempt] = useState(null);
-  const [receipt, setReceipt] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
   const bag = snapshot?.kind === 'ready' ? snapshot.bag : null;
   const scope = bag && {tenant, backend: vfAssetBase() + 'ordering', customerId: bag.customerId};
   const print = (value, currency) => money(value, currency, lang, localeSettings);
   const name = values => vfLocalize(values, lang, localeSettings);
   const expiresAt = bag?.expiresAt;
+  const customerId = bag?.customerId;
+  const receipt = confirmation?.order;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -114,7 +117,11 @@ function OrderingBody({view, shell, copy}) {
             backend: vfAssetBase() + 'ordering',
             customerId: current.customerId
           });
-          setAttempt(saved);
+          if (isReceipt(saved?.record.receipt)) {
+            setConfirmation({key: saved.key, order: saved.record.receipt});
+          } else {
+            setAttempt(saved);
+          }
         }
       })
       .catch(() => {
@@ -129,12 +136,21 @@ function OrderingBody({view, shell, copy}) {
       () => {
         setSnapshot({kind: 'guest'});
         setReview(null);
-        setReceipt(null);
+        setConfirmation(null);
       },
       Math.max(0, Date.parse(expiresAt) - Date.now())
     );
     return () => clearTimeout(timer);
   }, [expiresAt]);
+
+  useEffect(() => {
+    // Keep recovery available until the authenticated checkout renders the receipt.
+    if (!confirmation || customerId === undefined || document.visibilityState === 'hidden') return;
+    clearCheckoutAttempt(
+      {tenant, backend: vfAssetBase() + 'ordering', customerId},
+      confirmation.key
+    );
+  }, [confirmation, customerId, tenant]);
 
   function retryBag() {
     setSnapshot(null);
@@ -181,9 +197,9 @@ function OrderingBody({view, shell, copy}) {
       if (action === 'review') setReview(result);
       if (action === 'place') {
         if (response.status !== 201 || !isReceipt(result.order)) throw new Error();
-        clearCheckoutAttempt(scope, key);
+        keepCheckoutReceipt(scope, key, result.order);
         setAttempt(null);
-        setReceipt(result.order);
+        setConfirmation({key, order: result.order});
       }
     } catch {
       setError(action === 'place' ? 'pending' : 'failed');

@@ -33,6 +33,15 @@ export function keepCheckoutAttempt(scope, attempt) {
   }
 }
 
+export function keepCheckoutReceipt(scope, key, receipt) {
+  const attempt = findCheckoutAttempt(scope);
+  if (attempt?.key !== key) return false;
+  return keepCheckoutAttempt(
+    scope,
+    checkoutAttempt({...attempt.record, receipt}, attempt.request, key)
+  );
+}
+
 export function clearCheckoutAttempt(scope, key) {
   try {
     if (findCheckoutAttempt(scope)?.key === key) sessionStorage.removeItem(scopeKey(scope));
