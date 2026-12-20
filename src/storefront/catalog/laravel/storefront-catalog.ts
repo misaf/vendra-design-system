@@ -15,7 +15,8 @@ import {
   currentProductPrice,
   loadLiveCategories,
   loadLiveProductPage,
-  lookupLiveProduct
+  lookupLiveProduct,
+  readLiveProductById
 } from './catalog.mjs';
 import {localized, liveProductDetails} from './product-details';
 
@@ -64,6 +65,7 @@ function card(product: LiveCatalogProduct, request: CatalogRequest) {
     typeof product.inStock === 'boolean' ? {status: product.inStock ? 'in' : 'out'} : undefined;
   return {
     id: product.token,
+    laravelId: publicRecordId(product.id),
     name,
     nameKind: title ? ('title' as const) : ('identifier' as const),
     images: catalogImages('product', product.id, product.multimedia, request, name),
@@ -186,3 +188,20 @@ export async function storefrontRecentProducts(request: CatalogRequest, tokens: 
     )
     .slice(0, 4);
 }
+
+export async function storefrontSavedProducts(request: CatalogRequest, ids: number[]) {
+  const http = createStorefrontLaravelHttp(request);
+  const products: Record<number, ReturnType<typeof card>> = {};
+  // Limit concurrent requests while preserving the original wishlist order in the caller.
+  for (let offset = 0; offset < ids.length; offset += 6) {
+    const records = await Promise.all(
+      ids.slice(offset, offset + 6).map(id => readLiveProductById(http, id))
+    );
+    for (const product of records) {
+      if (product && product.id !== undefined) products[product.id] = card(product, request);
+    }
+  }
+  return products;
+}
+
+export type SavedCatalogProducts = Awaited<ReturnType<typeof storefrontSavedProducts>>;

@@ -13,7 +13,7 @@ VF_API_BASE=https://backend.example.test VF_ORIGIN=https://florist.example.test 
 
 Include any deployment path in `VF_API_BASE` and omit the trailing `/api`. One server deployment uses one configured backend. Laravel resolves the tenant from the configured storefront `Origin` header. Set `VF_ORIGIN` to the tenant’s public storefront URL. A missing or invalid origin prevents live catalog requests. Catalog requests send the route locale as `Accept-Language`.
 
-The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. Shop and search request one Laravel product page at a time with the latest prices and media included. Product detail resolves a referenced current price through `GET /api/catalog/product-prices/{id}`. The storefront displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Bag, checkout, payment returns, sign-in, saved items, and tracking remain unavailable until their integrations are ready. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
+The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. Shop and search request one Laravel product page at a time with the latest prices and media included. Product detail resolves a referenced current price through `GET /api/catalog/product-prices/{id}`. The storefront displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Sign-in and saved items have separate live configuration. Live bag and offline checkout require the ordering flag and the current Laravel storefront ordering API. Payment return flows remain gated. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
 
 ### Public Media Library images
 
@@ -53,8 +53,8 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Cart and checkout
 
-1. **Cart writes.** The Laravel cart API exposes owner-scoped collection and detail reads. Counter handoff redemption yields a separate cart. Storefront cart creation and line creation, updates, and removal still need a customer API that returns server prices, totals, and expiry.
-2. **Delivery quote result.** The audited response supplies zone, distance, fee, currency, and a manual-quote flag. The checkout input has no quote identifier to bind that result to the order. The API must let the customer review a changed fee and reject an expired quote before checkout writes.
+1. **Cart writes.** The live bag uses the private Laravel storefront bag API. It lazily creates a customer-owned cart and supports setting or removing a catalog product quantity. The regular cart API and counter handoff paths serve their own carts.
+2. **Delivery quote result.** Live offline checkout binds the pin, cart quantities, current prices, currency, and delivery fee to an expiring Laravel review. Checkout resolves the current terms again before taking stock or writing the order.
 3. **Checkout result.** Authenticated checkout returns the created order. Online gateways also need the redirect described in [B30](#online-payment-and-wallet-top-ups). [Checkout decoder](../src/storefront/checkout/laravel/checkout-response.js)
 4. **Checkout fields.** Agree on sender and recipient contacts, address details, per-line choices and card messages, promo codes, and balance use. The sample gateway values are `card`, `online`, `cod`, `wallet`, and `whatsapp`. For manual transfer, the sample `paymentReference` combines the last four card digits and transfer reference.
 
@@ -72,32 +72,54 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Customers and accounts
 
-11. **Authentication.** Sanctum protects the cart, order, and wishlist resources. The audited tenant HTTP routes expose staff login and email-verification routes. The storefront still needs a tenant-scoped customer sign-in flow, a way to restore and verify identity on a fresh request, and sign-out that ends that session. For phone sign-in, format the SMS's last line as `@shop.example #12345` for WebOTP. A new code replaces the previous one.
+11. **Authentication.** The planned live boundary is a same-origin Next.js backend for frontend. The browser holds an opaque host-only, Secure, HttpOnly cookie. The Next.js server uses a tenant-bound Laravel Sanctum credential over TLS. The browser session has to survive storefront replacement and be usable by every instance serving that storefront. Laravel owns credential validation and revocation. See the [shared session contract](https://github.com/misaf/vendra/pull/270).
 12. **Profile.** The audited customer API does not expose `GET` or `PATCH /api/customers/me`. Agree on the current-customer resource and enable only the fields Laravel can read or update. Keep personal details and credentials out of persistent browser storage and clear the rendered customer state on sign-out.
 13. **Addresses.** Manage addresses accessible by `Checkout.addressId`.
 14. **Reminders.** Manage annual occasion reminders.
 15. **Balance.** Return current balance and transaction history.
 
+The Next.js server calls `POST /api/customers/session` to exchange an email and
+password for an opaque, one-hour session ID. Laravel stores the encrypted
+customer credential in its database. A storefront instance can use the ID in
+the JSON body of `POST /api/customers/session/restore` to retrieve the identity,
+expiration and bearer credential, or `DELETE /api/customers/session/bff` to
+revoke it. All three calls use `VF_API_BASE`, `VF_ORIGIN`, and the per-store
+`VF_BFF_SECRET` from the deployment environment.
+
+For a configured live storefront, the localized sign-in and account pages
+use the same-origin `/api/customer-session/` endpoint. Sign-in exchanges an
+email and password and sets a Secure, HttpOnly, host-only session cookie.
+Sign-out revokes the Laravel session before clearing the cookie. Both
+mutations require the exact configured `VF_ORIGIN`, and sign-in accepts
+JSON only. The account page restores identity on the server and renders
+only the customer's email. Session replies are private and non-cacheable.
+Registration, recovery, verification, and profile editing stay unavailable
+until their Laravel contracts are verified.
+
 For [live customer sign-in #648](https://github.com/misaf/vendra-design-system/issues/648) test each
 step in English and Persian. Establish a session, reload a private route, expire the credential,
 then check sign-out and switching to a second customer. Include separate tenants with the same
-customer identifier. An unauthenticated direct visit must return no private data. The live wrapper
-currently hides account links and serves the localized unavailable screen on direct visits.
+customer identifier. An unauthenticated direct visit must return no private data.
 
 **Saved items.** Laravel exposes the customer's wishlists through `GET /api/customers/wishlists`. The storefront uses the list marked `isDefault`. `POST /api/customers/saved-items` accepts `sellableType: "product"` and the numeric catalog `sellableId`. It returns the default wishlist with its items and is safe to repeat for the same product. `DELETE /api/customers/saved-items/{id}` uses the nested saved item's `id` and returns `204`. The API requires Sanctum authentication. Laravel scopes the lists to the active tenant and signed-in owner. [Laravel wishlist API](https://github.com/misaf/vendra/tree/3.x/packages/vendra-wishlist-api)
 
-Live saved items depend on [live customer sign-in](https://github.com/misaf/vendra-design-system/issues/648). Before enabling the controls and saved route, verify tenant and customer session binding against Laravel, including expiry, sign-out, and account switching. The live integration must use the live catalog's numeric IDs and keep wishlist state within the authenticated session. Demo saved items stay in the demo.
+Set `VF_WISHLIST_ENABLED=1` after deploying Laravel's storefront-session authorization for the three wishlist operations and verifying live sign-in. The same-origin `/api/customer-wishlist/` endpoint restores the existing HttpOnly session on the server for each request. Writes require the configured storefront Origin and the customer ID from the last successful list read. A changed identity rejects a stale write. Responses are private and non-cacheable. Save controls appear after the authenticated list loads, and the saved list resolves product details by numeric catalog ID. Demo saved items stay in the demo.
 
 ### Orders
 
-**Authenticated history.** Laravel exposes `GET /api/sales/orders` and `GET /api/sales/orders/{id}`.
-The collection is customer-scoped and the numeric resource ID is used for detail. The [server
-reader](../src/storefront/orders/laravel/order-history-resource.mjs) returns one page and decodes the order state,
-accepted lines, and amounts. Live history and detail still require [a storefront customer session](https://github.com/misaf/vendra-design-system/issues/648).
-The order resource has no delivery timeline for the storefront.
+**Authenticated history and tracking.** The account page lists the signed-in customer’s orders by
+page. Each order links to `/track/?order=<id>` using its numeric Laravel resource ID. Laravel
+scopes `GET /api/sales/orders` and `GET /api/sales/orders/{id}` to the current tenant and order
+owner. The storefront uses Laravel’s status, purchased line snapshots, totals, delivery fee, and
+any scheduled delivery date returned by the detail operation. The storefront uses the shared
+[order status labels](../src/storefront/orders/order-status.js) for customer-facing status.
 
-16. **Track by order number and mobile.** Authorize a guest lookup using the sender or recipient number. A verified sender can see the full order. A recipient sees delivery status and details without sender details, prices, payment data, or card messages. Rate-limit lookups and use hard-to-guess references. [Demo tracking](../src/storefront/orders/tracking/useTrack.js)
-17. **Order detail.** Return status timestamps, delivery details, discounts, balance use, proof of delivery, and cancellation.
+Set `VF_ORDER_HISTORY_ENABLED=1` after deploying Laravel’s storefront-session authorization for both
+order reads and verifying sign-in. The same-origin `/api/customer-orders/` endpoint restores the
+existing HttpOnly session on the server. It returns private, non-cacheable responses containing
+order summaries or an owned detail. The response omits recipient contact details, addresses,
+payment references, card messages, and raw line metadata. Guest tracking requires a separate
+authorization contract.
 
 ### Store settings
 

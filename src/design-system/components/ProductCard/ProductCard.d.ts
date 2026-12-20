@@ -32,6 +32,7 @@ export interface ProductCardProps extends Omit<RootAttributes<HTMLDivElement>, '
   /** arch = signature rounded-top window; soft = 8px corners */
   frame?: 'arch' | 'soft';
   favorite?: boolean;
+  favoriteDisabled?: boolean;
   onFavorite?: () => void;
   /** Product URL. The name becomes <a href> with a stretched link over the whole card. onClick goes on that link; the component never calls preventDefault. */
   href?: string;

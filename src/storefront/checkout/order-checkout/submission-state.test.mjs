@@ -28,6 +28,15 @@ test('offline preserves a previously uncertain attempt and leaves a first attemp
   );
 });
 
+test('a refused retry cannot settle an earlier submission that may have committed', () => {
+  const attempt = {request: {cartToken: 'sample'}};
+  for (const status of [401, 403, 429]) {
+    const error = {kind: 'http', status};
+    assert.equal(checkoutSubmissionFailure(error, attempt).unconfirmedAttempt, null);
+    assert.equal(checkoutSubmissionFailure(error, attempt, attempt).unconfirmedAttempt, attempt);
+  }
+});
+
 test('validation routes corrections to delivery, bag, and payment without locking the attempt', () => {
   const failure = checkoutSubmissionFailure(
     {

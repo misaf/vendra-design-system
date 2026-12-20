@@ -229,6 +229,16 @@ const ROUTE_QUERY = {
       if (route.next === 'delivery') query.set('next', 'delivery');
     }
   },
+  track: {
+    read(route, query) {
+      if (!route.live) return;
+      const orders = query.getAll('order');
+      if (orders.length > 0) route.order = orders.length === 1 ? orders[0] : '';
+    },
+    write(route, query) {
+      if (route.live && typeof route.order === 'string') query.set('order', route.order);
+    }
+  },
   product: {
     read(route, query) {
       // Resolve old slugs and differently cased codes to the catalog's product code.
@@ -333,13 +343,15 @@ export function vfReadRoute(url = vfCurrentUrl(), settings, live = false) {
   if (route.lang) route.lang = vfLanguage(route.lang, settings);
   if (!vfRouteOffered(route.view, features)) route.view = 'notfound';
   if (live) {
+    route.live = live;
     const catalog = readLiveCatalogQuery(route.view, searchParams);
     if (catalog.search !== undefined) route.q = catalog.search;
     if (catalog.stock !== undefined) route.stock = catalog.stock;
     if (catalog.sort) route.sort = catalog.sort;
     if (catalog.page) route.page = catalog.page;
-    if (route.view === 'journal') ROUTE_QUERY.journal.read(route, searchParams);
-    return {...route, live};
+    if (route.view === 'journal' || route.view === 'track')
+      ROUTE_QUERY[route.view].read(route, searchParams);
+    return route;
   }
 
   const demo = searchParams.get('demo');

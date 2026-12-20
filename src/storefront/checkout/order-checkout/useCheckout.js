@@ -74,19 +74,25 @@ export function useCheckout(props) {
   const C = vfCopy(S);
   const st = props.store;
   const order = st ? st.order : standaloneOrder;
-  const busy = submission.busy || !!st?.checkoutPending;
+  const checkoutPending = !!st?.checkoutPending;
+  const busy = submission.busy || checkoutPending;
   const liveApi = getApi();
   const backend = liveApi?.live ? liveApi.base : null;
   const tenant = props.tenant || 'default';
   const customerId = st?.customerId || vfCustomerId();
   React.useEffect(() => {
+    // The session still owns the request across remounts. Restore only after it settles.
+    if (checkoutPending) return;
     const restored = backend === null ? null : findCheckoutAttempt({tenant, backend, customerId});
     // oxlint-disable-next-line react/set-state-in-effect -- Restore a checkout attempt from browser storage for this tenant and customer.
-    setSubmission(current => ({...current, unconfirmedAttempt: restored}));
-  }, [tenant, backend, customerId]);
+    setSubmission(current => {
+      if (restored?.key === current.unconfirmedAttempt?.key) return current;
+      return {...current, unconfirmedAttempt: restored, failed: !!restored, apiFailure: null};
+    });
+  }, [tenant, backend, customerId, checkoutPending]);
   const attempt = submission.unconfirmedAttempt;
   const methodLocked = !!attempt;
-  const canEditPayment = () => !st?.checkoutPending && !submissionLock.current && !methodLocked;
+  const canEditPayment = () => !checkoutPending && !submissionLock.current && !methodLocked;
   const displayedOrder = order || attempt?.record;
   const delivery = displayedOrder
     ? displayedOrder.delivery

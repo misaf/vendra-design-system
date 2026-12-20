@@ -1,9 +1,12 @@
+import {browserCustomerSession} from '../platform/server/browser-customer-session';
 import {loadLocaleSettings} from '../platform/locale/server-settings';
 import type {ReactNode} from 'react';
 import {StorefrontDocument} from './_document/StorefrontDocument';
 import {
   liveJournalEnabled,
   liveNewsletterHttp,
+  liveOrderingEnabled,
+  liveWishlistEnabled,
   storefrontApiBase
 } from '../platform/server/catalog-mode';
 import {VF_STORE} from '@storefront/src/storefront/store/store-config.js';
@@ -24,6 +27,9 @@ export default async function Layout({children}: {children: ReactNode}) {
       live={live}
       profile={live ? storefrontProfile() : undefined}
       liveJournal={liveJournalEnabled()}
+      liveCustomerAccount={Boolean(apiBase && browserCustomerSession())}
+      liveOrdering={Boolean(apiBase && browserCustomerSession() && liveOrderingEnabled())}
+      liveWishlist={Boolean(apiBase && browserCustomerSession() && liveWishlistEnabled())}
       liveNewsletter={Boolean(liveNewsletterHttp(apiBase))}
     >
       {children}
