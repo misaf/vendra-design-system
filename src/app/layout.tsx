@@ -5,6 +5,7 @@ import {StorefrontDocument} from './_document/StorefrontDocument';
 import {
   liveJournalEnabled,
   liveNewsletterHttp,
+  liveOrderingEnabled,
   liveWishlistEnabled,
   storefrontApiBase
 } from '../platform/server/catalog-mode';
@@ -27,6 +28,7 @@ export default async function Layout({children}: {children: ReactNode}) {
       profile={live ? storefrontProfile() : undefined}
       liveJournal={liveJournalEnabled()}
       liveCustomerAccount={Boolean(apiBase && browserCustomerSession())}
+      liveOrdering={Boolean(apiBase && browserCustomerSession() && liveOrderingEnabled())}
       liveWishlist={Boolean(apiBase && browserCustomerSession() && liveWishlistEnabled())}
       liveNewsletter={Boolean(liveNewsletterHttp(apiBase))}
     >

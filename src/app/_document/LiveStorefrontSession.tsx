@@ -19,6 +19,7 @@ export function LiveStorefrontSession({
   liveCustomerAccount,
   liveNewsletter,
   liveWishlist,
+  liveOrdering,
   profile
 }: {
   children: ReactNode;
@@ -29,6 +30,7 @@ export function LiveStorefrontSession({
   liveCustomerAccount: boolean;
   liveNewsletter: boolean;
   liveWishlist: boolean;
+  liveOrdering: boolean;
   profile?: StorefrontProfile;
 }) {
   const router = useRouter();
@@ -67,6 +69,7 @@ export function LiveStorefrontSession({
         liveJournal,
         liveCustomerAccount,
         liveNewsletter,
+        liveOrdering,
         profile,
         ready: true,
         routeInfo,

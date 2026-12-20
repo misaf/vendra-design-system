@@ -15,6 +15,8 @@ export function useLiveProduct(props, product, details) {
     t: {...shell.t, ...vfCopy(shell), name: product.name, sub: product.id},
     productId: product.id,
     productImages: product.images,
+    liveOrdering: props.liveOrdering,
+    laravelProductId: product.laravelId,
     liveSave: wishlistControl(wishlist, product.laravelId),
     details,
     stock: product.stock,

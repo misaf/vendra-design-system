@@ -75,6 +75,7 @@ export function vfShellNavigation(props, page) {
   const offered = route =>
     props.live
       ? ['home', 'shop', 'search', 'product', 'faq'].includes(route) ||
+        (['bag', 'checkout'].includes(route) && props.liveOrdering) ||
         (route === 'saved' && props.liveWishlist) ||
         (route === 'journal' && features.journal) ||
         (props.liveCustomerAccount && ['account', 'signin'].includes(route))

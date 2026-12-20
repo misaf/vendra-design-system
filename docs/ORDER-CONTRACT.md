@@ -14,6 +14,28 @@ The [pilot audit](PILOT-AUDIT.md) covers launch readiness. This guide records th
 
 Laravel owns authoritative amounts, inventory, delivery, orders, payments, and wallet balances. The storefront collects choices and presents those results. See [API requirements](API.md#cart-and-checkout) and the [purchase acceptance checks](PILOT-AUDIT.md#bilingual-purchase-acceptance).
 
+## Live offline checkout
+
+On a live storefront, set `VF_ORDERING_ENABLED=1` after the test tenant passes
+the purchase checks. The storefront also needs the shared customer session
+configuration. Laravel must have an active tenant transaction gateway with
+slug `bank-transfer` and a configured delivery band for the test destination.
+The receipt confirms order placement and records any supplied transfer
+reference. Payment verification remains a separate store operation.
+
+- `GET` and `PUT /api/storefront/bag` read or update the signed-in customer's
+  storefront cart. Laravel returns current stock eligibility and prices.
+- `POST /api/storefront/checkout/review` returns the reviewed items, delivery
+  fee, total, and an opaque identifier scoped to the tenant and customer.
+  Laravel rejects locations that need a manual quote.
+- `POST /api/storefront/checkout` takes the exact review and its idempotency
+  key. Uncommitted reviews expire after 15 minutes. A change to the cart,
+  currency, unit price, stock eligibility, or delivery fee requires another
+  review. A committed request returns the original receipt on retry.
+- The storefront stores the opaque review and key for unresolved attempts in
+  the browser tab and restores them only for the same storefront and
+  authenticated customer.
+
 ## Adapter and verification
 
 The [server adapter](../src/platform/server/laravel/index.mjs) composes transport with feature decoders for catalog, cart, delivery, and orders. Its [factory](../src/platform/server/laravel/for-storefront.ts) receives a tenant origin, locale, and optional customer token. Laravel returns amounts in the indicated currency's minor units.

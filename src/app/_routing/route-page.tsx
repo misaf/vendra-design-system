@@ -9,7 +9,14 @@ import {routeHead} from './route-head.mjs';
 import {requireLocale} from '@storefront/src/platform/locale/route-locale';
 import {profileName} from '../../storefront/store/profile-presentation.js';
 import {storefrontProfile} from '../../platform/server/storefront-profile';
-import {liveJournalEnabled, storefrontApiBase} from '../../platform/server/catalog-mode';
+import {
+  liveJournalEnabled,
+  liveOrderingEnabled,
+  storefrontApiBase
+} from '../../platform/server/catalog-mode';
+import {browserCustomerSession} from '../../platform/server/browser-customer-session';
+import {LiveOrdering} from '../../storefront/checkout/order-checkout/LiveOrdering';
+import {orderingCopy} from '../../storefront/checkout/order-checkout/live-copy';
 import {CatalogNotice} from '../../storefront/catalog/CatalogNotice.jsx';
 import {liveCatalogCopy} from '../../storefront/catalog/live-copy.js';
 import {VF_SEO} from '../../storefront/shell/seo.js';
@@ -43,7 +50,16 @@ export function storefrontPage<Segments extends object = Record<never, never>>(
       if (fallback) notFound();
       const copy = liveCatalogCopy(lang, settings);
       if (!catalog) {
-        const ordering = /^(bag|checkout)$/.test(segment);
+        const ordering = segment === 'bag' || segment === 'checkout';
+        if (ordering && liveOrderingEnabled() && browserCustomerSession()) {
+          return renderLiveScreen(
+            lang,
+            segment,
+            <LiveOrdering view={segment} />,
+            settings,
+            orderingCopy(lang)[segment]
+          );
+        }
         const reason = ordering ? 'restricted' : 'featureUnavailable';
         return renderLiveScreen(
           lang,

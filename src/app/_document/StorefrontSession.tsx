@@ -40,6 +40,7 @@ type LiveSession = Pick<
   liveCustomerAccount: boolean;
   liveJournal: boolean;
   liveNewsletter: boolean;
+  liveOrdering: boolean;
   profile?: StorefrontProfile;
 };
 

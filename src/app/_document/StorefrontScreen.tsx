@@ -88,6 +88,7 @@ export function StorefrontScreen({
     liveJournal: live && values.liveJournal,
     liveCustomerAccount: live && values.liveCustomerAccount,
     liveWishlist: wishlist?.state.kind === 'ready',
+    liveOrdering: live && values.liveOrdering,
     liveNewsletter: live && values.liveNewsletter,
     profile: live ? values.profile : undefined,
     ready: values.ready,

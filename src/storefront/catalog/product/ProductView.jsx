@@ -1,3 +1,4 @@
+import {AddLiveProduct} from '../../cart/bag/AddLiveProduct';
 // StorefrontProduct: the page inside the storefront shell.
 import React from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
@@ -72,7 +73,11 @@ export function View({v}) {
                       className="vf-product-save"
                     />
                   )}
-                  <Alert tone="info" title={v.orderingUnavailable} />
+                  {v.liveOrdering && v.stock && v.laravelProductId ? (
+                    <AddLiveProduct productId={v.laravelProductId} lang={v.lang} href={v.href} />
+                  ) : (
+                    <Alert tone="info" title={v.orderingUnavailable} />
+                  )}
                 </>
               ) : (
                 <>
