@@ -15,6 +15,10 @@ export function liveWishlistEnabled() {
   return process.env.VF_WISHLIST_ENABLED === '1';
 }
 
+export function liveOrderingEnabled() {
+  return process.env.VF_ORDERING_ENABLED === '1';
+}
+
 export function liveOrderHistoryEnabled() {
   return process.env.VF_ORDER_HISTORY_ENABLED === '1';
 }

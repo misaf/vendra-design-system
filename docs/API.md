@@ -13,7 +13,7 @@ VF_API_BASE=https://backend.example.test VF_ORIGIN=https://florist.example.test 
 
 Include any deployment path in `VF_API_BASE` and omit the trailing `/api`. One server deployment uses one configured backend. Laravel resolves the tenant from the configured storefront `Origin` header. Set `VF_ORIGIN` to the tenant’s public storefront URL. A missing or invalid origin prevents live catalog requests. Catalog requests send the route locale as `Accept-Language`.
 
-The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. Shop and search request one Laravel product page at a time with the latest prices and media included. Product detail resolves a referenced current price through `GET /api/catalog/product-prices/{id}`. The storefront displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Sign-in and saved items have separate live configuration. Bag, checkout, payment returns, and tracking remain unavailable until their integrations are ready. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
+The shared home, shop, search, and product screens use live catalog data from `GET /api/catalog/products` and `GET /api/catalog/product-categories`. Shop and search request one Laravel product page at a time with the latest prices and media included. Product detail resolves a referenced current price through `GET /api/catalog/product-prices/{id}`. The storefront displays the reported currency. Failed requests offer a retry. Live mode enables browsing, search, and stock filtering. Sign-in and saved items have separate live configuration. Live bag and offline checkout require the ordering flag and the current Laravel storefront ordering API. Payment return flows remain gated. Customer ordering requires the [pilot contracts](ORDER-CONTRACT.md). [Live catalog #250](https://github.com/misaf/vendra-design-system/issues/250)
 
 ### Public Media Library images
 
@@ -53,8 +53,8 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Cart and checkout
 
-1. **Cart writes.** The Laravel cart API exposes owner-scoped collection and detail reads. Counter handoff redemption yields a separate cart. Storefront cart creation and line creation, updates, and removal still need a customer API that returns server prices, totals, and expiry.
-2. **Delivery quote result.** The audited response supplies zone, distance, fee, currency, and a manual-quote flag. The checkout input has no quote identifier to bind that result to the order. The API must let the customer review a changed fee and reject an expired quote before checkout writes.
+1. **Cart writes.** The live bag uses the private Laravel storefront bag API. It lazily creates a customer-owned cart and supports setting or removing a catalog product quantity. The regular cart API and counter handoff paths serve their own carts.
+2. **Delivery quote result.** Live offline checkout binds the pin, cart quantities, current prices, currency, and delivery fee to an expiring Laravel review. Checkout resolves the current terms again before taking stock or writing the order.
 3. **Checkout result.** Authenticated checkout returns the created order. Online gateways also need the redirect described in [B30](#online-payment-and-wallet-top-ups). [Checkout decoder](../src/storefront/checkout/laravel/checkout-response.js)
 4. **Checkout fields.** Agree on sender and recipient contacts, address details, per-line choices and card messages, promo codes, and balance use. The sample gateway values are `card`, `online`, `cod`, `wallet`, and `whatsapp`. For manual transfer, the sample `paymentReference` combines the last four card digits and transfer reference.
 

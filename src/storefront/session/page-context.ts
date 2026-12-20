@@ -11,6 +11,7 @@ type StorefrontPageProps = Pick<
   live?: boolean;
   liveCustomerAccount?: boolean;
   liveWishlist?: boolean;
+  liveOrdering?: boolean;
   liveJournal?: boolean;
   profile?: StorefrontProfile;
   store?: ReturnType<typeof useStorefrontSession>['store'];
