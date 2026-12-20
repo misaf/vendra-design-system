@@ -62,6 +62,21 @@ test('storefront URLs round trip at the root and under the export base', () => {
   }
 });
 
+test('switching languages preserves the selected live tracking order', () => {
+  const route = vfReadRoute('/en/track/?order=42', undefined, true);
+  const translated = vfRouteUrl({...route, lang: 'fa'});
+  assert.equal(translated, '/fa/track/?order=42');
+  assert.equal(
+    vfRouteUrl({...vfReadRoute(translated, undefined, true), lang: 'en'}),
+    '/en/track/?order=42'
+  );
+
+  const ambiguous = vfReadRoute('/en/track/?order=42&order=43', undefined, true);
+  assert.equal(vfRouteUrl({...ambiguous, lang: 'fa'}), '/fa/track/?order=');
+  assert.equal(vfRouteUrl(vfReadRoute('/en/track/', undefined, true)), '/en/track/');
+  assert.equal(vfRouteUrl(vfReadRoute('/en/track/VB-10491/?order=42')), '/en/track/VB-10491/');
+});
+
 test('shop route ignores invalid price bounds and retains the stock filter', () => {
   const {min, max, stock} = vfReadRoute('/fa/shop/?min=NaN&max=-5&stock=1');
   assert.equal(min, 0);

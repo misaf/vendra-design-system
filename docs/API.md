@@ -107,14 +107,19 @@ Set `VF_WISHLIST_ENABLED=1` after deploying Laravel's storefront-session authori
 
 ### Orders
 
-**Authenticated history.** Laravel exposes `GET /api/sales/orders` and `GET /api/sales/orders/{id}`.
-The collection is customer-scoped and the numeric resource ID is used for detail. The [server
-reader](../src/storefront/orders/laravel/order-history-resource.mjs) returns one page and decodes the order state,
-accepted lines, and amounts. Live history and detail still require [a storefront customer session](https://github.com/misaf/vendra-design-system/issues/648).
-The order resource has no delivery timeline for the storefront.
+**Authenticated history and tracking.** The account page lists the signed-in customer’s orders by
+page. Each order links to `/track/?order=<id>` using its numeric Laravel resource ID. Laravel
+scopes `GET /api/sales/orders` and `GET /api/sales/orders/{id}` to the current tenant and order
+owner. The storefront uses Laravel’s status, purchased line snapshots, totals, delivery fee, and
+any scheduled delivery date returned by the detail operation. The storefront uses the shared
+[order status labels](../src/storefront/orders/order-status.js) for customer-facing status.
 
-16. **Track by order number and mobile.** Authorize a guest lookup using the sender or recipient number. A verified sender can see the full order. A recipient sees delivery status and details without sender details, prices, payment data, or card messages. Rate-limit lookups and use hard-to-guess references. [Demo tracking](../src/storefront/orders/tracking/useTrack.js)
-17. **Order detail.** Return status timestamps, delivery details, discounts, balance use, proof of delivery, and cancellation.
+Set `VF_ORDER_HISTORY_ENABLED=1` after deploying Laravel’s storefront-session authorization for both
+order reads and verifying sign-in. The same-origin `/api/customer-orders/` endpoint restores the
+existing HttpOnly session on the server. It returns private, non-cacheable responses containing
+order summaries or an owned detail. The response omits recipient contact details, addresses,
+payment references, card messages, and raw line metadata. Guest tracking requires a separate
+authorization contract.
 
 ### Store settings
 
