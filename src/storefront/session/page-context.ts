@@ -9,6 +9,9 @@ type StorefrontPageProps = Pick<
   'routeInfo' | 'lang' | 'tenant' | 'go' | 'ready' | 'setLang'
 > & {
   live?: boolean;
+  liveCustomerAccount?: boolean;
+  liveWishlist?: boolean;
+  liveOrdering?: boolean;
   liveJournal?: boolean;
   profile?: StorefrontProfile;
   store?: ReturnType<typeof useStorefrontSession>['store'];

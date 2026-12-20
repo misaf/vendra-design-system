@@ -28,6 +28,7 @@ export function ProductCard({
   frame = 'arch',
   tone,
   favorite,
+  favoriteDisabled,
   onFavorite,
   onClick,
   href,
@@ -108,6 +109,7 @@ export function ProductCard({
             variant="raised"
             size="sm"
             active={favorite}
+            disabled={favoriteDisabled}
             className="ag-product__fav"
             onClick={event => {
               event.stopPropagation();

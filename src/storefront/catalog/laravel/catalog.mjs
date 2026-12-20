@@ -156,18 +156,31 @@ export async function lookupLiveProduct(catalog, token) {
     const records = await readProducts(catalog, {token});
     const match = records.find(record => record.token === token);
     if (!match) return {kind: 'missing'};
-    const reference = productPriceReferenceId(match.latestProductPrice);
-    const product =
-      typeof match.latestProductPrice === 'string'
-        ? {
-            ...match,
-            latestProductPrice: reference
-              ? await readPrice(catalog, reference, laravelDeadline())
-              : null
-          }
-        : match;
+    const product = await loadProductPrice(catalog, match);
     return {kind: 'found', product, price: currentProductPrice(product.latestProductPrice)};
   } catch {
     return {kind: 'unavailable'};
   }
+}
+
+// Detail reads for saved products use the numeric catalog identifier from Laravel.
+/** @param {LaravelHttp} catalog @param {number} id */
+export async function readLiveProductById(catalog, id) {
+  const result = await catalog.request('/api/catalog/products/' + id).catch(error => {
+    if (error instanceof VendraApiError && error.kind === 'not-found') return null;
+    throw error;
+  });
+  if (result === null) return null;
+  if (!isProduct(result) || result.id !== id) throw new Error('Invalid florist product');
+  return loadProductPrice(catalog, result);
+}
+
+/** @param {LaravelHttp} catalog @param {CatalogProduct} product */
+async function loadProductPrice(catalog, product) {
+  if (typeof product.latestProductPrice !== 'string') return product;
+  const reference = productPriceReferenceId(product.latestProductPrice);
+  return {
+    ...product,
+    latestProductPrice: reference ? await readPrice(catalog, reference, laravelDeadline()) : null
+  };
 }

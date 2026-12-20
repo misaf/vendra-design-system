@@ -19,7 +19,7 @@ async function delivery(page, fa) {
   await expect(page.locator('.vf-checkout-summary')).toBeVisible();
 }
 
-// 'stall': the first checkout never answers and times out. 'pending': the server answers 409,
+// 'stall': the first checkout commits but never answers. 'pending': the server answers 409,
 // meaning the first request with this key is still running there.
 for (const [lang, first] of [
   ['en', 'stall'],
@@ -56,6 +56,7 @@ for (const [lang, first] of [
     let release;
     const held = new Promise(resolve => (release = resolve));
     const requests = [];
+    const acceptedOrders = new Map();
     const storedAttempts = () =>
       page.evaluate(() =>
         Object.keys(sessionStorage)
@@ -80,11 +81,18 @@ for (const [lang, first] of [
       }
       if (requests.length === 1 && first === 'pending')
         return route.fulfill({status: 409, json: {detail: 'In progress'}});
+      const {key, body} = requests.at(-1);
+      if (!acceptedOrders.has(key)) {
+        acceptedOrders.set(key, {body, number: `VN-TEST-${acceptedOrders.size + 1}`});
+      }
+      const accepted = acceptedOrders.get(key);
+      if (JSON.stringify(accepted.body) !== JSON.stringify(body))
+        return route.fulfill({status: 409, json: {detail: 'Checkout payload changed'}});
       if (requests.length === 1) {
         await held;
-        return route.fulfill({json: null}).catch(() => {});
+        return route.abort().catch(() => {});
       }
-      return route.fulfill({json: {number: 'VN-TEST'}});
+      return route.fulfill({json: {number: accepted.number}});
     });
     await page.evaluate(() => window.__vfRuntime.api.setBase('/__slow-checkout-api'));
     try {
@@ -129,6 +137,33 @@ for (const [lang, first] of [
       expect(await storedAttempts()).toMatchObject([
         {key: requests[0].key, request: requests[0].body}
       ]);
+      if (first === 'stall') {
+        expect(acceptedOrders.size).toBe(1);
+        // Simulate an empty current bag after the server consumed the original cart.
+        await page.evaluate(() => {
+          const key = Object.keys(sessionStorage).find(name => name.startsWith('vendra-template:'));
+          const session = JSON.parse(sessionStorage.getItem(key));
+          session.bag = [];
+          sessionStorage.setItem(key, JSON.stringify(session));
+        });
+        await page.addInitScript(() => {
+          Object.defineProperty(window, '__vfRuntime', {
+            configurable: true,
+            set(runtime) {
+              runtime.api.setBase('/__slow-checkout-api');
+              Object.defineProperty(window, '__vfRuntime', {
+                configurable: true,
+                writable: true,
+                value: runtime
+              });
+            }
+          });
+        });
+        await page.reload({waitUntil: 'domcontentloaded'});
+        await expect(unconfirmed).toBeVisible({timeout: 30000});
+        await expect(page).toHaveURL(/\/checkout\/$/);
+        expect(requests).toHaveLength(1);
+      }
       expect(await scanAxe(page)).toEqual([]);
       await visibleButton(page, fa ? 'تلاش دوباره' : 'Try again').click();
       await expect(unconfirmed).toHaveCount(0);
@@ -139,7 +174,16 @@ for (const [lang, first] of [
       await expect.poll(() => requests.length).toBe(2);
       expect(requests[1].key).toBe(requests[0].key);
       expect(requests[1].body).toEqual(requests[0].body);
-      await expect(page.getByRole('heading', {level: 1})).toContainText(fa ? 'سپاس' : 'Thank you');
+      if (first === 'stall') {
+        expect(acceptedOrders.size).toBe(1);
+        await expect(
+          page.getByRole('link', {name: fa ? 'مشاهده سفارش' : 'View order', exact: true})
+        ).toBeVisible();
+      } else {
+        await expect(page.getByRole('heading', {level: 1})).toContainText(
+          fa ? 'سپاس' : 'Thank you'
+        );
+      }
       expect(await page.evaluate(() => window.__vfSite.state.orders)).toHaveLength(1);
       if (first === 'invalid receipt') {
         await page

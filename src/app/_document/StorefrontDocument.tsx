@@ -20,14 +20,20 @@ export function StorefrontDocument({
   localeSettings,
   live,
   liveJournal,
+  liveCustomerAccount,
   liveNewsletter,
+  liveWishlist,
+  liveOrdering,
   profile
 }: {
   children: ReactNode;
   tenant: string;
   live: boolean;
   liveJournal: boolean;
+  liveCustomerAccount: boolean;
   liveNewsletter: boolean;
+  liveWishlist: boolean;
+  liveOrdering: boolean;
   profile?: StorefrontProfile;
   localeSettings: StorefrontLocaleSettings;
 }) {
@@ -80,7 +86,10 @@ export function StorefrontDocument({
           localeSettings={localeSettings}
           configuredTenant={tenant}
           liveJournal={liveJournal}
+          liveCustomerAccount={liveCustomerAccount}
           liveNewsletter={liveNewsletter}
+          liveWishlist={liveWishlist}
+          liveOrdering={liveOrdering}
           profile={profile}
         >
           {children}
