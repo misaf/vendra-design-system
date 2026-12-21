@@ -4,10 +4,12 @@ import {
 } from '../../../platform/server/browser-customer-session.ts';
 import {isRecord, VendraApiError} from '../../../platform/server/laravel/errors.mjs';
 import {createLaravelHttp} from '../../../platform/server/laravel-http.ts';
+import {countBagItems} from '../../cart/laravel/bag-count.ts';
 
 type Service = NonNullable<ReturnType<typeof browserCustomerSession>>;
 const resources = {
   'GET:bag': '/api/storefront/bag',
+  'GET:bag-count': '/api/storefront/bag',
   'PUT:bag': '/api/storefront/bag',
   'POST:review': '/api/storefront/checkout/review',
   'POST:place': '/api/storefront/checkout'
@@ -71,6 +73,10 @@ export async function handleBrowserOrdering(
       status
     );
     if (!isRecord(data)) return reply(502);
+    if (action === 'bag-count') {
+      const count = countBagItems(data.lines);
+      return count === null ? reply(502) : reply(200, {count, expiresAt});
+    }
     return reply(status, {...data, customerId: customer.id, expiresAt});
   } catch (error) {
     if (error instanceof VendraApiError) {

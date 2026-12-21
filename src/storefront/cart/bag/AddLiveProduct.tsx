@@ -5,6 +5,7 @@ import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {orderingCopy} from '../../checkout/order-checkout/live-copy';
 import {orderingRequest, type Bag} from '../../checkout/order-checkout/ordering-client';
+import {useRefreshLiveBagCount} from '../LiveBagCount';
 
 export function AddLiveProduct({
   productId,
@@ -16,6 +17,7 @@ export function AddLiveProduct({
   href: Record<string, string>;
 }) {
   const [state, setState] = useState<'idle' | 'pending' | 'guest' | 'failed' | 'added'>('idle');
+  const refreshBagCount = useRefreshLiveBagCount();
   const copy = orderingCopy(lang);
 
   async function add() {
@@ -37,6 +39,8 @@ export function AddLiveProduct({
       setState(response.ok ? 'added' : response.status === 401 ? 'guest' : 'failed');
     } catch {
       setState('failed');
+    } finally {
+      void refreshBagCount?.();
     }
   }
 
