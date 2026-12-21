@@ -16,6 +16,7 @@ import {
 } from './delivery-schedule.js';
 import {VF_ZONES} from './delivery-zones.js';
 import {vfDeliveryChanged} from './delivery-validation.js';
+import {vfDeliveryOptions} from './delivery-options.js';
 
 if (!process.env.VENDRA_DELIVERY_TZ_TEST) {
   for (const TZ of [
@@ -111,6 +112,30 @@ if (!process.env.VENDRA_DELIVERY_TZ_TEST) {
   assert.equal(vfDeliveryDays('central', now)[0].pastCutoff, true);
   assert.ok(vfDeliverySlots('2026-10-05', now).every(slot => slot.closed));
 
+  const picker = {zone: 'central', date: '2026-10-05', now, lines: []};
+  const english = vfDeliveryOptions({...picker, lang: 'en'});
+  const persian = vfDeliveryOptions({...picker, lang: 'fa'});
+  assert.deepEqual(english.days[0], {
+    label: 'Today',
+    desc: 'Order by 18:00',
+    value: '2026-10-05',
+    off: true
+  });
+  assert.equal(english.days[1].off, false);
+  assert.equal(english.days[2].desc, 'Sold out');
+  assert.equal(english.days[2].off, true);
+  assert.equal(persian.days[0].desc, 'سفارش تا \u2068۱۸:۰۰\u2069');
+  assert.deepEqual(english.slots[0], {
+    label: '08:00–12:00',
+    desc: 'Closed',
+    value: '08',
+    off: true
+  });
+  assert.equal(persian.slots[0].desc, 'بسته');
+  const tomorrowPicker = vfDeliveryOptions({...picker, date: '2026-10-06', lang: 'en'});
+  assert.ok(tomorrowPicker.slots.every(slot => !slot.off && slot.desc === undefined));
+  assert.deepEqual(vfDeliveryOptions({...picker, date: '', lang: 'en'}).slots, []);
+
   const ivory = vfProduct('ivory');
   const orchid = vfProduct('orchid');
   assert.equal(vfDeliverableOn(ivory, '2026-10-05', rollover), false, 'yesterday at the store');
@@ -122,6 +147,9 @@ if (!process.env.VENDRA_DELIVERY_TZ_TEST) {
   assert.equal(vfDeliverableOn(ivory, '2026-10-05', now), false, 'past the store cutoff');
 
   VF_ZONES[0].cutoff = '22:00';
+  const latePicker = vfDeliveryOptions({...picker, now: afterLastSlot, lang: 'en'});
+  assert.equal(latePicker.days[0].desc, 'Closed');
+  assert.equal(latePicker.days[0].off, true);
   const chosen = {zone: 'central', date: today, slot: '20'};
   assert.equal(vfDeliveryDays('central', afterLastSlot)[0].noOpenSlots, true);
   assert.equal(vfDeliverableOn(ivory, today, afterLastSlot), false, 'no open slots');

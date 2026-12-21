@@ -32,11 +32,10 @@ import {
   VF_PROMOS
 } from '../../pricing/order-totals.js';
 import {VF_ZONES, vfZone, vfZoneAt} from '../../delivery/delivery-zones.js';
-import {vfDeliveryCutoff, vfDeliveryHint} from '../../delivery/delivery-copy.js';
+import {vfDeliveryHint} from '../../delivery/delivery-copy.js';
+import {vfDeliveryOptions} from '../../delivery/delivery-options.js';
 import {
   vfBagSameDay,
-  vfDeliveryDays,
-  vfDeliverySlots,
   vfReviewDeliverySelection,
   vfSelectDeliverySlot
 } from '../../delivery/delivery-schedule.js';
@@ -49,7 +48,6 @@ import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfPromoCheck, vfSummaryRows} from '../../pricing/promotions.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
 import {VF_STORE, vfFeatures, vfPaymentMethods, vfCopyLanguage} from '../../store/store-config.js';
-import {vfDayMonth, vfDayName, vfSlotLabel} from '../../delivery/time.js';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPageLifecycle} from '../../shell/page-lifecycle.js';
@@ -522,27 +520,14 @@ export function useBag(props) {
       value: zone.id,
       label: zoneLabel(zone)
     })),
-    days: vfDeliveryDays(delivery.zone, now, live).map(day => {
-      const off = day.soldOut || day.pastCutoff || day.noOpenSlots;
-      return {
-        label: vfDayName(day, S.lang),
-        desc: day.soldOut
-          ? C.soldOut
-          : day.pastCutoff
-            ? C.pastCutoff.replace('{time}', vfDeliveryCutoff(z, fa))
-            : day.noOpenSlots
-              ? C.slotClosed
-              : vfDayMonth(day.date, S.lang),
-        value: day.iso,
-        off
-      };
+    ...vfDeliveryOptions({
+      zone: delivery.zone,
+      date,
+      now,
+      lines: live,
+      lang: S.lang,
+      localeSettings: S.localeSettings
     }),
-    slots: vfDeliverySlots(date, now).map(({start, end, closed}) => ({
-      label: vfSlotLabel(start, end, fa),
-      desc: closed ? C.slotClosed : undefined,
-      value: String(start),
-      off: closed
-    })),
     date,
     setDate: iso => update({date: iso, slot: null}),
     slot: slot == null ? null : String(slot),
