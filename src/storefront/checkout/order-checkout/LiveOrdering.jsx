@@ -11,6 +11,7 @@ import {vfAssetBase} from '../../../platform/browser/environment.js';
 import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {StorefrontPageContext} from '../../session/page-context';
+import {useRefreshLiveBagCount} from '../../cart/LiveBagCount';
 import {VF_STORE, vfLocalize, vfLocale} from '../../store/store-config.js';
 import {vfLatin} from '../../pricing/formatting.js';
 import {checkoutAttempt} from './checkout-attempt.js';
@@ -83,6 +84,7 @@ export function LiveOrdering({view}) {
 
 function OrderingBody({view, shell, copy}) {
   const {lang, localeSettings, href, tenant} = shell;
+  const refreshBagCount = useRefreshLiveBagCount();
   const [snapshot, setSnapshot] = useState(null);
   const [reload, setReload] = useState(0);
   const [pending, setPending] = useState(false);
@@ -106,6 +108,7 @@ function OrderingBody({view, shell, copy}) {
         if (controller.signal.aborted) return;
         if (!response.ok) {
           setSnapshot({kind: response.status === 401 ? 'guest' : 'failed'});
+          if (response.status === 401) void refreshBagCount?.();
           return;
         }
         const current = await response.json();
@@ -128,7 +131,7 @@ function OrderingBody({view, shell, copy}) {
         if (!controller.signal.aborted) setSnapshot({kind: 'failed'});
       });
     return () => controller.abort();
-  }, [reload, tenant, view]);
+  }, [refreshBagCount, reload, tenant, view]);
 
   useEffect(() => {
     if (!expiresAt) return;
@@ -172,6 +175,7 @@ function OrderingBody({view, shell, copy}) {
       if (response.status === 401) {
         setSnapshot({kind: 'guest'});
         setReview(null);
+        if (action === 'review') void refreshBagCount?.();
         return;
       }
       if (!response.ok) {
@@ -206,6 +210,7 @@ function OrderingBody({view, shell, copy}) {
     } finally {
       writing.current = false;
       setPending(false);
+      if (action !== 'review') void refreshBagCount?.();
     }
   }
 

@@ -54,6 +54,17 @@ function vfAnnouncementText(lang, money, phone = false, settings = undefined) {
     .replace('{freeDelivery}', money(VF_FREE_DELIVERY_THRESHOLD))
     .trim();
 }
+export function vfBagBadge(count, copy, format) {
+  const bagCount = count ? format(count) : undefined;
+  return {
+    bagCount,
+    bagLabel: !count
+      ? copy.bag
+      : count === 1
+        ? copy.bagOne
+        : copy.bagMany.replace('{count}', String(bagCount))
+  };
+}
 // Assemble the shell's routes, links, and navigation controls for this page.
 export function vfShellNavigation(props, page) {
   const settings = props.localeSettings || VF_STORE;
@@ -222,7 +233,7 @@ export function vfShellNavigation(props, page) {
   const n = numbers
     ? value => String(value).replace(/[0-9]/g, digit => numbers.format(Number(digit)))
     : value => String(value);
-  const bagCount = count ? (numbers ? numbers.format(count) : count) : undefined;
+  const bag = vfBagBadge(count, T, numbers?.format ?? (value => value));
   return {
     href,
     policyLink,
@@ -259,12 +270,7 @@ export function vfShellNavigation(props, page) {
       faq: isCurrent.faq,
       contact: isCurrent.contact
     },
-    bagCount,
-    bagLabel: !count
-      ? T.bag
-      : count === 1
-        ? T.bagOne
-        : T.bagMany.replace('{count}', String(bagCount)),
+    ...bag,
     skipGo: e => {
       e.preventDefault();
       VF_NAV.focusHeading();
@@ -340,7 +346,7 @@ export function vfShellNavigation(props, page) {
               icon: 'shopping-bag',
               label: T.bag,
               href: href.bag,
-              count: bagCount,
+              count: bag.bagCount,
               current: tab === 'bag'
             }
           ]

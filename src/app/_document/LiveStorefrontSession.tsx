@@ -8,6 +8,7 @@ import type {StorefrontProfile} from '../../platform/server/storefront-profile';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import {AppLink, StorefrontContext} from './StorefrontSession';
 import {LiveWishlist} from '../../storefront/customer/saved/LiveWishlist';
+import {LiveBagCount} from '../../storefront/cart/LiveBagCount';
 import {base} from './browser-runtime';
 
 export function LiveStorefrontSession({
@@ -62,6 +63,12 @@ export function LiveStorefrontSession({
     startTransition(() => router[method](href.slice(base.length)));
   }
 
+  const content = liveWishlist ? (
+    <LiveWishlist locale={routeInfo.view === 'saved' ? lang : undefined}>{children}</LiveWishlist>
+  ) : (
+    children
+  );
+
   return (
     <StorefrontContext.Provider
       value={{
@@ -85,13 +92,7 @@ export function LiveStorefrontSession({
       <div id="root" aria-busy={pending || undefined}>
         <PageSessionContext.Provider value={{viewed}}>
           <StorefrontLinkContext.Provider value={AppLink}>
-            {liveWishlist ? (
-              <LiveWishlist locale={routeInfo.view === 'saved' ? lang : undefined}>
-                {children}
-              </LiveWishlist>
-            ) : (
-              children
-            )}
+            {liveOrdering ? <LiveBagCount key={configuredTenant}>{content}</LiveBagCount> : content}
           </StorefrontLinkContext.Provider>
         </PageSessionContext.Provider>
       </div>

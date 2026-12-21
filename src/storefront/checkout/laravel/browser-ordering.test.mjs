@@ -32,6 +32,41 @@ function place(body, browserOrigin = origin) {
   });
 }
 
+test('returns only the current authenticated bag quantity and session expiry', async () => {
+  const request = new Request(origin + '/api/customer-ordering/?action=bag-count');
+  const never = () => assert.fail('Unexpected Laravel request');
+  assert.equal(
+    (await handleBrowserOrdering(request, undefined, service, backend, never)).status,
+    401
+  );
+  const response = await handleBrowserOrdering(
+    request,
+    cookie,
+    service,
+    backend,
+    async (url, init) => {
+      assert.equal(url.href, backend + '/api/storefront/bag');
+      assert.equal(init.method, 'GET');
+      assert.equal(init.headers.get('Authorization'), 'Bearer server-only-token');
+      return Response.json({
+        lines: [{quantity: 2, name: {en: 'Private product'}}, {quantity: 3}],
+        linesAmount: 1200
+      });
+    }
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  assert.deepEqual(await response.json(), {count: 5, expiresAt: '2099-12-24T11:00:00Z'});
+  const empty = await handleBrowserOrdering(request, cookie, service, backend, async () =>
+    Response.json({lines: []})
+  );
+  assert.deepEqual(await empty.json(), {count: 0, expiresAt: '2099-12-24T11:00:00Z'});
+  const invalid = await handleBrowserOrdering(request, cookie, service, backend, async () =>
+    Response.json({lines: [{quantity: '3'}]})
+  );
+  assert.equal(invalid.status, 502);
+});
+
 test('rejects guests, other origins and writes from a switched customer before contacting Laravel', async () => {
   const never = () => assert.fail('Unexpected Laravel request');
   assert.equal(

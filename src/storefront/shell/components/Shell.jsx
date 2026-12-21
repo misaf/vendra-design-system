@@ -21,6 +21,8 @@ import {StorefrontHeader} from './StorefrontHeader/StorefrontHeader.jsx';
 import {useVfDensity, useVfRemoteNavigation} from '../../../platform/browser/tv.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {vfLocale} from '../../store/store-config.js';
+import {useLiveBagCount} from '../../cart/LiveBagCount';
+import {vfBagBadge} from '../navigation.js';
 
 const announcementStorageKey = 'vf-announcement-closed';
 
@@ -41,6 +43,12 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
   const reportComponentEvent = ({event, ...params}) => track?.event(event, params);
   const consent = useShellConsent(track);
   const enclosed = !!enclosedCheckout;
+  const liveBagCount = useLiveBagCount();
+  const bag = v.live && v.href?.bag ? vfBagBadge(liveBagCount, v.shellText, v.n) : v;
+  const tabs =
+    v.live && bag.bagCount
+      ? v.tabs.map(tab => (tab.id === 'bag' ? {...tab, count: bag.bagCount} : tab))
+      : v.tabs;
   const brandAssets = {...v.brandAssets};
   for (const key of ['logo', 'logoMark', 'logoOnDark']) {
     if (brandAssets[key])
@@ -242,8 +250,8 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
               accountHref={v.href?.account}
               accountLabel={v.shellText?.account}
               bagHref={v.href?.bag}
-              bagLabel={v.bagLabel}
-              bagCount={v.bagCount}
+              bagLabel={bag.bagLabel}
+              bagCount={bag.bagCount}
               language={
                 v.hasLang
                   ? {
@@ -356,7 +364,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
               />
             }
             sticky={sticky}
-            navigation={!enclosed && <BottomTabBar items={v.tabs} label={v.shellText?.mainNav} />}
+            navigation={!enclosed && <BottomTabBar items={tabs} label={v.shellText?.mainNav} />}
           />
         }
       />
