@@ -10,6 +10,9 @@ export async function POST(request: Request) {
   if (!apiBase) return new Response(null, {status: 404});
   if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json')
     return new Response(null, {status: 415});
+  const idempotencyKey = request.headers.get('Idempotency-Key');
+  if (!idempotencyKey || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(idempotencyKey))
+    return new Response(null, {status: 422});
 
   const body: unknown = await request.json().catch(() => null);
   if (!isRecord(body)) return new Response(null, {status: 422});
@@ -34,7 +37,15 @@ export async function POST(request: Request) {
     const api = createStorefrontLaravelHttp({apiBase, lang});
     await submitInquiry(
       (_operation, path, payload) =>
-        api.request(path, {method: 'POST', body: JSON.stringify(payload)}, 204),
+        api.request(
+          path,
+          {
+            method: 'POST',
+            headers: {'Idempotency-Key': idempotencyKey},
+            body: JSON.stringify(payload)
+          },
+          204
+        ),
       {name, email, message, phone: phone || null, preferredLocale: lang}
     );
     return new Response(null, {status: 204});

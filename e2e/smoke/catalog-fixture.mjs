@@ -196,8 +196,11 @@ async function subscribe(request, response) {
   return response.writeHead(204).end();
 }
 
+let lostInquiryKey;
+
 async function receiveInquiry(request, response) {
   const locale = request.headers['accept-language'];
+  const key = request.headers['idempotency-key'];
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
   const body = JSON.parse(Buffer.concat(chunks).toString());
@@ -207,6 +210,7 @@ async function receiveInquiry(request, response) {
     request.headers['content-type'] !== 'application/json' ||
     request.headers.authorization ||
     request.headers.cookie ||
+    !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(key ?? '') ||
     (locale !== 'en' && locale !== 'fa') ||
     body.preferredLocale !== locale ||
     body.name !== 'Staging fixture' ||
@@ -220,6 +224,10 @@ async function receiveInquiry(request, response) {
   if (body.message === 'Outage') return response.writeHead(503).end();
   if (body.message === 'Unexpected success') return response.writeHead(200).end('{}');
   if (body.message === 'Fixture inquiry') return response.writeHead(204).end();
+  if (body.message === 'Inquiry with lost response') {
+    lostInquiryKey ??= key;
+    return response.writeHead(lostInquiryKey === key ? 204 : 409).end();
+  }
   return response.writeHead(400).end();
 }
 

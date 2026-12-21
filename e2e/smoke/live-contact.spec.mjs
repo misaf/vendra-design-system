@@ -78,6 +78,39 @@ for (const [locale, strings] of Object.entries(copy)) {
   );
 }
 
+test('reuses the inquiry key when the accepted response is lost', async ({page}) => {
+  const endpoint = base + '/api/storefront-inquiries/';
+  let firstKey;
+  await page.route(
+    url => url.pathname === endpoint,
+    async route => {
+      firstKey = route.request().headers()['idempotency-key'];
+      expect((await route.fetch()).status()).toBe(204);
+      await route.abort();
+    },
+    {times: 1}
+  );
+
+  await page.goto(base + '/en/contact/');
+  const main = page.getByRole('main');
+  const message = main.getByRole('textbox', {name: 'Message', exact: true});
+  const send = main.getByRole('button', {name: 'Send', exact: true});
+  await main.getByRole('textbox', {name: 'Name', exact: true}).fill('Staging fixture');
+  await main.getByRole('textbox', {name: 'Email', exact: true}).fill('contact-fixture@example.com');
+  await message.fill('Inquiry with lost response');
+  await send.click();
+  await expect(main.getByRole('alert')).toBeVisible();
+  await expect(message).toHaveValue('Inquiry with lost response');
+
+  const retry = page.waitForResponse(response => new URL(response.url()).pathname === endpoint);
+  await send.click();
+  const response = await retry;
+  expect(firstKey).toBeTruthy();
+  expect(response.request().headers()['idempotency-key']).toBe(firstKey);
+  expect(response.status()).toBe(204);
+  await expect(main.getByText('Message sent.')).toBeVisible();
+});
+
 test('omits cleared contact details in a second deployment', async ({page}) => {
   await page.goto('http://127.0.0.1:3036' + base + '/en/contact/');
   const main = page.getByRole('main');
