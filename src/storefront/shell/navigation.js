@@ -74,7 +74,7 @@ export function vfShellNavigation(props, page) {
   // Pages a store can turn off, and their links with them.
   const offered = route =>
     props.live
-      ? ['home', 'shop', 'search', 'product', 'faq'].includes(route) ||
+      ? ['home', 'shop', 'search', 'product', 'faq', 'contact'].includes(route) ||
         (['bag', 'checkout'].includes(route) && props.liveOrdering) ||
         (route === 'saved' && props.liveWishlist) ||
         (route === 'journal' && features.journal) ||
@@ -256,7 +256,8 @@ export function vfShellNavigation(props, page) {
       shop: isCurrent.shop,
       weddings: isCurrent.weddings,
       journal: isCurrent.journal,
-      faq: isCurrent.faq
+      faq: isCurrent.faq,
+      contact: isCurrent.contact
     },
     bagCount,
     bagLabel: !count

@@ -6,6 +6,14 @@ export function vfCopy(S) {
       demoTitle: 'Demo preview complete',
       demoBody: 'Nothing was sent. This demo does not contact the studio or request a reply.',
       emailLabel: 'Email (optional)',
+      live: {
+        intro: 'Get in touch with the shop.',
+        email: 'Email',
+        nameRequired: 'Enter your name.',
+        emailRequired: 'Enter your email address.',
+        limited: 'Too many messages were sent. Wait a minute and try again.',
+        accepted: 'The shop received your message.'
+      },
       eb: 'Contact',
       hA: 'Visit the',
       hB: 'studio.',
@@ -36,6 +44,14 @@ export function vfCopy(S) {
       demoTitle: 'پیش‌نمایش آزمایشی کامل شد',
       demoBody: 'پیامی ارسال نشد. این نسخهٔ نمایشی با استودیو تماس نمی‌گیرد و پاسخی دریافت نمی‌شود.',
       emailLabel: 'ایمیل (اختیاری)',
+      live: {
+        intro: 'با فروشگاه تماس بگیرید.',
+        email: 'ایمیل',
+        nameRequired: 'نام خود را وارد کنید.',
+        emailRequired: 'نشانی ایمیل خود را وارد کنید.',
+        limited: 'پیام‌های زیادی ارسال شده است. یک دقیقه صبر کنید و دوباره تلاش کنید.',
+        accepted: 'فروشگاه پیام شما را دریافت کرد.'
+      },
       eb: 'تماس',
       hA: 'به استودیو',
       hB: 'سر بزنید.',

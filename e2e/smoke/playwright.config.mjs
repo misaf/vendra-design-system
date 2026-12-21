@@ -35,6 +35,7 @@ export default defineConfig({
         'product-lookup.spec.mjs',
         'live-journal.spec.mjs',
         'live-faq.spec.mjs',
+        'live-contact.spec.mjs',
         'live-newsletter.spec.mjs',
         'storefront-profile.spec.mjs'
       ]

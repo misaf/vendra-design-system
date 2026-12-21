@@ -10,6 +10,7 @@ export function StorefrontContactFormControls({problems, name, phone, email, mes
       <ErrorSummary id="vf-contact-errors" errors={problems} data-vf-keep-focus />
       <Input
         id="vf-cname"
+        required={name.required}
         value={name.value}
         onChange={name.onChange}
         error={name.error}
@@ -26,6 +27,7 @@ export function StorefrontContactFormControls({problems, name, phone, email, mes
       />
       <Input
         id="vf-cemail"
+        required={email.required}
         label={email.label}
         value={email.value}
         onChange={email.onChange}
