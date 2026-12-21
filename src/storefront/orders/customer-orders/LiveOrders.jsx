@@ -6,6 +6,7 @@ import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {vfAssetBase} from '../../../platform/browser/environment.js';
 import {StorefrontPageContext} from '../../session/page-context';
 import {vfRoutePath} from '../../shell/routing.js';
+import {formatLaravelOrderMoney} from '../../pricing/laravel-order-money.js';
 import {vfLocale} from '../../store/store-config.js';
 import {liveOrderStatus} from '../order-status.js';
 import {liveOrdersCopy} from './live-copy.js';
@@ -98,18 +99,11 @@ function printDate(value, locale) {
     : new Intl.DateTimeFormat(locale.tag, {dateStyle: 'medium', timeZone: 'UTC'}).format(date);
 }
 
-function printAmount(amount, currency, locale, text) {
-  if (currency === 'IRT')
-    return new Intl.NumberFormat(locale.tag).format(amount) + ' ' + text.toman;
-  const format = new Intl.NumberFormat(locale.tag, {style: 'currency', currency});
-  return format.format(amount / 10 ** format.resolvedOptions().maximumFractionDigits);
-}
-
 function OrderFacts({order, lang, settings, text, details = false}) {
   const locale = vfLocale(lang, settings);
   const placed = printDate(order.placedAt, locale);
   const scheduled = printDate(order.scheduledDeliveryDate, locale);
-  const money = amount => printAmount(amount, order.currencyCode, locale, text);
+  const money = amount => formatLaravelOrderMoney(amount, order.currencyCode, lang, settings);
   return (
     <>
       {details && order.lines.length > 0 && (

@@ -22,8 +22,7 @@ const labels = {
     subtotal: 'Items subtotal',
     delivery: 'Delivery fee',
     scheduled: 'Scheduled delivery',
-    total: 'Total',
-    toman: 'Toman'
+    total: 'Total'
   },
   fa: {
     history: 'سفارش‌های من',
@@ -46,8 +45,7 @@ const labels = {
     subtotal: 'جمع اقلام',
     delivery: 'هزینهٔ ارسال',
     scheduled: 'تاریخ برنامه‌ریزی‌شدهٔ ارسال',
-    total: 'مبلغ کل',
-    toman: 'تومان'
+    total: 'مبلغ کل'
   }
 };
 
