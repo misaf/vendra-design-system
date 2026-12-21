@@ -7,22 +7,21 @@ import {Input} from '../../../design-system/components/Input/Input.jsx';
 import {LocationPicker} from '../../../design-system/components/LocationPicker/LocationPicker.jsx';
 import {validLocation} from '../../../design-system/utils/coordinates.js';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
-import {vfAssetBase} from '../../../platform/browser/environment.js';
 import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {StorefrontPageContext} from '../../session/page-context';
 import {useRefreshLiveBagCount} from '../../cart/LiveBagCount';
 import {VF_STORE, vfLocalize, vfLocale} from '../../store/store-config.js';
 import {vfLatin} from '../../pricing/formatting.js';
-import {checkoutAttempt} from './checkout-attempt.js';
-import {
-  clearCheckoutAttempt,
-  findCheckoutAttempt,
-  keepCheckoutAttempt,
-  keepCheckoutReceipt
-} from './checkout-attempt-storage.js';
 import {orderingCopy} from './live-copy';
-import {isReceipt, orderingRequest} from './ordering-client';
+import {orderingRequest} from './ordering-client';
+import {
+  acknowledgeOrder,
+  liveCheckoutScope,
+  placeOrder,
+  prepareOrder,
+  restoreOrder
+} from './place-order';
 
 function money(amount, currency, lang, settings) {
   const {tag, digits} = vfLocale(lang, settings);
@@ -94,7 +93,7 @@ function OrderingBody({view, shell, copy}) {
   const [attempt, setAttempt] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
   const bag = snapshot?.kind === 'ready' ? snapshot.bag : null;
-  const scope = bag && {tenant, backend: vfAssetBase() + 'ordering', customerId: bag.customerId};
+  const scope = bag && liveCheckoutScope(tenant, bag.customerId);
   const print = (value, currency) => money(value, currency, lang, localeSettings);
   const name = values => vfLocalize(values, lang, localeSettings);
   const expiresAt = bag?.expiresAt;
@@ -115,16 +114,9 @@ function OrderingBody({view, shell, copy}) {
         if (controller.signal.aborted) return;
         setSnapshot({kind: 'ready', bag: current});
         if (view === 'checkout') {
-          const saved = findCheckoutAttempt({
-            tenant,
-            backend: vfAssetBase() + 'ordering',
-            customerId: current.customerId
-          });
-          if (isReceipt(saved?.record.receipt)) {
-            setConfirmation({key: saved.key, order: saved.record.receipt});
-          } else {
-            setAttempt(saved);
-          }
+          const saved = restoreOrder(liveCheckoutScope(tenant, current.customerId));
+          setConfirmation(saved?.kind === 'confirmed' ? saved.confirmation : null);
+          setAttempt(saved?.kind === 'pending' ? saved.attempt : null);
         }
       })
       .catch(() => {
@@ -149,10 +141,7 @@ function OrderingBody({view, shell, copy}) {
   useEffect(() => {
     // Keep recovery available until the authenticated checkout renders the receipt.
     if (!confirmation || customerId === undefined || document.visibilityState === 'hidden') return;
-    clearCheckoutAttempt(
-      {tenant, backend: vfAssetBase() + 'ordering', customerId},
-      confirmation.key
-    );
+    acknowledgeOrder(liveCheckoutScope(tenant, customerId), confirmation.key);
   }, [confirmation, customerId, tenant]);
 
   function retryBag() {
@@ -160,18 +149,13 @@ function OrderingBody({view, shell, copy}) {
     setReload(value => value + 1);
   }
 
-  async function send(action, method, data, key) {
+  async function send(action, method, data) {
     if (writing.current) return;
     writing.current = true;
     setPending(true);
     setError(null);
     try {
-      const response = await orderingRequest(
-        action,
-        method,
-        {...data, customerId: bag.customerId},
-        key
-      );
+      const response = await orderingRequest(action, method, {...data, customerId: bag.customerId});
       if (response.status === 401) {
         setSnapshot({kind: 'guest'});
         setReview(null);
@@ -180,18 +164,6 @@ function OrderingBody({view, shell, copy}) {
       }
       if (!response.ok) {
         const problem = response.status === 422 ? (await response.json()).code : null;
-        if (action === 'place') {
-          // A definitive refusal is returned only after Laravel checks for a committed replay.
-          if (['bag', 'delivery', 'gateway', 'review'].includes(problem)) {
-            clearCheckoutAttempt(scope, key);
-            setAttempt(null);
-            setReview(null);
-            retryBag();
-          } else {
-            setError(response.status === 409 ? 'conflict' : 'pending');
-            return;
-          }
-        }
         setError(problem === 'bag' ? 'bagChanged' : copy[problem] ? problem : 'failed');
         return;
       }
@@ -199,14 +171,8 @@ function OrderingBody({view, shell, copy}) {
       if (result.customerId !== bag.customerId) throw new Error();
       if (action === 'bag') setSnapshot({kind: 'ready', bag: result});
       if (action === 'review') setReview(result);
-      if (action === 'place') {
-        if (response.status !== 201 || !isReceipt(result.order)) throw new Error();
-        keepCheckoutReceipt(scope, key, result.order);
-        setAttempt(null);
-        setConfirmation({key, order: result.order});
-      }
     } catch {
-      setError(action === 'place' ? 'pending' : 'failed');
+      setError('failed');
     } finally {
       writing.current = false;
       setPending(false);
@@ -214,16 +180,43 @@ function OrderingBody({view, shell, copy}) {
     }
   }
 
-  function place() {
+  async function place() {
     if (writing.current) return;
-    const current =
-      attempt ?? checkoutAttempt({customerId: bag.customerId}, {review: review.review}, review.key);
-    if (!keepCheckoutAttempt(scope, current)) {
+    const current = attempt ?? prepareOrder(scope, review);
+    if (!current) {
       setError('failed');
       return;
     }
+
+    writing.current = true;
+    setPending(true);
+    setError(null);
     setAttempt(current);
-    void send('place', 'POST', current.request, current.key);
+    try {
+      const result = await placeOrder(scope, current);
+      switch (result.kind) {
+        case 'guest':
+          setSnapshot({kind: 'guest'});
+          setReview(null);
+          break;
+        case 'confirmed':
+          setAttempt(null);
+          setConfirmation(result.confirmation);
+          break;
+        case 'refused':
+          setAttempt(null);
+          setReview(null);
+          setError(result.code === 'bag' ? 'bagChanged' : result.code);
+          retryBag();
+          break;
+        default:
+          setError(result.kind);
+      }
+    } finally {
+      writing.current = false;
+      setPending(false);
+      void refreshBagCount?.();
+    }
   }
 
   if (!snapshot) return <p role="status">{copy.loading}</p>;
