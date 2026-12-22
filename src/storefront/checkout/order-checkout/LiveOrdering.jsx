@@ -8,6 +8,7 @@ import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {StorefrontPageContext} from '../../session/page-context';
 import {useRefreshLiveBagCount} from '../../cart/LiveBagCount';
+import {LiveBagItems, LiveBagLines} from '../../cart/bag/LiveBagItems.jsx';
 import {formatLaravelOrderMoney} from '../../pricing/laravel-order-money.js';
 import {vfLocalize} from '../../store/store-config.js';
 import {DeliveryPin} from '../../delivery/ui/DeliveryPin.jsx';
@@ -135,17 +136,20 @@ function OrderingBody({view, shell, copy}) {
     setReload(value => value + 1);
   }
 
-  async function send(action, method, data) {
+  async function reviewDelivery(data) {
     if (writing.current) return;
     writing.current = true;
     setPending(true);
     setError(null);
     try {
-      const response = await orderingRequest(action, method, {...data, customerId: bag.customerId});
+      const response = await orderingRequest('review', 'POST', {
+        ...data,
+        customerId: bag.customerId
+      });
       if (response.status === 401) {
         setSnapshot({kind: 'guest'});
         setReview(null);
-        if (action === 'review') void refreshBagCount?.();
+        void refreshBagCount?.();
         return;
       }
       if (!response.ok) {
@@ -155,14 +159,12 @@ function OrderingBody({view, shell, copy}) {
       }
       const result = await response.json();
       if (result.customerId !== bag.customerId) throw new Error();
-      if (action === 'bag') setSnapshot({kind: 'ready', bag: result});
-      if (action === 'review') setReview(result);
+      setReview(result);
     } catch {
       setError('failed');
     } finally {
       writing.current = false;
       setPending(false);
-      if (action !== 'review') void refreshBagCount?.();
     }
   }
 
@@ -252,14 +254,15 @@ function OrderingBody({view, shell, copy}) {
   if (view === 'bag') {
     return (
       <>
-        {problem}
-        <Lines
-          lines={bag.lines}
+        <LiveBagItems
+          bag={bag}
           copy={copy}
           name={name}
           format={amount => print(amount, bag.currencyCode)}
-          change={(productId, quantity) => send('bag', 'PUT', {productId, quantity})}
-          pending={pending}
+          onUpdated={updated =>
+            setSnapshot(current => (current === snapshot ? {kind: 'ready', bag: updated} : current))
+          }
+          onGuest={() => setSnapshot(current => (current === snapshot ? {kind: 'guest'} : current))}
         />
         <p>
           {copy.items} {print(bag.linesAmount, bag.currencyCode)}
@@ -278,7 +281,7 @@ function OrderingBody({view, shell, copy}) {
       {problem}
       {review ? (
         <section className="tw:flex tw:flex-col tw:gap-3">
-          <Lines
+          <LiveBagLines
             lines={review.lines}
             copy={copy}
             name={name}
@@ -302,62 +305,12 @@ function OrderingBody({view, shell, copy}) {
           </Button>
         </section>
       ) : (
-        <DeliveryForm
-          copy={copy}
-          pending={pending}
-          onReview={data => send('review', 'POST', data)}
-        />
+        <DeliveryForm copy={copy} pending={pending} onReview={reviewDelivery} />
       )}
       <Button variant="secondary" href={href.bag}>
         {copy.viewBag}
       </Button>
     </>
-  );
-}
-
-function Lines({lines, copy, format, name, change = undefined, pending = false}) {
-  return (
-    <ul className="tw:flex tw:flex-col tw:gap-4">
-      {lines.map(line => (
-        <li key={line.productId} className="tw:flex tw:flex-col tw:gap-2">
-          <strong>{name(line.name) || copy.unavailable}</strong>
-          <span>
-            {line.unitAmount === null ? copy.unavailable : format(line.unitAmount)} ×{' '}
-            {line.quantity}
-          </span>
-          {change && (
-            <form
-              key={line.quantity}
-              className="tw:flex tw:flex-wrap tw:items-end tw:gap-2"
-              onSubmit={event => {
-                event.preventDefault();
-                change(line.productId, Number(new FormData(event.currentTarget).get('quantity')));
-              }}
-            >
-              <Input
-                label={copy.quantity}
-                name="quantity"
-                type="number"
-                min={1}
-                max={99}
-                defaultValue={String(line.quantity)}
-                required
-              />
-              <Button type="submit" variant="secondary" disabled={pending}>
-                {copy.update}
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => change(line.productId, 0)}
-                disabled={pending}
-              >
-                {copy.remove}
-              </Button>
-            </form>
-          )}
-        </li>
-      ))}
-    </ul>
   );
 }
 
