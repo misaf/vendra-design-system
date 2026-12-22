@@ -51,7 +51,6 @@ export async function placeOrder(scope: Scope, attempt: Attempt): Promise<Placem
   try {
     const response = await orderingRequest(
       'place',
-      'POST',
       {...request, customerId: scope.customerId},
       key
     );

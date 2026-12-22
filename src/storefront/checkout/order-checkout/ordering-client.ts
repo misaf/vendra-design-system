@@ -1,40 +1,9 @@
-import {vfAssetBase} from '../../../platform/browser/environment.js';
+import {requestCustomerOrdering} from '../../../platform/browser/integrations/customer-ordering.ts';
+import type {Bag} from '../../cart/laravel/live-bag.ts';
 
-export function orderingRequest(
-  action: 'bag' | 'review' | 'place',
-  method = 'GET',
-  body?: object,
-  key?: string,
-  signal?: AbortSignal
-) {
-  return fetch(vfAssetBase() + 'api/customer-ordering/?action=' + action, {
-    method,
-    headers: {
-      ...(body ? {'Content-Type': 'application/json'} : {}),
-      ...(key ? {'Idempotency-Key': key} : {})
-    },
-    body: body ? JSON.stringify(body) : undefined,
-    cache: 'no-store',
-    redirect: 'error',
-    signal
-  });
+export function orderingRequest(action: 'review' | 'place', body: object, key?: string) {
+  return requestCustomerOrdering(action, {method: 'POST', body, key});
 }
-
-export type Line = {
-  productId: number;
-  quantity: number;
-  name: Record<string, string>;
-  unitAmount: number | null;
-};
-
-export type Bag = {
-  customerId: number;
-  expiresAt: string;
-  lines: Line[];
-  currencyCode: string;
-  linesAmount: number;
-  bankTransfer: boolean;
-};
 
 export type Review = Pick<Bag, 'lines' | 'linesAmount' | 'currencyCode'> & {
   review: string;

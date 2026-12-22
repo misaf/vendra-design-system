@@ -9,6 +9,7 @@ import {vfShellNavigation} from '../../shell/navigation.js';
 import {StorefrontPageContext} from '../../session/page-context';
 import {useRefreshLiveBagCount} from '../../cart/LiveBagCount';
 import {LiveBagItems, LiveBagLines} from '../../cart/bag/LiveBagItems.jsx';
+import {readLiveBag} from '../../cart/laravel/live-bag';
 import {formatLaravelOrderMoney} from '../../pricing/laravel-order-money.js';
 import {vfLocalize} from '../../store/store-config.js';
 import {DeliveryPin} from '../../delivery/ui/DeliveryPin.jsx';
@@ -89,7 +90,7 @@ function OrderingBody({view, shell, copy}) {
 
   useEffect(() => {
     const controller = new AbortController();
-    orderingRequest('bag', 'GET', undefined, undefined, controller.signal)
+    readLiveBag(controller.signal)
       .then(async response => {
         if (controller.signal.aborted) return;
         if (!response.ok) {
@@ -142,7 +143,7 @@ function OrderingBody({view, shell, copy}) {
     setPending(true);
     setError(null);
     try {
-      const response = await orderingRequest('review', 'POST', {
+      const response = await orderingRequest('review', {
         ...data,
         customerId: bag.customerId
       });
