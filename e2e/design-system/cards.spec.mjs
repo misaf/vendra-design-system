@@ -35,6 +35,10 @@ test.beforeEach(({}, info) =>
 async function openCard(page, card, tenant) {
   if (tenant)
     await page.addInitScript(t => document.documentElement.setAttribute('data-tenant', t), tenant);
+  if (card.file === 'guidelines/components/datepicker.html') {
+    // Keep the yearly reminder on the December 2026 occurrence shown in the baselines.
+    await page.clock.setFixedTime(new Date('2026-12-20T12:00:00+03:30'));
+  }
   await page.setViewportSize({width: card.width, height: card.height});
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
