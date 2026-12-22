@@ -1,11 +1,20 @@
 // Delivery coordinates and map directions.
-import {VF_FA_DIGITS} from '../pricing/formatting.js';
+import {vfLatin, VF_FA_DIGITS} from '../pricing/formatting.js';
 import {validLocation, pinLocation} from '../../design-system/utils/coordinates.js';
 import {directionsLinks} from './delivery-zones.js';
 import {VF_MAPS_APPS} from './location-messages.js';
 
 export function vfValidLocation(location) {
   return validLocation(location);
+}
+
+export function vfLocationFromInput({lat, lng}) {
+  if (!lat.trim() || !lng.trim()) return null;
+  const location = {
+    lat: Number(vfLatin(lat).replace('٫', '.')),
+    lng: Number(vfLatin(lng).replace('٫', '.'))
+  };
+  return vfValidLocation(location) ? location : null;
 }
 
 // Six decimals is about 10 cm: plenty for a front door, and keeps stored orders tidy.

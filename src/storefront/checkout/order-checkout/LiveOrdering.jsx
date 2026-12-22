@@ -4,16 +4,13 @@ import React, {useContext, useEffect, useRef, useState} from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {Input} from '../../../design-system/components/Input/Input.jsx';
-import {LocationPicker} from '../../../design-system/components/LocationPicker/LocationPicker.jsx';
-import {validLocation} from '../../../design-system/utils/coordinates.js';
-import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {StorefrontPageContext} from '../../session/page-context';
 import {useRefreshLiveBagCount} from '../../cart/LiveBagCount';
 import {formatLaravelOrderMoney} from '../../pricing/laravel-order-money.js';
-import {VF_STORE, vfLocalize} from '../../store/store-config.js';
-import {vfLatin} from '../../pricing/formatting.js';
+import {vfLocalize} from '../../store/store-config.js';
+import {DeliveryPin} from '../../delivery/ui/DeliveryPin.jsx';
 import {orderingCopy} from './live-copy';
 import {orderingRequest} from './ordering-client';
 import {
@@ -365,13 +362,7 @@ function Lines({lines, copy, format, name, change = undefined, pending = false})
 }
 
 function DeliveryForm({copy, pending, onReview}) {
-  const [point, setPoint] = useState({lat: '', lng: ''});
-  const latitude = Number(vfLatin(point.lat).replace('٫', '.'));
-  const longitude = Number(vfLatin(point.lng).replace('٫', '.'));
-  const location =
-    point.lat.trim() && point.lng.trim() && validLocation({lat: latitude, lng: longitude})
-      ? {lat: latitude, lng: longitude}
-      : null;
+  const [location, setLocation] = useState(null);
   return (
     <form
       className="tw:flex tw:flex-col tw:gap-3"
@@ -394,35 +385,7 @@ function DeliveryForm({copy, pending, onReview}) {
         maxLength={255}
         required
       />
-      <LocationPicker
-        id="delivery-pin"
-        label={copy.pin}
-        status={copy.map}
-        value={location}
-        onChange={next => setPoint({lat: String(next.lat), lng: String(next.lng)})}
-        loadLeaflet={/** @type {any} */ (vfLoadLeaflet)}
-        center={[VF_STORE.map.center[0], VF_STORE.map.center[1]]}
-        tiles={{url: VF_STORE.map.tiles, attribution: VF_STORE.map.attribution}}
-        locateLabel={copy.locate}
-      />
-      <div className="tw:flex tw:flex-wrap tw:gap-2">
-        <Input
-          dir="ltr"
-          label={copy.lat}
-          inputMode="decimal"
-          value={point.lat}
-          onChange={lat => setPoint({...point, lat})}
-          required
-        />
-        <Input
-          dir="ltr"
-          label={copy.lng}
-          inputMode="decimal"
-          value={point.lng}
-          onChange={lng => setPoint({...point, lng})}
-          required
-        />
-      </div>
+      <DeliveryPin copy={copy} location={location} onChange={setLocation} />
       <Input name="paymentReference" label={copy.reference} maxLength={255} />
       <Button type="submit" disabled={pending || !location}>
         {copy.reviewButton}
