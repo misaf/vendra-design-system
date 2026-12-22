@@ -11,7 +11,8 @@ import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {StorefrontPageContext} from '../../session/page-context';
 import {useRefreshLiveBagCount} from '../../cart/LiveBagCount';
-import {VF_STORE, vfLocalize, vfLocale} from '../../store/store-config.js';
+import {formatLaravelOrderMoney} from '../../pricing/laravel-order-money.js';
+import {VF_STORE, vfLocalize} from '../../store/store-config.js';
 import {vfLatin} from '../../pricing/formatting.js';
 import {orderingCopy} from './live-copy';
 import {orderingRequest} from './ordering-client';
@@ -22,18 +23,6 @@ import {
   prepareOrder,
   restoreOrder
 } from './place-order';
-
-function money(amount, currency, lang, settings) {
-  const {tag, digits} = vfLocale(lang, settings);
-  if (currency === 'IRT')
-    return (
-      new Intl.NumberFormat(tag, {numberingSystem: digits}).format(amount) +
-      ' ' +
-      vfLocalize({en: 'Toman', fa: 'تومان', ar: 'تومان'}, lang, settings)
-    );
-  const format = new Intl.NumberFormat(tag, {style: 'currency', currency, numberingSystem: digits});
-  return format.format(amount / 10 ** format.resolvedOptions().maximumFractionDigits);
-}
 
 export function LiveOrdering({view}) {
   const props = useContext(StorefrontPageContext);
@@ -94,7 +83,7 @@ function OrderingBody({view, shell, copy}) {
   const [confirmation, setConfirmation] = useState(null);
   const bag = snapshot?.kind === 'ready' ? snapshot.bag : null;
   const scope = bag && liveCheckoutScope(tenant, bag.customerId);
-  const print = (value, currency) => money(value, currency, lang, localeSettings);
+  const print = (value, currency) => formatLaravelOrderMoney(value, currency, lang, localeSettings);
   const name = values => vfLocalize(values, lang, localeSettings);
   const expiresAt = bag?.expiresAt;
   const customerId = bag?.customerId;
