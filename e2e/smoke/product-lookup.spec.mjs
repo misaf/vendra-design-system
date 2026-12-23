@@ -395,3 +395,60 @@ test('filters and searches the Laravel catalog without sample products', async (
   await expect(results).toHaveCount(0);
   await expect(page).toHaveURL(/q=VF-7K2M4Q/);
 });
+
+test('redirects legacy product links by ID to the same locale and current token', async ({
+  request
+}) => {
+  for (const [locale, slug] of [
+    ['en', '71-old-title'],
+    ['fa', '71-رزهای-قدیمی'],
+    ['en', '71']
+  ]) {
+    const response = await request.get(`${base}/${locale}/products/${encodeURIComponent(slug)}/`, {
+      maxRedirects: 0
+    });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe(`${base}/${locale}/product/RICH/`);
+  }
+});
+
+test('redirects legacy listings with the localized category and supported filters', async ({
+  request
+}) => {
+  const cases = [
+    ['/en/products/', '/en/shop/?sort=newest'],
+    [
+      '/en/products/?category=all&sort=newest&availability=in-stock',
+      '/en/shop/?stock=1&sort=newest'
+    ],
+    [
+      '/fa/products/?category=garden&availability=in-stock',
+      '/fa/shop/' + encodeURIComponent(localized.fa.categorySlug) + '/?stock=1&sort=newest'
+    ],
+    [
+      '/en/products/?category=' + encodeURIComponent(localized.fa.categorySlug),
+      '/en/shop/garden/?sort=newest'
+    ],
+    ['/fa/products/?search=%D8%B1%D8%B2', '/fa/search/?q=%D8%B1%D8%B2']
+  ];
+  for (const [source, target] of cases) {
+    const response = await request.get(base + source, {maxRedirects: 0});
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe(base + target);
+  }
+});
+
+test('distinguishes missing legacy items from a retryable catalog failure', async ({request}) => {
+  for (const [path, status] of [
+    ['/en/products/999-unknown/', 404],
+    ['/en/products/invalid/', 404],
+    ['/en/products/?category=hidden', 404],
+    ['/en/products/?category=unknown', 404],
+    ['/en/products/998-retry/', 503]
+  ]) {
+    const response = await request.get(base + path, {maxRedirects: 0});
+    expect(response.status()).toBe(status);
+    expect(response.headers().location).toBeUndefined();
+    expect(response.headers()['cache-control']).toBe('no-store');
+  }
+});

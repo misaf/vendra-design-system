@@ -115,7 +115,7 @@ function readPath(pathname, live) {
 }
 
 // Each path ends in a slash so the static host can serve its index.html.
-export function vfRoutePath(route = {}) {
+export function vfRoutePath(route = {}, base = vfAppBase()) {
   const parts = [];
   if (storefrontLocale(route.lang)) parts.push(route.lang);
   if (route.view && route.view !== 'home' && SAFE.test(route.view)) {
@@ -126,7 +126,7 @@ export function vfRoutePath(route = {}) {
     if (value != null && value !== '' && validSegment(route.view, key, String(value), route.live))
       parts.push(String(value));
   }
-  return vfAppBase() + parts.map(part => encodeURIComponent(part) + '/').join('');
+  return base + parts.map(part => encodeURIComponent(part) + '/').join('');
 }
 
 export const vfCurrentUrl = () => vfLocation().pathname + vfLocation().search;
@@ -366,8 +366,8 @@ export function vfReadRoute(url = vfCurrentUrl(), settings, live = false) {
   return route;
 }
 
-export function vfRouteUrl(route) {
-  const path = vfRoutePath(route);
+export function vfRouteUrl(route, base) {
+  const path = vfRoutePath(route, base);
   const query = new URLSearchParams();
   if (route.demo) query.set('demo', route.demo);
   ROUTE_QUERY[route.view]?.write?.(route, query);

@@ -163,16 +163,22 @@ export async function lookupLiveProduct(catalog, token) {
   }
 }
 
-// Detail reads for saved products use the numeric catalog identifier from Laravel.
+// Saved products and legacy links use the numeric catalog identifier from Laravel.
 /** @param {LaravelHttp} catalog @param {number} id */
-export async function readLiveProductById(catalog, id) {
+export async function readLiveProductRecordById(catalog, id) {
   const result = await catalog.request('/api/catalog/products/' + id).catch(error => {
     if (error instanceof VendraApiError && error.kind === 'not-found') return null;
     throw error;
   });
   if (result === null) return null;
   if (!isProduct(result) || result.id !== id) throw new Error('Invalid florist product');
-  return loadProductPrice(catalog, result);
+  return result;
+}
+
+/** @param {LaravelHttp} catalog @param {number} id */
+export async function readLiveProductById(catalog, id) {
+  const product = await readLiveProductRecordById(catalog, id);
+  return product === null ? null : loadProductPrice(catalog, product);
 }
 
 /** @param {LaravelHttp} catalog @param {CatalogProduct} product */
