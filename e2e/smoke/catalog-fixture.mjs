@@ -62,6 +62,17 @@ const richDescription = {
   fa: document(['هر صبح ', 'تازه چیده می‌شوند.'], ['در گلدان تمیز بچینید.'])
 };
 
+const richProductMedia = [63, 64];
+const richProduct = {
+  ...product,
+  id: 71,
+  description: richDescription,
+  token: 'RICH',
+  productCategory: {id: 42, type: 'ProductCategory', label: 'Garden'},
+  multimedia: richProductMedia.map(id => mediaReference(id).id),
+  latestProductPrice: price['@id']
+};
+
 const post = {
   id: 21,
   active: true,
@@ -280,9 +291,11 @@ async function handle(request, response) {
     /\/api\/(?:catalog\/(?:products|product-categories)|content\/blog-posts)\/(\d+)$/.exec(
       url.pathname
     );
+  const productRecord = /^\/store\/api\/catalog\/products\/(\d+)$/.exec(url.pathname);
+  const productLookup = productRecord && !url.searchParams.has('include');
   const productCollection = url.pathname === '/store/api/catalog/products' && !token;
   const accept =
-    categoryCollection || productCollection || resourceDetail
+    categoryCollection || productCollection || (resourceDetail && !productLookup)
       ? 'application/vnd.api+json'
       : 'application/ld+json';
   if (
@@ -354,6 +367,11 @@ async function handle(request, response) {
     return pageTwo
       ? jsonLd({'hydra:member': members.slice(1)})
       : jsonLd({member: members.slice(0, 1), view: {next: '?page=2'}});
+  }
+  if (productLookup) {
+    if (productRecord[1] === '998') return response.writeHead(503).end();
+    if (Number(productRecord[1]) !== richProduct.id) return response.writeHead(404).end();
+    return jsonLd(richProduct);
   }
   if (resourceDetail) {
     if (url.searchParams.get('include') !== 'multimedia') return response.writeHead(400).end();
@@ -432,16 +450,6 @@ async function handle(request, response) {
     return response.end();
   }
 
-  const richProductMedia = [63, 64];
-  const richProduct = {
-    ...product,
-    id: 71,
-    description: richDescription,
-    token: 'RICH',
-    productCategory: {id: 42, type: 'ProductCategory', label: 'Garden'},
-    multimedia: richProductMedia.map(id => mediaReference(id).id),
-    latestProductPrice: price['@id']
-  };
   const soldOut = {
     token: 'SOLD-OUT',
     name: {en: 'Pastel lilies', fa: 'سوسن‌های روشن'},
