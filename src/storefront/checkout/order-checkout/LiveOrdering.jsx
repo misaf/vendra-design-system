@@ -1,6 +1,6 @@
 'use client';
 
-import React, {useContext, useEffect, useRef, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useRef, useState} from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {Input} from '../../../design-system/components/Input/Input.jsx';
@@ -9,7 +9,7 @@ import {vfShellNavigation} from '../../shell/navigation.js';
 import {StorefrontPageContext} from '../../session/page-context';
 import {useRefreshLiveBagCount} from '../../cart/LiveBagCount';
 import {LiveBagItems, LiveBagLines} from '../../cart/bag/LiveBagItems.jsx';
-import {readLiveBag} from '../../cart/laravel/live-bag';
+import {useLiveBag} from '../../cart/bag/useLiveBag';
 import {formatLaravelOrderMoney} from '../../pricing/laravel-order-money.js';
 import {vfLocalize} from '../../store/store-config.js';
 import {DeliveryPin} from '../../delivery/ui/DeliveryPin.jsx';
@@ -60,7 +60,12 @@ export function LiveOrdering({view}) {
         >
           <h1>{copy[view]}</h1>
           {active && (
-            <OrderingBody key={view + ':' + epoch} view={view} shell={shell} copy={copy} />
+            <OrderingBody
+              key={shell.tenant + ':' + view + ':' + epoch}
+              view={view}
+              shell={shell}
+              copy={copy}
+            />
           )}
         </main>
       }
@@ -72,70 +77,40 @@ export function LiveOrdering({view}) {
 function OrderingBody({view, shell, copy}) {
   const {lang, localeSettings, href, tenant} = shell;
   const refreshBagCount = useRefreshLiveBagCount();
-  const [snapshot, setSnapshot] = useState(null);
-  const [reload, setReload] = useState(0);
   const [pending, setPending] = useState(false);
   const writing = useRef(false);
   const [error, setError] = useState(null);
   const [review, setReview] = useState(null);
   const [attempt, setAttempt] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
-  const bag = snapshot?.kind === 'ready' ? snapshot.bag : null;
+  const restoreCheckout = useCallback(
+    bag => {
+      const saved = restoreOrder(liveCheckoutScope(tenant, bag.customerId));
+      setConfirmation(saved?.kind === 'confirmed' ? saved.confirmation : null);
+      setAttempt(saved?.kind === 'pending' ? saved.attempt : null);
+    },
+    [tenant]
+  );
+  const clearCheckout = useCallback(() => {
+    setReview(null);
+    setConfirmation(null);
+    setAttempt(null);
+  }, []);
+  const {snapshot, retryBag, replaceBag, markGuest} = useLiveBag(
+    view === 'checkout' ? {onLoaded: restoreCheckout, onExpired: clearCheckout} : undefined
+  );
+  const bag = snapshot.kind === 'ready' ? snapshot.bag : null;
   const scope = bag && liveCheckoutScope(tenant, bag.customerId);
   const print = (value, currency) => formatLaravelOrderMoney(value, currency, lang, localeSettings);
   const name = values => vfLocalize(values, lang, localeSettings);
-  const expiresAt = bag?.expiresAt;
   const customerId = bag?.customerId;
   const receipt = confirmation?.order;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    readLiveBag(controller.signal)
-      .then(async response => {
-        if (controller.signal.aborted) return;
-        if (!response.ok) {
-          setSnapshot({kind: response.status === 401 ? 'guest' : 'failed'});
-          if (response.status === 401) void refreshBagCount?.();
-          return;
-        }
-        const current = await response.json();
-        if (controller.signal.aborted) return;
-        setSnapshot({kind: 'ready', bag: current});
-        if (view === 'checkout') {
-          const saved = restoreOrder(liveCheckoutScope(tenant, current.customerId));
-          setConfirmation(saved?.kind === 'confirmed' ? saved.confirmation : null);
-          setAttempt(saved?.kind === 'pending' ? saved.attempt : null);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setSnapshot({kind: 'failed'});
-      });
-    return () => controller.abort();
-  }, [refreshBagCount, reload, tenant, view]);
-
-  useEffect(() => {
-    if (!expiresAt) return;
-    const timer = setTimeout(
-      () => {
-        setSnapshot({kind: 'guest'});
-        setReview(null);
-        setConfirmation(null);
-      },
-      Math.max(0, Date.parse(expiresAt) - Date.now())
-    );
-    return () => clearTimeout(timer);
-  }, [expiresAt]);
 
   useEffect(() => {
     // Keep recovery available until the authenticated checkout renders the receipt.
     if (!confirmation || customerId === undefined || document.visibilityState === 'hidden') return;
     acknowledgeOrder(liveCheckoutScope(tenant, customerId), confirmation.key);
   }, [confirmation, customerId, tenant]);
-
-  function retryBag() {
-    setSnapshot(null);
-    setReload(value => value + 1);
-  }
 
   async function reviewDelivery(data) {
     if (writing.current) return;
@@ -148,8 +123,8 @@ function OrderingBody({view, shell, copy}) {
         customerId: bag.customerId
       });
       if (response.status === 401) {
-        setSnapshot({kind: 'guest'});
-        setReview(null);
+        markGuest();
+        clearCheckout();
         void refreshBagCount?.();
         return;
       }
@@ -185,8 +160,8 @@ function OrderingBody({view, shell, copy}) {
       const result = await placeOrder(scope, current);
       switch (result.kind) {
         case 'guest':
-          setSnapshot({kind: 'guest'});
-          setReview(null);
+          markGuest();
+          clearCheckout();
           break;
         case 'confirmed':
           setAttempt(null);
@@ -208,7 +183,7 @@ function OrderingBody({view, shell, copy}) {
     }
   }
 
-  if (!snapshot) return <p role="status">{copy.loading}</p>;
+  if (snapshot.kind === 'loading') return <p role="status">{copy.loading}</p>;
   if (snapshot.kind === 'guest') return <Button href={href.signin}>{copy.signIn}</Button>;
   if (snapshot.kind === 'failed')
     return (
@@ -260,10 +235,8 @@ function OrderingBody({view, shell, copy}) {
           copy={copy}
           name={name}
           format={amount => print(amount, bag.currencyCode)}
-          onUpdated={updated =>
-            setSnapshot(current => (current === snapshot ? {kind: 'ready', bag: updated} : current))
-          }
-          onGuest={() => setSnapshot(current => (current === snapshot ? {kind: 'guest'} : current))}
+          onUpdated={replaceBag}
+          onGuest={markGuest}
         />
         <p>
           {copy.items} {print(bag.linesAmount, bag.currencyCode)}
