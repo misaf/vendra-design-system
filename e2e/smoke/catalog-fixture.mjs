@@ -1,4 +1,7 @@
+import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
+import {createServer as createHttpsServer} from 'node:https';
+import {serveCustomerBag} from './customer-bag-fixture.mjs';
 
 const retried = new Set();
 const writes = [];
@@ -231,8 +234,13 @@ async function receiveInquiry(request, response) {
   return response.writeHead(400).end();
 }
 
-createServer(async (request, response) => {
+async function handle(request, response) {
   const url = new URL(request.url, 'http://127.0.0.1');
+  if (
+    request.socket.encrypted &&
+    ['/store/api/customers/session/restore', '/store/api/storefront/bag'].includes(url.pathname)
+  )
+    return serveCustomerBag(request, response, url.pathname, process.env.VF_BFF_SECRET);
   if (request.method === 'POST' && url.pathname === '/store/api/marketing/newsletter-subscriptions')
     return subscribe(request, response);
   if (request.method === 'POST' && url.pathname === '/store/api/support/inquiries')
@@ -518,4 +526,15 @@ createServer(async (request, response) => {
         ]
       : [];
   return jsonLd({member});
-}).listen(Number(process.argv[2]), '127.0.0.1');
+}
+
+createServer(handle).listen(Number(process.argv[2]), '127.0.0.1');
+if (process.env.VF_FIXTURE_TLS_CERT) {
+  createHttpsServer(
+    {
+      cert: readFileSync(process.env.VF_FIXTURE_TLS_CERT),
+      key: readFileSync(process.env.VF_FIXTURE_TLS_KEY)
+    },
+    handle
+  ).listen(Number(process.argv[3]), '127.0.0.1');
+}

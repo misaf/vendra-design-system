@@ -1,4 +1,8 @@
 import {defineConfig} from '@playwright/test';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const url = 'http://127.0.0.1:3034';
@@ -6,10 +10,45 @@ const base = process.env.VF_BASE_PATH || '';
 const live = process.env.VF_TEST_LIVE === '1';
 const catalog = process.env.VF_TEST_LIVE === 'catalog';
 const fixturePort = 3035;
+const tlsFixturePort = 3037;
+const fixtureBffSecret = 'c'.repeat(64);
 const redeployedUrl = 'http://127.0.0.1:3036';
 const fixtureUrl = 'http://127.0.0.1:' + fixturePort;
 const cwd = fileURLToPath(new URL('../../', import.meta.url));
 
+// Customer sessions require HTTPS. Trust only the generated loopback fixture certificate.
+function createFixtureCertificate() {
+  const dir = mkdtempSync(join(tmpdir(), 'vendra-catalog-fixture-'));
+  process.once('exit', () => rmSync(dir, {recursive: true, force: true}));
+  const key = join(dir, 'key.pem');
+  const cert = join(dir, 'cert.pem');
+  execFileSync(
+    'openssl',
+    [
+      'req',
+      '-x509',
+      '-newkey',
+      'ec',
+      '-pkeyopt',
+      'ec_paramgen_curve:prime256v1',
+      '-noenc',
+      '-days',
+      '1',
+      '-subj',
+      '/CN=127.0.0.1',
+      '-addext',
+      'subjectAltName=IP:127.0.0.1',
+      '-keyout',
+      key,
+      '-out',
+      cert
+    ],
+    {stdio: ['ignore', 'ignore', 'pipe']}
+  );
+  return {key, cert};
+}
+
+const tls = catalog ? createFixtureCertificate() : null;
 const liveEnvironment = {
   VF_API_BASE: fixtureUrl + '/store',
   VF_ORIGIN: 'https://florist.example.test/',
@@ -37,7 +76,8 @@ export default defineConfig({
         'live-faq.spec.mjs',
         'live-contact.spec.mjs',
         'live-newsletter.spec.mjs',
-        'storefront-profile.spec.mjs'
+        'storefront-profile.spec.mjs',
+        'live-bag-history.spec.mjs'
       ]
     : live
       ? 'localized-routes.spec.mjs'
@@ -54,7 +94,12 @@ export default defineConfig({
       ? [
           {
             cwd,
-            command: 'node e2e/smoke/catalog-fixture.mjs ' + fixturePort,
+            command: `node e2e/smoke/catalog-fixture.mjs ${fixturePort} ${tlsFixturePort}`,
+            env: {
+              VF_FIXTURE_TLS_CERT: tls.cert,
+              VF_FIXTURE_TLS_KEY: tls.key,
+              VF_BFF_SECRET: fixtureBffSecret
+            },
             url: fixtureUrl,
             stderr: 'pipe'
           }
@@ -86,6 +131,10 @@ export default defineConfig({
             env: {
               ...liveEnvironment,
               VF_ORIGIN: 'https://rosehouse.example.test/',
+              VF_API_BASE: `https://127.0.0.1:${tlsFixturePort}/store`,
+              NODE_EXTRA_CA_CERTS: tls.cert,
+              VF_BFF_SECRET: fixtureBffSecret,
+              VF_ORDERING_ENABLED: '1',
               VF_JOURNAL_ENABLED: '0',
               VF_NEWSLETTER_ENABLED: '0',
               VF_STOREFRONT_PROFILE: JSON.stringify({
