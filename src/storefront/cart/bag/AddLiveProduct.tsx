@@ -4,7 +4,7 @@ import React, {useState} from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {orderingCopy} from '../../checkout/order-checkout/live-copy';
-import {orderingRequest, type Bag} from '../../checkout/order-checkout/ordering-client';
+import {readLiveBag, writeLiveBag, type Bag} from '../laravel/live-bag';
 import {useRefreshLiveBagCount} from '../LiveBagCount';
 
 export function AddLiveProduct({
@@ -23,14 +23,14 @@ export function AddLiveProduct({
   async function add() {
     setState('pending');
     try {
-      const session = await orderingRequest('bag');
+      const session = await readLiveBag();
       if (session.status === 401) {
         setState('guest');
         return;
       }
       if (!session.ok) throw new Error();
       const {customerId}: Bag = await session.json();
-      const response = await orderingRequest('bag', 'PUT', {
+      const response = await writeLiveBag({
         customerId,
         productId,
         quantity: 1,

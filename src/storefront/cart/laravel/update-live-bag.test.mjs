@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {readLiveBag, writeLiveBag} from './live-bag.ts';
 import {updateLiveBag} from './update-live-bag.ts';
+
+test('reads the bag with a cancellation signal and sends an additive product write', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({customerId: 7}));
+  const {signal} = new AbortController();
+  const addition = {customerId: 7, productId: 42, quantity: 1, add: true};
+
+  assert.equal((await readLiveBag(signal)).status, 200);
+  assert.equal((await writeLiveBag(addition)).status, 200);
+  const [[readUrl, read], [writeUrl, write]] = fetch.mock.calls.map(call => call.arguments);
+  assert.match(readUrl, /\/api\/customer-ordering\/\?action=bag$/);
+  assert.equal(writeUrl, readUrl);
+  assert.equal(read.method, 'GET');
+  assert.equal(read.signal, signal);
+  assert.equal(read.body, undefined);
+  assert.equal(write.method, 'PUT');
+  assert.equal(new Headers(write.headers).get('Content-Type'), 'application/json');
+  assert.deepEqual(JSON.parse(write.body), addition);
+});
 
 test('sends an absolute quantity and accepts the updated bag, including removal of its final item', async t => {
   const snapshot = {

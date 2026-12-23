@@ -1,4 +1,4 @@
-import {orderingRequest, type Bag} from '../../checkout/order-checkout/ordering-client.ts';
+import {writeLiveBag, type Bag} from './live-bag.ts';
 
 type BagUpdate = {kind: 'updated'; bag: Bag} | {kind: 'guest'} | {kind: 'failed'; code: string};
 
@@ -8,7 +8,7 @@ export async function updateLiveBag(
   quantity: number
 ): Promise<BagUpdate> {
   try {
-    const response = await orderingRequest('bag', 'PUT', {customerId, productId, quantity});
+    const response = await writeLiveBag({customerId, productId, quantity});
     if (response.status === 401) return {kind: 'guest'};
     if (response.status === 422) {
       const {code} = await response.json();
