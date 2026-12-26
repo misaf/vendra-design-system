@@ -27,7 +27,10 @@ export function OrderSummary({
           <ArchFrame size="thumb" tone="product" src={line.image} sizes="56px" alt="" />
           <div className="ag-osum__details">
             <div className="ag-osum__main">
-              <div className="ag-osum__name">
+              <div
+                className={cx('ag-osum__name', line.nameKind === 'title' && 'ag-osum__name--title')}
+                dir={line.nameKind === 'title' ? 'auto' : undefined}
+              >
                 {line.href ? (
                   <Link href={line.href} onClick={line.onClick}>
                     {line.name}

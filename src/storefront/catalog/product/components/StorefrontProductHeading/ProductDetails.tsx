@@ -2,7 +2,6 @@ import React, {type ReactNode} from 'react';
 import {Price} from '../../../../../design-system/components/Price/Price.jsx';
 
 export type ProductLocale = string;
-
 export interface ProductDetailsData {
   name: string;
   price: string;
@@ -13,6 +12,7 @@ export function ProductDetails({
   product,
   titleId,
   titleAction,
+  titleKind,
   subtitle,
   priceLabel,
   stock
@@ -20,6 +20,7 @@ export function ProductDetails({
   product: ProductDetailsData;
   titleId?: string;
   titleAction?: ReactNode;
+  titleKind?: 'title' | 'identifier';
   subtitle?: ReactNode;
   priceLabel?: string;
   stock?: ReactNode;
@@ -28,7 +29,13 @@ export function ProductDetails({
   return (
     <div className="vf-product-heading tw:flex tw:flex-col tw:gap-2">
       <div className="vf-product-title tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
-        <h1 id={titleId}>{name}</h1>
+        <h1
+          id={titleId}
+          className={titleKind === 'title' ? 'vf-product-title--localized' : undefined}
+          dir={titleKind === 'title' ? 'auto' : undefined}
+        >
+          {name}
+        </h1>
         {titleAction}
       </div>
       {subtitle}

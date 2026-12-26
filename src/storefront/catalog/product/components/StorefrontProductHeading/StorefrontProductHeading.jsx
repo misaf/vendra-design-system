@@ -6,6 +6,7 @@ import {StockStatus} from '../../../../../design-system/components/StockStatus/S
 
 export function StorefrontProductHeading({
   product,
+  nameKind = /** @type {'identifier' | 'title' | undefined} */ (undefined),
   subtitle,
   badge,
   unitPriceLabel,
@@ -18,6 +19,7 @@ export function StorefrontProductHeading({
     <ProductDetails
       product={product}
       titleId="vf-product-code"
+      titleKind={nameKind}
       titleAction={
         onCopyCode && (
           <Button iconStart="copy" variant="ghost" onClick={onCopyCode}>

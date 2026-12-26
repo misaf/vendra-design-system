@@ -50,6 +50,16 @@
   font-weight: var(--weight-medium);
   white-space: nowrap;
 }
+.ag-osum__name--title {
+  font-family: var(--font-body);
+  font-variant-numeric: normal;
+  letter-spacing: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ag-osum__name--title:lang(fa) {
+  font-family: var(--font-body-fa), var(--font-body);
+}
 .ag-osum__name a {
   color: inherit;
   text-decoration: underline;

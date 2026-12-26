@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {recentProductTokens} from './live-history.js';
+import {recentProductTokens, recentProductCards} from './live-history.js';
 
 const basePath = process.env.NEXT_PUBLIC_VF_BASE_PATH || '';
 const historyKey = 'vendra-live-recently-viewed:' + basePath;
@@ -34,7 +34,8 @@ export function useLiveRecentlyViewed(id, lang) {
     })
       .then(response => (response.ok ? response.json() : []))
       .then(products => {
-        if (!controller.signal.aborted) setResult({id, lang, products});
+        if (!controller.signal.aborted)
+          setResult({id, lang, products: recentProductCards(products, tokens)});
       })
       .catch(() => {});
 

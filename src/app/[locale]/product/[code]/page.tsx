@@ -38,9 +38,9 @@ export default async function Page({params}: {params: Promise<{locale: string; c
     return renderLiveScreen(
       lang,
       'product/' + segment,
-      <ProductScreen product={result.product} details={result.details} liveOffer />,
+      <ProductScreen model={result.model} />,
       settings,
-      result.details.name
+      result.model.details.name
     );
   }
   const fixture = readDemoProduct(code, lang, settings);

@@ -4,6 +4,8 @@ import type {Photo} from '../Picture/Picture.js';
 
 export interface OrderSummaryLine {
   name: React.ReactNode;
+  /** Localized product titles may wrap and use body typography. */
+  nameKind?: 'identifier' | 'title';
   /** Renders the name as <a href> */
   href?: string;
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;

@@ -352,3 +352,48 @@ read-only staging catalog was observed with 765 products, 559 in stock, 12 per
 page and successful known-token, category and page-two reads in both languages.
 Fixture conformance and responsive browser evidence cover the shared behavior;
 same-revision deployment acceptance remains in #717.
+
+## PR 4 — shared product detail and purchase
+
+The [product contract](../src/storefront/catalog/product/product-contract.ts)
+extends the catalog record with a localized detail model, inventory, price and
+purchase capability. The shared gallery, heading, configuration controls,
+quantity/summary/save actions, feedback dialog and mobile purchase bar render
+from the same presentation contract. The Demo adapter retains existing
+configurable quotes, URL state, bag interactions, recent products and analytics.
+An absent live product cannot select the sample provider.
+
+Laravel uses the existing public product resource, current price, media and
+active category data. Optional stock metadata is validated before showing
+low-stock or available-soon status. Only a known purchasable product and price
+allow ordering; quantities are bounded by the reported stock and existing bag
+limit of 99. Older records with a known in-stock flag and no quantity allow a
+single item for server validation. The pre-add total uses major catalog units
+and is explicitly estimated. The approved offline ordering integration writes
+through the same-origin private bag with the current customer identity. Its
+`add: true` operation preserves existing lines. The adapter verifies the returned
+customer, line identity, quantity, unit amount, currency and bag subtotal before
+showing the actual line and confirmed prices in the shared dialog. An existing
+line is reported as already in the bag. No success is shown on an unauthorized,
+invalid or uncertain response; a retry checks the bag before writing. Pending
+repeated actions are blocked, and private feedback is cleared when leaving the
+visible page, switching customer context or reaching the session expiry.
+
+Saved actions retain the authenticated wishlist boundary and pending state.
+Recently viewed records remain tenant-scoped to the current storefront's BFF
+and malformed browser responses cannot populate the strip. Public descriptions
+and the configured inquiry contact remain available; the live product page
+never imports sample care, size/add-on pricing or delivery promises.
+[Vendra #291](https://github.com/misaf/vendra/issues/291) records the verified
+absence of authoritative priced product-choice inputs and distinct product care
+and delivery capabilities. Vendra #290 covers collection merchandising filters.
+
+The fixture browser suite exercises stock changed after a read, unavailable and
+missing-price products, explicit guest/disabled capability behavior, duplicate
+requests, authorized wishlist save/remove, actual returned prices and existing bag quantities in both locales.
+It forwards test writes to the actual fixture BFF with the configured HTTPS
+Origin because the browser server listens on loopback; the production Origin
+and customer validation remain enforced and are covered by existing BFF tests.
+Responsive screenshots compare shared product and sticky controls. Live
+staging reads do not constitute authenticated write acceptance; the final
+same-revision deployment verification remains under #717.
