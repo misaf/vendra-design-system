@@ -291,3 +291,32 @@ announcement dismissal, consent and bag lifecycle tests remain in the required
 suite. The #724 baseline removes the shell navigation provider conditions;
 legacy source-only preview inputs still have an explicit compatibility adapter
 and a missing live shell never obtains sample values.
+
+## PR 2 — shared homepage
+
+The [homepage contract](../src/storefront/catalog/home/home-contract.ts) supplies
+ordered, constrained sections, localized headings, media-bearing records,
+explicit collection states and newsletter/saved-item action capabilities. Both
+providers render the same section components. Unknown and duplicate sections
+are excluded, disabled sections are hidden, and the principal catalog shows
+its empty or unavailable message. Optional failed or empty collections are
+omitted independently so a catalog outage does not suppress published Journal
+content or the existing newsletter capability.
+
+Laravel uses the active category and product collections, the curated
+`/api/catalog/featured-products` collection in backend rank order (including
+sold-out items), and existing active Journal previews with creation metadata
+when supplied. Featured products carry no implied delivery readiness. Live
+occasions and weddings need authoritative content or merchandising settings.
+The sample provider retains its configured preview sections and sample
+interactions. Newsletter writes use the existing subscription boundary and
+saved actions use the current authorized wishlist context.
+
+[Vendra #289](https://github.com/misaf/vendra/issues/289) tracks the confirmed
+homepage presentation settings gap. The provider model accepts visibility,
+order and localized headings and section records carry their actual media.
+Until Laravel supplies a validated configuration, its supported sections use
+the shared defaults. The real staging featured endpoint returned an empty
+collection in English and Persian during initial inspection; populated order
+and sold-out behavior are covered by the loopback API fixture. Same-revision
+Pages and Laravel deployment acceptance remains part of #717.

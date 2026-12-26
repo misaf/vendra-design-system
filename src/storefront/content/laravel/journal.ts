@@ -31,6 +31,7 @@ export type JournalStory = {
   excerpt: string;
   image?: Photo;
   category?: {id: string; label: string};
+  createdAt?: string;
 };
 
 export type JournalArticle = JournalStory & {slugs: Record<string, string>; blocks: Block[]};
@@ -137,6 +138,10 @@ function articleFromApi(record: unknown, request: JournalRequest): ArticleWithMe
     title,
     excerpt,
     category,
+    createdAt:
+      typeof record.createdAt === 'string' && Number.isFinite(Date.parse(record.createdAt))
+        ? record.createdAt
+        : undefined,
     content,
     multimedia
   };
@@ -232,12 +237,13 @@ export async function storefrontJournal(request: JournalRequest, limit?: number)
     const articles = await readArticles(request, {limit});
     return {
       kind: 'found',
-      stories: articles.map(({slug, title, excerpt, image, category}) => ({
+      stories: articles.map(({slug, title, excerpt, image, category, createdAt}) => ({
         slug,
         title,
         excerpt,
         image,
-        category
+        category,
+        ...(createdAt ? {createdAt} : {})
       }))
     } as const;
   } catch {

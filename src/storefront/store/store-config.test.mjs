@@ -4,7 +4,8 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {useBag} from '../cart/bag/useBag.js';
 import {VF_ADDONS} from '../catalog/catalog.js';
-import {useHome} from '../catalog/home/useHome.js';
+import {sampleHomeModel} from '../catalog/home/sample-home-model.ts';
+import {visibleHomeSections} from '../catalog/home/home-settings.ts';
 import {useShop} from '../catalog/shop/useShop.js';
 import {useCheckout} from '../checkout/order-checkout/useCheckout.js';
 import {useContact} from '../content/contact/useContact.js';
@@ -66,15 +67,18 @@ test('store navigation and policy copy honor disabled features and channels', t 
   t.after(() => VF_ADDONS.push(...addons));
   function StorefrontConfiguration() {
     const props = {lang: 'fa'};
-    const home = useHome(props);
+    const home = sampleHomeModel('fa', {languages: ['fa'], defaultLanguage: 'fa'});
     const shop = useShop(props);
     const bag = useBag(props);
     const account = useAccount({...props, tab: 'reminders'});
     const checkout = useCheckout(props);
     const contact = useContact(props);
-    assert.deepEqual(home.posts, []);
-    assert.equal(home.newsletter, false);
-    assert.equal(home.weddings, null);
+    assert.equal(home.journal.kind, 'disabled');
+    assert.equal(home.newsletter.kind, 'disabled');
+    assert.equal(home.weddings.kind, 'disabled');
+    assert.ok(
+      !visibleHomeSections(home).some(id => ['journal', 'newsletter', 'weddings'].includes(id))
+    );
     assert.equal(shop.chips.length, 3);
     assert.equal(bag.promoShown, false);
     assert.equal(bag.cardsShown, false);

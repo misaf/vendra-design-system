@@ -3,10 +3,14 @@ import {CategoryCard} from '../../../../../design-system/components/CategoryCard
 import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.jsx';
 import {CollectionCarousel} from '../../../../shell/ui/collection-carousel.jsx';
 
-export function StorefrontHomeCategories({categories, labels}) {
+export function StorefrontHomeCategories({
+  categories,
+  labels,
+  headingLevel = /** @type {'h1' | 'h2' | 'h3'} */ ('h1')
+}) {
   return (
     <>
-      <SectionHeader level="h1" title={labels.title} accent={labels.titleAccent} />
+      <SectionHeader level={headingLevel} title={labels.title} accent={labels.titleAccent} />
       <CollectionCarousel
         total={categories.length}
         countLabel={labels.count}

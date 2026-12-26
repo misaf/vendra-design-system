@@ -79,6 +79,7 @@ export default defineConfig({
         'storefront-profile.spec.mjs',
         'store-configuration.spec.mjs',
         'storefront-shell.spec.mjs',
+        'storefront-home.spec.mjs',
         'live-bag-history.spec.mjs'
       ]
     : live

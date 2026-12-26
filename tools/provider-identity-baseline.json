@@ -1,11 +1,4 @@
 {
-  "src/storefront/catalog/home/useHome.js: props.live": 7,
-  "src/storefront/catalog/home/useHome.js: !props.live && S.features.newsletter": 1,
-  "src/storefront/catalog/home/useHome.js: !props.live": 1,
-  "src/storefront/catalog/home/useHome.js: live || vfLiveStore(getApi())": 1,
-  "src/storefront/catalog/home/useHome.js: live": 3,
-  "src/storefront/catalog/home/useHome.js: !live && !api": 1,
-  "src/storefront/catalog/home/useHome.js: !live": 2,
   "src/storefront/catalog/product/ProductView.jsx: v.live": 1,
   "src/storefront/catalog/product/ProductView.jsx: !v.live": 2,
   "src/storefront/catalog/shop/ShopView.jsx: !v.live": 2,
