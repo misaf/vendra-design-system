@@ -36,12 +36,12 @@ function isCategory(record) {
   );
 }
 
-/** @param {LaravelHttp} catalog */
-export async function loadLiveCategories(catalog) {
+/** @param {LaravelHttp} catalog @param {boolean} [includeMultimedia] */
+export async function loadLiveCategories(catalog, includeMultimedia = true) {
   const pages = readLaravelPages(
     catalog,
     '/api/catalog/product-categories',
-    {include: 'multimedia'},
+    includeMultimedia ? {include: 'multimedia'} : {},
     {format: 'jsonapi'}
   );
   const categories = [];

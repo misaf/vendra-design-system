@@ -1,3 +1,4 @@
+import type {ShellConfiguration} from '../../storefront/shell/shell-contract';
 import {
   createContext,
   Suspense,
@@ -42,10 +43,13 @@ type LiveSession = Pick<
   liveNewsletter: boolean;
   liveOrdering: boolean;
   profile?: StorefrontProfile;
+  shell: ShellConfiguration;
 };
 
 export const StorefrontContext = createContext<
-  (DemoSession & {live?: false; profile?: StorefrontProfile}) | LiveSession | null
+  | (DemoSession & {live?: false; profile?: StorefrontProfile; shell: ShellConfiguration})
+  | LiveSession
+  | null
 >(null);
 
 export function AppLink({href, ...props}: ComponentPropsWithoutRef<'a'>) {
@@ -78,13 +82,15 @@ export function StorefrontSession({
   lang,
   localeSettings,
   configuredTenant,
-  profile
+  profile,
+  shell
 }: {
   children: ReactNode;
   lang: string;
   localeSettings: StorefrontLocaleSettings;
   configuredTenant: string;
   profile?: StorefrontProfile;
+  shell: ShellConfiguration;
 }) {
   const [storefrontTracker] = useState(initializeDemoRuntime);
   const router = useRouter();
@@ -135,7 +141,7 @@ export function StorefrontSession({
     restoreAddress(location.pathname + location.search);
   }, [restoreAddress]);
   return (
-    <StorefrontContext.Provider value={{...values, profile}}>
+    <StorefrontContext.Provider value={{...values, profile, shell}}>
       <Suspense fallback={null}>
         <SearchState onAddress={values.receiveAddress} />
       </Suspense>

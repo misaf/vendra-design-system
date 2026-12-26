@@ -28,6 +28,10 @@ const isPresentational = file =>
 const isUiHelper = file => file.startsWith(shell + 'ui/');
 const isDomain = file =>
   file === shell + 'shell.js' ||
+  file === shell + 'shell-contract.ts' ||
+  file === shell + 'navigation-settings.ts' ||
+  file === shell + 'public-shell-configuration.ts' ||
+  file === storefront + 'store/configuration-validation.ts' ||
   file === storefront + 'store/profile-presentation.ts' ||
   file === storefront + 'store/configuration-contract.ts' ||
   isResourceDecoder(file) ||
@@ -37,6 +41,7 @@ const isDomain = file =>
 const isService = file =>
   (file.startsWith(platform) && !platformCore.has(file)) ||
   file.startsWith('src/platform/tenant/') ||
+  file === shell + 'sample-shell-configuration.ts' ||
   (file.startsWith(shell) && /^[^/]+\.js$/.test(file.slice(shell.length)) && !isDomain(file));
 
 function appDependencyViolation(source, target, local) {
@@ -206,7 +211,8 @@ function isFeaturePresentation(file) {
     (isPresentational(file) ||
       /(?:View|Screen)\.[jt]sx?$/.test(file) ||
       /\/use[A-Z][^/]*\.[jt]sx?$/.test(file) ||
-      file === shell + 'navigation.js')
+      file === shell + 'navigation.js' ||
+      file === shell + 'components/Shell.jsx')
   );
 }
 
@@ -329,7 +335,7 @@ function checkDependencies(root) {
     file =>
       file.startsWith(laravel) ||
       file.includes('/laravel/') ||
-      file === 'src/platform/server/configuration/laravel-provider.ts'
+      file.endsWith('/laravel-provider.ts')
   )) {
     const chain = pathToRestrictedModule(graph, source, file => file.startsWith('src/demo/'));
     if (chain) violations.push(`Laravel adapter reaches a demo module: ${chain}`);

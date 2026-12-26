@@ -30,7 +30,7 @@ function FooterNavigation({group, compact = false, consentSettingsLabel, onOpenC
           {link.label}
         </StorefrontLink>
       ))}
-      {group.id === 'help' && (
+      {group.id === 'help' && onOpenConsent && (
         <button
           type="button"
           id={compact ? 'vf-consent-settings-mobile' : 'vf-consent-settings'}

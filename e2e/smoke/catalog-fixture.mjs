@@ -299,9 +299,11 @@ async function handle(request, response) {
       ? 'application/vnd.api+json'
       : 'application/ld+json';
   if (
-    !['https://florist.example.test', 'https://rosehouse.example.test'].includes(
-      request.headers.origin
-    ) ||
+    ![
+      'https://florist.example.test',
+      'https://rosehouse.example.test',
+      'https://empty.example.test'
+    ].includes(request.headers.origin) ||
     (!resourceDetail && locale !== 'en' && locale !== 'fa') ||
     (tokenLocale && tokenLocale !== locale) ||
     request.headers.accept !== accept
@@ -430,8 +432,28 @@ async function handle(request, response) {
     return jsonLd({member: [draft, ...posts.slice(0, 2)], view: {next: '?active=0&page=2'}});
   }
   if (url.pathname === '/store' + price['@id']) return jsonLd(price);
+  if (url.pathname === '/store/api/storefront/settings') {
+    return jsonLd({
+      id: 'current',
+      trustSeals:
+        request.headers.origin !== 'https://florist.example.test'
+          ? []
+          : [
+              {
+                kind: 'enamad',
+                verificationUrl: 'https://enamad.example.test/verify/rose',
+                imageUrl: 'https://enamad.example.test/seal.png'
+              }
+            ]
+    });
+  }
   if (categoryCollection) {
-    if (url.searchParams.get('include') !== 'multimedia') {
+    if (request.headers.origin === 'https://empty.example.test') {
+      response.writeHead(200, {'Content-Type': accept});
+      return response.end(JSON.stringify({data: []}));
+    }
+    const include = url.searchParams.get('include');
+    if (include !== null && include !== 'multimedia') {
       response.writeHead(400);
       return response.end();
     }
@@ -439,9 +461,12 @@ async function handle(request, response) {
     const document = secondPage
       ? {
           data: categories.slice(2),
-          included: [mediaResource(62)]
+          ...(include ? {included: [mediaResource(62)]} : {})
         }
-      : {data: categories.slice(0, 2), links: {next: '?include=multimedia&page%5Bpage%5D=2'}};
+      : {
+          data: categories.slice(0, 2),
+          links: {next: (include ? '?include=multimedia&' : '?') + 'page%5Bpage%5D=2'}
+        };
     response.writeHead(200, {'Content-Type': accept});
     return response.end(JSON.stringify(document));
   }

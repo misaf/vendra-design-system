@@ -125,7 +125,9 @@ for (const [locale, strings] of Object.entries(localized)) {
     ).toHaveCount(0);
     await expect(page.locator('.ag-product__fav')).toHaveCount(0);
     await expect(page.locator('#vf-tenant-css')).toHaveCount(0);
-    const category = page.getByRole('link', {name: strings.category, exact: true});
+    const category = page
+      .getByRole('main')
+      .getByRole('link', {name: strings.category, exact: true});
     const categoryImage = category.locator('img');
     await expect(categoryImage).toHaveAttribute(
       'src',
@@ -133,7 +135,9 @@ for (const [locale, strings] of Object.entries(localized)) {
     );
     await categoryImage.scrollIntoViewIfNeeded();
     await expect.poll(() => categoryImage.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
-    const emptyCategory = page.getByRole('link', {name: strings.emptyCategory, exact: true});
+    const emptyCategory = page
+      .getByRole('main')
+      .getByRole('link', {name: strings.emptyCategory, exact: true});
     await expect(emptyCategory.locator('.ag-product__ph')).toBeVisible();
     await expect(emptyCategory.locator('img')).toHaveCount(0);
     await category.click();
