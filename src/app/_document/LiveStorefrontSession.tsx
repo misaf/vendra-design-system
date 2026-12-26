@@ -1,8 +1,10 @@
+import type {ShellConfiguration} from '../../storefront/shell/shell-contract';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
 import {useRef, useTransition, type ReactNode} from 'react';
 import {vfInApp, vfReadRoute, vfRouteUrl} from '../../storefront/shell/routing.js';
 import {PageSessionContext} from '../../storefront/shell/page-lifecycle.js';
 import {StorefrontLinkContext} from '../../storefront/shell/ui/StorefrontLink';
+import {localizedNavigationText} from '../../storefront/shell/navigation-settings';
 import {vfLocalize} from '../../storefront/store/store-config.js';
 import type {StorefrontProfile} from '../../storefront/store/configuration-contract';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
@@ -21,7 +23,8 @@ export function LiveStorefrontSession({
   liveNewsletter,
   liveWishlist,
   liveOrdering,
-  profile
+  profile,
+  shell
 }: {
   children: ReactNode;
   lang: string;
@@ -33,6 +36,7 @@ export function LiveStorefrontSession({
   liveWishlist: boolean;
   liveOrdering: boolean;
   profile?: StorefrontProfile;
+  shell: ShellConfiguration;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -78,6 +82,7 @@ export function LiveStorefrontSession({
         liveNewsletter,
         liveOrdering,
         profile,
+        shell,
         ready: true,
         routeInfo,
         lang,
@@ -85,7 +90,21 @@ export function LiveStorefrontSession({
         localeSettings,
         announcement,
         go: (route, replace) => navigate(vfRouteUrl(route), replace),
-        setLang: language => navigate(vfRouteUrl({...routeInfo, lang: language}), true),
+        setLang(language) {
+          const currentCategory =
+            'cat' in routeInfo && typeof routeInfo.cat === 'string' ? routeInfo.cat : undefined;
+          const selected =
+            routeInfo.view === 'shop' && currentCategory && shell.categories.kind === 'ready'
+              ? shell.categories.value.find(category =>
+                  Object.values(category.slug).includes(currentCategory)
+                )
+              : undefined;
+          const cat = selected
+            ? localizedNavigationText(selected.slug, language, localeSettings.defaultLanguage) ||
+              currentCategory
+            : currentCategory;
+          navigate(vfRouteUrl({...routeInfo, lang: language, cat}), true);
+        },
         routerNavigate: navigate
       }}
     >

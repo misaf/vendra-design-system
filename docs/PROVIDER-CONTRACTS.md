@@ -98,12 +98,7 @@ and managed provisioning of effective locale policy are confirmed separate
 Vendra work; until supplied, the provider honors the existing deployment shape.
 No locale URL architecture changes are introduced.
 
-Existing direct requests to disabled locale segments return 404 on the server
-and the client route reader resolves its configured default. The desired
-compatible redirect preserving the resource identity, supported query and
-canonical metadata is tracked with shell/navigation #724; direct unsupported
-locale segments and missing resources retain existing behavior. Do not create
-a new URL scheme or reopen #731.
+The compatible redirect for recognized disabled locales is described in the PR 1 section below. Direct unsupported locale segments and missing resources retain existing behavior. Do not create a new URL scheme or reopen #731.
 
 ### Runtime mode and configuration precedence
 
@@ -175,7 +170,7 @@ a parity gap.
 | Route/feature | Demo today | Laravel today / evidence | Target and owner |
 | --- | --- | --- | --- |
 | Root /, /{locale}/ and locale switch | Configured default, local languages | Locale loader and live config; legacy locale defaults | Shared effective language, direction, canonical alternates, disabled-link behavior; #723/#724 |
-| Global header/footer/announcement, mobile navigation, trust seals and consent | Full sample links, categories, announcement and seals | Shared shell, live branches, deployment profile; Vendra /storefront/settings for published seals | Localized links and supported settings; confirm trust seal integration, announcement/nav data; #724 |
+| Global header/footer/announcement, mobile navigation, trust seals and consent | Configured sample links, categories, announcement and seals | Shared shell, deployed profile, real category links and Vendra /storefront/settings for published seals; absent merchant announcement/brand assets omitted | Shared shell contract delivered in #724; approved merchant settings gap Vendra #287, published policies #728 |
 | Homepage | Featured products, ready-to-send, occasions, studio/weddings, Journal, newsletter | /catalog/products, /catalog/product-categories, Journal and optional newsletter; partial layout | Shared supported sections with real catalog/featured-products and published content, no sample promises; #725 |
 | shop/, shop/{category}/, search/ | Sample catalog, filters, sorts, query and pagination | /catalog/products, /catalog/product-categories, prices/stock; live search and pagination | Shared catalog cards and appropriate authoritative filters, categories and sorting; #726 |
 | product/{code}/ | Gallery, configurable options, prices and purchase controls | Live product decode, prices, stock, media; supported buying gated | Shared purchase UX, backend-supported options and totals; #727 |
@@ -241,3 +236,58 @@ branch baseline entries as each feature migrates. Close #717 only after all
 applicable workstreams pass and the same frontend revision is verified on Pages
 and real Laravel staging. Keep modernization and quality work in their own
 approved sections.
+
+## PR 1 — shared shell
+
+The [shell contract](../src/storefront/shell/shell-contract.ts) carries normalized
+profile/contact, ordered supported destinations, category results, trust-seal
+results, announcement, policy/consent capability and theme assets. It describes
+public view inputs rather than a new Laravel wire schema. Runtime availability
+determines which routes are offered; the same UI renders both providers.
+The session composition supplies the current bag badge count and account/saved
+availability; the shell does not infer a provider from those values.
+
+The Laravel adapter reads the existing active product category collection via
+the same JSON:API pagination/decoder as the catalog (without media includes),
+and the existing tenant-scoped /api/storefront/settings trust-seal resource.
+Both requests use the configured store Origin. A missing, malformed or failed
+collection produces no invented links or seals; the Shop destination remains
+available where the catalog capability is enabled. Links use localized names
+and existing slugs, constrained destination identifiers and supported group
+ordering. Rejected URL schemes and inactive categories never render links.
+The shared default header includes Shop, supported Weddings/Journal and available FAQ/contact destinations. The demo fixture explicitly selects its existing compact header order; equivalent configured navigation renders the same links in both modes. Account and tracking appear in the shared menu/footer as available. Footer category shortcuts use the first four supplied active
+categories and the all-products destination. The sample adapter preserves the
+existing sample selection and richer contact copy.
+
+Profile absence in Laravel uses an empty public contact/brand model (the home
+link retains a localized accessible label). Announcements and brand asset
+overrides appear only with supported data; current Laravel profile exports no
+merchant announcement or logo. Current public policies are not wired into
+the live policy screens, so those links and consent controls remain hidden
+unless a provider actually supports them. Existing demo consent and policy
+links remain available. No live analytics behavior is added by #724.
+
+Confirmed backend gaps are tracked in
+[Vendra #287](https://github.com/misaf/vendra/issues/287) (constrained public
+shell presentation configuration) and
+[Vendra #288](https://github.com/misaf/vendra/issues/288) (persisted store
+locale opt-in). The new shell accepts supported destinations and localized
+label/order data; the existing Laravel adapter does not invent a wire field
+for them. These separate issues do not block category, trust-seal and shared
+shell parity. Policy document publication and route rendering remain in #728.
+
+The runtime-only locale redirect uses existing locale route formats. It maps
+recognized disabled locale prefixes to the store's enabled default, preserves
+the existing resource path and query, and resolves translated category and
+published Journal slugs through existing tenant APIs when applicable. Missing
+resource translations retain the existing missing-route behavior. Unsupported
+locales remain 404. Demo static exports retain their existing fallback and
+restore paths. The current category/Journal language switch preserves resource
+identity and supported query refinements; no URL scheme change.
+
+Browser smoke tests capture comparable header/footer evidence across providers,
+English/Persian and desktop/mobile. Existing checkout layout, keyboard focus,
+announcement dismissal, consent and bag lifecycle tests remain in the required
+suite. The #724 baseline removes the shell navigation provider conditions;
+legacy source-only preview inputs still have an explicit compatibility adapter
+and a missing live shell never obtains sample values.

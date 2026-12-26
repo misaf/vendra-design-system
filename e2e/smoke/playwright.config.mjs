@@ -78,6 +78,7 @@ export default defineConfig({
         'live-newsletter.spec.mjs',
         'storefront-profile.spec.mjs',
         'store-configuration.spec.mjs',
+        'storefront-shell.spec.mjs',
         'live-bag-history.spec.mjs'
       ]
     : live
@@ -172,6 +173,21 @@ export default defineConfig({
             },
             reuseExistingServer: false
           })),
+          {
+            cwd,
+            command: 'npm start -- --port 3043 --hostname 127.0.0.1',
+            url: 'http://127.0.0.1:3043/api/health/',
+            env: {
+              ...liveEnvironment,
+              VF_ORIGIN: 'https://empty.example.test/',
+              VF_STOREFRONT_PROFILE: '',
+              VF_JOURNAL_ENABLED: '0',
+              VF_NEWSLETTER_ENABLED: '0',
+              VF_ORDERING_ENABLED: '0',
+              VF_WISHLIST_ENABLED: '0'
+            },
+            reuseExistingServer: false
+          },
           {
             cwd,
             command: 'npm start -- --port 3042 --hostname 127.0.0.1',

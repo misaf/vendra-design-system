@@ -21,8 +21,6 @@ import {StorefrontHeader} from './StorefrontHeader/StorefrontHeader.jsx';
 import {useVfDensity, useVfRemoteNavigation} from '../../../platform/browser/tv.js';
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {vfLocale} from '../../store/store-config.js';
-import {useLiveBagCount} from '../../cart/LiveBagCount';
-import {vfBagBadge} from '../navigation.js';
 
 const announcementStorageKey = 'vf-announcement-closed';
 
@@ -43,12 +41,8 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
   const reportComponentEvent = ({event, ...params}) => track?.event(event, params);
   const consent = useShellConsent(track);
   const enclosed = !!enclosedCheckout;
-  const liveBagCount = useLiveBagCount();
-  const bag = v.live && v.href?.bag ? vfBagBadge(liveBagCount, v.shellText, v.n) : v;
-  const tabs =
-    v.live && bag.bagCount
-      ? v.tabs.map(tab => (tab.id === 'bag' ? {...tab, count: bag.bagCount} : tab))
-      : v.tabs;
+  const bag = v;
+  const tabs = v.tabs;
   const brandAssets = {...v.brandAssets};
   for (const key of ['logo', 'logoMark', 'logoOnDark']) {
     if (brandAssets[key])
@@ -203,7 +197,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
         header={
           enclosed ? (
             <StorefrontCheckoutHeader
-              brand={brandAssets.logo?.alt?.[v.lang] || v.shellText?.brand}
+              brand={brandAssets.logo?.alt?.[v.lang] || v.shellText?.brand || v.shellText?.home}
               logo={brandAssets.logo}
               homeHref={v.href?.home}
               back={enclosedCheckout.back}
@@ -212,39 +206,11 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
             />
           ) : (
             <StorefrontHeader
-              brand={v.shellText?.brand}
+              brand={v.shellText?.brand || v.shellText?.home}
               brandAssets={brandAssets}
               lang={v.lang}
               homeHref={v.href?.home}
-              navigation={[
-                {id: 'shop', href: v.href?.shop, label: v.shellText?.shop, current: v.nav?.shop},
-                v.features?.weddings && {
-                  id: 'weddings',
-                  href: v.href?.weddings,
-                  label: v.shellText?.weddings,
-                  current: v.nav?.weddings
-                },
-                v.features?.journal && {
-                  id: 'journal',
-                  href: v.href?.journal,
-                  label: v.shellText?.journal,
-                  current: v.nav?.journal
-                },
-                v.live &&
-                  v.href?.faq && {
-                    id: 'faq',
-                    href: v.href.faq,
-                    label: v.shellText?.faq,
-                    current: v.nav?.faq
-                  },
-                v.live &&
-                  v.href?.contact && {
-                    id: 'contact',
-                    href: v.href.contact,
-                    label: v.shellText?.contact,
-                    current: v.nav?.contact
-                  }
-              ].filter(Boolean)}
+              navigation={asList(v.headerItems)}
               searchHref={v.href?.search}
               searchLabel={v.shellText?.search}
               accountHref={v.href?.account}
@@ -274,7 +240,7 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
             <StorefrontMenu
               open={menuOpen}
               onClose={() => setMenuOpen(false)}
-              title={v.shellText?.brand}
+              title={v.shellText?.brand || v.shellText?.home}
               closeLabel={v.shellText?.closeMenu}
               navigationLabel={v.shellText?.mainNav}
               navigation={asList(v.menuItems)}
@@ -296,16 +262,16 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
             <StorefrontCheckoutFooter
               links={[
                 ...asList(v.policyLinks),
-                {href: v.href?.contact, label: v.shellText?.contact}
+                ...(v.href?.contact ? [{href: v.href.contact, label: v.shellText?.contact}] : [])
               ]}
               seals={asList(v.footer?.seals)}
-              consentSettingsLabel={v.live ? undefined : v.shellText?.consent?.settings}
-              onOpenConsent={v.live ? undefined : consent.open}
+              consentSettingsLabel={v.consentEnabled ? v.shellText?.consent?.settings : undefined}
+              onOpenConsent={v.consentEnabled ? consent.open : undefined}
             />
           ) : (
             <StorefrontFooter
               homeHref={v.href?.home}
-              brand={v.shellText?.brand}
+              brand={v.shellText?.brand || v.shellText?.home}
               brandAssets={brandAssets}
               lang={v.lang}
               tagline={v.footer?.tagline}
@@ -325,24 +291,9 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
               seals={asList(v.footer?.seals)}
               copyright={v.footer?.copyright}
               credit={v.footer?.credit}
-              groups={[
-                {id: 'shop', title: v.shellText?.footer?.shop, links: asList(v.footer?.shop)},
-                !v.live && {
-                  id: 'studio',
-                  title: v.shellText?.footer?.studio,
-                  links: asList(v.footer?.studio)
-                },
-                !v.live && {
-                  id: 'help',
-                  title: v.shellText?.help,
-                  links: [
-                    {href: v.href?.faq, label: v.shellText?.faq, current: v.footer?.faqCurrent},
-                    ...asList(v.policyLinks)
-                  ]
-                }
-              ].filter(Boolean)}
-              consentSettingsLabel={v.live ? undefined : v.shellText?.consent?.settings}
-              onOpenConsent={v.live ? undefined : consent.open}
+              groups={asList(v.footerGroups)}
+              consentSettingsLabel={v.consentEnabled ? v.shellText?.consent?.settings : undefined}
+              onOpenConsent={v.consentEnabled ? consent.open : undefined}
             />
           )
         }
@@ -350,12 +301,12 @@ export function Shell({v, content, sticky, bare = false, quiet = false, enclosed
           <StorefrontBottomBar
             consent={
               <StorefrontConsent
-                shown={!v.live && consent.shown}
+                shown={v.consentEnabled && consent.shown}
                 title={v.shellText?.consent?.title}
                 closeLabel={v.shellText?.consent?.close}
                 onClose={consent.close}
                 body={v.shellText?.consent?.body}
-                policyHref={v.policyLink?.('privacy')?.href}
+                policyHref={v.privacyHref}
                 policyLabel={v.shellText?.consent?.policy}
                 onAccept={() => consent.choose('all')}
                 acceptLabel={v.shellText?.consent?.accept}

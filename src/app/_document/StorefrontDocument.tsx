@@ -1,5 +1,7 @@
 'use client';
 
+import type {ShellConfiguration} from '../../storefront/shell/shell-contract';
+
 import {usePathname} from 'next/navigation';
 import type {StorefrontProfile} from '../../storefront/store/configuration-contract';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
@@ -24,7 +26,8 @@ export function StorefrontDocument({
   liveNewsletter,
   liveWishlist,
   liveOrdering,
-  profile
+  profile,
+  shell
 }: {
   children: ReactNode;
   tenant: string;
@@ -35,6 +38,7 @@ export function StorefrontDocument({
   liveWishlist: boolean;
   liveOrdering: boolean;
   profile?: StorefrontProfile;
+  shell: ShellConfiguration;
   localeSettings: StorefrontLocaleSettings;
 }) {
   const pathname = usePathname();
@@ -91,6 +95,7 @@ export function StorefrontDocument({
           liveWishlist={liveWishlist}
           liveOrdering={liveOrdering}
           profile={profile}
+          shell={shell}
         >
           {children}
         </Session>

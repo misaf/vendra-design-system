@@ -1,20 +1,18 @@
 // Shared shell navigation: menus, tabs, store links and announcements.
-import {profileDetails, profileName} from '../store/profile-presentation.ts';
-import {vfBrand} from '../store/brand.js';
+import {profileName} from '../store/profile-presentation.ts';
 import {vfFindProduct, vfProductId} from '../catalog/catalog.js';
 import {VF_FREE_DELIVERY_THRESHOLD} from '../pricing/order-totals.js';
 import {VF_ZONES} from '../delivery/delivery-zones.js';
 import {vfDeliveryCutoff} from '../delivery/delivery-copy.js';
 import {vfDeliveryDays} from '../delivery/delivery-schedule.js';
 import {vfMoney} from '../pricing/formatting.js';
-import {vfDirections} from '../delivery/location.js';
-import {vfTenant} from '../../platform/tenant/tenant.js';
 import {VF_POLICIES} from '../content/policy-documents.js';
 import {VF_ROUTES, VF_ROUTE_EXTRA, vfPageRoute, vfRoutePath, vfRouteUrl} from './routing.js';
-import {VF_STORE, vfFeatures, vfLanguage, vfLocale, vfLocalize} from '../store/store-config.js';
-import {VF_CATEGORY_COPY} from '../catalog/categories.js';
+import {VF_STORE, vfLanguage, vfLocale} from '../store/store-config.js';
 import {vfShellCopy} from './shell.js';
 import {vfDayMonth, vfDayName} from '../delivery/time.js';
+import {navigationDestinations, localizedNavigationText} from './navigation-settings.ts';
+import {legacyShellConfiguration} from './legacy-shell-configuration.js';
 import {VF_NAV} from '../../platform/browser/page-focus.js';
 import {vfNow} from '../../platform/browser/environment.js';
 
@@ -40,14 +38,13 @@ export function vfNextDelivery(lang, settings) {
 // The store's announcement in this language (its shorter phone version with `phone`, when it has one),
 // or '' when the store has no message. {delivery} becomes when an order placed now arrives;
 // {freeDelivery} becomes the free-delivery threshold.
-export function vfAnnouncementSource(lang, phone, settings) {
-  const announcement = VF_STORE.announcement;
+function vfAnnouncementText(announcement, lang, money, phone = false, settings = undefined) {
   if (!announcement) return '';
-  const {mobile, ...text} = announcement;
-  return (phone && vfLocalize(mobile, lang, settings)) || vfLocalize(text, lang, settings) || '';
-}
-function vfAnnouncementText(lang, money, phone = false, settings = undefined) {
-  const text = vfAnnouncementSource(lang, phone, settings);
+  const text =
+    (phone && localizedNavigationText(announcement.mobile, lang, settings.defaultLanguage)) ||
+    localizedNavigationText(announcement.text, lang, settings.defaultLanguage) ||
+    '';
+  if (!announcement.deliveryTokens) return text;
   if (!text) return '';
   return text
     .replace('{delivery}', vfNextDelivery(lang, settings).text)
@@ -68,42 +65,23 @@ export function vfBagBadge(count, copy, format) {
 // Assemble the shell's routes, links, and navigation controls for this page.
 export function vfShellNavigation(props, page) {
   const settings = props.localeSettings || VF_STORE;
-  const tenant = props.live ? props.tenant : vfTenant(props.tenant);
+  const tenant = props.tenant || VF_STORE.tenant;
+  const shell = props.shell || legacyShellConfiguration(props, settings, tenant);
   const L = vfLanguage(props.lang, settings);
   const fa = L.split('-')[0] === 'fa';
   const locale = vfLocale(L, settings);
   const moneyLang = locale.code.split('-')[0];
   const m = value => vfMoney(value, moneyLang, locale);
-  const features = props.live
-    ? {
-        ...vfFeatures(),
-        weddings: false,
-        journal: !!props.liveJournal,
-        newsletter: !!props.liveNewsletter
-      }
-    : vfFeatures();
-  // Pages a store can turn off, and their links with them.
-  const offered = route =>
-    props.live
-      ? ['home', 'shop', 'search', 'product', 'faq', 'contact'].includes(route) ||
-        (['bag', 'checkout'].includes(route) && props.liveOrdering) ||
-        (route === 'saved' && props.liveWishlist) ||
-        (route === 'journal' && features.journal) ||
-        (props.liveCustomerAccount && ['account', 'signin'].includes(route))
-      : features[route] !== false;
-  const profile = props.live ? props.profile : undefined;
-  const details = profile ? profileDetails(profile, L, locale.tag) : null;
-  const whatsapp = details ? details.whatsapp : VF_STORE.whatsapp;
-  const instagram = details ? details.instagram : VF_STORE.instagram;
-  const phone = details
-    ? details.phone
-    : {label: VF_STORE.phoneLabel, href: 'tel:' + VF_STORE.phone};
+  const {features, catalog} = shell;
+  const offered = route => shell.enabledRoutes.includes(route);
+  const details = shell.contact[L] || shell.contact[settings.defaultLanguage];
+  const whatsapp = details?.whatsapp || '';
+  const instagram = details?.instagram;
+  const phone = details?.phone;
   const T = {...vfShellCopy(L, settings)};
-  if (props.profile) T.brand = profileName(props.profile, L, settings);
-  if (profile) {
-    T.hours = details.hours;
-    T.address = details.address;
-  }
+  T.brand = profileName(shell.profile, L, settings);
+  T.hours = details?.hours || '';
+  T.address = details?.address || '';
   const tab =
     page === 'home'
       ? 'home'
@@ -116,7 +94,12 @@ export function vfShellNavigation(props, page) {
   const href = {};
   VF_ROUTES.forEach(r => {
     if (!offered(r)) return;
-    href[r] = vfRoutePath({lang: L, view: r, ...(!props.live && VF_ROUTE_EXTRA[r])});
+    href[r] = vfRoutePath({
+      lang: L,
+      view: r,
+      ...(catalog.examples && VF_ROUTE_EXTRA[r]),
+      live: catalog.extendedSegments
+    });
   });
   const isCurrent = {
     home: page === 'home',
@@ -129,23 +112,16 @@ export function vfShellNavigation(props, page) {
     track: page === 'track',
     faq: page === 'faq'
   };
-  const menuItems = [
-    'home',
-    'shop',
-    'weddings',
-    'journal',
-    'saved',
-    'contact',
-    'account',
-    'track',
-    'faq'
-  ]
-    .filter(offered)
-    .map(r => ({
-      label: T[r],
-      current: isCurrent[r],
-      href: href[r]
-    }));
+  const navigationLinks = items =>
+    navigationDestinations(items)
+      .filter(item => offered(item.route))
+      .map(({route, label}) => ({
+        id: route,
+        label: localizedNavigationText(label, L, settings.defaultLanguage) || T[route],
+        current: isCurrent[route],
+        href: href[route]
+      }));
+  const menuItems = navigationLinks(shell.navigation.menu);
   const policyLink = doc => ({
     href: vfRouteUrl({lang: L, view: 'policy', id: doc})
   });
@@ -155,7 +131,7 @@ export function vfShellNavigation(props, page) {
     props.setLang ||
     (lang => {
       location.href = vfRouteUrl({
-        ...VF_ROUTE_EXTRA[page],
+        ...(catalog.examples && VF_ROUTE_EXTRA[page]),
         ...vfPageRoute(props),
         view: page,
         lang
@@ -164,7 +140,7 @@ export function vfShellNavigation(props, page) {
   const langOpts = settings.languages.map(id => ({id, label: vfLocale(id, settings).label}));
   const alternative = langOpts.find(option => option.id !== L);
   const shopLink = cat => ({
-    href: vfRouteUrl({lang: L, view: 'shop', cat, live: props.live})
+    href: vfRouteUrl({lang: L, view: 'shop', cat, live: catalog.extendedSegments})
   });
   // Footer link columns, social links, contact lines and the bottom line.
   const F = T.footer;
@@ -179,21 +155,22 @@ export function vfShellNavigation(props, page) {
     current: isCurrent[r] ? 'page' : undefined
   });
   const footer = {
-    address: details ? details.address : vfLocalize(VF_STORE.address, L, settings),
-    findUs: !details && VF_STORE.findUs ? vfLocalize(VF_STORE.findUs, L, settings) : '',
-    tagline: !details && VF_STORE.tagline ? vfLocalize(VF_STORE.tagline, L, settings) : '',
+    address: details?.address || '',
+    findUs: details?.findUs || '',
+    tagline: details?.tagline || '',
     secondaryPhone: details?.secondaryPhone,
     faqCurrent: isCurrent.faq ? 'page' : undefined,
     shop: [
-      {...shopLink(props.live ? undefined : 'all'), label: F.allFlowers},
-      ...(props.live ? [] : ['bouquets', 'boxes', 'orchids', 'bridal']).map(cat => ({
-        ...shopLink(cat),
-        label: vfLocalize(VF_CATEGORY_COPY, L, settings)[cat]
-      }))
+      ...(offered('shop') ? [{...shopLink(catalog.allCategory), label: F.allFlowers}] : []),
+      ...(offered('shop') && shell.categories.kind === 'ready' ? shell.categories.value : [])
+        .slice(0, 4)
+        .flatMap(category => {
+          const slug = localizedNavigationText(category.slug, L, settings.defaultLanguage);
+          const label = localizedNavigationText(category.name, L, settings.defaultLanguage);
+          return slug && label ? [{...shopLink(slug), label}] : [];
+        })
     ],
-    studio: ['weddings', 'journal', 'contact', 'track', 'account', 'saved']
-      .filter(offered)
-      .map(r => footerLink(r, T[r])),
+    studio: navigationLinks(shell.navigation.studio).map(item => footerLink(item.id, item.label)),
     social: [
       ...(instagram
         ? [
@@ -213,18 +190,15 @@ export function vfShellNavigation(props, page) {
         : []),
       ...(phone ? [{icon: 'phone', label: F.call + ' ' + phone.label, href: phone.href}] : [])
     ],
-    directions: details ? details.directions : vfDirections(VF_STORE.studio, L),
-    email: details ? details.email : VF_STORE.email || '',
+    directions: details?.directions || [],
+    email: details?.email || '',
     emailHref: '',
-    seals: details ? [] : VF_STORE.trustSeals || [],
-    copyright: '© ' + year + ' ' + T.brand + '. ' + F.rights,
-    credit:
-      !details && VF_STORE.credit
-        ? {before: F.credit, name: VF_STORE.credit.name, url: VF_STORE.credit.url}
-        : null
+    seals: shell.seals.kind === 'ready' ? shell.seals.value : [],
+    copyright: T.brand ? '© ' + year + ' ' + T.brand + '. ' + F.rights : '',
+    credit: shell.credit ? {before: F.credit, name: shell.credit.name, url: shell.credit.url} : null
   };
   footer.emailHref = footer.email ? 'mailto:' + footer.email : '';
-  const count = props.bagCount ?? (props.live || props.store ? 0 : 2);
+  const count = props.bagCount ?? (props.store ? 0 : shell.fixtureBagCount || 0);
   const numbers =
     locale.digits !== 'latn'
       ? new Intl.NumberFormat(locale.tag, {numberingSystem: locale.digits, useGrouping: false})
@@ -234,21 +208,36 @@ export function vfShellNavigation(props, page) {
     ? value => String(value).replace(/[0-9]/g, digit => numbers.format(Number(digit)))
     : value => String(value);
   const bag = vfBagBadge(count, T, numbers?.format ?? (value => value));
+  const policyLinks = shell.policyDocuments.map(doc => ({
+    ...policyLink(doc),
+    label: T.policies[doc],
+    current: /** @type {'page' | undefined} */ (doc === policyDoc ? 'page' : undefined)
+  }));
+  const groups = {
+    shop: {id: 'shop', title: F.shop, links: footer.shop},
+    studio: {id: 'studio', title: F.studio, links: footer.studio},
+    help: {
+      id: 'help',
+      title: T.help,
+      links: [...(href.faq ? [footerLink('faq', T.faq)] : []), ...policyLinks]
+    }
+  };
+  const footerGroups = [...new Set(shell.navigation.footerOrder)]
+    .filter(id => Object.hasOwn(groups, id))
+    .map(id => groups[id])
+    .filter(group => group.links.length || (group.id === 'help' && shell.consent));
   return {
     href,
     policyLink,
-    policyLinks: (props.live ? [] : VF_POLICIES).map(doc => ({
-      ...policyLink(doc),
-      label: T.policies[doc],
-      current: /** @type {'page' | undefined} */ (doc === policyDoc ? 'page' : undefined)
-    })),
+    policyLinks,
+    footerGroups,
     productLink: (id, context = {}) => ({
       href: vfRouteUrl({
         lang: L,
         view: 'product',
-        live: props.live,
-        id: props.live ? id : vfProductId(id) || id,
-        cat: props.live ? undefined : vfFindProduct(id)?.cat,
+        live: catalog.extendedSegments,
+        id: catalog.examples ? vfProductId(id) || id : id,
+        cat: catalog.examples ? vfFindProduct(id)?.cat : undefined,
         date: vfPageRoute(props).date,
         ...context
       })
@@ -262,7 +251,7 @@ export function vfShellNavigation(props, page) {
     fa,
     dir: locale.dir,
     tenant,
-    brandAssets: vfBrand(tenant),
+    brandAssets: shell.brandAssets,
     nav: {
       shop: isCurrent.shop,
       weddings: isCurrent.weddings,
@@ -278,13 +267,19 @@ export function vfShellNavigation(props, page) {
     standalone: !props.store,
     // Both versions render; CSS shows the phone one below 768px.
     live: props.live,
-    announcement: !props.live && vfAnnouncementText(L, m, false, settings),
-    announcementPhone: !props.live && vfAnnouncementText(L, m, true, settings),
-    announcementKey: VF_STORE.announcement?.en,
+    announcement: vfAnnouncementText(shell.announcement, L, m, false, settings),
+    announcementPhone: vfAnnouncementText(shell.announcement, L, m, true, settings),
+    announcementKey:
+      shell.announcement?.text.en || shell.announcement?.text[settings.defaultLanguage],
+    consentEnabled: shell.consent,
+    privacyHref: shell.policyDocuments.includes('privacy') ? policyLink('privacy').href : undefined,
+    headerItems: navigationLinks(shell.navigation.header),
     // While same-day delivery is open, a delivery announcement links to the same-day designs.
     announcementLink:
-      !props.live &&
-      vfAnnouncementSource(L, false, settings).includes('{delivery}') &&
+      shell.announcement?.deliveryTokens &&
+      localizedNavigationText(shell.announcement.text, L, settings.defaultLanguage)?.includes(
+        '{delivery}'
+      ) &&
       vfNextDelivery(L, settings).sameDay
         ? {
             label: T.shopSameDay,
@@ -307,7 +302,9 @@ export function vfShellNavigation(props, page) {
     waHref: whatsapp || '',
     checkoutHelp: whatsapp
       ? {href: whatsapp, label: T.wa, target: '_blank'}
-      : {href: href.contact, label: T.help},
+      : href.contact
+        ? {href: href.contact, label: T.help}
+        : undefined,
     // A WhatsApp chat with the message already written; pages use it to quote product codes.
     waWith: text => (whatsapp ? whatsapp + '?text=' + encodeURIComponent(text) : ''),
     phoneHref: phone?.href || '',

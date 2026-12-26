@@ -12,9 +12,11 @@ import {VF_ROUTES} from '../../storefront/shell/routing.js';
 import {VF_SEO} from '../../storefront/shell/seo.js';
 import {StorefrontPageContext} from '../../storefront/session/page-context';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
+import {vfBrand} from '../../storefront/store/brand.js';
 import {VF_STORE, vfLanguage, vfLocale} from '../../storefront/store/store-config.js';
 import {PageHead, type HeadTags} from './PageHead';
 import {StorefrontContext} from './StorefrontSession';
+import {useLiveBagCount} from '../../storefront/cart/LiveBagCount';
 import {useLiveWishlist} from '../../storefront/customer/saved/live-wishlist-context';
 import {liveWishlistCopy} from '../../storefront/customer/saved/live-copy';
 import {lazyPage} from './preview-screens';
@@ -46,6 +48,7 @@ export function StorefrontScreen({
   address
 }: StorefrontScreenProps) {
   const wishlist = useLiveWishlist();
+  const liveBagCount = useLiveBagCount();
   const [head, setHead] = useState<{address: string; tags: HeadTags; serialized: string} | null>(
     null
   );
@@ -83,7 +86,15 @@ export function StorefrontScreen({
     tenant,
     go,
     store,
-    bagCount: demo?.bagCount,
+    bagCount: live ? liveBagCount : demo?.bagCount,
+    shell: live
+      ? {
+          ...values.shell,
+          enabledRoutes: values.shell.enabledRoutes.filter(
+            route => route !== 'saved' || wishlist?.state.kind === 'ready'
+          )
+        }
+      : {...values.shell, brandAssets: vfBrand(tenant)},
     live,
     liveJournal: live && values.liveJournal,
     liveCustomerAccount: live && values.liveCustomerAccount,

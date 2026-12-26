@@ -19,11 +19,14 @@ for (const {port, locale, direction, brand} of deployments) {
       await expect(page.locator('html')).toHaveAttribute('dir', direction);
       await expect(page.locator('header').getByRole('link', {name: brand}).first()).toBeVisible();
       await expect(page.locator('.vf-shell-header-lang')).toHaveCount(0);
-      // Existing disabled direct locale route currently responds with 404.
+      // Preserve the storefront route while redirecting to its configured default locale.
       const disabled = await page.request.get(
-        origin + '/' + (locale === 'fa' ? 'en' : 'fa') + '/shop/'
+        origin + '/' + (locale === 'fa' ? 'en' : 'fa') + '/shop/?sort=low',
+        {maxRedirects: 0}
       );
-      expect(disabled.status()).toBe(404);
+      expect(disabled.status()).toBe(307);
+      expect(new URL(disabled.headers().location, origin).pathname).toBe('/' + locale + '/shop/');
+      expect(new URL(disabled.headers().location, origin).searchParams.get('sort')).toBe('low');
     });
   }
 }

@@ -33,14 +33,16 @@ export function StorefrontCheckoutHeader({brand, logo = null, homeHref, back, he
         >
           <BrandLogo image={logo} name={brand} />
         </StorefrontLink>
-        <StorefrontLink
-          href={help.href}
-          target={help.target}
-          rel={help.target ? 'noopener noreferrer' : undefined}
-          className="tw:min-h-tap tw:flex tw:items-center tw:justify-self-end tw:text-sm"
-        >
-          {help.label}
-        </StorefrontLink>
+        {help?.href && (
+          <StorefrontLink
+            href={help.href}
+            target={help.target}
+            rel={help.target ? 'noopener noreferrer' : undefined}
+            className="tw:min-h-tap tw:flex tw:items-center tw:justify-self-end tw:text-sm"
+          >
+            {help.label}
+          </StorefrontLink>
+        )}
       </div>
       {leave && (
         <Dialog

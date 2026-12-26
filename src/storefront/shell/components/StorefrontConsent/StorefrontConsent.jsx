@@ -42,12 +42,14 @@ export function StorefrontConsent({
         </div>
         <p className="tw:m-0">
           <>{body} </>
-          <StorefrontLink
-            href={policyHref}
-            className="vf-shell-consent-link tw:text-on-inverse! tw:[text-underline-offset:4px]"
-          >
-            <>{policyLabel}</>
-          </StorefrontLink>
+          {policyHref && (
+            <StorefrontLink
+              href={policyHref}
+              className="vf-shell-consent-link tw:text-on-inverse! tw:[text-underline-offset:4px]"
+            >
+              <>{policyLabel}</>
+            </StorefrontLink>
+          )}
         </p>
         <div className="tw:flex tw:flex-wrap tw:gap-2">
           <button

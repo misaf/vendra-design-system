@@ -33,10 +33,5 @@
   "src/storefront/content/weddings/useWeddings.js: !vfLiveStore(getApi())": 1,
   "src/storefront/content/weddings/useWeddings.js: api.live": 1,
   "src/storefront/customer/account/useAccountWallet.js: timer.current != null || vfLiveStore(getApi())": 1,
-  "src/storefront/shell/navigation.js: props.live": 10,
-  "src/storefront/shell/navigation.js: !props.live": 4,
-  "src/storefront/shell/navigation.js: props.live || props.store": 1,
-  "src/storefront/shell/navigation.js: !props.live && vfAnnouncementSource(L, false, settings).includes('{delivery}') && vfNextDelivery(L, settings).sameDay": 1,
-  "src/storefront/shell/navigation.js: !props.live && vfAnnouncementSource(L, false, settings).includes('{delivery}')": 1,
   "src/storefront/shell/not-found/useNotFound.js: props.live": 2
 }

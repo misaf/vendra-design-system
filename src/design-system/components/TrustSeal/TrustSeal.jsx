@@ -18,6 +18,13 @@ export function TrustSeal({kind, href, image, label, className, style, ref, ...r
   const name = label ?? text[kind] ?? kind;
   const [failedImage, setFailedImage] = React.useState(null);
   const showImage = !!image && failedImage !== image;
+  // The issuer's image may have failed before the client hydrated.
+  const imageRef = React.useCallback(
+    node => {
+      if (node?.complete && node.naturalWidth === 0) setFailedImage(image);
+    },
+    [image]
+  );
   return (
     <a
       {...rest}
@@ -31,6 +38,7 @@ export function TrustSeal({kind, href, image, label, className, style, ref, ...r
     >
       {showImage ? (
         <img
+          ref={imageRef}
           src={image}
           alt={name}
           referrerPolicy="origin"

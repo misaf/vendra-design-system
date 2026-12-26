@@ -80,9 +80,17 @@ export function StorefrontFooter({
             onOpenConsent={onOpenConsent}
           />
           <div className="vf-shell-footer-details tw:flex tw:flex-col tw:gap-3 tw:items-start tw:text-sm">
-            <div className="vf-shell-footer-label tw:text-xs tw:tracking-eyebrow tw:uppercase tw:text-inverse-quiet tw:mb-1">
-              <>{visitLabel}</>
-            </div>
+            {(address ||
+              findUs ||
+              directionsLinks?.length ||
+              hours ||
+              phoneHref ||
+              secondaryPhone ||
+              email) && (
+              <div className="vf-shell-footer-label tw:text-xs tw:tracking-eyebrow tw:uppercase tw:text-inverse-quiet tw:mb-1">
+                {visitLabel}
+              </div>
+            )}
             {address ? (
               <address className="tw:not-italic tw:leading-body">{address}</address>
             ) : null}

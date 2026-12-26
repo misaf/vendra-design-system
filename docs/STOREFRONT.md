@@ -55,7 +55,7 @@ NEXT_PUBLIC_VF_STOREFRONT_LOCALES=en,fa,ar NEXT_PUBLIC_VF_STOREFRONT_DEFAULT_LOC
   npm run test:e2e:demo -- configured-locales.spec.mjs --project=desktop --project=mobile
 ```
 
-The server can read tenant locale settings per request from `VF_TENANT_LOCALE_SETTINGS`. For example, `{"default":{"languages":["en","fa","ar"],"defaultLanguage":"fa"}}` enables Arabic for the default deployment. Static exports use the build-time settings.
+The server can read tenant locale settings per request from `VF_TENANT_LOCALE_SETTINGS`. For example, `{"default":{"languages":["en","fa","ar"],"defaultLanguage":"fa"}}` enables Arabic for the default deployment. Static exports use the build-time settings. Runtime requests for a previously supported, now-disabled locale redirect to the enabled default with the existing resource path and applicable localized category/Journal slug. Unsupported locale segments remain unavailable.
 
 ### Page state and lifecycle
 
