@@ -56,6 +56,7 @@ export function StorefrontHomeFeatured({products, labels, allHref, frame}) {
               images={p?.images}
               sizes="(max-width: 767px) 80vw, (max-width: 1023px) 33vw, 25vw"
               name={p?.name}
+              nameKind={p?.nameKind}
               subtitle={p?.sub}
               price={p?.price}
               stock={p?.stock}
@@ -65,6 +66,7 @@ export function StorefrontHomeFeatured({products, labels, allHref, frame}) {
               placeholder={labels.photo}
               favLabel={labels.save}
               favorite={p?.fav}
+              favoriteDisabled={p?.favoriteDisabled}
               onFavorite={p?.toggleFav}
               href={p?.href}
               onClick={p?.select}

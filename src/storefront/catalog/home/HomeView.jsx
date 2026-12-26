@@ -17,12 +17,15 @@ export function View({v}) {
       v={v}
       content={
         <StorefrontHomeLayout
+          order={v.sectionOrder}
+          screenHeading={v.t?.home}
           showFeatured={!!v.featured?.length}
           showWeddings={!!v.weddings}
           showJournal={!!v.posts?.length}
           showNewsletter={!!v.newsletter}
           top={
             <StorefrontHomeCategories
+              headingLevel={v.sectionOrder?.[0] === 'categories' ? 'h1' : 'h2'}
               categories={asList(v.categories)}
               labels={{
                 title: v.t?.title,

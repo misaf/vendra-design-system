@@ -103,9 +103,10 @@ async function readProducts(catalog, query) {
 /**
  * @param {LaravelHttp} catalog
  * @param {Record<string, string>} query
+ * @param {'/api/catalog/products' | '/api/catalog/featured-products'} [endpoint]
  */
-export async function loadLiveProductPage(catalog, query) {
-  const url = catalog.url('/api/catalog/products');
+export async function loadLiveProductPage(catalog, query, endpoint = '/api/catalog/products') {
+  const url = catalog.url(endpoint);
   url.search = new URLSearchParams({...query, include: 'latestProductPrice,multimedia'}).toString();
   const data = await catalog.request(url, {headers: {Accept: 'application/vnd.api+json'}});
   if (!isRecord(data) || !Array.isArray(data.data) || !isRecord(data.meta))

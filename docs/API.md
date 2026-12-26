@@ -149,7 +149,7 @@ The live journal reads `GET /api/content/blog-posts` as JSON-LD with the configu
 
 ### Storefront API contracts
 
-The storefront still reads sample featured products from local configuration. Live shell trust seals come from the tenant-scoped settings API; sample stores retain their configured fixture seals. The counter polls the full catalog for stock and shares bag links using `bag/?lines=…`.
+The Demo provider reads sample featured products from local configuration. The Laravel homepage reads the curated public featured-products collection in backend order. Live shell trust seals come from the tenant-scoped settings API; sample stores retain their configured fixture seals. The counter polls the full catalog for stock and shares bag links using `bag/?lines=…`.
 
 - **B26. Reviews.** `GET /api/catalog/product-reviews?productId={id}` lists published reviews with a rating and optional localized text. The product exposes `reviewCount` and `averageRating`. Store administrators moderate reviews in the product editor. [Vendra #125](https://github.com/misaf/vendra/pull/125)
 - **B27. Customer uploads.** Authenticated customers can send a multipart `file` to `POST /api/customer/media`. It accepts JPEG, PNG, or WebP up to 5 MiB and 4096 pixels per side. The response includes a private media reference as a UUID. [Vendra #120](https://github.com/misaf/vendra/pull/120)

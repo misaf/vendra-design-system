@@ -34,6 +34,7 @@ export function vfOfferPrice(toman, store = VF_STORE) {
 
 // The studio as a schema.org Florist (a LocalBusiness): name, address, map point, phone, opening
 // hours (with dated exceptions such as holidays) and social profiles, from the store's settings.
+/** @param {string} lang @param {typeof VF_STORE} [store] @param {import('../store/locale-settings.js').StorefrontLocaleSettings} [localeSettings] */
 export function vfFloristData(lang, store = VF_STORE, localeSettings = undefined) {
   const hours = store.hours || {week: [], exceptions: []};
   return {

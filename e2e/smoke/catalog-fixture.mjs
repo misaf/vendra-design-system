@@ -293,7 +293,9 @@ async function handle(request, response) {
     );
   const productRecord = /^\/store\/api\/catalog\/products\/(\d+)$/.exec(url.pathname);
   const productLookup = productRecord && !url.searchParams.has('include');
-  const productCollection = url.pathname === '/store/api/catalog/products' && !token;
+  const featuredCollection = url.pathname === '/store/api/catalog/featured-products';
+  const productCollection =
+    (url.pathname === '/store/api/catalog/products' || featuredCollection) && !token;
   const accept =
     categoryCollection || productCollection || (resourceDetail && !productLookup)
       ? 'application/vnd.api+json'
@@ -470,7 +472,7 @@ async function handle(request, response) {
     response.writeHead(200, {'Content-Type': accept});
     return response.end(JSON.stringify(document));
   }
-  if (url.pathname !== '/store/api/catalog/products') {
+  if (url.pathname !== '/store/api/catalog/products' && !featuredCollection) {
     response.writeHead(404);
     return response.end();
   }
@@ -482,6 +484,14 @@ async function handle(request, response) {
     inStock: false,
     latestProductPrice: {amount: 59, currency: 'USD'}
   };
+  if (featuredCollection && request.headers.origin === 'https://empty.example.test') {
+    response.writeHead(200, {'Content-Type': accept});
+    return response.end(JSON.stringify({data: [], meta: {totalItems: 0}}));
+  }
+  if (featuredCollection && request.headers.origin === 'https://rosehouse.example.test') {
+    response.writeHead(503);
+    return response.end();
+  }
   if (!token) {
     const category = url.searchParams.get('categoryId');
     const query = url.searchParams.get('search')?.toLowerCase();
@@ -495,7 +505,11 @@ async function handle(request, response) {
       token: 'GARDEN-' + (i + 1)
     }));
     const byCategory = {42: [listedProduct], 45: largeCatalog};
-    const member = category ? (byCategory[category] ?? []) : [listedProduct, soldOut];
+    const member = featuredCollection
+      ? [soldOut, listedProduct]
+      : category
+        ? (byCategory[category] ?? [])
+        : [listedProduct, soldOut];
     const matches = member.filter(
       item =>
         (!stock || item.inStock) &&

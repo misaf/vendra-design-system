@@ -152,6 +152,21 @@ export async function storefrontCatalog(
   }
 }
 
+/** Merchant-curated order is supplied by Laravel, including unavailable products. */
+export async function storefrontFeaturedProducts(request: CatalogRequest) {
+  try {
+    const http = createStorefrontLaravelHttp(request);
+    const {products} = await loadLiveProductPage(
+      http,
+      {'page[page]': '1', 'page[itemsPerPage]': String(VF_STORE.shopPageSize)},
+      '/api/catalog/featured-products'
+    );
+    return {kind: 'found', products: products.map(product => card(product, request))} as const;
+  } catch {
+    return {kind: 'unavailable'} as const;
+  }
+}
+
 export async function storefrontProduct(request: CatalogRequest, code: string) {
   const {lang, settings} = request;
   try {
