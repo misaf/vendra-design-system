@@ -10,6 +10,15 @@
   line-height: 1.5;
   white-space: nowrap;
 }
+.vf-search-name--title {
+  font-variant-numeric: normal;
+  letter-spacing: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.vf-search-name--title:lang(fa) {
+  font-family: var(--font-body-fa), var(--font-body);
+}
 .vf-search-subtitle {
   overflow-wrap: anywhere;
 }

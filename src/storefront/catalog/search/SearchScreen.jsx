@@ -1,27 +1,21 @@
 'use client';
-
 import React from 'react';
 import {useStorefrontPageProps} from '../../session/page-context';
-import {useLiveSearch} from './useLiveSearch.js';
+import {VF_STORE, vfLanguage} from '../../store/store-config.js';
+import {catalogReader} from '../catalog-reader.ts';
 import {useSearch} from './useSearch.js';
 import {View} from './SearchView.jsx';
 
-// Props a standalone preview starts with.
 export const defaults = {lang: 'en', tenant: 'default', mobile: false};
 
 export default function StorefrontSearch(props) {
   const pageProps = useStorefrontPageProps(props);
-  return props.catalog ? (
-    <LiveSearch props={pageProps} catalog={props.catalog} />
-  ) : (
-    <DemoSearch props={pageProps} />
+  const settings = pageProps.localeSettings || VF_STORE;
+  const reader = catalogReader(
+    props.catalog,
+    pageProps.live,
+    vfLanguage(pageProps.lang, settings),
+    settings
   );
-}
-
-function LiveSearch({props, catalog}) {
-  return <View v={{...props, ...useLiveSearch(props, catalog)}} />;
-}
-
-function DemoSearch({props}) {
-  return <View v={{...props, ...useSearch(props)}} />;
+  return <View v={{...pageProps, ...useSearch(pageProps, reader)}} />;
 }

@@ -1,27 +1,21 @@
 'use client';
-
 import React from 'react';
 import {useStorefrontPageProps} from '../../session/page-context';
-import {useLiveShop} from './useLiveShop.js';
+import {VF_STORE, vfLanguage} from '../../store/store-config.js';
+import {catalogReader} from '../catalog-reader.ts';
 import {useShop} from './useShop.js';
 import {View} from './ShopView.jsx';
 
-// Props a standalone preview starts with.
 export const defaults = {lang: 'en', tenant: 'default', mobile: false, frame: 'soft'};
 
 export default function StorefrontShop(props) {
   const pageProps = useStorefrontPageProps(props);
-  return props.catalog ? (
-    <LiveShop props={pageProps} catalog={props.catalog} />
-  ) : (
-    <DemoShop props={pageProps} />
+  const settings = pageProps.localeSettings || VF_STORE;
+  const reader = catalogReader(
+    props.catalog,
+    pageProps.live,
+    vfLanguage(pageProps.lang, settings),
+    settings
   );
-}
-
-function LiveShop({props, catalog}) {
-  return <View v={{...props, ...useLiveShop(props, catalog)}} />;
-}
-
-function DemoShop({props}) {
-  return <View v={{...props, ...useShop(props)}} />;
+  return <View v={{...pageProps, ...useShop(pageProps, reader)}} />;
 }

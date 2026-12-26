@@ -3,6 +3,7 @@ import {vfLocalize} from '../store/store-config.js';
 const copy = {
   en: {
     newest: 'Newest',
+    position: 'Store order',
     previousPage: 'Previous page',
     nextPage: 'Next page',
     pages: 'Catalog pages',
@@ -19,6 +20,7 @@ const copy = {
   },
   fa: {
     newest: 'جدیدترین',
+    position: 'ترتیب فروشگاه',
     previousPage: 'صفحهٔ قبل',
     nextPage: 'صفحهٔ بعد',
     pages: 'صفحه‌های فهرست',
@@ -35,6 +37,7 @@ const copy = {
   },
   ar: {
     newest: 'الأحدث',
+    position: 'ترتيب المتجر',
     previousPage: 'الصفحة السابقة',
     nextPage: 'الصفحة التالية',
     pages: 'صفحات الكتالوج',

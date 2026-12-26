@@ -80,6 +80,7 @@ export default defineConfig({
         'store-configuration.spec.mjs',
         'storefront-shell.spec.mjs',
         'storefront-home.spec.mjs',
+        'storefront-catalog.spec.mjs',
         'live-bag-history.spec.mjs'
       ]
     : live
