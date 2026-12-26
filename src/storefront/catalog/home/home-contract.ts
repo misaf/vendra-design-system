@@ -19,18 +19,7 @@ export interface HomeSectionSetting {
   heading?: Record<string, string>;
 }
 
-export interface HomeProduct {
-  id: string;
-  laravelId?: number;
-  name: string;
-  nameKind?: ProductCardProps['nameKind'];
-  images: Photo[];
-  price: string;
-  stock?: ProductCardProps['stock'];
-  sub?: string;
-  badge?: string;
-  tracking?: {id: string; cat: string; price: number | null};
-}
+export type HomeProduct = import('../catalog-contract.ts').CatalogProduct;
 
 export interface HomeCategory {
   slug: string;

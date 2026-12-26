@@ -320,3 +320,35 @@ the shared defaults. The real staging featured endpoint returned an empty
 collection in English and Persian during initial inspection; populated order
 and sold-out behavior are covered by the loopback API fixture. Same-revision
 Pages and Laravel deployment acceptance remains part of #717.
+
+## PR 3 — shared catalog browsing
+
+The [catalog contract](../src/storefront/catalog/catalog-contract.ts) carries the
+normalized existing shop/category/search query, product cards, collection state,
+filter and sort capabilities, and pagination scope. The homepage and catalog
+share the product presentation record. The demo provider evaluates the complete
+sample collection and retains cumulative Show more and its merchandising filters.
+Laravel resolves the requested tenant category and sends supported stock, search,
+order and page parameters to the existing public collection. A Laravel result
+represents one server page, with the backend total and order preserved. It uses
+previous/next page links with the existing localized route and query formats.
+
+Shared shop controls render supported filter inputs in both the sidebar and the
+mobile dialog. Unsupported price, occasion, readiness and delivery-date inputs
+are excluded from the live capability model. Search retains row presentation,
+localized title direction, identifiers, real category labels, media and prices.
+Sample search terms are offered only where the provider supports them. Empty and
+failed collections have distinct UI and retry behavior. Shop saved controls use
+the existing current customer wishlist authorization and pending state; demo
+retains its local saved list. Missing live models fail closed.
+
+[Vendra #290](https://github.com/misaf/vendra/issues/290) tracks the demonstrated
+lack of server-side current-price sorting/range, occasion and delivery/readiness
+filters. The product API already supports active categories, stock, name/code
+search, position/creation order and pagination. The curated featured collection
+remains a homepage concern. Live browsing uses existing collection contracts
+without inferring delivery eligibility or sorting/filtering a partial page. The
+read-only staging catalog was observed with 765 products, 559 in stock, 12 per
+page and successful known-token, category and page-two reads in both languages.
+Fixture conformance and responsive browser evidence cover the shared behavior;
+same-revision deployment acceptance remains in #717.

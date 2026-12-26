@@ -1,4 +1,4 @@
-import {LiveCatalogPaging} from '../LiveCatalogPaging.jsx';
+import {CatalogPaging} from '../CatalogPaging.jsx';
 // StorefrontShop: the page inside the storefront shell.
 import React from 'react';
 import {SectionHeader} from '../../../design-system/components/SectionHeader/SectionHeader.jsx';
@@ -28,26 +28,35 @@ export function View({v}) {
           sidebar={
             <>
               <StorefrontShopCategories categories={asList(v.categories)} label={v.t?.cats} />
-              {!v.live && (
+              {v.filterCapabilities?.stock && (
                 <StorefrontShopSidebarFilters
-                  occasion={{label: v.t?.occasion, options: asList(v.occasionOptions)}}
-                  date={{
-                    label: v.t?.deliverOn,
-                    hint: v.t?.dateHint,
-                    value: v.date,
-                    options: v.dateOptions,
-                    onChange: v.setDate
-                  }}
-                  price={{
-                    label: v.migration?.price,
-                    min: 0,
-                    max: v.priceMax,
-                    step: 100000,
-                    value: v.price,
-                    onChange: v.setPrice,
-                    formatValue: v.formatPrice,
-                    labels: v.priceLabels
-                  }}
+                  occasion={
+                    v.filterCapabilities.occasions && {
+                      label: v.t?.occasion,
+                      options: asList(v.occasionOptions)
+                    }
+                  }
+                  date={
+                    v.filterCapabilities.dates && {
+                      label: v.t?.deliverOn,
+                      hint: v.t?.dateHint,
+                      value: v.date,
+                      options: v.dateOptions,
+                      onChange: v.setDate
+                    }
+                  }
+                  price={
+                    v.filterCapabilities.price && {
+                      label: v.migration?.price,
+                      min: 0,
+                      max: v.priceMax,
+                      step: v.priceStep,
+                      value: v.price,
+                      onChange: v.setPrice,
+                      formatValue: v.formatPrice,
+                      labels: v.priceLabels
+                    }
+                  }
                   stock={{label: v.migration?.stock, checked: v.inStock, onChange: v.setStock}}
                 />
               )}
@@ -109,34 +118,43 @@ export function View({v}) {
                   clear: v.t?.clear
                 }}
               />
-              {v.livePaging && <LiveCatalogPaging {...v.livePaging} settings={v.localeSettings} />}
+              {v.windowPaging && <CatalogPaging {...v.windowPaging} settings={v.localeSettings} />}
             </>
           }
           filters={
-            !v.live && (
+            v.filterCapabilities?.stock && (
               <StorefrontShopFilterDialog
                 open={v.filterOpen}
                 onClose={v.closeFilters}
                 onClear={v.clearFilters}
                 labels={{title: v.migration?.filters, show: v.showResults, clear: v.t?.clear}}
-                occasion={{label: v.t?.occasion, options: asList(v.occasionOptions)}}
-                date={{
-                  label: v.t?.deliverOn,
-                  hint: v.t?.dateHint,
-                  value: v.date,
-                  options: v.dateOptions,
-                  onChange: v.setDate
-                }}
-                price={{
-                  label: v.migration?.price,
-                  min: 0,
-                  max: v.priceMax,
-                  step: 100000,
-                  value: v.price,
-                  onChange: v.setPrice,
-                  formatValue: v.formatPrice,
-                  labels: v.priceLabels
-                }}
+                occasion={
+                  v.filterCapabilities.occasions && {
+                    label: v.t?.occasion,
+                    options: asList(v.occasionOptions)
+                  }
+                }
+                date={
+                  v.filterCapabilities.dates && {
+                    label: v.t?.deliverOn,
+                    hint: v.t?.dateHint,
+                    value: v.date,
+                    options: v.dateOptions,
+                    onChange: v.setDate
+                  }
+                }
+                price={
+                  v.filterCapabilities.price && {
+                    label: v.migration?.price,
+                    min: 0,
+                    max: v.priceMax,
+                    step: v.priceStep,
+                    value: v.price,
+                    onChange: v.setPrice,
+                    formatValue: v.formatPrice,
+                    labels: v.priceLabels
+                  }
+                }
                 stock={{label: v.migration?.stock, checked: v.inStock, onChange: v.setStock}}
               />
             )

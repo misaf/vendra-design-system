@@ -10,7 +10,11 @@ import {requireLocale} from '@storefront/src/platform/locale/route-locale';
 import {profileName} from '../../storefront/store/profile-presentation.ts';
 import {loadStoreConfiguration} from '../../platform/server/configuration/store-configuration';
 import {publicProfile} from '../../storefront/store/configuration-validation';
-import {liveOrderingEnabled, storefrontApiBase} from '../../platform/server/catalog-mode';
+import {
+  liveOrderingEnabled,
+  liveWishlistEnabled,
+  storefrontApiBase
+} from '../../platform/server/catalog-mode';
 import {browserCustomerSession} from '../../platform/server/browser-customer-session';
 import {LiveOrdering} from '../../storefront/checkout/order-checkout/LiveOrdering';
 import {orderingCopy} from '../../storefront/checkout/order-checkout/live-copy';
@@ -19,13 +23,15 @@ import {liveCatalogCopy} from '../../storefront/catalog/live-copy.js';
 import {VF_SEO} from '../../storefront/shell/seo.js';
 import type {StorefrontPreviewProps} from '../../storefront/session/page-context';
 import {readLiveCatalogQuery} from '../../storefront/shell/routing.js';
-import {storefrontCatalog} from '../../storefront/catalog/laravel/storefront-catalog';
+import {createLaravelCatalogProvider} from '../../storefront/catalog/laravel/catalog-provider';
+import {catalogQuery} from '../../storefront/catalog/catalog-query';
+import type {CatalogModel} from '../../storefront/catalog/catalog-contract';
 
 // Route files select their page component. Next.js serializes only that route's component
 // reference, with the persistent storefront session supplied by the shared layout.
 export function storefrontPage<Segments extends object = Record<never, never>>(
   path: string | ((params: Segments) => string),
-  Screen: ComponentType<StorefrontPreviewProps & {catalog?: Catalog}>,
+  Screen: ComponentType<StorefrontPreviewProps & {catalog?: CatalogModel}>,
   {fallback = false, catalog = false} = {}
 ) {
   return async function Page({
@@ -69,17 +75,19 @@ export function storefrontPage<Segments extends object = Record<never, never>>(
       }
       const view = segment.split('/')[0] || 'home';
       const request = {apiBase, lang, settings};
-      const result = await storefrontCatalog(request, {
-        slug: 'category' in values ? decodeCatalogSegment(String(values.category)) : undefined,
-        ...readLiveCatalogQuery(view, query),
-        showCategory: view === 'shop' || view === 'search'
-      });
-      if (result.kind === 'missing') notFound();
-      if (result.kind === 'unavailable')
-        return renderLiveScreen(lang, segment, <CatalogNotice />, settings, copy.error);
+      const parsed = readLiveCatalogQuery(view, query);
+      const model = await createLaravelCatalogProvider(request, liveWishlistEnabled()).read(
+        catalogQuery(view === 'search' ? 'search' : 'shop', {
+          cat: 'category' in values ? decodeCatalogSegment(String(values.category)) : undefined,
+          ...parsed,
+          live: true,
+          q: parsed.search
+        })
+      );
+      if (model.state === 'missing') notFound();
       const title =
-        result.catalog.categories.find(category => category.active)?.label ?? copy.catalog;
-      return renderLiveScreen(lang, segment, <Screen catalog={result.catalog} />, settings, title);
+        model.categories.find(category => category.active && category.slug)?.label ?? copy.catalog;
+      return renderLiveScreen(lang, segment, <Screen catalog={model} />, settings, title);
     }
     return renderDemoScreen(lang, segment, <Screen />, fallback, settings);
   };
@@ -94,8 +102,6 @@ export function decodeCatalogSegment(segment: string) {
     return segment;
   }
 }
-
-type Catalog = Extract<Awaited<ReturnType<typeof storefrontCatalog>>, {kind: 'found'}>['catalog'];
 
 export async function renderLiveScreen(
   lang: string,

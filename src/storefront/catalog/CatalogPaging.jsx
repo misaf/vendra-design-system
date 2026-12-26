@@ -1,11 +1,10 @@
 import React from 'react';
 import {Button} from '../../design-system/components/Button/Button.jsx';
 import {vfRouteUrl} from '../shell/routing.js';
-import {VF_STORE} from '../store/store-config.js';
 import {liveCatalogCopy} from './live-copy.js';
 
-export function LiveCatalogPaging({route, page, total, settings}) {
-  const last = Math.max(1, Math.ceil(total / VF_STORE.shopPageSize));
+export function CatalogPaging({route, page, total, size, settings}) {
+  const last = Math.max(1, Math.ceil(total / size));
   const previous = page > 1 ? Math.min(last, page - 1) : null;
   const next = page < last ? page + 1 : null;
   if (!previous && !next) return null;

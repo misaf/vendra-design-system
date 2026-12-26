@@ -29,7 +29,10 @@ export function StorefrontSearchResults({countLabel, results}) {
               />
             </div>
             <span className="vf-search-details tw:flex-1 tw:min-w-0 tw:flex tw:flex-col tw:gap-1">
-              <bdi dir="ltr" className="vf-search-name tw:font-medium">
+              <bdi
+                dir={r?.nameKind === 'title' ? 'auto' : 'ltr'}
+                className={`vf-search-name tw:font-medium${r?.nameKind === 'title' ? ' vf-search-name--title' : ''}`}
+              >
                 <>{r?.name}</>
               </bdi>
               <span className="vf-search-subtitle tw:text-sm tw:text-quiet">

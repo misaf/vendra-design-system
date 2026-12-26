@@ -7,6 +7,7 @@ import {VF_ADDONS} from '../catalog/catalog.js';
 import {sampleHomeModel} from '../catalog/home/sample-home-model.ts';
 import {visibleHomeSections} from '../catalog/home/home-settings.ts';
 import {useShop} from '../catalog/shop/useShop.js';
+import {createSampleCatalogProvider} from '../catalog/sample-catalog-provider.ts';
 import {useCheckout} from '../checkout/order-checkout/useCheckout.js';
 import {useContact} from '../content/contact/useContact.js';
 import {useFaq} from '../content/faq/useFaq.js';
@@ -68,7 +69,10 @@ test('store navigation and policy copy honor disabled features and channels', t 
   function StorefrontConfiguration() {
     const props = {lang: 'fa'};
     const home = sampleHomeModel('fa', {languages: ['fa'], defaultLanguage: 'fa'});
-    const shop = useShop(props);
+    const shop = useShop(
+      props,
+      createSampleCatalogProvider('fa', {languages: ['fa'], defaultLanguage: 'fa'})
+    );
     const bag = useBag(props);
     const account = useAccount({...props, tab: 'reminders'});
     const checkout = useCheckout(props);
@@ -137,10 +141,13 @@ test('policy copy and selection respect the store’s payment methods', t => {
 test('the storefront renders Persian FAQ groups and keeps the shop’s bounded price results', () => {
   function ConfiguredRoutes() {
     const faq = useFaq({lang: 'fa', tenant: 'clay'});
-    const shop = useShop({
-      lang: 'en',
-      routeInfo: {view: 'shop', min: 2000000, max: 4000000, stock: true}
-    });
+    const shop = useShop(
+      {
+        lang: 'en',
+        routeInfo: {view: 'shop', min: 2000000, max: 4000000, stock: true}
+      },
+      createSampleCatalogProvider('en', {languages: ['en', 'fa'], defaultLanguage: 'en'})
+    );
     assert.equal(faq.dir, 'rtl');
     assert.equal(faq.tenant, 'clay');
     assert.equal(faq.groups.length, 3);

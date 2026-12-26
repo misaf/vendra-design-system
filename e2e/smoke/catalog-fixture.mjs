@@ -495,6 +495,11 @@ async function handle(request, response) {
   if (!token) {
     const category = url.searchParams.get('categoryId');
     const query = url.searchParams.get('search')?.toLowerCase();
+    if (query === 'catalog-error') return response.writeHead(503).end();
+    if (query === 'catalog-malformed') {
+      response.writeHead(200, {'Content-Type': accept});
+      return response.end(JSON.stringify({data: [], meta: {totalItems: -1}}));
+    }
     const stock = url.searchParams.get('inStock') === '1';
     const listedProduct = {...richProduct, multimedia: richProductMedia};
     const sampleNames = [{en: 'Garden rose 1', fa: 'رز باغی 1'}, {en: '000028', fa: '000028'}, {}];

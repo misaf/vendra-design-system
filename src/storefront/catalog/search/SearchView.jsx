@@ -1,4 +1,6 @@
-import {LiveCatalogPaging} from '../LiveCatalogPaging.jsx';
+import {CatalogPaging} from '../CatalogPaging.jsx';
+import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
+import {Button} from '../../../design-system/components/Button/Button.jsx';
 // StorefrontSearch: the page inside the storefront shell.
 import React from 'react';
 import {asList} from '../../shell/ui/as-list.js';
@@ -34,10 +36,16 @@ export function View({v}) {
           }
           results={
             <>
+              {v.failed && (
+                <>
+                  <Alert tone="danger" title={v.t?.failed} />
+                  <Button onClick={v.retry}>{v.t?.retry}</Button>
+                </>
+              )}
               {v.hasResults && (
                 <StorefrontSearchResults countLabel={v.countLabel} results={asList(v.results)} />
               )}
-              {v.livePaging && <LiveCatalogPaging {...v.livePaging} settings={v.localeSettings} />}
+              {v.windowPaging && <CatalogPaging {...v.windowPaging} settings={v.localeSettings} />}
             </>
           }
           empty={
