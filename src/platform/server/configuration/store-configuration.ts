@@ -12,7 +12,8 @@ export const loadDeploymentMode = cache(async () => {
   return deploymentMode({
     exported,
     mode: process.env.VF_STOREFRONT_MODE,
-    apiBase: process.env.VF_API_BASE ?? VF_STORE.apiBase,
+    apiBase: process.env.VF_API_BASE,
+    legacyApiBase: VF_STORE.apiBase,
     origin: process.env.VF_ORIGIN,
     liveHint: Boolean(process.env.VF_STOREFRONT_PROFILE || process.env.VF_BFF_SECRET)
   });

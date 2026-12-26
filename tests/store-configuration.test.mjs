@@ -141,9 +141,14 @@ test('explicit or inferred live deployments never become demo on invalid configu
   assert.deepEqual(deploymentMode({exported: true, mode: 'laravel', origin}), {kind: 'demo'});
   assert.deepEqual(deploymentMode({exported: false}), {kind: 'demo'});
   assert.deepEqual(deploymentMode({exported: false, origin, apiBase}), {kind: 'laravel', apiBase});
+  assert.deepEqual(
+    deploymentMode({exported: false, origin, apiBase: ' ', legacyApiBase: apiBase}),
+    {kind: 'laravel', apiBase}
+  );
   for (const config of [
     {mode: 'laravel'},
     {liveHint: true},
+    {legacyApiBase: apiBase},
     {origin},
     {apiBase},
     {origin, apiBase: 'file:///tmp/api'},

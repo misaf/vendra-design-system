@@ -5,17 +5,19 @@ export function deploymentMode({
   exported,
   mode,
   apiBase,
+  legacyApiBase,
   origin,
   liveHint = false
 }: {
   exported: boolean;
   mode?: string;
   apiBase?: string;
+  legacyApiBase?: string;
   origin?: string;
   liveHint?: boolean;
 }): DeploymentMode {
   if (exported) return {kind: 'demo'};
-  const base = apiBase?.trim();
+  const base = apiBase?.trim() || legacyApiBase?.trim();
   if (mode === 'demo' && !base) return {kind: 'demo'};
   if (!mode && !base && !origin?.trim() && !liveHint) return {kind: 'demo'};
   if (mode && mode !== 'laravel' && mode !== 'demo')
