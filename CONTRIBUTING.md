@@ -33,6 +33,12 @@ The Next.js build still validates the compiler configuration it uses.
 
 ## Every change
 
+Storefront changes follow the [provider contracts and parity matrix](docs/PROVIDER-CONTRACTS.md).
+Use strict feature-owned TypeScript contracts, update both providers (or document
+an unsupported capability with evidence), use shared presentation, and verify
+both modes and enabled locales. Keep legacy branch exceptions out of new code.
+Never use demo fixtures to fill live failures.
+
 1. Edit the sources: `src/design-system/components/`, `src/design-system/tokens/`, `src/app/`, `src/design-system/gallery/`. Never edit `src/design-system/tokens/design/`, `.generated/` or a tenant's generated `.css`: the build writes them.
 2. `npm run format`, then `npm run generate`.
 3. Run `npm run check` to verify generated files, formatting, Oxlint and CSS lint (colours only from tokens, start/end instead of left/right).

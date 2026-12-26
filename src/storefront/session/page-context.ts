@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react';
 import type {useStorefrontSession} from './useStorefrontSession.js';
 import type {StorefrontLocaleSettings} from '../store/locale-settings.js';
-import type {StorefrontProfile} from '../../platform/server/storefront-profile';
+import type {StorefrontProfile} from '../store/configuration-contract';
 import type {VF_SEO} from '../shell/seo.js';
 
 type StorefrontPageProps = Pick<

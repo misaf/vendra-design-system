@@ -2,7 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {repo} from './paths.mjs';
 
-const docs = ['CONTRIBUTING.md', 'docs/STOREFRONT.md', 'docs/PILOT-AUDIT.md'];
+const docs = [
+  'CONTRIBUTING.md',
+  'AGENTS.md',
+  'docs/STOREFRONT.md',
+  'docs/PROVIDER-CONTRACTS.md',
+  'docs/PILOT-AUDIT.md'
+];
 const read = file => fs.readFileSync(path.join(repo, file), 'utf8');
 const errors = [];
 

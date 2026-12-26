@@ -7,7 +7,7 @@ import {
   useRef,
   useState
 } from 'react';
-import type {StorefrontProfile} from '../../platform/server/storefront-profile';
+import type {StorefrontProfile} from '../../storefront/store/configuration-contract';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import type {ComponentPropsWithoutRef, ReactNode} from 'react';
 import Link from 'next/link';
@@ -44,9 +44,9 @@ type LiveSession = Pick<
   profile?: StorefrontProfile;
 };
 
-export const StorefrontContext = createContext<(DemoSession & {live?: false}) | LiveSession | null>(
-  null
-);
+export const StorefrontContext = createContext<
+  (DemoSession & {live?: false; profile?: StorefrontProfile}) | LiveSession | null
+>(null);
 
 export function AppLink({href, ...props}: ComponentPropsWithoutRef<'a'>) {
   if (
@@ -77,12 +77,14 @@ export function StorefrontSession({
   children,
   lang,
   localeSettings,
-  configuredTenant
+  configuredTenant,
+  profile
 }: {
   children: ReactNode;
   lang: string;
   localeSettings: StorefrontLocaleSettings;
   configuredTenant: string;
+  profile?: StorefrontProfile;
 }) {
   const [storefrontTracker] = useState(initializeDemoRuntime);
   const router = useRouter();
@@ -133,7 +135,7 @@ export function StorefrontSession({
     restoreAddress(location.pathname + location.search);
   }, [restoreAddress]);
   return (
-    <StorefrontContext.Provider value={values}>
+    <StorefrontContext.Provider value={{...values, profile}}>
       <Suspense fallback={null}>
         <SearchState onAddress={values.receiveAddress} />
       </Suspense>

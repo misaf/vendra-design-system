@@ -1,5 +1,7 @@
 # Florist storefront
 
+See the [shared provider contracts and parity matrix](PROVIDER-CONTRACTS.md) for permanent storefront architecture, capability, compatibility and verification rules.
+
 Start here to run the app, find a feature, or choose a test. For a live tenant, see the [API setup](API.md#server-catalog-mode) and [pilot launch checklist](PILOT-AUDIT.md#implementation-and-release-gates).
 
 ## Commands

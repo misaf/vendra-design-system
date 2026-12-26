@@ -1,7 +1,7 @@
 import React from 'react';
 import {VF_NAV} from '../../../platform/browser/page-focus.js';
 import {vfCopy} from './copy.js';
-import {profileDetails} from '../../store/profile-presentation.js';
+import {profileDetails} from '../../store/profile-presentation.ts';
 import {sendLiveInquiry} from './sendLiveInquiry.js';
 import {vfAccountLoad, vfAccountPhone} from '../../customer/account-data.js';
 import {mobile as vfMobile} from '../../../design-system/utils/input.js';

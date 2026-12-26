@@ -90,7 +90,7 @@ export function StorefrontScreen({
     liveWishlist: wishlist?.state.kind === 'ready',
     liveOrdering: live && values.liveOrdering,
     liveNewsletter: live && values.liveNewsletter,
-    profile: live ? values.profile : undefined,
+    profile: values.profile,
     ready: values.ready,
     setLang,
     updateHead: live ? undefined : updateHead

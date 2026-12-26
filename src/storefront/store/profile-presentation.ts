@@ -1,22 +1,32 @@
 import {VF_MAPS_APPS} from '../delivery/location-messages.js';
 import {vfHoursText} from './store-hours.js';
-import {vfLocalize} from './store-config.js';
+import type {StorefrontProfile} from './configuration-contract.ts';
+import type {StorefrontLocaleSettings} from './locale-settings.js';
 
-/** @typedef {import('../../platform/server/storefront-profile').StorefrontProfile} StorefrontProfile */
-
-/** @param {StorefrontProfile} profile */
-export function profileName(profile, lang, settings) {
-  return vfLocalize(profile.name, lang, settings) || Object.values(profile.name)[0] || '';
+export function profileName(
+  profile: StorefrontProfile,
+  lang: string,
+  settings: StorefrontLocaleSettings
+): string {
+  const name = (locale: string) => {
+    const lower = locale.toLowerCase();
+    const entries = Object.entries(profile.name);
+    return (
+      entries.find(([key]) => key.toLowerCase() === lower)?.[1] ??
+      entries.find(([key]) => key.toLowerCase() === lower.split('-')[0])?.[1]
+    );
+  };
+  return (
+    name(lang) || name(settings.defaultLanguage) || settings.languages.map(name).find(Boolean) || ''
+  );
 }
 
-/** @param {string} value */
-function phoneLink(value) {
+function phoneLink(value: string) {
   const number = value.replace(/[().\s-]/g, '');
   return /^\+?\d+$/.test(number) ? {label: value, href: 'tel:' + number} : null;
 }
 
-/** @param {StorefrontProfile} profile */
-export function profileDetails(profile, lang, locale) {
+export function profileDetails(profile: StorefrontProfile, lang: string, locale: string) {
   const country = /^[A-Z]{2}$/i.test(profile.country)
     ? new Intl.DisplayNames([locale], {type: 'region'}).of(profile.country.toUpperCase())
     : profile.country;
@@ -25,7 +35,7 @@ export function profileDetails(profile, lang, locale) {
   const whatsapp = phoneLink(profile.whatsappPhone)?.href.replace(/^tel:\+?/, '') || '';
   const instagram = profile.instagramUsername.replace(/^@/, '');
   const telegram = profile.telegramUsername.replace(/^@/, '');
-  const validTime = value => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+  const validTime = (value: string) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 
   return {
     address: [profile.locality, country].filter(Boolean).join(lang === 'fa' ? '، ' : ', '),
@@ -45,7 +55,7 @@ export function profileDetails(profile, lang, locale) {
       ? [
           {
             app: 'google',
-            label: (VF_MAPS_APPS[lang] || VF_MAPS_APPS.en).google,
+            label: (VF_MAPS_APPS[lang as keyof typeof VF_MAPS_APPS] || VF_MAPS_APPS.en).google,
             href:
               'https://www.google.com/maps/search/?api=1&query=' +
               encodeURIComponent(profile.mapQuery)

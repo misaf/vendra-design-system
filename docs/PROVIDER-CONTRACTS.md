@@ -1,0 +1,243 @@
+# Storefront provider contracts
+
+PR 0 of [#717](https://github.com/misaf/vendra-design-system/issues/717)
+establishes the implementation pattern and inventory for
+[#723](https://github.com/misaf/vendra-design-system/issues/723).
+The corresponding [Vendra configuration decision](https://github.com/misaf/vendra/blob/3.x/docs/storefront-configuration.md)
+was agreed in Vendra #285. This matrix is maintained as each workstream migrates.
+It records repository behavior and API evidence, rather than asserting that each
+endpoint or feature is available in every tenant deployment.
+
+## Ownership and contracts
+
+Storefront features own framework-independent strict TypeScript data and action
+contracts, with demo and Laravel implementations. Compose a provider at a
+route/application integration boundary. Shared views and view models consume
+the same contract, effective capabilities and results. Presentation has no
+provider-specific fixtures, Laravel transport, secrets or mode-driven UI
+selection. Keep legitimate provider selection in composition and environment
+integration.
+
+Use the existing design system (semantic tokens, theme variants and reusable UI)
+and React Aria/native HTML for interaction and accessibility. Commerce, content
+and provider contracts remain in storefront feature modules. Incrementally
+migrate JavaScript hooks/view models when changing their contract. Do not copy
+provider implementations or build a global provider graph. Current
+[architecture enforcement](../tools/app-dependencies.mjs) traverses runtime
+imports, including re-exports and statically resolved dynamic imports. It blocks
+fixture access from features and Laravel adapters, server-only access from client
+entries, and new presentation identity branches. The
+[legacy baseline](../tools/provider-identity-baseline.json) records existing
+conditional expressions and occurrence counts; remove entries as the owning
+workstream migrates. New features cannot add to it to evade a check.
+
+### Contract conventions
+
+- Represent domain entities using a feature-owned normalized shape. Distinguish
+  stable backend IDs (numeric IDs where that operation requires them) from
+  public product codes/slugs in links; canonicalize IDs at the boundary, never
+  coerce a public code into a numeric reference. Preserve legacy URL identity.
+- Keep currency and amount units explicit. Preserve exact authoritative minor
+  units (including currencies with zero decimals), quantities in the domain's
+  valid increment/unit, and apply locale formatting in presentation. Do not
+  compute checkout authority from sample rates or client-side approximations.
+- Localized content records carry locale and fallback provenance when needed.
+  Preserve backend media references through the existing same-origin proxy;
+  absence uses neutral visual placeholders.
+- Collections represent normalized query, server-confirmed pagination and
+  supported filter/sort semantics. Do not filter only the first fetched page
+  to approximate a whole catalog. Use the existing collection decoder.
+- Use discriminated results for data, valid empty, disabled, unsupported,
+  failed/invalid, unauthorized, missing resource and action validation/conflict
+  as appropriate to the feature. Transport failure is not evidence that a
+  capability is unsupported. Actions only report success after the authoritative
+  response. Preserve order idempotency and confirmed totals.
+- Reuse the checked-in [OpenAPI snapshot](../tests/fixtures/vendra-openapi.json),
+  [generated wire types](../src/platform/server/laravel/openapi.generated.d.ts),
+  [collection decoder](../src/platform/server/laravel/collection.mjs),
+  [wire readers](../src/platform/server/laravel/response-fields.mjs)
+  and feature-specific decoders (for example
+  [catalog](../src/storefront/catalog/laravel/catalog.mjs) and
+  [Journal](../src/storefront/content/laravel/journal.ts)).
+  The TypeScript wire declarations do not validate unknown responses at runtime.
+  Validate structure, field types, required identifiers/enums and semantic
+  invariants before exposing normalized data. Unknown additive fields are
+  ignored, invalid required fields fail the affected operation. Keep features
+  independent of OpenAPI and transport details. No additional generator or
+  schema dependency is required for this slice.
+
+## Representative slice — profile and localization
+
+The [store configuration contract](../src/storefront/store/configuration-contract.ts)
+is implemented by the [demo provider](../src/demo/store-configuration.ts)
+and [Laravel deployment provider](../src/platform/server/configuration/laravel-provider.ts).
+The [server composition](../src/platform/server/configuration/store-configuration.ts)
+selects the provider and passes normalized serializable public data to both
+sessions. The shared shell uses the resulting localized store name and existing
+locale settings for language controls; the document uses those settings for
+language and direction. Existing richer sample contact presentation and other
+legacy shell differences migrate in #724.
+
+The Laravel provider decodes the deployed VF_STOREFRONT_PROFILE allowlist.
+Explicit clearing and missing/invalid profiles are distinguishable; neither
+renders fallback sample identity in live mode. Trust seals have a separate
+existing public settings read, and are not added to the provisioning payload
+by this PR. No new Laravel endpoint is required to prove the pattern.
+
+Localization normalizes existing deployment {languages, defaultLanguage}
+to {enabledLocales, defaultLocale, multilingual}. Validate identifier support,
+unique nonempty languages and an enabled default. The explicit policy must
+match the effective multilingual flag. A Persian-only configuration
+{defaultLocale: "fa", enabledLocales: ["fa"], multilingual: false} uses RTL
+and one language; the English-only case uses LTR. Both providers can use
+explicit single-language/bilingual test configurations. Existing legacy
+deployments retain their effective language list/default including en/fa
+when no authoritative explicit policy has been supplied. Runtime locale
+configuration is scoped by the trusted deployment key; providers reject a read for another deployment. The backend persistence
+and managed provisioning of effective locale policy are confirmed separate
+Vendra work; until supplied, the provider honors the existing deployment shape.
+No locale URL architecture changes are introduced.
+
+Existing direct requests to disabled locale segments return 404 on the server
+and the client route reader resolves its configured default. The desired
+compatible redirect preserving the resource identity, supported query and
+canonical metadata is tracked with shell/navigation #724; direct unsupported
+locale segments and missing resources retain existing behavior. Do not create
+a new URL scheme or reopen #731.
+
+### Runtime mode and configuration precedence
+
+- Static Pages export always selects demo; a server without a live deployment
+  configuration retains existing sample mode. Explicit VF_STOREFRONT_MODE=demo
+  may be used for a server demo with a public origin and no API base.
+- Set VF_STOREFRONT_MODE=laravel on intended live servers. Legacy VF_API_BASE,
+  VF_ORIGIN, provisioned profile or BFF service configuration on a non-exported
+  server also indicates a live deployment unless
+  mode is explicitly demo. Managed Vendra provisioning already provides origin.
+  Missing or malformed live API base/origin causes a configuration failure;
+  it cannot produce a demo route. Never derive the upstream tenant from user
+  input. A missing BFF credential restricts customer operations independently.
+- Persisted Laravel intent and existing deployed public settings take precedence
+  over frontend presentation defaults. Deployment variables configure the
+  network, credentials and deliberate rollout gates. Keep those values private;
+  only normalized public profile, locale and feature values cross the RSC
+  boundary. Never ship service secrets, access tokens or administrative settings.
+- Configuration results distinguish disabled, unsupported, empty, failed and
+  unauthorized. Effective feature availability depends on store intent,
+  installed/enabled packages, supported operations and operational prerequisites;
+  an existing rollout flag can restrict availability, never grant backend
+  authorization. Customer-specific authorization is independently evaluated on
+  every operation. This slice migrates localization and the profile; later
+  workstreams migrate existing feature booleans to feature-owned capabilities
+  once evidence establishes their dependencies.
+- For new fields, use additive optional semantics and preserve known legacy
+  behavior for existing deployments. Unknown capabilities are ignored; missing
+  new ones remain unavailable unless a documented legacy integration was already
+  enabled. Reject malformed or incompatible fields at the boundary. Coordinate
+  backend migration/readers and image versions for a required semantic change.
+  Keep settings across redeploy/rollback, legacy profile and Journal flags.
+  Use an opaque public schema/revision when Vendra provides one; do not expose
+  internal deployment fingerprint or invent a wire version for an existing API.
+
+### Cache and composition
+
+The route/server composition owns provider choice; client components receive
+serializable models and use the same normalized values for SSR and hydration.
+Static demo build/export uses deterministic model inputs and its Pages base path.
+Runtime configuration is request-scoped (React cache); do not key a shared
+cache by only the front-end theme slug. Any future shared public configuration
+cache includes resolved store, storefront, locale, schema and public revision,
+and gets invalidated after published configuration changes. Legacy provisioned
+snapshots change through Vendra deployment/reconciliation. Use a last-known
+valid public snapshot only within the same tenant and revision if the product
+explicitly defines a bounded outage policy. Never reuse stale authority.
+
+Laravel HTTP transport supplies the configured storefront Origin and route
+locale, uses no-store, refuses redirects and checks backend URL scope. Public
+catalog/content cache keys, if introduced in later sections, also include query,
+filters, sorting and pagination. Price and inventory displayed from reads cannot
+authorize checkout. Customer session, cart, order, wishlist and checkout are
+private and non-shared, with current session restored and checked by Laravel.
+Preserve existing BFF cookie scope, CSRF/Origin checks and idempotent writes.
+No provider error falls back to demo.
+
+## Route and feature inventory
+
+Routes below are relative to the existing /{locale}/ prefix unless stated.
+For all supported routes, the target is common presentation and provider
+contracts; the listed workstreams own migration and verification. API paths
+are prefixed by /api; see [API](API.md), [order contracts](ORDER-CONTRACT.md)
+and [Vendra API documentation](https://github.com/misaf/vendra/blob/3.x/docs/storefront-api.md).
+Differences in actual data, locale, capabilities and authenticated identities
+are intentional; different presentation for the same supported capability is
+a parity gap.
+
+| Route/feature | Demo today | Laravel today / evidence | Target and owner |
+| --- | --- | --- | --- |
+| Root /, /{locale}/ and locale switch | Configured default, local languages | Locale loader and live config; legacy locale defaults | Shared effective language, direction, canonical alternates, disabled-link behavior; #723/#724 |
+| Global header/footer/announcement, mobile navigation, trust seals and consent | Full sample links, categories, announcement and seals | Shared shell, live branches, deployment profile; Vendra /storefront/settings for published seals | Localized links and supported settings; confirm trust seal integration, announcement/nav data; #724 |
+| Homepage | Featured products, ready-to-send, occasions, studio/weddings, Journal, newsletter | /catalog/products, /catalog/product-categories, Journal and optional newsletter; partial layout | Shared supported sections with real catalog/featured-products and published content, no sample promises; #725 |
+| shop/, shop/{category}/, search/ | Sample catalog, filters, sorts, query and pagination | /catalog/products, /catalog/product-categories, prices/stock; live search and pagination | Shared catalog cards and appropriate authoritative filters, categories and sorting; #726 |
+| product/{code}/ | Gallery, configurable options, prices and purchase controls | Live product decode, prices, stock, media; supported buying gated | Shared purchase UX, backend-supported options and totals; #727 |
+| products/ and products/{slug}/ legacy | Existing demo link/fallback compatibility | Existing live route redirects with product lookup | Retain exact existing URL compatibility; verify in #726/#727 |
+| journal/, journal/{post}/ | Sample published stories and metadata | /content/blog-posts (active) and persisted Journal opt-in, public media | Common Journal list/detail, metadata, honest empty/error states; #728 |
+| faq/ | Sample FAQ | /content/faqs, /content/faq-categories | Common grouped FAQ and contact links; #728 |
+| contact/ | Sample details and simulated/fixture form | Public profile plus /support/inquiries; genuine success/errors | Shared presentation with tenant details and validated submissions; #728 |
+| weddings/ | Sample merchandising and inquiry | Unsupported live presentation/contract not confirmed | Show only merchant-enabled content and supported inquiry operation; #728 |
+| policy/, policy/{document}/ | Sample policy documents | Live policy screen unavailable; /content/custom-pages exists; published references/semantics unconfirmed | Shared tenant-published policies, no fabricated legal content; #728 |
+| signin/, account/ | Demo identity and profile | /customers/session and restore operations via BFF; authenticated/anonymous distinctions | Shared identity/account UX preserving actual authorization; #729 |
+| saved/ | Demo locally saved products | /customers/wishlists and /customers/saved-items with eligible authenticated session/rollout | Shared save controls/list/empty/unauthorized behavior; #726/#729 |
+| bag/, checkout/ | Sample cart/delivery/payment flows | /sales/carts, /delivery/quotes and /sales/checkout, customer scope and offline bank-transfer method; rollout gated | Shared UI for authoritative supported offline ordering; online/wallet excluded; #729 |
+| track/, track/{id}/ | Demo tracking, local sample order | /sales/orders with authenticated session and history rollout; existing legacy tracking routes | Shared order list/tracking and auth/error states; #729 |
+| error/, not found, catch-all | Demo static export fallback and route restoration | Next errors/404; failed catalog notices | Localized honest states and preserve route restoration where supported; each feature owner |
+| presentation/, query previews, gifts/moment/custom/care special screens | Demo presentation/preview and feature samples | Live availability unconfirmed or intentionally unavailable | Audit direct entry; keep demo-only special presentations explicitly supported by demo capability; no live sample content; #724–#729 as applicable |
+| Gallery/component source fixtures, Pages export/service worker | Demo design-system and static distribution tooling | Not customer business functionality | Preserve design-system fixture isolation and static export; #723/#730 |
+
+Direct API integration endpoints in the Next application are not storefront
+presentation routes. They still require provider/tenant boundaries.
+
+| Integration route in src/app/api | Existing purpose | Dependency / owner |
+| --- | --- | --- |
+| health/ | Container health check | Existing deployment runtime; #732 operational verification |
+| recent-products/ and storefront-media/ | Live normalized product data/media with scoping | Catalog/media; #726/#727/#728 |
+| customer-session/ | Cookie/BFF customer session lifecycle | Vendra customer-session credentials and authorized tenant; #729 |
+| customer-wishlist/ | Protected wishlist reads/mutations | Wishlist opt-in and customer authorization; #726/#729 |
+| customer-ordering/, customer-orders/ | Protected cart, offline checkout, order history and tracking | Order/cart/delivery APIs and auth, prices/stock authoritative; #729 |
+| newsletter-subscriptions/, storefront-inquiries/ | Validated submissions | Newsletter/inquiry APIs and relevant rollout/merchant intent; #725/#728 |
+
+No backend requirements are inferred from a missing link, disabled feature,
+empty collection or unauthorized result. Verify existing package/API availability
+and actual wire shape when the consuming workstream starts. Confirmed foundation
+dependencies are the Vendra persisted storefront language policy (new stores
+single-language, migrated legacy locales preserved), and a compatible public
+settings contract for future approved merchant controls. The latter is not a
+request for a new endpoint. Theme and component migration is coordinated with
+#730/#733 after parity; instrumentation and budgets with #732. Online payments,
+wallet top-ups and payment return (#441, Vendra #96/#106) are excluded.
+
+## Verification and migration order
+
+Run the existing required CI: npm run check, npm test (both TS configurations,
+import graph and unit tests), production server/loopback Laravel catalog smoke,
+demo export smoke, desktop/mobile browser suites, visual and performance checks.
+[Provider conformance tests](../tests/store-configuration.test.mjs) exercise
+equivalent profile/locale fixtures, one/two languages, malformed/unknown settings,
+legacy compatibility, tenant selection and invalid mode. [Browser configuration
+smoke](../e2e/smoke/store-configuration.spec.mjs) exercises the actual production
+server in both modes with English-only/Persian-only responsive cases and invalid
+live configuration. Existing bilingual smoke suites check catalog/profile,
+customer flows, static routes and exported bundles. Loopback API fixtures are
+deterministic tests, not evidence of actual Laravel deployment behavior. The
+backend [integration test](https://github.com/misaf/vendra/blob/3.x/packages/vendra-store/tests/Feature/DesignSystemStorefrontIntegrationTest.php)
+is a managed-container compatibility check with a controlled API fixture.
+Repeat profile/locale, effective features and authorized flows against an actual
+Laravel deployment as part of the consuming rollout and same-revision #717
+acceptance. Test two stores; neither may access private or cached data of the other.
+
+After this PR, move #724 header/footer/navigation to Ready once accepted, then
+#725 homepage, #726 catalog, #727 product details, #728 content and #729
+account/commerce in order. Update this matrix and remove the relevant legacy
+branch baseline entries as each feature migrates. Close #717 only after all
+applicable workstreams pass and the same frontend revision is verified on Pages
+and real Laravel staging. Keep modernization and quality work in their own
+approved sections.

@@ -1,7 +1,7 @@
 'use client';
 
 import {usePathname} from 'next/navigation';
-import type {StorefrontProfile} from '../../platform/server/storefront-profile';
+import type {StorefrontProfile} from '../../storefront/store/configuration-contract';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import type {ReactNode} from 'react';
 import {VF_TENANT_SLUGS} from '../../../.generated/tenant-slugs.js';
