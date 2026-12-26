@@ -46,7 +46,10 @@ for (const lang of ['en', 'fa']) {
           expect(decodeURIComponent(await link.getAttribute('href'))).toBe(
             decodeURIComponent(copy.href)
           );
-          await expect(footer.locator('a[href="' + copy.seal + '"]')).toBeVisible();
+          const trustSeal = footer.locator('a[href="' + copy.seal + '"]');
+          await expect(trustSeal).toBeVisible();
+          await trustSeal.scrollIntoViewIfNeeded();
+          await expect(trustSeal.locator('img')).toHaveCount(0);
           await expect(
             footer.getByText(lang === 'fa' ? 'پنهان' : 'Hidden', {exact: true})
           ).toHaveCount(0);
@@ -63,6 +66,12 @@ for (const lang of ['en', 'fa']) {
             footer.getByRole('button', {name: lang === 'fa' ? 'تنظیمات کوکی' : 'Cookie settings'})
           ).toBeVisible();
         }
+        if (mode === 'demo') {
+          const essential = page.getByRole('button', {
+            name: lang === 'fa' ? 'فقط ضروری' : 'Essential only'
+          });
+          if (await essential.isVisible()) await essential.click();
+        }
         const output = 'e2e/test-results/shell-parity';
         mkdirSync(output, {recursive: true});
         for (const [part, locator] of [
@@ -70,7 +79,15 @@ for (const lang of ['en', 'fa']) {
           ['footer', footer]
         ]) {
           const path = join(output, `${part}-${mode}-${lang}-${width}.png`);
-          await locator.screenshot({path});
+          await locator.screenshot({
+            path,
+            ...(part === 'footer'
+              ? {
+                  style:
+                    '.vf-shell-header, .vf-shell-bottom-bar, .vf-shell-consent-bar, .ag-skip { visibility: hidden !important; }'
+                }
+              : {})
+          });
           await testInfo.attach(`${part}-${mode}-${lang}-${width}`, {
             path,
             contentType: 'image/png'

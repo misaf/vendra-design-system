@@ -442,7 +442,7 @@ async function handle(request, response) {
               {
                 kind: 'enamad',
                 verificationUrl: 'https://enamad.example.test/verify/rose',
-                imageUrl: 'https://enamad.example.test/seal.png'
+                imageUrl: 'http://127.0.0.1:3035/storage/missing-file.png'
               }
             ]
     });
