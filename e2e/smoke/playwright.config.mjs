@@ -81,6 +81,7 @@ export default defineConfig({
         'storefront-shell.spec.mjs',
         'storefront-home.spec.mjs',
         'storefront-catalog.spec.mjs',
+        'storefront-product.spec.mjs',
         'live-bag-history.spec.mjs'
       ]
     : live
@@ -139,6 +140,7 @@ export default defineConfig({
               NODE_EXTRA_CA_CERTS: tls.cert,
               VF_BFF_SECRET: fixtureBffSecret,
               VF_ORDERING_ENABLED: '1',
+              VF_WISHLIST_ENABLED: '1',
               VF_JOURNAL_ENABLED: '0',
               VF_NEWSLETTER_ENABLED: '0',
               VF_STOREFRONT_PROFILE: JSON.stringify({

@@ -8,7 +8,8 @@ import {
 } from '../../../platform/server/public-media';
 import {isRecord} from '../../../platform/server/laravel/errors.mjs';
 import type {StorefrontLocaleSettings} from '../../store/locale-settings.js';
-import {VF_STORE, vfLocale, vfLocalize} from '../../store/store-config.js';
+import {VF_STORE} from '../../store/store-config.js';
+import {formatCatalogMoney} from '../../pricing/catalog-money.ts';
 import type {CatalogPrice, LiveCatalogProduct} from '../product';
 import {liveCatalogCopy} from '../live-copy.js';
 import {
@@ -19,6 +20,8 @@ import {
   readLiveProductById
 } from './catalog.mjs';
 import {localized, liveProductDetails} from './product-details';
+import {productOffer, productStock} from '../product/product-offer.ts';
+import type {ProductModel, ProductReadResult} from '../product/product-contract.ts';
 
 type CatalogRequest = {
   apiBase: string;
@@ -28,15 +31,7 @@ type CatalogRequest = {
 
 function formatPrice(price: CatalogPrice | null, {lang, settings}: CatalogRequest) {
   if (!price) return liveCatalogCopy(lang, settings).priceUnavailable;
-  const {amount, currency} = price;
-  const {tag, digits} = vfLocale(lang, settings);
-  if (currency === 'IRT') {
-    const value = new Intl.NumberFormat(tag, {numberingSystem: digits}).format(amount);
-    return value + ' ' + vfLocalize({en: 'Toman', fa: 'تومان', ar: 'تومان'}, lang, settings);
-  }
-  return new Intl.NumberFormat(tag, {style: 'currency', currency, numberingSystem: digits}).format(
-    amount
-  );
+  return formatCatalogMoney(price, lang, settings);
 }
 
 function catalogImages(
@@ -61,8 +56,7 @@ function card(product: LiveCatalogProduct, request: CatalogRequest) {
   const {lang, settings} = request;
   const title = localized(product.name, lang, settings);
   const name = title || product.token;
-  const stock: {status: 'in' | 'out'} | undefined =
-    typeof product.inStock === 'boolean' ? {status: product.inStock ? 'in' : 'out'} : undefined;
+  const stock = productStock(product);
   return {
     id: product.token,
     laravelId: publicRecordId(product.id),
@@ -167,7 +161,10 @@ export async function storefrontFeaturedProducts(request: CatalogRequest) {
   }
 }
 
-export async function storefrontProduct(request: CatalogRequest, code: string) {
+export async function storefrontProduct(
+  request: CatalogRequest,
+  code: string
+): Promise<ProductReadResult> {
   const {lang, settings} = request;
   try {
     const http = createStorefrontLaravelHttp(request);
@@ -181,11 +178,19 @@ export async function storefrontProduct(request: CatalogRequest, code: string) {
         ? await readPublicRecordMedia(http, 'product', id).catch(() => media)
         : media;
     const product = card({...result.product, multimedia: gallery}, request);
-    return {
-      kind: 'found',
+    const reference = result.product.productCategory;
+    const categoryId = isRecord(reference) ? publicRecordId(reference.id) : undefined;
+    const categories = categoryId ? await loadLiveCategories(http, false).catch(() => []) : [];
+    const category = categories.find(item => item.id === categoryId);
+    const slug = category && localized(category.slug, lang, settings);
+    const label = category && localized(category.name, lang, settings);
+    const model: ProductModel = {
       product,
-      details: liveProductDetails(result.product, product.price, lang, settings)
-    } as const;
+      details: liveProductDetails(result.product, product.price, lang, settings),
+      offer: productOffer(result.product, result.price),
+      ...(slug && label ? {category: {slug, label}} : {})
+    };
+    return {kind: 'found', model};
   } catch {
     return {kind: 'unavailable'} as const;
   }

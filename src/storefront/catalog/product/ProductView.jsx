@@ -1,10 +1,8 @@
-import {AddLiveProduct} from '../../cart/bag/AddLiveProduct';
 // StorefrontProduct: the page inside the storefront shell.
 import React from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {ArchFrame} from '../../../design-system/components/ArchFrame/ArchFrame.jsx';
 import {Breadcrumb} from '../../../design-system/components/Breadcrumb/Breadcrumb.jsx';
-import {IconButton} from '../../../design-system/components/IconButton/IconButton.jsx';
 import {ErrorBoundary} from '../../../design-system/components/ErrorBoundary/ErrorBoundary.jsx';
 import {ToastRegion} from '../../../design-system/components/ToastRegion/ToastRegion.jsx';
 import {asList} from '../../shell/ui/as-list.js';
@@ -19,7 +17,10 @@ import {StorefrontProductSticky} from './components/StorefrontProductSticky/Stor
 import {Shell} from '../../shell/components/Shell.jsx';
 import {StorefrontProductRecent} from './components/StorefrontProductRecent/StorefrontProductRecent.jsx';
 
+/** @param {{v: import('./product-contract.ts').ProductPresentation & Record<string, any>}} props */
 export function View({v}) {
+  const {model, purchase, configuration, care, confirmation} = v;
+  const product = model.product;
   return (
     <Shell
       v={v}
@@ -37,10 +38,10 @@ export function View({v}) {
             />
           }
           gallery={
-            v.productImages?.length ? (
+            product.images?.length ? (
               <StorefrontProductGallery
                 key={v.productId}
-                images={v.productImages}
+                images={product.images}
                 labels={{photos: v.t?.photos, slide: v.t?.slide, fullScreen: v.t?.fullScreen}}
               />
             ) : (
@@ -50,63 +51,39 @@ export function View({v}) {
           details={
             <>
               <StorefrontProductHeading
-                product={v.details}
+                product={model.details}
+                nameKind={product.nameKind}
                 subtitle={v.t?.sub}
                 badge={v.t?.badge}
                 unitPriceLabel={v.unitPriceLabel}
-                stock={v.stock}
+                stock={product.stock}
                 stockNotice={v.stockNotice}
                 copyLabel={v.t?.copyCode}
                 onCopyCode={v.copyCode}
               />
-              {v.live ? (
-                <>
-                  {v.liveSave && (
-                    <IconButton
-                      icon="heart"
-                      label={v.t.saveDesign}
-                      variant="secondary"
-                      size="lg"
-                      active={v.liveSave.fav}
-                      onClick={v.liveSave.toggleFav}
-                      disabled={v.liveSave.favoriteDisabled}
-                      className="vf-product-save"
-                    />
-                  )}
-                  {v.liveOrdering && v.stock && v.laravelProductId ? (
-                    <AddLiveProduct productId={v.laravelProductId} lang={v.lang} href={v.href} />
-                  ) : (
-                    <Alert tone="info" title={v.orderingUnavailable} />
-                  )}
-                </>
-              ) : (
-                <>
-                  <StorefrontProductConfiguration
-                    showSizes={v.hasSizes}
-                    sizes={asList(v.sizes)}
-                    size={v.size}
-                    onSizeChange={v.setSize}
-                    showAddons={!!v.addons?.length}
-                    addons={asList(v.addons)}
-                    labels={{size: v.t?.size, extras: v.t?.extras}}
-                  />
-                  <StorefrontProductPurchase
-                    summary={{label: v.selectionTotalLabel, total: v.totalLabel, hint: v.totalHint}}
-                    quantity={{
-                      value: v.qty,
-                      max: v.qtyMax,
-                      labels: v.qtyLabels,
-                      onChange: v.setQty
-                    }}
-                    save={{label: v.t?.saveDesign, active: v.fav, onClick: v.toggleSave}}
-                    add={{label: v.addLabel, disabled: v.unavailable, onClick: v.add}}
-                  />
-                  <StorefrontProductCare
-                    deliveryText={v.t?.ship}
-                    inquiry={{href: v.waHref, label: v.t?.askWa}}
-                    items={v.faq}
-                  />
-                </>
+              {configuration && <StorefrontProductConfiguration {...configuration} />}
+              {purchase?.notice && (
+                <Alert
+                  id="vf-product-purchase-notice"
+                  tabIndex={-1}
+                  tone={purchase.notice.tone}
+                  title={purchase.notice.title}
+                />
+              )}
+              {purchase && (
+                <StorefrontProductPurchase
+                  summary={purchase.summary}
+                  quantity={purchase.quantity}
+                  save={purchase.save}
+                  add={purchase.add}
+                />
+              )}
+              {care && (
+                <StorefrontProductCare
+                  deliveryText={care.deliveryText}
+                  inquiry={care.inquiry}
+                  items={care.items}
+                />
               )}
             </>
           }
@@ -133,38 +110,35 @@ export function View({v}) {
             </ErrorBoundary>
           }
           feedback={
-            !v.live && (
-              <>
+            <>
+              {confirmation && (
                 <StorefrontProductAdded
-                  open={v.addedOpen}
-                  onClose={v.closeAdded}
-                  lines={v.addedLines}
-                  sums={v.addedSums}
-                  checkout={{href: v.href?.bag, onClick: v.checkout}}
+                  open={confirmation.open}
+                  onClose={confirmation.onClose}
+                  lines={confirmation.lines}
+                  sums={confirmation.sums}
+                  checkout={{href: v.href?.bag, onClick: confirmation.onCheckout}}
                   labels={{
-                    title: v.t?.added,
+                    title: confirmation.title ?? v.t?.added,
                     close: v.t?.dismiss,
                     checkout: v.t?.checkout,
                     continue: v.t?.keepShopping
                   }}
                 />
+              )}
+              {v.toasts && (
                 <ToastRegion
                   queue={v.toasts}
                   closeLabel={v.t?.dismiss}
                   className="vf-product-toasts"
                 />
-              </>
-            )
+              )}
+            </>
           }
         />
       }
       sticky={
-        !v.live && (
-          <StorefrontProductSticky
-            summary={{label: v.selectionTotalLabel, total: v.totalLabel}}
-            add={{label: v.addLabel, disabled: v.unavailable, onClick: v.add}}
-          />
-        )
+        purchase?.add && <StorefrontProductSticky summary={purchase.summary} add={purchase.add} />
       }
     />
   );

@@ -68,6 +68,8 @@ const richProduct = {
   id: 71,
   description: richDescription,
   token: 'RICH',
+  quantity: 4,
+  stockThreshold: 2,
   productCategory: {id: 42, type: 'ProductCategory', label: 'Garden'},
   multimedia: richProductMedia.map(id => mediaReference(id).id),
   latestProductPrice: price['@id']
@@ -249,7 +251,12 @@ async function handle(request, response) {
   const url = new URL(request.url, 'http://127.0.0.1');
   if (
     request.socket.encrypted &&
-    ['/store/api/customers/session/restore', '/store/api/storefront/bag'].includes(url.pathname)
+    ([
+      '/store/api/customers/session/restore',
+      '/store/api/storefront/bag',
+      '/store/api/customers/wishlists'
+    ].includes(url.pathname) ||
+      url.pathname.startsWith('/store/api/customers/saved-items'))
   )
     return serveCustomerBag(request, response, url.pathname, process.env.VF_BFF_SECRET);
   if (request.method === 'POST' && url.pathname === '/store/api/marketing/newsletter-subscriptions')
@@ -478,6 +485,8 @@ async function handle(request, response) {
   }
 
   const soldOut = {
+    id: 72,
+    quantity: 0,
     token: 'SOLD-OUT',
     name: {en: 'Pastel lilies', fa: 'سوسن‌های روشن'},
     productCategory: {id: 44, type: 'ProductCategory', label: 'Hidden'},
@@ -572,6 +581,7 @@ async function handle(request, response) {
           {
             ...product,
             ...(englishOnly && {description: {en: richDescription.en}}),
+            ...(unpriced && {id: 73, quantity: 4}),
             token,
             latestProductPrice: unpriced ? null : price['@id']
           }

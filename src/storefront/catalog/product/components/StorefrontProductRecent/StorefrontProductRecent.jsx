@@ -38,6 +38,7 @@ export function StorefrontProductRecent({products, labels, resetKey}) {
               placeholder={labels.photo}
               favLabel={labels.save}
               favorite={p?.fav}
+              favoriteDisabled={p?.favoriteDisabled}
               onFavorite={p?.toggleFav}
               href={p?.href}
               onClick={p?.select}

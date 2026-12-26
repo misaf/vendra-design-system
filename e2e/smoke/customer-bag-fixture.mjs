@@ -3,6 +3,14 @@ export const customerBags = [
   {id: 102, sessionId: 'b'.repeat(64), item: 'Tulips for the second customer', quantity: 5}
 ];
 
+export const purchaseCustomers = [
+  {id: 103, sessionId: 'd'.repeat(64)},
+  {id: 104, sessionId: 'e'.repeat(64)}
+];
+const purchaseLines = new Map();
+const savedItems = new Map();
+const allCustomers = [...customerBags, ...purchaseCustomers];
+
 const credential = customer => 'fixture-customer-' + customer.id;
 
 export async function serveCustomerBag(request, response, path, secret) {
@@ -18,7 +26,7 @@ export async function serveCustomerBag(request, response, path, secret) {
     let body = '';
     for await (const chunk of request) body += chunk;
     const {sessionId} = JSON.parse(body);
-    const customer = customerBags.find(customer => customer.sessionId === sessionId);
+    const customer = allCustomers.find(customer => customer.sessionId === sessionId);
     if (!customer) return json(401, {});
     return json(200, {
       customer: {id: customer.id, email: `customer-${customer.id}@example.com`},
@@ -27,9 +35,68 @@ export async function serveCustomerBag(request, response, path, secret) {
     });
   }
 
-  if (request.method === 'GET' && path === '/store/api/storefront/bag') {
-    const customer = customerBags.find(customer => bearer === 'Bearer ' + credential(customer));
+  if (
+    path === '/store/api/customers/wishlists' ||
+    path.startsWith('/store/api/customers/saved-items')
+  ) {
+    const customer = allCustomers.find(customer => bearer === 'Bearer ' + credential(customer));
     if (!customer) return json(401, {});
+    const id = customer.id * 1000 + 71;
+    if (path === '/store/api/customers/wishlists' && request.method === 'GET')
+      return json(200, {
+        member: [
+          {isDefault: true, items: savedItems.has(customer.id) ? [savedItems.get(customer.id)] : []}
+        ]
+      });
+    if (path === '/store/api/customers/saved-items' && request.method === 'POST') {
+      let body = '';
+      for await (const chunk of request) body += chunk;
+      const item = JSON.parse(body);
+      if (item.sellableType !== 'product' || item.sellableId !== 71) return json(422, {});
+      const saved = {id, sellableId: 71, sellableType: 'product'};
+      savedItems.set(customer.id, saved);
+      return json(200, {items: [saved]});
+    }
+    if (path === '/store/api/customers/saved-items/' + id && request.method === 'DELETE') {
+      savedItems.delete(customer.id);
+      return response.writeHead(204).end();
+    }
+    return json(405, {});
+  }
+
+  if (path === '/store/api/storefront/bag') {
+    const customer = allCustomers.find(customer => bearer === 'Bearer ' + credential(customer));
+    if (!customer) return json(401, {});
+    if (purchaseCustomers.includes(customer)) {
+      if (request.method === 'PUT') {
+        let body = '';
+        for await (const chunk of request) body += chunk;
+        const {productId, quantity, add} = JSON.parse(body);
+        if (
+          productId !== 71 ||
+          add !== true ||
+          !Number.isSafeInteger(quantity) ||
+          quantity < 1 ||
+          quantity > 3
+        )
+          return json(422, {violations: [{propertyPath: 'quantity', message: 'Stock changed'}]});
+        if (!purchaseLines.has(customer.id))
+          purchaseLines.set(customer.id, {
+            productId,
+            quantity,
+            name: {en: 'Garden roses', fa: 'رزهای باغی'},
+            unitAmount: 250000
+          });
+      } else if (request.method !== 'GET') return json(405, {});
+      const line = purchaseLines.get(customer.id);
+      return json(200, {
+        lines: line ? [line] : [],
+        currencyCode: 'IRT',
+        linesAmount: line ? line.quantity * line.unitAmount : 0,
+        bankTransfer: true
+      });
+    }
+    if (request.method !== 'GET') return json(405, {});
     return json(200, {
       lines: [
         {

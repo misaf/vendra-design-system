@@ -112,7 +112,7 @@ export function useProduct(props) {
     .map(vfProduct);
   useListImpressions(track, 'recent', recent);
 
-  return vals(props, {
+  const view = vals(props, {
     shell: {...shell, vfAnnouncement},
     date: route.date,
     savedItems,
@@ -124,6 +124,56 @@ export function useProduct(props) {
     setAdded: line => setConfirmation(line ? {routeKey, line} : null),
     toasts
   });
+  /** @type {import('./product-contract.ts').ProductModel} */
+  const model = {
+    product: {
+      id: product.id,
+      name: view.details.name,
+      images: view.productImages,
+      price: view.details.price,
+      stock: view.stock
+    },
+    details: view.details,
+    offer: {
+      unitPrice: product.price == null ? null : {amount: product.price, currency: 'IRT'},
+      inventory: {inStock: product.inStock !== false, quantity: product.quantity ?? null},
+      choices: 'configured'
+    },
+    category: {slug: product.cat, label: view.t.cat}
+  };
+  /** @type {import('./product-contract.ts').PurchaseControls} */
+  const purchase = {
+    summary: {label: view.selectionTotalLabel, total: view.totalLabel, hint: view.totalHint},
+    quantity: {value: view.qty, max: view.qtyMax, labels: view.qtyLabels, onChange: view.setQty},
+    save: {label: view.t.saveDesign, active: view.fav, onClick: view.toggleSave},
+    add: {label: view.addLabel, disabled: view.unavailable, onClick: view.add}
+  };
+  return {
+    ...view,
+    model,
+    purchase,
+    configuration: {
+      showSizes: view.hasSizes,
+      sizes: view.sizes,
+      size: view.size,
+      onSizeChange: view.setSize,
+      showAddons: !!view.addons.length,
+      addons: view.addons,
+      labels: {size: view.t.size, extras: view.t.extras}
+    },
+    care: {
+      deliveryText: view.t.ship,
+      inquiry: {href: view.waHref, label: view.t.askWa},
+      items: view.faq
+    },
+    confirmation: {
+      open: view.addedOpen,
+      onClose: view.closeAdded,
+      lines: view.addedLines,
+      sums: view.addedSums,
+      onCheckout: view.checkout
+    }
+  };
 }
 
 function vals(

@@ -153,3 +153,13 @@
     padding-inline: var(--space-5);
   }
 }
+
+/* Human-readable product titles retain natural text direction and script typography. */
+.vf-page .vf-product-details .vf-product-title h1.vf-product-title--localized {
+  direction: revert;
+}
+.vf-page .vf-product-details .vf-product-title h1.vf-product-title--localized:lang(fa) {
+  font-family: var(--font-body-fa), var(--font-body);
+  font-variant-numeric: normal;
+  letter-spacing: normal;
+}

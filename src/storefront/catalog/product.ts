@@ -22,6 +22,10 @@ export interface LiveCatalogProduct {
   name?: Record<string, unknown>;
   description?: Record<string, unknown>;
   inStock?: boolean;
+  quantity?: unknown;
+  stockThreshold?: unknown;
+  availableSoon?: unknown;
+  availabilityDate?: unknown;
   productCategory?: unknown;
   latestProductPrice?: unknown;
   multimedia?: unknown;
