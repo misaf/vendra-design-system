@@ -1,14 +1,15 @@
 import 'server-only';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import {loadLocaleSettings} from '../../platform/locale/server-settings';
-import {VF_STORE, vfLocalize} from '../../storefront/store/store-config.js';
+import {VF_STORE} from '../../storefront/store/store-config.js';
 import {notFound} from 'next/navigation';
 import type {ComponentType, ReactNode} from 'react';
 import {StorefrontScreen} from '../_document/StorefrontScreen';
 import {routeHead} from './route-head.mjs';
 import {requireLocale} from '@storefront/src/platform/locale/route-locale';
-import {profileName} from '../../storefront/store/profile-presentation.js';
-import {storefrontProfile} from '../../platform/server/storefront-profile';
+import {profileName} from '../../storefront/store/profile-presentation.ts';
+import {loadStoreConfiguration} from '../../platform/server/configuration/store-configuration';
+import {publicProfile} from '../../storefront/store/configuration-validation';
 import {
   liveJournalEnabled,
   liveOrderingEnabled,
@@ -115,17 +116,16 @@ export function decodeCatalogSegment(segment: string) {
 
 type Catalog = Extract<Awaited<ReturnType<typeof storefrontCatalog>>, {kind: 'found'}>['catalog'];
 
-export function renderLiveScreen(
+export async function renderLiveScreen(
   lang: string,
   segment: string,
   screen: ReactNode,
   settings: StorefrontLocaleSettings,
   title: string
 ) {
-  const profile = storefrontProfile();
-  const brand = profile
-    ? profileName(profile, lang, settings)
-    : vfLocalize(VF_STORE.brand, lang, settings);
+  const configuration = await loadStoreConfiguration(VF_STORE.tenant);
+  const profile = publicProfile(configuration.profile);
+  const brand = profileName(profile, lang, settings);
   return (
     <StorefrontScreen
       initialTags={VF_SEO.headTags({

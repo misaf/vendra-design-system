@@ -1,5 +1,5 @@
 // Shared shell navigation: menus, tabs, store links and announcements.
-import {profileDetails, profileName} from '../store/profile-presentation.js';
+import {profileDetails, profileName} from '../store/profile-presentation.ts';
 import {vfBrand} from '../store/brand.js';
 import {vfFindProduct, vfProductId} from '../catalog/catalog.js';
 import {VF_FREE_DELIVERY_THRESHOLD} from '../pricing/order-totals.js';
@@ -99,8 +99,8 @@ export function vfShellNavigation(props, page) {
     ? details.phone
     : {label: VF_STORE.phoneLabel, href: 'tel:' + VF_STORE.phone};
   const T = {...vfShellCopy(L, settings)};
+  if (props.profile) T.brand = profileName(props.profile, L, settings);
   if (profile) {
-    T.brand = profileName(profile, L, settings);
     T.hours = details.hours;
     T.address = details.address;
   }

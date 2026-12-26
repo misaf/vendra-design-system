@@ -4,7 +4,7 @@ import {vfInApp, vfReadRoute, vfRouteUrl} from '../../storefront/shell/routing.j
 import {PageSessionContext} from '../../storefront/shell/page-lifecycle.js';
 import {StorefrontLinkContext} from '../../storefront/shell/ui/StorefrontLink';
 import {vfLocalize} from '../../storefront/store/store-config.js';
-import type {StorefrontProfile} from '../../platform/server/storefront-profile';
+import type {StorefrontProfile} from '../../storefront/store/configuration-contract';
 import type {StorefrontLocaleSettings} from '../../storefront/store/locale-settings.js';
 import {AppLink, StorefrontContext} from './StorefrontSession';
 import {LiveWishlist} from '../../storefront/customer/saved/LiveWishlist';

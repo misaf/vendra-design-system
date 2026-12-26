@@ -77,6 +77,7 @@ export default defineConfig({
         'live-contact.spec.mjs',
         'live-newsletter.spec.mjs',
         'storefront-profile.spec.mjs',
+        'store-configuration.spec.mjs',
         'live-bag-history.spec.mjs'
       ]
     : live
@@ -149,6 +150,33 @@ export default defineConfig({
                 social: {whatsappPhone: '', instagramUsername: ''}
               })
             },
+            reuseExistingServer: false
+          },
+          ...[
+            {port: 3038, locale: 'en', mode: 'laravel'},
+            {port: 3039, locale: 'fa', mode: 'laravel'},
+            {port: 3040, locale: 'fa', mode: 'demo'},
+            {port: 3041, locale: 'en', mode: 'demo'}
+          ].map(({port, locale, mode}) => ({
+            cwd,
+            command: `npm start -- --port ${port} --hostname 127.0.0.1`,
+            url: `http://127.0.0.1:${port}/api/health/`,
+            env: {
+              ...(mode === 'laravel'
+                ? {...liveEnvironment, VF_STOREFRONT_PROFILE: JSON.stringify(profile)}
+                : {VF_API_BASE: '', VF_ORIGIN: ''}),
+              VF_STOREFRONT_MODE: mode,
+              VF_TENANT_LOCALE_SETTINGS: JSON.stringify({
+                default: {defaultLocale: locale, enabledLocales: [locale], multilingual: false}
+              })
+            },
+            reuseExistingServer: false
+          })),
+          {
+            cwd,
+            command: 'npm start -- --port 3042 --hostname 127.0.0.1',
+            url: 'http://127.0.0.1:3042/api/health/',
+            env: {VF_STOREFRONT_MODE: 'laravel', VF_API_BASE: '', VF_ORIGIN: ''},
             reuseExistingServer: false
           }
         ]

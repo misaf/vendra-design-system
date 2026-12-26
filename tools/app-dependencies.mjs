@@ -28,6 +28,8 @@ const isPresentational = file =>
 const isUiHelper = file => file.startsWith(shell + 'ui/');
 const isDomain = file =>
   file === shell + 'shell.js' ||
+  file === storefront + 'store/profile-presentation.ts' ||
+  file === storefront + 'store/configuration-contract.ts' ||
   isResourceDecoder(file) ||
   (file.startsWith(storefront) &&
     !file.startsWith(shell) &&
@@ -173,16 +175,58 @@ function pathToRestrictedModule(graph, source, restricted) {
   return null;
 }
 
+function providerIdentityTest(node) {
+  if (!node) return false;
+  switch (node.type) {
+    case 'Identifier':
+      return node.name === 'live';
+    case 'MemberExpression':
+      return node.property?.name === 'live' || node.property?.value === 'live';
+    case 'CallExpression':
+      return node.callee?.name === 'vfLiveStore';
+    case 'UnaryExpression':
+      return node.operator === '!' && providerIdentityTest(node.argument);
+    case 'LogicalExpression':
+      return providerIdentityTest(node.left) || providerIdentityTest(node.right);
+    case 'BinaryExpression':
+      return (
+        ['===', '!==', '==', '!='].includes(node.operator) &&
+        [node.left, node.right].some(
+          value => value?.type === 'Literal' && ['demo', 'laravel'].includes(value.value)
+        )
+      );
+    default:
+      return false;
+  }
+}
+
+function isFeaturePresentation(file) {
+  return (
+    file.startsWith(storefront) &&
+    (isPresentational(file) ||
+      /(?:View|Screen)\.[jt]sx?$/.test(file) ||
+      /\/use[A-Z][^/]*\.[jt]sx?$/.test(file) ||
+      file === shell + 'navigation.js')
+  );
+}
+
 function checkDependencies(root) {
   const files = runtimeSources(root);
   const graph = new Map(files.map(file => [file, new Set()]));
   const browserEntries = new Set();
   const serverOnlyModules = new Set();
   const violations = [];
+  const providerBranches = [];
+  const baselineFile = path.join(root, 'tools/provider-identity-baseline.json');
+  const baseline = fs.existsSync(baselineFile)
+    ? JSON.parse(fs.readFileSync(baselineFile, 'utf8'))
+    : {};
+  const branchCounts = new Map();
   for (const [source] of graph) {
     if (/^src\/storefront\/[^/]+\.[^.]+$/.test(source))
       violations.push(source + ': storefront module outside a capability folder');
-    const {program, errors} = parseSync(source, fs.readFileSync(path.join(root, source), 'utf8'));
+    const code = fs.readFileSync(path.join(root, source), 'utf8');
+    const {program, errors} = parseSync(source, code);
     if (errors.length) {
       violations.push(...errors.map(error => `${source}: parse error: ${error.message}`));
       continue;
@@ -192,6 +236,20 @@ function checkDependencies(root) {
     if (source.startsWith('src/platform/server/') || isServerResourceDecoder(source))
       serverOnlyModules.add(source);
     visit(program, node => {
+      const condition = ['IfStatement', 'ConditionalExpression'].includes(node.type)
+        ? node.test
+        : node.type === 'LogicalExpression'
+          ? node.left
+          : null;
+      if (isFeaturePresentation(source) && condition && providerIdentityTest(condition)) {
+        const expression = code.slice(condition.start, condition.end).replace(/\s+/g, ' ');
+        const key = source + ': ' + expression;
+        const count = (branchCounts.get(key) ?? 0) + 1;
+        branchCounts.set(key, count);
+        providerBranches.push(key);
+        if (count > (baseline[key] ?? 0))
+          violations.push('New provider-identity presentation branch: ' + key);
+      }
       const global = source !== cardCompatibility && globalAccess(node);
       if (global)
         violations.push(`${source}: reads or sets the global ${global}; import it instead`);
@@ -267,6 +325,19 @@ function checkDependencies(root) {
     const chain = pathToRestrictedModule(graph, source, file => file.startsWith('src/demo/'));
     if (chain) violations.push(`Storefront feature reaches a demo module: ${chain}`);
   }
+  for (const source of files.filter(
+    file =>
+      file.startsWith(laravel) ||
+      file.includes('/laravel/') ||
+      file === 'src/platform/server/configuration/laravel-provider.ts'
+  )) {
+    const chain = pathToRestrictedModule(graph, source, file => file.startsWith('src/demo/'));
+    if (chain) violations.push(`Laravel adapter reaches a demo module: ${chain}`);
+  }
+  for (const [key, count] of Object.entries(baseline)) {
+    if ((branchCounts.get(key) ?? 0) < count)
+      violations.push('Remove obsolete provider-identity baseline entry: ' + key);
+  }
   // A gray vertex is still on the current path; a black one is already fully checked.
   const colors = new Map();
   const stack = [];
@@ -285,7 +356,7 @@ function checkDependencies(root) {
     colors.set(source, 'black');
   }
   for (const file of files) visitDependencies(file);
-  return {files, violations: [...new Set(violations)]};
+  return {files, violations: [...new Set(violations)], providerBranches};
 }
 
 export {checkDependencies};

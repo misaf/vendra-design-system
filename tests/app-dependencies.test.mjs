@@ -412,6 +412,30 @@ check('card compatibility layer and other window names are allowed', {
     'window.VendraDesignSystem = {}; window.AG_DATES = {};'
 });
 
+check(
+  'new provider identity ternary in a feature view',
+  {'src/storefront/store/StoreView.jsx': 'export const View = props => props.live ? 1 : 2;'},
+  /New provider-identity presentation branch/
+);
+check(
+  'new provider identity conditional rendering',
+  {'src/storefront/store/StoreView.jsx': 'export const View = props => props.live && 1;'},
+  /New provider-identity presentation branch/
+);
+check('capability-driven presentation', {
+  'src/storefront/store/StoreView.jsx':
+    'export const View = ({journal}) => journal === "enabled" && 1;'
+});
+check(
+  'Laravel adapter cannot reach demo fixtures through re-exports',
+  {
+    'src/platform/server/configuration/laravel-provider.ts': "export * from './bridge';",
+    'src/platform/server/configuration/bridge.ts': "export * from '@storefront/src/demo/profile';",
+    'src/demo/profile.ts': 'export const sample = {};'
+  },
+  /Laravel adapter reaches a demo module: .*laravel-provider.ts -> .*bridge.ts -> .*src\/demo\/profile.ts/
+);
+
 const result = checkDependencies(repo);
 assert.ok(result.files.length > 0, 'runtime sources were discovered');
 assert.deepEqual(result.violations, [], 'Runtime import graph and app UI boundary violations');
