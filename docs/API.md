@@ -25,7 +25,7 @@ the file. The storefront server needs access to Laravel's public `/storage/` pat
 
 The route serves AVIF, GIF, JPEG, PNG, and WebP files up to 20 MiB. A failed responsive variant
 falls back to its original image, then to the bundled placeholder if the original is unavailable.
-Inline Journal images must match a public attachment on that article. Live FAQ answers display text from Laravel descriptions.
+Inline Journal images must match a public attachment on that article. Live FAQ answers display text and validated HTTP(S) or rooted links from Laravel descriptions. Journal paragraph, heading and quote links use the same validated representation.
 
 With no backend configured, the server runs the sample flow. The Pages export always uses samples. Run `npm run test:smoke:app` and `npm run test:smoke:catalog` after the server build.
 
@@ -138,13 +138,13 @@ The optional Newsletter API accepts guest `POST /api/marketing/newsletter-subscr
 The live journal reads `GET /api/content/blog-posts` as JSON-LD with the configured tenant `Origin` and the route locale in `Accept-Language`. Laravel scopes both the collection and numeric-ID detail endpoint to active posts in active categories. The collection follows Hydra pagination. Article routes use the collection's `slug` filter, which matches the active locale. Laravel returns all slug translations, so the language switch can link to the same article's translated slug. If that slug is missing, the switch opens the journal index in the destination language. [Laravel resource](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/ApiResource/BlogPostResource.php) · [Publication scope](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/State/BlogPostLinksHandler.php)
 
 20. **Rich content.** Laravel exposes localized `name`, `slug`, and `description`. The description can be a Tiptap document or a legacy string. The journal renders text, headings, quotes, lists, and public images from the document. It derives a list excerpt from the first paragraph or quote. A dedicated localized summary and publication timestamp remain open. `createdAt` and `updatedAt` record storage dates. [Laravel mapper](https://github.com/misaf/vendra/blob/3.x/packages/vendra-blog-api/src/State/BlogPostMapper.php)
-21. **Journal extras.** Laravel lists public `multimedia` attachments. The storefront accepts embedded records and resolves JSON-LD references through the same tenant using `GET /api/content/multimedia/{id}`. Media supplies `url`, `mimeType`, and localized `alt` when available. The storefront uses the first usable attached image for the cover. An explicit cover designation and related products remain open. [Multimedia resource](https://github.com/misaf/vendra/blob/3.x/packages/vendra-multimedia-api/src/ApiResource/MultimediaResource.php)
+21. **Journal extras.** Laravel lists public `multimedia` attachments. The storefront accepts embedded records and resolves JSON-LD references through the same tenant using `GET /api/content/multimedia/{id}`. Media supplies `url`, `mimeType`, and localized `alt` when available. The storefront uses the first usable attached image for the cover. An explicit cover designation and related products remain open. Home, Journal cards and articles share localized creation-date formatting when the resource supplies `createdAt`. Separate publication timestamps are not inferred. [Multimedia resource](https://github.com/misaf/vendra/blob/3.x/packages/vendra-multimedia-api/src/ApiResource/MultimediaResource.php)
 22. **Policy placeholders.** Expose the store settings and delivery rules needed to render current fees, zones, slots, contact details, and hours.
 
 ### Inquiries
 
 23. **Phone-only messages.** Allow a nullable email when a phone number is supplied.
-24. **Wedding inquiries.** The demo places event details in the message. Structured fields are optional for filtering.
+24. **Wedding inquiries and policies.** The demo places event details in the message. Laravel validates optional inquiry occasions against tenant settings. The public custom-page resource has active localized content, but fixed policy-document references and wedding content/inquiry intent are missing ([Vendra #292](https://github.com/misaf/vendra/issues/292)). Until those capabilities exist, the live policy and wedding routes return the localized unavailable state; footer policy links and consent remain disabled.
 25. **Exchange rates.** A store switching beyond Rial and Toman needs rates, decimal precision, formatting, and an update timestamp.
 
 ### Storefront API contracts

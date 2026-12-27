@@ -173,6 +173,7 @@ export function faqPageCopy(lang, settings) {
       intro:
         'A few things to know before sending a little joy. From choosing your flowers to keeping them fresh.',
       helpTitle: 'Still wondering?',
+      publicHelp: 'Contact the shop if you have another question.',
       helpBody:
         'Tell us what you have in mind. Our studio can help with a bouquet, a delivery question or flowers for a special day.',
       whatsapp: 'WhatsApp us',
@@ -189,6 +190,7 @@ export function faqPageCopy(lang, settings) {
       titleB: 'پاسخ‌های ما.',
       intro: 'چند نکته پیش از فرستادن یک خوشحالی کوچک؛ از انتخاب گل تا تازه نگه داشتن آن.',
       helpTitle: 'هنوز پرسشی دارید؟',
+      publicHelp: 'برای پرسش‌های دیگر با فروشگاه تماس بگیرید.',
       helpBody:
         'از چیزی که در ذهن دارید بگویید. برای انتخاب دسته‌گل، پرسش درباره ارسال یا گل‌های یک روز ویژه، استودیو کنار شماست.',
       whatsapp: 'پیام در واتساپ',

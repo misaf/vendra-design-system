@@ -9,7 +9,7 @@ import {
   homeCollection
 } from '../../../storefront/catalog/home/public-home-provider';
 import type {StorefrontLocaleSettings} from '../../../storefront/store/locale-settings.js';
-import {vfLocale} from '../../../storefront/store/store-config.js';
+import {journalMetadata} from '../../../storefront/content/journal/journal-model.ts';
 
 export function createLaravelHomeProvider(request: {
   apiBase: string;
@@ -19,7 +19,6 @@ export function createLaravelHomeProvider(request: {
   newsletterEnabled: boolean;
   wishlistEnabled: boolean;
 }) {
-  const locale = vfLocale(request.lang, request.settings);
   return createPublicHomeProvider({
     catalog: async () => {
       const result = await storefrontCatalog(request, {showCategory: true});
@@ -44,19 +43,10 @@ export function createLaravelHomeProvider(request: {
       const result = await storefrontJournal(request, 3);
       if (result.kind !== 'found') return {kind: 'failed', reason: 'unavailable'};
       return homeCollection(
-        result.stories.map(story => {
-          const date = story.createdAt
-            ? new Intl.DateTimeFormat(locale.tag, {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                calendar: locale.calendar,
-                numberingSystem: locale.digits,
-                timeZone: 'UTC'
-              }).format(new Date(story.createdAt))
-            : undefined;
-          return {...story, meta: [story.category?.label, date].filter(Boolean).join(' · ')};
-        })
+        result.stories.map(story => ({
+          ...story,
+          meta: journalMetadata(story, request.lang, request.settings)
+        }))
       );
     },
     newsletter: request.newsletterEnabled,

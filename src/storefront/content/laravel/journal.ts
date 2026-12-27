@@ -18,23 +18,9 @@ const multimediaPath = '/api/content/multimedia/';
 
 type JournalRequest = {apiBase: string; lang: string; settings: StorefrontLocaleSettings};
 type Photo = NonNullable<ReturnType<typeof publicMediaPhoto>>;
-type Block =
-  | {paragraph: true; value: string}
-  | {heading: true; value: string}
-  | {quote: true; value: string}
-  | {tips: true; value: string[]; ordered: boolean}
-  | {image: true; photo: Photo; caption?: string};
-
-export type JournalStory = {
-  slug: string;
-  title: string;
-  excerpt: string;
-  image?: Photo;
-  category?: {id: string; label: string};
-  createdAt?: string;
-};
-
-export type JournalArticle = JournalStory & {slugs: Record<string, string>; blocks: Block[]};
+import type {JournalArticle, JournalBlock as Block} from '../content-contract.ts';
+import {readInlineContent} from './inline-content.ts';
+export type {JournalArticle, JournalStory} from '../content-contract.ts';
 
 function string(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
@@ -86,9 +72,11 @@ function blocksFromNode(node: unknown, inlineImage: (src: string) => Photo | nul
     case 'blockquote': {
       const value = textContent(node).trim();
       if (!value) return [];
-      if (node.type === 'heading') return [{heading: true, value}];
-      if (node.type === 'blockquote') return [{quote: true, value}];
-      return [{paragraph: true, value}];
+      const inline = readInlineContent(node);
+      const links = inline.some(part => part.href) ? {inline} : {};
+      if (node.type === 'heading') return [{heading: true, value, ...links}];
+      if (node.type === 'blockquote') return [{quote: true, value, ...links}];
+      return [{paragraph: true, value, ...links}];
     }
     default:
       return [];

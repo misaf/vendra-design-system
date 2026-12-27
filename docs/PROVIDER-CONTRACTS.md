@@ -397,3 +397,47 @@ and customer validation remain enforced and are covered by existing BFF tests.
 Responsive screenshots compare shared product and sticky controls. Live
 staging reads do not constitute authenticated write acceptance; the final
 same-revision deployment verification remains under #717.
+
+## PR 5 — shared content and inquiry actions
+
+[Content contracts](../src/storefront/content/content-contract.ts) define
+Journal cards, article blocks, FAQ groups, Contact details, policy documents,
+wedding content and inquiry results. Localized fixtures and public adapters
+supply the same Journal listing/article presentation. Live cards and article
+headers share the Home creation-date formatter, with the locale's calendar and
+numbering system. The API does not expose a distinct publication timestamp.
+Article and FAQ text support validated rooted or HTTP(S) links from published
+rich content. Media remains subject to the existing public attachment checks;
+links cannot turn arbitrary media references into attachments.
+
+FAQ uses shared grouped questions and optional contact links, with localized
+empty/retry states. Only the demo supplies its sample notice and delivery
+copy. Contact adapters supply the real profile/contact links or the demo
+studio/details, plus explicit form requirements. The shared action result
+separates preview completion, confirmed acceptance, rejection and unavailable
+operations. The public Contact route submits only to the same-origin inquiry
+BFF, retaining tenant routing, locale, idempotency, throttling and the existing
+204 acceptance requirement. Demo test fixtures retain their error/retry path.
+
+Wedding and policy screens continue to support the demo using the typed
+content models. The public custom-page resource exposes active localized
+records but does not identify authoritative fixed policy references; the public
+configuration also lacks wedding presentation and inquiry intent. The generic
+inquiry operation alone does not establish those capabilities. [Vendra #292](https://github.com/misaf/vendra/issues/292) records the verified gap, coordinated
+with #287 and #289. Live routes return their localized unavailable state; shell
+navigation, policy and consent links remain capability-gated. No legal copy or
+wedding content is inferred from arbitrary slugs, titles or demo fixtures.
+
+Browser fixture verification covers published and inactive articles, locale
+switching, media authorization, safe and rejected links, FAQ order and retry,
+Contact validation and confirmed acceptance, and the directly requested
+unsupported public routes. Comparable screenshots exercise both providers at
+mobile and desktop sizes in English and Persian single-language deployments.
+Same-revision deployment acceptance remains under #717.
+
+Read-only acceptance against the staging Laravel tenant observed 14 active
+Journal articles, three active FAQ categories, nine active FAQ entries and no
+active custom pages in either locale. The local production build rendered the
+Journal index and a published article, FAQ, Contact and the unavailable policy
+and wedding routes with HTTP 200 and the expected English/Persian direction.
+Public inquiry mutations were verified against the Laravel-shaped fixture.

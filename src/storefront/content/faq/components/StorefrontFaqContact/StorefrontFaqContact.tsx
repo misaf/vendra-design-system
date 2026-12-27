@@ -8,7 +8,7 @@ type ContactLink = {href: string; label: ReactNode};
 type FaqContactProps = {
   title: ReactNode;
   body: ReactNode;
-  note: ReactNode;
+  note?: ReactNode;
   whatsapp: ContactLink | null;
   contact: ContactLink;
 };
@@ -43,9 +43,11 @@ export function StorefrontFaqContact({title, body, note, whatsapp, contact}: Faq
           </div>
         </div>
       </Card>
-      <p className="vf-faq-note tw:m-0 tw:text-sm tw:leading-body tw:text-quiet">
-        <>{note}</>
-      </p>
+      {note ? (
+        <p className="vf-faq-note tw:m-0 tw:text-sm tw:leading-body tw:text-quiet">
+          <>{note}</>
+        </p>
+      ) : null}
     </>
   );
 }

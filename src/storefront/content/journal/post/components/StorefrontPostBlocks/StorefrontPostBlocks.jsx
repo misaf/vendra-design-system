@@ -1,31 +1,33 @@
 import React from 'react';
 import {Picture} from '../../../../../../design-system/components/Picture/Picture.jsx';
+import {ContentInlineText} from '../../../../components/ContentInlineText';
 
 export function StorefrontPostBlocks({blocks}) {
   return (
     <>
       {blocks.map((b, $index) => {
+        const text = b?.inline?.length ? <ContentInlineText parts={b.inline} /> : b?.value;
         const List = b?.ordered ? 'ol' : 'ul';
         return (
           <React.Fragment key={$index}>
             {b?.paragraph ? (
               <>
                 <p>
-                  <>{b?.value}</>
+                  <>{text}</>
                 </p>
               </>
             ) : null}
             {b?.heading ? (
               <>
                 <h2>
-                  <>{b?.value}</>
+                  <>{text}</>
                 </h2>
               </>
             ) : null}
             {b?.quote ? (
               <>
                 <blockquote>
-                  <>{b?.value}</>
+                  <>{text}</>
                 </blockquote>
               </>
             ) : null}

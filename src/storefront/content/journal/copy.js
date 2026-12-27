@@ -46,3 +46,9 @@ export function vfCopy(S) {
     }[vfCopyLanguage(S.lang, S.localeSettings)]
   };
 }
+
+/** Public journal chrome is generic and does not include the demo brand. */
+export function publicJournalCopy(S) {
+  const copy = vfCopy(S);
+  return vfCopyLanguage(S.lang, S.localeSettings) === 'fa' ? {...copy, hB: 'فروشگاه.'} : copy;
+}

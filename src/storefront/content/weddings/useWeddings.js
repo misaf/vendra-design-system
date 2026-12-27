@@ -7,7 +7,8 @@ import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfAssetBase, vfNow} from '../../../platform/browser/environment.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
 import {vfInquiryFailure} from '../../../platform/browser/integrations/api-errors.js';
-import {useStorefrontApi, vfLiveStore} from '../../session/useStorefrontApi.js';
+import {useStorefrontApi} from '../../session/useStorefrontApi.js';
+import {sampleInquiry} from '../inquiry-action.ts';
 
 const FIELDS = [
   ['name', 'vf-wname'],
@@ -18,10 +19,12 @@ const FIELDS = [
 
 export function useWeddings(props) {
   const getApi = useStorefrontApi();
+  const action = sampleInquiry(getApi, 'weddings');
   const vfAnnouncement = useStorefrontPage(props, 'weddings');
   const S = vfShellNavigation(props, 'weddings');
   const [form, setForm] = React.useState({
     sent: false,
+    completion: undefined,
     email: '',
     apiError: '',
     apiFields: /** @type {Record<string, string>} */ ({}),
@@ -38,6 +41,15 @@ export function useWeddings(props) {
   });
   const pending = React.useRef(false);
   const C = vfCopy(S);
+  /** @type {import('../content-contract.ts').WeddingsContent} */
+  const content = {
+    gallery: [1, 2, 3].map(n => ({
+      src: vfAssetBase() + VF_PRODUCT_PLACEHOLDER,
+      alt: C.galleryTitle + ' ' + S.n(n)
+    })),
+    process: C.steps,
+    services: C.sv.map(([icon, title, body, price]) => ({icon, title, body, price}))
+  };
   const localErrors = {
     name: form.invalidName ? C.nameErr : undefined,
     phone: form.invalidPhone ? C.phoneErr : undefined
@@ -62,14 +74,10 @@ export function useWeddings(props) {
     t: {
       ...S.t,
       ...C,
-      ...(!vfLiveStore(getApi()) ? {okT: C.demoTitle, okP: C.demoBody} : {}),
+      ...(form.completion === 'preview' ? {okT: C.demoTitle, okP: C.demoBody} : {}),
       editMessage: C.labels.returnToForm
     },
-    gallery: [1, 2, 3].map(n => ({
-      src: vfAssetBase() + VF_PRODUCT_PLACEHOLDER,
-      alt: C.galleryTitle + ' ' + S.n(n)
-    })),
-    process: C.steps,
+    ...content,
     guests: form.guests,
     setGuests: field('guests', 'msg'),
     wDate: form.wDate,
@@ -84,12 +92,6 @@ export function useWeddings(props) {
         String(d.getDate()).padStart(2, '0')
       );
     })(),
-    services: C.sv.map(x => ({
-      icon: x[0],
-      title: x[1],
-      body: x[2],
-      price: x[3]
-    })),
     apiError: form.apiError,
     busy: form.busy,
     email: form.email,
@@ -131,36 +133,43 @@ export function useWeddings(props) {
         );
         return;
       }
-      const api = getApi();
-      if (!api) return;
-      if (api.live) {
-        pending.current = true;
-        setForm(current => ({...current, busy: true, apiFields: {}, apiError: ''}));
-        try {
-          await api.inquiry({
-            name: form.name,
-            phone,
-            email: form.email,
-            message:
-              [form.type, form.wDate, form.budget, form.guests, form.notes]
-                .filter(Boolean)
-                .join(' · ') || 'Wedding inquiry',
-            occasion: 'weddings',
-            preferredLocale: api.preferredLocale()
-          });
-        } catch (error) {
-          const {fields, apiError} = vfInquiryFailure(error, S.lang);
-          const wrong = FIELDS.filter(([key]) => fields[key]);
-          setForm(current => ({...current, busy: false, apiFields: fields, apiError}));
-          VF_NAV.focusById(
-            wrong.length > 1 ? 'vf-wedding-errors' : wrong[0]?.[1] || 'vf-wedding-api-error'
-          );
-          return;
-        } finally {
-          pending.current = false;
-        }
+      pending.current = true;
+      setForm(current => ({...current, busy: true, apiFields: {}, apiError: ''}));
+      let result;
+      try {
+        result = await action.submit({
+          name: form.name,
+          phone,
+          email: form.email,
+          message:
+            [form.type, form.wDate, form.budget, form.guests, form.notes]
+              .filter(Boolean)
+              .join(' · ') || 'Wedding inquiry'
+        });
+      } finally {
+        pending.current = false;
       }
-      setForm(current => ({...current, sent: true, busy: false, apiFields: {}, apiError: ''}));
+      if (result.kind === 'unavailable') {
+        setForm(current => ({...current, busy: false}));
+        return;
+      }
+      if (result.kind === 'rejected') {
+        const {fields, apiError} = vfInquiryFailure(result.error, S.lang);
+        const wrong = FIELDS.filter(([key]) => fields[key]);
+        setForm(current => ({...current, busy: false, apiFields: fields, apiError}));
+        VF_NAV.focusById(
+          wrong.length > 1 ? 'vf-wedding-errors' : wrong[0]?.[1] || 'vf-wedding-api-error'
+        );
+        return;
+      }
+      setForm(current => ({
+        ...current,
+        sent: true,
+        completion: result.kind,
+        busy: false,
+        apiFields: {},
+        apiError: ''
+      }));
       VF_NAV.focusById('vf-weddings-success');
     }
   };

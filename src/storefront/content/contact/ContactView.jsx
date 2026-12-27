@@ -49,7 +49,7 @@ export function View({v}) {
                 <StorefrontContactFormControls
                   problems={v.problems}
                   name={{
-                    required: v.live,
+                    required: v.required.name,
                     label: v.t?.name,
                     value: v.name,
                     onChange: v.setName,
@@ -63,7 +63,7 @@ export function View({v}) {
                     error: v.phoneErr
                   }}
                   email={{
-                    required: v.live,
+                    required: v.required.email,
                     label: v.t?.emailLabel,
                     value: v.email,
                     onChange: v.setEmail,

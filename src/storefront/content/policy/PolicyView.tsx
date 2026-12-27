@@ -25,7 +25,11 @@ export function View({v}: {v: ReturnType<typeof usePolicy>}) {
               intro={v.doc?.intro}
               meta={
                 <>
-                  {v.t?.updatedL} <time dateTime={v.doc?.updatedIso}>{v.doc?.updatedText}</time>
+                  {v.doc?.updatedIso ? (
+                    <>
+                      {v.t?.updatedL} <time dateTime={v.doc.updatedIso}>{v.doc.updatedText}</time>
+                    </>
+                  ) : null}
                 </>
               }
             />
@@ -34,9 +38,11 @@ export function View({v}: {v: ReturnType<typeof usePolicy>}) {
             <StorefrontPolicyNavigation label={v.t?.policiesL} links={asList(v.policyLinks)} />
           }
           notice={
-            <Alert tone="warning" title={v.t?.sampleT}>
-              {v.t?.sampleP}
-            </Alert>
+            v.notice ? (
+              <Alert tone="warning" title={v.notice.title}>
+                {v.notice.body}
+              </Alert>
+            ) : null
           }
           tableOfContents={
             <StorefrontPolicyContents label={v.t?.toc} sections={asList(v.doc?.sections)} />
