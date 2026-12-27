@@ -34,18 +34,16 @@ test('live bag and header follow the current customer across reload and browser 
   async function expectSecondBag() {
     await expect(page).toHaveURL(bagUrl);
     await expect(count(second)).toBeVisible();
-    await expect(bag.getByText(second.item, {exact: true})).toBeVisible();
-    await expect(bag.getByRole('spinbutton', {name: 'Quantity'})).toHaveValue(
-      String(second.quantity)
-    );
-    await expect(bag.getByText(first.item, {exact: true})).toHaveCount(0);
+    await expect(bag.locator('.ag-line__name').filter({hasText: second.item})).toBeVisible();
+    await expect(bag.locator('.ag-qty__val')).toHaveValue(String(second.quantity));
+    await expect(bag.locator('.ag-line__name').filter({hasText: first.item})).toHaveCount(0);
     await expect(count(first)).toHaveCount(0);
   }
 
   await switchSession(first);
   await page.goto(bagUrl);
   await expect(count(first)).toBeVisible();
-  await expect(bag.getByText(first.item, {exact: true})).toBeVisible();
+  await expect(bag.locator('.ag-line__name').filter({hasText: first.item})).toBeVisible();
 
   await page.goto(productUrl);
   await expect(count(first)).toBeVisible();

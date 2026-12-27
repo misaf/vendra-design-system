@@ -1,4 +1,4 @@
-import {randomBytes} from 'node:crypto';
+import {randomBytes, randomUUID} from 'node:crypto';
 export const customerBags = [
   {id: 101, sessionId: 'a'.repeat(64), item: 'Orchids for the first customer', quantity: 2},
   {id: 102, sessionId: 'b'.repeat(64), item: 'Tulips for the second customer', quantity: 5}
@@ -14,9 +14,34 @@ export const accountCustomers = [
   {id: 105, email: 'customer-105@example.com'},
   {id: 106, email: 'customer-106@example.com'}
 ];
-const allCustomers = [...customerBags, ...purchaseCustomers, ...accountCustomers];
+export const orderingCustomers = [
+  {id: 107, sessionId: '1'.repeat(64)},
+  {id: 108, sessionId: '2'.repeat(64)},
+  {id: 109, sessionId: '3'.repeat(64), disabled: true},
+  {id: 110, sessionId: '4'.repeat(64)}
+];
+const orderingBags = new Map(
+  orderingCustomers.map(customer => [
+    customer.id,
+    {
+      productId: 71,
+      quantity: 1,
+      name: {en: 'Garden roses', fa: 'رزهای باغی'},
+      unitAmount: 250000
+    }
+  ])
+);
+const reviews = new Map();
+const deliveryFees = new Map();
+const ordersPlaced = new Map();
+const allCustomers = [
+  ...customerBags,
+  ...purchaseCustomers,
+  ...accountCustomers,
+  ...orderingCustomers
+];
 const sessions = new Map(
-  [...customerBags, ...purchaseCustomers].map(customer => [
+  [...customerBags, ...purchaseCustomers, ...orderingCustomers].map(customer => [
     customer.sessionId,
     {customer, expiresAt: new Date(Date.now() + 3600000).toISOString()}
   ])
@@ -101,7 +126,27 @@ export async function serveCustomerBag(request, response, path, secret) {
             ]
           }
         ]
-      : [];
+      : [...ordersPlaced.entries()]
+          .filter(([key]) => reviews.get(key).customer === customer.id)
+          .map(([key, order]) => {
+            const {quote} = reviews.get(key);
+            return {
+              ...order,
+              status: 'pending',
+              placedAt: '2026-12-20T00:00:00Z',
+              itemsAmount: quote.linesAmount,
+              deliveryAmount: quote.deliveryAmount,
+              lines: quote.lines.map(line => ({
+                id: line.productId,
+                sellableId: line.productId,
+                sellableType: 'product',
+                name: line.name.en,
+                quantity: line.quantity,
+                unitAmount: line.unitAmount,
+                lineAmount: line.quantity * line.unitAmount
+              }))
+            };
+          });
     return json(200, {member: orders, totalItems: orders.length});
   }
 
@@ -136,6 +181,93 @@ export async function serveCustomerBag(request, response, path, secret) {
       return response.writeHead(204).end();
     }
     return json(405, {});
+  }
+
+  if (path.startsWith('/store/api/storefront/')) {
+    const customer = orderingCustomers.find(item => bearer === 'Bearer ' + credential(item));
+    if (customer) {
+      const currentBag = () => {
+        const line = orderingBags.get(customer.id);
+        return {
+          lines: line ? [line] : [],
+          currencyCode: 'IRT',
+          linesAmount: line ? line.quantity * line.unitAmount : 0,
+          bankTransfer: !customer.disabled
+        };
+      };
+      const refuse = propertyPath => json(422, {code: propertyPath});
+      let body = '';
+      for await (const chunk of request) body += chunk;
+      const input = body ? JSON.parse(body) : {};
+      if (path.endsWith('/bag')) {
+        if (request.method === 'PUT') {
+          const line = orderingBags.get(customer.id);
+          if (
+            !line ||
+            input.productId !== 71 ||
+            !Number.isInteger(input.quantity) ||
+            input.quantity < 0 ||
+            input.quantity > 2
+          )
+            return json(422, {message: 'Invalid', errors: {productId: ['Stock changed']}});
+          if (input.quantity === 0) orderingBags.delete(customer.id);
+          else
+            orderingBags.set(customer.id, {...line, quantity: input.quantity, unitAmount: 260000});
+        }
+        return json(200, currentBag());
+      }
+      if (path.endsWith('/review')) {
+        if (customer.disabled) return refuse('gateway');
+        if (input.latitude !== 29.59 || input.longitude !== 52.58) return refuse('delivery');
+        if (!input.recipientName || !currentBag().lines.length) return refuse('bag');
+        const key = randomUUID();
+        const bag = currentBag();
+        const deliveryAmount = deliveryFees.get(customer.id) ?? 10000;
+        const quote = {
+          review: randomBytes(32).toString('hex'),
+          key,
+          lines: bag.lines,
+          currencyCode: bag.currencyCode,
+          linesAmount: bag.linesAmount,
+          deliveryAmount,
+          totalAmount: bag.linesAmount + deliveryAmount,
+          paymentName: {en: 'Bank transfer', fa: 'انتقال بانکی'}
+        };
+        // Fixture triggers model the same changed-quote and expiry checks as Laravel.
+        reviews.set(key, {
+          customer: customer.id,
+          quote,
+          expiresAt:
+            input.paymentReference === 'EXPIRED-FIXTURE' ? Date.now() - 1 : Date.now() + 900000
+        });
+        if (input.paymentReference === 'FEE-CHANGED-FIXTURE')
+          deliveryFees.set(customer.id, deliveryAmount + 5000);
+        return json(200, quote);
+      }
+      if (path.endsWith('/checkout')) {
+        const key = request.headers['idempotency-key'];
+        const review = reviews.get(key);
+        if (!review || review.customer !== customer.id || review.quote.review !== input.review)
+          return refuse('review');
+        const existing = ordersPlaced.get(key);
+        if (existing) return json(201, {order: existing});
+        if (
+          review.expiresAt <= Date.now() ||
+          review.quote.deliveryAmount !== (deliveryFees.get(customer.id) ?? 10000) ||
+          review.quote.linesAmount !== currentBag().linesAmount
+        )
+          return refuse('review');
+        const order = {
+          id: customer.id,
+          number: 'ORD-OFFLINE-' + customer.id,
+          currencyCode: 'IRT',
+          totalAmount: review.quote.totalAmount
+        };
+        ordersPlaced.set(key, order);
+        orderingBags.delete(customer.id);
+        return json(201, {order});
+      }
+    }
   }
 
   if (path === '/store/api/storefront/bag') {

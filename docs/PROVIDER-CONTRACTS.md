@@ -182,7 +182,7 @@ a parity gap.
 | policy/, policy/{document}/ | Sample policy documents | Live policy screen unavailable; /content/custom-pages exists; published references/semantics unconfirmed | Shared tenant-published policies, no fabricated legal content; #728 |
 | signin/, account/ | Demo identity and profile | /customers/session and restore operations via BFF; authenticated/anonymous distinctions | Shared identity/account UX preserving actual authorization; #729 |
 | saved/ | Demo locally saved products | /customers/wishlists and /customers/saved-items with eligible authenticated session/rollout | Shared save controls/list/empty/unauthorized behavior; #726/#729 |
-| bag/, checkout/ | Sample cart/delivery/payment flows | /sales/carts, /delivery/quotes and /sales/checkout, customer scope and offline bank-transfer method; rollout gated | Shared UI for authoritative supported offline ordering; online/wallet excluded; #729 |
+| bag/, checkout/ | Sample cart/delivery/payment flows | /storefront/bag, /storefront/checkout/review and /storefront/checkout, customer scope and offline bank-transfer method; rollout gated | Shared bag, delivery review, order summary and action UI; authoritative offline checkout; #729 |
 | track/, track/{id}/ | Demo tracking, local sample order | /sales/orders with authenticated session and history rollout; existing legacy tracking routes | Shared order list/tracking and auth/error states; #729 |
 | error/, not found, catch-all | Demo static export fallback and route restoration | Next errors/404; failed catalog notices | Localized honest states and preserve route restoration where supported; each feature owner |
 | presentation/, query previews, gifts/moment/custom/care special screens | Demo presentation/preview and feature samples | Live availability unconfirmed or intentionally unavailable | Audit direct entry; keep demo-only special presentations explicitly supported by demo capability; no live sample content; #724–#729 as applicable |
@@ -480,3 +480,39 @@ customer, authenticated wishlist save/removal, failed removal and retry, and
 server-scoped existing order history. It captures the shared sign-in, account
 and saved layouts in both modes, English/Persian and mobile/desktop, with live
 WCAG A/AA scans. Authenticated real deployment acceptance remains under #717.
+
+## PR 6B — shared bag, delivery review and offline checkout
+
+The [bag contract](../src/storefront/cart/bag-contract.ts) validates scoped
+snapshots for purchase, bag reads and absolute quantity changes. The
+[checkout contract](../src/storefront/checkout/order-checkout/ordering-contract.ts)
+validates reviewed lines, currency, totals, delivery fee, payment label and
+review identity. Both storefronts use the existing bag layout, line-item and
+quantity controls, summary, mobile actions, checkout layout and delivery
+review. The demo retains its existing capabilities and fixture behavior.
+
+Laravel only exposes the offline checkout action when the authenticated bag
+reports bank transfer and priced lines. The server decides stock, prices,
+currency, location eligibility and fees. The delivery form collects the
+recipient, coordinates and optional transfer reference accepted by the current
+API. Delivery cost is unknown until review. The live form does not infer a
+store origin, a delivery slot, a customer address, a card message or a payment
+account from sample data. Existing backend dependencies for priced options and
+customer address management remain in [Vendra #291](https://github.com/misaf/vendra/issues/291)
+and [Vendra #293](https://github.com/misaf/vendra/issues/293).
+
+The existing opaque review and idempotency key remain scoped to the tenant,
+backend and authenticated customer. A placement whose response is lost
+retains its exact payload and key across reload; confirmed replay returns the
+server receipt. Laravel alone decides whether an uncommitted review has
+expired or changed. Its explicit JSON refusal codes are forwarded through the
+BFF allowlist so known refusals clear the attempt and require fresh review. Order confirmation, history and tracking expansion follow
+in Section C. The current minimal receipt and recovery remain available.
+
+The ordering browser fixture uses HTTPS, the actual session/ordering BFF and
+a Laravel-shaped service to exercise authenticated quantity changes, changed
+prices, unavailable stock, invalid location, changed fee and expired review, removal, gateway capability,
+guest and expired session access, and lost placement response recovery in English and Persian single-language
+storefronts. Comparative bag and checkout screenshots cover both providers
+at mobile and desktop widths. Actual authenticated deployment acceptance
+remains under #717.

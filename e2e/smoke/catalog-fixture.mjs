@@ -298,6 +298,8 @@ async function handle(request, response) {
       '/store/api/customers/session/bff',
       '/store/api/sales/orders',
       '/store/api/storefront/bag',
+      '/store/api/storefront/checkout/review',
+      '/store/api/storefront/checkout',
       '/store/api/customers/wishlists'
     ].includes(url.pathname) ||
       url.pathname.startsWith('/store/api/customers/saved-items'))

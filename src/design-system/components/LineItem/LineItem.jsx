@@ -14,6 +14,7 @@ import {messages} from './messages.js';
 export function LineItem({
   image,
   name,
+  nameKind,
   meta,
   note,
   price,
@@ -21,6 +22,7 @@ export function LineItem({
   quantityMax,
   onQuantityChange,
   onRemove,
+  removeDisabled,
   removeLabel,
   quantityLabels,
   formatQuantity = n => String(n),
@@ -57,7 +59,12 @@ export function LineItem({
           )}
         </span>
         <div className="ag-line__main">
-          <div className="ag-line__name">{name}</div>
+          <div
+            className={cx('ag-line__name', nameKind === 'title' && 'ag-line__name--title')}
+            dir={nameKind === 'title' ? 'auto' : undefined}
+          >
+            {name}
+          </div>
           {meta && <div className="ag-line__meta">{meta}</div>}
           {note && <div className="ag-line__note">{note}</div>}
           {unavailable && <div className="ag-line__flag">{text.unavailable}</div>}
@@ -73,7 +80,7 @@ export function LineItem({
                 />
               )}
               {onRemove && (
-                <Button className="ag-line__remove" onClick={onRemove}>
+                <Button className="ag-line__remove" onClick={onRemove} isDisabled={removeDisabled}>
                   {text.remove}
                 </Button>
               )}

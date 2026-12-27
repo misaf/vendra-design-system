@@ -81,7 +81,7 @@ export async function handleBrowserOrdering(
   } catch (error) {
     if (error instanceof VendraApiError) {
       if (error.status === 422) {
-        const code = error.issues[0]?.field;
+        const code = action === 'bag' ? 'bag' : (error.code ?? error.issues[0]?.field);
         return reply(422, {
           code: ['bag', 'delivery', 'gateway', 'review', 'key'].includes(code) ? code : 'invalid'
         });

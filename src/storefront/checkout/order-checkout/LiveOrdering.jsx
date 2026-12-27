@@ -8,13 +8,25 @@ import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {StorefrontPageContext} from '../../session/page-context';
 import {useRefreshLiveBagCount} from '../../cart/LiveBagCount';
-import {LiveBagItems, LiveBagLines} from '../../cart/bag/LiveBagItems.jsx';
+import {LiveBagItems} from '../../cart/bag/LiveBagItems.jsx';
 import {useLiveBag} from '../../cart/bag/useLiveBag';
 import {formatLaravelOrderMoney} from '../../pricing/laravel-order-money.js';
 import {vfLocalize} from '../../store/store-config.js';
 import {DeliveryPin} from '../../delivery/ui/DeliveryPin.jsx';
+import {Card} from '../../../design-system/components/Card/Card.jsx';
+import {StorefrontOrderSummaryCard} from '../../pricing/components/StorefrontOrderSummaryCard/StorefrontOrderSummaryCard.jsx';
+import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';
+import {StorefrontBagFeedback} from '../../cart/bag/components/StorefrontBagFeedback/StorefrontBagFeedback.jsx';
+import {StorefrontBagLayout} from '../../cart/bag/components/StorefrontBagLayout/StorefrontBagLayout.jsx';
+import {StorefrontBagSummary} from '../../cart/bag/components/StorefrontBagSummary/StorefrontBagSummary.jsx';
+import {StorefrontBagSticky} from '../../cart/bag/components/StorefrontBagSticky/StorefrontBagSticky.jsx';
+import {StorefrontCheckoutLayout} from './components/StorefrontCheckoutLayout/StorefrontCheckoutLayout.jsx';
+import {StorefrontCheckoutDeliveryReview} from './components/StorefrontCheckoutDeliveryReview/StorefrontCheckoutDeliveryReview.jsx';
+import {StorefrontCheckoutSticky} from './components/StorefrontCheckoutSticky/StorefrontCheckoutSticky.jsx';
+import {StorefrontCheckoutSubmission} from './components/StorefrontCheckoutSubmission/StorefrontCheckoutSubmission.jsx';
+import {vfLocationText} from '../../delivery/location.js';
 import {orderingCopy} from './live-copy';
-import {orderingRequest} from './ordering-client';
+import {decodeReview, orderingRequest} from './ordering-client';
 import {
   acknowledgeOrder,
   liveCheckoutScope,
@@ -49,28 +61,15 @@ export function LiveOrdering({view}) {
     };
   }, []);
 
-  return (
-    <Shell
-      v={shell}
-      content={
-        <main
-          id="main"
-          tabIndex={-1}
-          className="vf-shopping vf-shopping--shop tw:mx-auto tw:flex tw:flex-col tw:gap-6"
-        >
-          <h1>{copy[view]}</h1>
-          {active && (
-            <OrderingBody
-              key={shell.tenant + ':' + view + ':' + epoch}
-              view={view}
-              shell={shell}
-              copy={copy}
-            />
-          )}
-        </main>
-      }
-      sticky={<></>}
+  return active ? (
+    <OrderingBody
+      key={shell.tenant + ':' + view + ':' + epoch}
+      view={view}
+      shell={shell}
+      copy={copy}
     />
+  ) : (
+    <Shell v={shell} content={<main id="main" tabIndex={-1} />} sticky={null} />
   );
 }
 
@@ -80,6 +79,7 @@ function OrderingBody({view, shell, copy}) {
   const [pending, setPending] = useState(false);
   const writing = useRef(false);
   const [error, setError] = useState(null);
+  const [delivery, setDelivery] = useState(null);
   const [review, setReview] = useState(null);
   const [attempt, setAttempt] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
@@ -93,6 +93,7 @@ function OrderingBody({view, shell, copy}) {
   );
   const clearCheckout = useCallback(() => {
     setReview(null);
+    setDelivery(null);
     setConfirmation(null);
     setAttempt(null);
   }, []);
@@ -111,6 +112,10 @@ function OrderingBody({view, shell, copy}) {
     if (!confirmation || customerId === undefined || document.visibilityState === 'hidden') return;
     acknowledgeOrder(liveCheckoutScope(tenant, customerId), confirmation.key);
   }, [confirmation, customerId, tenant]);
+
+  useEffect(() => {
+    if (review || attempt || confirmation) document.getElementById('main')?.focus();
+  }, [review, attempt, confirmation]);
 
   async function reviewDelivery(data) {
     if (writing.current) return;
@@ -133,8 +138,9 @@ function OrderingBody({view, shell, copy}) {
         setError(problem === 'bag' ? 'bagChanged' : copy[problem] ? problem : 'failed');
         return;
       }
-      const result = await response.json();
-      if (result.customerId !== bag.customerId) throw new Error();
+      const result = decodeReview(await response.json(), bag.customerId);
+      if (!result) throw new Error();
+      setDelivery(data);
       setReview(result);
     } catch {
       setError('failed');
@@ -183,10 +189,33 @@ function OrderingBody({view, shell, copy}) {
     }
   }
 
-  if (snapshot.kind === 'loading') return <p role="status">{copy.loading}</p>;
-  if (snapshot.kind === 'guest') return <Button href={href.signin}>{copy.signIn}</Button>;
+  const heading = <StorefrontPageHeading title={copy[view]} />;
+  const wrap = (content, sticky = null) => (
+    <Shell
+      v={shell}
+      content={content}
+      sticky={sticky}
+      enclosedCheckout={
+        view === 'checkout'
+          ? {
+              back: {href: href.bag, label: copy.viewBag},
+              confirmLeave: false
+            }
+          : undefined
+      }
+    />
+  );
+  const simple = content =>
+    wrap(
+      <main id="main" tabIndex={-1} className="vf-form vf-form--bag tw:mx-auto">
+        {heading}
+        {content}
+      </main>
+    );
+  if (snapshot.kind === 'loading') return simple(<p role="status">{copy.loading}</p>);
+  if (snapshot.kind === 'guest') return simple(<Button href={href.signin}>{copy.signIn}</Button>);
   if (snapshot.kind === 'failed')
-    return (
+    return simple(
       <Alert
         tone="danger"
         title={copy.failed}
@@ -195,21 +224,22 @@ function OrderingBody({view, shell, copy}) {
     );
 
   const problem = error && <Alert tone="danger" title={copy[error]} />;
-  if (receipt) {
-    return (
-      <section aria-label={copy.receipt} role="status">
-        <h2>{copy.receipt}</h2>
-        <p>
-          {copy.number} <bdi>{receipt.number}</bdi>
-        </p>
-        <p>{print(receipt.totalAmount, receipt.currencyCode)}</p>
-        <p>{copy.paymentPending}</p>
-        <Button href={href.shop}>{copy.shop}</Button>
-      </section>
+  if (receipt)
+    return simple(
+      <Card padding={20}>
+        <section aria-label={copy.receipt} role="status">
+          <h2>{copy.receipt}</h2>
+          <p>
+            {copy.number} <bdi>{receipt.number}</bdi>
+          </p>
+          <p>{print(receipt.totalAmount, receipt.currencyCode)}</p>
+          <p>{copy.paymentPending}</p>
+          <Button href={href.shop}>{copy.shop}</Button>
+        </section>
+      </Card>
     );
-  }
-  if (view === 'checkout' && attempt) {
-    return (
+  if (view === 'checkout' && attempt)
+    return simple(
       <>
         {problem ?? <Alert tone="info" title={pending ? copy.loading : copy.pending} />}
         <Button onClick={place} disabled={pending || error === 'conflict'}>
@@ -217,79 +247,194 @@ function OrderingBody({view, shell, copy}) {
         </Button>
       </>
     );
-  }
-  if (bag.lines.length === 0) {
-    return (
-      <>
-        {problem}
-        <p>{copy.empty}</p>
-        <Button href={href.shop}>{copy.shop}</Button>
-      </>
+  if (bag.lines.length === 0)
+    return wrap(
+      <StorefrontBagLayout
+        showContents={false}
+        editingItems={false}
+        notice={problem}
+        heading={null}
+        progress={null}
+        items={null}
+        summary={null}
+        empty={
+          <StorefrontBagFeedback
+            variant="empty"
+            labels={{title: copy.empty, action: copy.shop}}
+            href={href.shop}
+          />
+        }
+      />
     );
-  }
-  if (view === 'bag') {
-    return (
-      <>
-        <LiveBagItems
-          bag={bag}
-          copy={copy}
-          name={name}
-          format={amount => print(amount, bag.currencyCode)}
-          onUpdated={replaceBag}
-          onGuest={markGuest}
-        />
-        <p>
-          {copy.items} {print(bag.linesAmount, bag.currencyCode)}
-        </p>
-        {!bag.bankTransfer ? (
-          <Alert tone="info" title={copy.gateway} />
-        ) : (
-          <Button href={href.checkout}>{copy.checkout}</Button>
-        )}
-      </>
-    );
-  }
-  if (!bag.bankTransfer) return <Alert tone="info" title={copy.gateway} />;
-  return (
-    <>
-      {problem}
-      {review ? (
-        <section className="tw:flex tw:flex-col tw:gap-3">
-          <LiveBagLines
-            lines={review.lines}
+
+  const formatQuantity = value =>
+    new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en-US').format(value);
+  const summaryLines = quote =>
+    quote.lines.map(line => ({
+      name: name(line.name) || copy.unavailable,
+      nameKind: 'title',
+      meta: copy.quantity + ' ' + formatQuantity(line.quantity),
+      total:
+        line.unitAmount === null
+          ? undefined
+          : print(line.unitAmount * line.quantity, quote.currencyCode)
+    }));
+  const items = print(bag.linesAmount, bag.currencyCode);
+  const canCheckout = bag.bankTransfer && bag.lines.every(line => line.unitAmount !== null);
+  const checkoutAction = {visible: canCheckout, label: copy.checkout, href: href.checkout};
+  const hidden = {visible: false};
+  if (view === 'bag')
+    return wrap(
+      <StorefrontBagLayout
+        showContents={true}
+        editingItems={true}
+        notice={problem}
+        progress={null}
+        heading={heading}
+        items={
+          <LiveBagItems
+            bag={bag}
             copy={copy}
             name={name}
-            format={amount => print(amount, review.currencyCode)}
+            formatQuantity={formatQuantity}
+            format={amount => print(amount, bag.currencyCode)}
+            onUpdated={replaceBag}
+            onGuest={markGuest}
           />
-          <p>
-            {copy.items} {print(review.linesAmount, review.currencyCode)}
-          </p>
-          <p>
-            {copy.deliveryFee} {print(review.deliveryAmount, review.currencyCode)}
-          </p>
-          <p>
-            {copy.total} {print(review.totalAmount, review.currencyCode)}
-          </p>
-          <p>{name(review.paymentName) || copy.payment}</p>
-          <Button variant="secondary" onClick={() => setReview(null)}>
-            {copy.edit}
+        }
+        summary={
+          <>
+            {!bag.bankTransfer && <Alert tone="info" title={copy.gateway} />}
+            {bag.bankTransfer && !canCheckout && <Alert tone="warning" title={copy.bagChanged} />}
+            <StorefrontBagSummary
+              summary={{
+                title: copy.summary,
+                lines: summaryLines(bag),
+                sums: [{label: copy.items, value: items, strong: true}],
+                itemsDisclosureLabel: undefined
+              }}
+              freeDelivery={null}
+              promo={hidden}
+              actions={{delivery: checkoutAction, payment: hidden, back: hidden}}
+              paymentNote={copy.deliveryPending}
+            />
+          </>
+        }
+        empty={null}
+      />,
+      canCheckout ? (
+        <StorefrontBagSticky
+          summary={{label: copy.items, total: items}}
+          delivery={checkoutAction}
+          payment={hidden}
+        />
+      ) : null
+    );
+  if (!canCheckout)
+    return simple(
+      <>
+        <Alert tone="info" title={bag.bankTransfer ? copy.bagChanged : copy.gateway} />
+        <Button href={href.bag}>{copy.viewBag}</Button>
+      </>
+    );
+  const quote = review ?? bag;
+  const sums = [
+    {label: copy.items, value: print(quote.linesAmount, quote.currencyCode), strong: !review}
+  ];
+  if (review)
+    sums.push(
+      {
+        label: copy.deliveryFee,
+        value: print(review.deliveryAmount, review.currencyCode),
+        strong: false
+      },
+      {label: copy.total, value: print(review.totalAmount, review.currencyCode), strong: true}
+    );
+  const placeAction = {label: copy.place, disabled: pending, loading: pending, onClick: place};
+  return wrap(
+    <StorefrontCheckoutLayout
+      showPayment={true}
+      notices={problem}
+      progress={null}
+      heading={heading}
+      review={
+        review ? (
+          <StorefrontCheckoutDeliveryReview
+            labels={{title: copy.deliveryDetails, edit: copy.edit}}
+            edit={{
+              onClick: () => {
+                if (!writing.current) setReview(null);
+              },
+              href: undefined
+            }}
+            rows={[
+              {label: copy.recipient, value: delivery.recipientName, icon: 'user'},
+              {
+                label: copy.pin,
+                value: vfLocationText(
+                  {lat: delivery.latitude, lng: delivery.longitude},
+                  lang === 'fa'
+                ),
+                icon: 'map-pin'
+              }
+            ]}
+          />
+        ) : (
+          <Card padding={20}>
+            <DeliveryForm
+              copy={copy}
+              pending={pending}
+              onReview={reviewDelivery}
+              initial={delivery}
+            />
+          </Card>
+        )
+      }
+      payment={
+        review ? (
+          <Card padding={20}>
+            <h2>{name(review.paymentName) || copy.payment}</h2>
+            <StorefrontCheckoutSubmission
+              whatsapp={hidden}
+              processing={copy.loading}
+              failure={hidden}
+              safe={copy.paymentNote}
+              place={placeAction}
+              back={{href: href.bag, label: copy.viewBag}}
+            />
+          </Card>
+        ) : (
+          <Button variant="secondary" href={href.bag}>
+            {copy.viewBag}
           </Button>
-          <Button onClick={place} disabled={pending}>
-            {copy.place}
-          </Button>
-        </section>
-      ) : (
-        <DeliveryForm copy={copy} pending={pending} onReview={reviewDelivery} />
-      )}
-      <Button variant="secondary" href={href.bag}>
-        {copy.viewBag}
-      </Button>
-    </>
+        )
+      }
+      summary={
+        <>
+          <StorefrontOrderSummaryCard
+            title={copy.summary}
+            lines={summaryLines(quote)}
+            sums={sums}
+          />
+          {!review && <p>{copy.deliveryPending}</p>}
+        </>
+      }
+      bank={null}
+      success={null}
+    />,
+    review ? (
+      <StorefrontCheckoutSticky
+        summary={{label: copy.total, value: print(review.totalAmount, review.currencyCode)}}
+        place={placeAction}
+      />
+    ) : null
   );
 }
 
-function DeliveryForm({copy, pending, onReview}) {
-  const [location, setLocation] = useState(null);
+function DeliveryForm({copy, pending, onReview, initial}) {
+  const [location, setLocation] = useState(
+    initial ? {lat: initial.latitude, lng: initial.longitude} : null
+  );
   return (
     <form
       className="tw:flex tw:flex-col tw:gap-3"
@@ -307,13 +452,19 @@ function DeliveryForm({copy, pending, onReview}) {
     >
       <Input
         name="recipientName"
+        defaultValue={initial?.recipientName}
         label={copy.recipient}
         autoComplete="section-delivery shipping name"
         maxLength={255}
         required
       />
       <DeliveryPin copy={copy} location={location} onChange={setLocation} />
-      <Input name="paymentReference" label={copy.reference} maxLength={255} />
+      <Input
+        name="paymentReference"
+        defaultValue={initial?.paymentReference ?? ''}
+        label={copy.reference}
+        maxLength={255}
+      />
       <Button type="submit" disabled={pending || !location}>
         {copy.reviewButton}
       </Button>
