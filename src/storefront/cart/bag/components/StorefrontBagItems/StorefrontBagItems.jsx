@@ -27,6 +27,7 @@ export function StorefrontBagItems({lines, removeLabel, quantityLabels, formatQu
               quantityMax={l?.quantityMax}
               onQuantityChange={l?.setQty}
               onRemove={l?.remove}
+              removeDisabled={l?.busy}
               removeLabel={removeLabel}
               quantityLabels={quantityLabels}
               formatQuantity={formatQuantity}

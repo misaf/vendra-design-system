@@ -22,6 +22,8 @@ export interface LineItemProps extends Omit<RootAttributes<HTMLDivElement>, 'chi
   onQuantityChange?: (n: number) => void;
   /** lg only */
   onRemove?: () => void;
+  /** Disable removal while a consumer is serializing cart mutations. */
+  removeDisabled?: boolean;
   removeLabel?: string;
   quantityLabels?: {decrease: string; increase: string; value?: string};
   formatQuantity?: (n: number) => string;

@@ -20,6 +20,7 @@ test('a summary row shows ×quantity; an unavailable one hides its price and say
   await expect(gone).toContainText('No longer available');
   await expect(gone.locator('.ag-line__price')).toHaveCount(0);
   await expect(gone).toHaveAttribute('aria-busy', 'true');
+  await expect(gone.getByRole('button', {name: 'Remove'})).toBeEnabled();
 });
 
 test('built-in wording follows the page language', async ({page}) => {

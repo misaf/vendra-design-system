@@ -22,6 +22,7 @@ export function LineItem({
   quantityMax,
   onQuantityChange,
   onRemove,
+  removeDisabled,
   removeLabel,
   quantityLabels,
   formatQuantity = n => String(n),
@@ -79,7 +80,7 @@ export function LineItem({
                 />
               )}
               {onRemove && (
-                <Button className="ag-line__remove" onClick={onRemove} isDisabled={busy}>
+                <Button className="ag-line__remove" onClick={onRemove} isDisabled={removeDisabled}>
                   {text.remove}
                 </Button>
               )}

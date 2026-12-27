@@ -21,12 +21,17 @@ for (const lang of ['en', 'fa']) {
     const fa = lang === 'fa';
     const copy = (en, persian) => (fa ? persian : en);
     const attempts = [];
+    let releaseQuantityWrite;
+    const quantityWrite = new Promise(resolve => {
+      releaseQuantityWrite = resolve;
+    });
     await context.addCookies([cookie(customer)]);
     await stubMapTiles(page);
     await page.setViewportSize({width: fa ? 390 : 1280, height: 900});
     await page.route(/\/api\/customer-ordering\/\?action=(bag|review|place)$/, async route => {
       if (route.request().method() === 'GET') return route.continue();
       const request = route.request();
+      if (request.method() === 'PUT' && request.postDataJSON().quantity === 2) await quantityWrite;
       const response = await route.fetch({
         headers: {...(await request.allHeaders()), origin: 'https://rosehouse.example.test'}
       });
@@ -46,7 +51,15 @@ for (const lang of ['en', 'fa']) {
     await expect(line).toContainText(copy('Garden roses', 'رزهای باغی'));
     await expect(page.locator('html')).toHaveAttribute('dir', fa ? 'rtl' : 'ltr');
     const increment = line.getByRole('button', {name: copy('Increase quantity', 'افزایش تعداد')});
+    const remove = line.getByRole('button', {name: copy('Remove', 'حذف'), exact: true});
     await increment.click();
+    try {
+      await expect(increment).toBeDisabled();
+      await expect(remove).toBeDisabled();
+    } finally {
+      releaseQuantityWrite();
+    }
+    await expect(remove).toBeEnabled();
     await expect(line.locator('.ag-qty__val')).toHaveValue(copy('2', '۲'));
     await expect(line).toContainText(copy('520,000 Toman', '۵۲۰٬۰۰۰ تومان'));
     mkdirSync(output, {recursive: true});
