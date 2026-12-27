@@ -8,18 +8,9 @@ import type {StorefrontLocaleSettings} from '../../store/locale-settings.js';
 import {vfLocalize} from '../../store/store-config.js';
 
 type FaqRequest = {apiBase: string; lang: string; settings: StorefrontLocaleSettings};
-type FaqGroup = {id: string; title: string; items: {id: string; title: string; content: string}[]};
-export type LiveFaq = {kind: 'found'; groups: FaqGroup[]} | {kind: 'unavailable'};
-
-function answerText(node: unknown): string {
-  if (typeof node === 'string') return node;
-  if (!isRecord(node)) return '';
-  if (node.type === 'text') return typeof node.text === 'string' ? node.text : '';
-  if (node.type === 'hardBreak') return '\n';
-  if (!Array.isArray(node.content)) return '';
-  const separator = node.type === 'paragraph' || node.type === 'heading' ? '' : '\n';
-  return node.content.map(answerText).filter(Boolean).join(separator);
-}
+import type {FaqGroup, FaqResult} from '../content-contract.ts';
+import {readInlineContent} from './inline-content.ts';
+export type LiveFaq = FaqResult;
 
 function activeInSavedOrder(records: unknown[]) {
   return records
@@ -53,9 +44,18 @@ export async function storefrontFaq(request: FaqRequest): Promise<LiveFaq> {
       const group = categoryId ? groups.get(categoryId) : undefined;
       if (!group) continue;
       const title = localize(record.name);
-      const content = answerText(localize(record.description)).trim();
+      const inline = readInlineContent(localize(record.description), true);
+      const content = inline
+        .map(part => part.text)
+        .join('')
+        .trim();
       if (typeof title === 'string' && title.trim() && content)
-        group.items.push({id: 'faq-' + id, title: title.trim(), content});
+        group.items.push({
+          id: 'faq-' + id,
+          title: title.trim(),
+          content,
+          ...(inline.some(part => part.href) ? {inline} : {})
+        });
     }
     return {kind: 'found', groups: [...groups.values()].filter(group => group.items.length)};
   } catch {

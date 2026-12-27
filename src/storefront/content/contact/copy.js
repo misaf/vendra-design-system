@@ -8,6 +8,8 @@ export function vfCopy(S) {
       emailLabel: 'Email (optional)',
       live: {
         intro: 'Get in touch with the shop.',
+        headingA: 'Contact the',
+        headingB: 'shop.',
         email: 'Email',
         nameRequired: 'Enter your name.',
         emailRequired: 'Enter your email address.',
@@ -46,6 +48,8 @@ export function vfCopy(S) {
       emailLabel: 'ایمیل (اختیاری)',
       live: {
         intro: 'با فروشگاه تماس بگیرید.',
+        headingA: 'تماس با',
+        headingB: 'فروشگاه.',
         email: 'ایمیل',
         nameRequired: 'نام خود را وارد کنید.',
         emailRequired: 'نشانی ایمیل خود را وارد کنید.',

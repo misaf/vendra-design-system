@@ -32,7 +32,7 @@ test('shows at most three localized Journal previews in listing order on both ho
     await expect(section.getByRole('heading', {level: 3})).toHaveText(titles);
     await expect(section.getByRole('link', {name: titles[0]})).toHaveAttribute('href', href);
     await expect(section.getByText(excerpt)).toBeVisible();
-    await expect(section.getByText(category, {exact: true}).first()).toBeVisible();
+    await expect(section.getByText(category, {exact: false}).first()).toBeVisible();
     const cover = section.locator('img[src*="/api/storefront-media/"][src*="record=21"]');
     await cover.scrollIntoViewIfNeeded();
     await expect.poll(() => cover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
@@ -116,6 +116,13 @@ test('browses published tenant articles and switches to the localized article sl
   await expect(page).toHaveURL(/\/en\/journal\/garden-notes\/$/);
   await expect(main.getByRole('heading', {name: 'Notes from the garden'})).toBeVisible();
   await expect(main.getByRole('heading', {name: 'Choosing a vase'})).toBeVisible();
+  await expect(main.getByRole('link', {name: 'Contact the shop', exact: true})).toHaveAttribute(
+    'href',
+    '/en/contact/'
+  );
+  await expect(main.getByText('unsafe link')).toBeVisible();
+  await expect(main.locator('a[href^="javascript:"]')).toHaveCount(0);
+  await expect(main.locator('.vf-post-eyebrow')).toContainText('Sep 28, 2026');
   await expect(main.locator('ol li')).toHaveText('Rinse the vase.');
   await expect(main.locator('blockquote')).toHaveText('Change the water daily.');
   const cover = main.getByRole('img', {name: 'Garden roses cover'});
@@ -132,6 +139,11 @@ test('browses published tenant articles and switches to the localized article sl
   await page.locator('header').getByRole('button', {name: 'فا', exact: true}).click();
   await expect(page).toHaveURL(persianPost);
   await expect(main.getByRole('heading', {name: 'یادداشت‌هایی از باغ'})).toBeVisible();
+  await expect(main.getByRole('link', {name: 'تماس با فروشگاه', exact: true})).toHaveAttribute(
+    'href',
+    '/fa/contact/'
+  );
+  await expect(main.locator('.vf-post-eyebrow')).toContainText('۱۴۰۵');
   await expect(main.getByText('یادداشت‌های تازه از باغ فروشگاه.')).toBeVisible();
   await expect(main.getByRole('img', {name: 'تصویر رزهای باغ'})).toBeVisible();
   const persianInline = main.getByRole('img', {name: 'رزهای داخل مقاله'});

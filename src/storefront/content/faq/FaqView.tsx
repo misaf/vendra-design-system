@@ -26,7 +26,7 @@ export function View({v}: {v: ReturnType<typeof useFaq>}) {
             />
           }
           questions={
-            v.live && !v.groups.length ? (
+            !v.groups.length ? (
               <EmptyState
                 icon="message-circle"
                 headingLevel={2}
@@ -40,20 +40,10 @@ export function View({v}: {v: ReturnType<typeof useFaq>}) {
                 }
               />
             ) : (
-              <StorefrontFaqQuestions groups={v.groups} preserveLineBreaks={v.live} />
+              <StorefrontFaqQuestions groups={v.groups} preserveLineBreaks={v.preserveLineBreaks} />
             )
           }
-          contact={
-            v.live ? null : (
-              <StorefrontFaqContact
-                title={v.t?.helpTitle}
-                body={v.t?.helpBody}
-                note={v.t?.sample}
-                whatsapp={v.waHref ? {href: v.waHref, label: v.t?.whatsapp} : null}
-                contact={{href: v.href?.contact, label: v.t?.contactUs}}
-              />
-            )
-          }
+          contact={v.contact ? <StorefrontFaqContact {...v.contact} /> : null}
         />
       }
       sticky={<></>}

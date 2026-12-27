@@ -62,6 +62,7 @@ export function View({v}) {
                     tips: block?.tips,
                     ordered: block?.ordered,
                     value: block?.value,
+                    inline: block?.inline,
                     caption: block?.caption,
                     photo: block?.photo,
                     tipsItems: asList(block?.value)

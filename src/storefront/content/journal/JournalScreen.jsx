@@ -9,7 +9,7 @@ import {View} from './JournalView.jsx';
 export const defaults = {lang: 'en', tenant: 'default', mobile: false};
 
 /** @param {import('../../session/page-context').StorefrontPreviewProps & {
- * stories?: Omit<import('../laravel/journal').JournalStory, 'slugs'>[]
+ * stories?: import('../content-contract.ts').JournalStory[]
  * }} props */
 export default function StorefrontJournal(props) {
   const page = useStorefrontPageProps(props);

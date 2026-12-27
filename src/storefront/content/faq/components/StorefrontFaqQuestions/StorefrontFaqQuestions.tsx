@@ -2,8 +2,14 @@ import React from 'react';
 import type {ReactNode} from 'react';
 import {Accordion} from '../../../../../design-system/components/Accordion/Accordion.jsx';
 import type {AccordionItem} from '../../../../../design-system/components/Accordion/Accordion.js';
+import {ContentInlineText, type ContentInline} from '../../../components/ContentInlineText';
 
-type QuestionGroup = {id: string; title: ReactNode; open?: string; items: AccordionItem[]};
+type QuestionGroup = {
+  id: string;
+  title: ReactNode;
+  open?: string;
+  items: (AccordionItem & {inline?: ContentInline[]})[];
+};
 
 export function StorefrontFaqQuestions({
   groups,
@@ -28,7 +34,11 @@ export function StorefrontFaqQuestions({
                 preserveLineBreaks
                   ? group.items.map(item => ({
                       ...item,
-                      content: <div className="tw:whitespace-pre-line">{item.content}</div>
+                      content: (
+                        <div className="tw:whitespace-pre-line">
+                          {item.inline ? <ContentInlineText parts={item.inline} /> : item.content}
+                        </div>
+                      )
                     }))
                   : group.items
               }

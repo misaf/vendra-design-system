@@ -1,78 +1,35 @@
 import React from 'react';
-import {VF_JCATS, VF_POSTS} from '../journal-content.js';
-import {vfJournalImage} from '../journal-images.js';
-import {vfSeparator} from '../../pricing/formatting.js';
+import {sampleJournal} from './sample-journal.js';
+import {publicJournal} from './journal-model.ts';
+import {contentComposition} from '../content-composition.ts';
 import {vfCopy} from './copy.js';
 import {vfShellNavigation} from '../../shell/navigation.js';
 import {vfPageRoute, vfRouteUrl} from '../../shell/routing.js';
-import {VF_STORE, vfLocalize, vfCopyLanguage} from '../../store/store-config.js';
+import {VF_STORE} from '../../store/store-config.js';
 import {searchIndex, matchesSearch} from '../../catalog/search-index.js';
 import {useStorefrontPage} from '../../shell/page-lifecycle.js';
-// Each post's search index per language (searchIndex of its text), built once rather than
-// on every keystroke.
-const vfPostSearchIndexes = {en: new WeakMap(), fa: new WeakMap()};
-function vfPostSearchIndex(post, lang, settings) {
-  const indexes = vfPostSearchIndexes[vfCopyLanguage(lang, settings)];
-  if (!indexes.has(post))
-    indexes.set(post, searchIndex(vfLocalize(post, lang, settings).join(' ')));
-  return indexes.get(post);
-}
-/** @param {Omit<import('../laravel/journal').JournalStory, 'slugs'>[]} [stories]
- */
+/** @param {import('../content-contract.ts').JournalStory[]} [stories] */
 export function useJournal(props, stories) {
   const vfAnnouncement = useStorefrontPage(props, 'journal');
   const [{category, query}, setFilters] = React.useState({category: 'all', query: ''});
   const S = vfShellNavigation(props, 'journal');
-  const fa = vfCopyLanguage(S.lang, S.localeSettings) === 'fa';
   const L = S.lang;
   const C = vfCopy(S);
   const route = vfPageRoute(props);
-  const live = props.live;
-  const liveStories = stories ?? [];
-  const noPublished = live && !liveStories.length;
-  const liveCategories = new Map(
-    liveStories.flatMap(({category}) => (category ? [[category.id, category.label]] : []))
+  const result = contentComposition(
+    stories === undefined
+      ? undefined
+      : {kind: 'found', value: publicJournal(stories, C.migration.all, L, S.localeSettings)},
+    props.live,
+    () => sampleJournal(L, S.localeSettings)
   );
-  const categories = live
-    ? [['all', C.migration.all], ...liveCategories]
-    : [...VF_JCATS, ['updates', 'Updates', 'خبرها']].map(([id, en, faLabel]) => [
-        id,
-        fa ? faLabel : en
-      ]);
-  const all = live
-    ? liveStories
-        .filter(
-          story =>
-            (category === 'all' || story.category?.id === category) &&
-            (!query.trim() || matchesSearch(searchIndex(story.title + ' ' + story.excerpt), query))
-        )
-        .map(story => ({
-          ...story,
-          meta: story.category?.label,
-          href: vfRouteUrl({view: 'post', lang: L, post: story.slug, live: true})
-        }))
-    : VF_POSTS.filter(
-        p =>
-          (category === 'all' || p.cat === category) &&
-          (!query.trim() || matchesSearch(vfPostSearchIndex(p, L, S.localeSettings), query))
-      ).map(p => {
-        const c = VF_JCATS.find(x => x[0] === p.cat);
-        return {
-          href: vfRouteUrl({
-            view: 'post',
-            post: p.id,
-            lang: L
-          }),
-          title: vfLocalize(p, L, S.localeSettings)[0],
-          image: vfJournalImage(p.image),
-          excerpt: vfLocalize(p, L, S.localeSettings)[1],
-          meta: [
-            fa ? c[2] : c[1],
-            vfLocalize(p, L, S.localeSettings)[3],
-            vfLocalize(p, L, S.localeSettings)[2]
-          ].join(vfSeparator(L))
-        };
-      });
+  const model = result.kind === 'found' ? result.value : {categories: [], stories: []};
+  const noPublished = !model.stories.length;
+  const all = model.stories.filter(
+    story =>
+      (category === 'all' || story.category?.id === category) &&
+      (!query.trim() || matchesSearch(searchIndex(story.searchText), query))
+  );
   // One page of posts (?page=2); a page past the end shows the last one.
   const size = VF_STORE.journalPageSize;
   const pageCount = Math.max(1, Math.ceil(all.length / size));
@@ -94,12 +51,18 @@ export function useJournal(props, stories) {
     clear: noPublished ? undefined : () => updateFilters({query: '', category: 'all'}),
     loading: route.demo === 'loading',
     noStories: !all.length,
-    emptyMessage: noPublished ? C.migration.noPublished : C.migration.empty,
+    emptyMessage:
+      result.kind !== 'found'
+        ? C.migration.unavailable
+        : noPublished
+          ? C.migration.noPublished
+          : C.migration.empty,
     t: {
       ...S.t,
-      ...C
+      ...C,
+      ...(result.kind === 'found' ? result.value.heading : undefined)
     },
-    cats: (live && !liveCategories.size ? [] : categories).map(([id, label]) => ({
+    cats: model.categories.map(({id, label}) => ({
       label,
       on: category === id,
       pick: () => updateFilters({category: id})

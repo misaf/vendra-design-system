@@ -5,7 +5,7 @@ import {requireLocale} from '../../platform/locale/route-locale';
 import {loadLocaleSettings} from '../../platform/locale/server-settings';
 import {liveJournalEnabled, storefrontApiBase} from '../../platform/server/catalog-mode';
 import {CatalogNotice} from '../../storefront/catalog/CatalogNotice.jsx';
-import {vfCopy} from '../../storefront/content/journal/copy.js';
+import {publicJournalCopy} from '../../storefront/content/journal/copy.js';
 import JournalScreen from '../../storefront/content/journal/JournalScreen.jsx';
 import PostScreen from '../../storefront/content/journal/post/PostScreen.jsx';
 import NotFoundScreen from '../../storefront/shell/not-found/NotFoundScreen';
@@ -33,7 +33,7 @@ export async function journalPage({params}: {params: Promise<{locale: string; po
 
   if (!liveJournalEnabled()) notFound();
   const request = {apiBase, lang, settings};
-  const copy = vfCopy({lang, localeSettings: settings});
+  const copy = publicJournalCopy({lang, localeSettings: settings});
   if (slug === undefined) {
     const result = await storefrontJournal(request);
     if (result.kind === 'found') {

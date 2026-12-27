@@ -36,11 +36,22 @@ test('opens the locale-specific FAQ from the menu and renders active records in 
     await link.click();
     await expect(page).toHaveURL(path);
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', {level: 2})).toHaveText(categories);
+    await expect(main.getByRole('heading', {level: 2})).toHaveText([
+      ...categories,
+      locale === 'en' ? 'Still wondering?' : 'هنوز پرسشی دارید؟'
+    ]);
+    await expect(
+      main.getByRole('link', {name: locale === 'en' ? 'Contact us' : 'تماس با ما'})
+    ).toHaveAttribute('href', base + '/' + locale + '/contact/');
     await expect(main.getByRole('heading', {level: 3})).toHaveText(questions);
     const first = main.getByRole('button', {name: questions[0]});
     await first.click();
     await expect(main.getByRole('region', {name: questions[0]})).toHaveText(answer);
+    await main.getByRole('button', {name: questions[1]}).click();
+    await expect(main.getByRole('region', {name: questions[1]}).getByRole('link')).toHaveAttribute(
+      'href',
+      '/' + locale + '/contact/'
+    );
     await expect(main.locator('img')).toHaveCount(0);
 
     const response = await page.goto(path);

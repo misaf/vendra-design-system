@@ -78,6 +78,7 @@ const richProduct = {
 const post = {
   id: 21,
   active: true,
+  createdAt: '2026-09-28T15:00:00Z',
   slug: {en: 'garden-notes', fa: 'یادداشت‌های-باغ'},
   name: {en: 'Notes from the garden', fa: 'یادداشت‌هایی از باغ'},
   description: {
@@ -86,6 +87,21 @@ const post = {
       content: [
         ...document(['Fresh notes from our tenant garden.']).content,
         {type: 'heading', content: [{type: 'text', text: 'Choosing a vase'}]},
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'Contact the shop',
+              marks: [{type: 'link', attrs: {href: '/en/contact/'}}]
+            },
+            {
+              type: 'text',
+              text: ' unsafe link',
+              marks: [{type: 'link', attrs: {href: 'javascript:alert(1)'}}]
+            }
+          ]
+        },
         {
           type: 'orderedList',
           content: [{type: 'listItem', content: document(['Rinse the vase.']).content}]
@@ -99,6 +115,16 @@ const post = {
       type: 'doc',
       content: [
         ...document(['یادداشت‌های تازه از باغ فروشگاه.']).content,
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'تماس با فروشگاه',
+              marks: [{type: 'link', attrs: {href: '/fa/contact/'}}]
+            }
+          ]
+        },
         inline(adminOrigin + '/storage/journal.png', 'رزهای داخل مقاله')
       ]
     }
@@ -366,7 +392,16 @@ async function handle(request, response) {
                   {
                     type: 'paragraph',
                     content: [
-                      {type: 'text', text: locale === 'fa' ? 'بله، می‌توانید.' : 'Yes, you can.'}
+                      {type: 'text', text: locale === 'fa' ? 'بله، می‌توانید.' : 'Yes, you can.'},
+                      ...(record.id === 1
+                        ? [
+                            {
+                              type: 'text',
+                              text: locale === 'fa' ? ' تماس' : ' Contact',
+                              marks: [{type: 'link', attrs: {href: '/' + locale + '/contact/'}}]
+                            }
+                          ]
+                        : [])
                     ]
                   },
                   {type: 'image', attrs: {src: adminOrigin + '/storage/faq.png'}}

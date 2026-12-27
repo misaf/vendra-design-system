@@ -9,7 +9,7 @@ import {View} from './PostView.jsx';
 export const defaults = {lang: 'en', tenant: 'default', mobile: false};
 
 /** @param {import('../../../session/page-context').StorefrontPreviewProps & {
- * article?: import('../../laravel/journal').JournalArticle
+ * article?: import('../../content-contract.ts').JournalArticle
  * }} props */
 export default function StorefrontPost(props) {
   const page = useStorefrontPageProps(props);
