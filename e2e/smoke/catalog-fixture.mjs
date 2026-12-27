@@ -106,7 +106,22 @@ const post = {
           type: 'orderedList',
           content: [{type: 'listItem', content: document(['Rinse the vase.']).content}]
         },
-        {type: 'blockquote', content: document(['Change the water daily.']).content},
+        {
+          type: 'blockquote',
+          content: [
+            ...document(['Change the water daily.']).content,
+            {
+              type: 'paragraph',
+              content: [
+                {
+                  type: 'text',
+                  text: 'Contact us',
+                  marks: [{type: 'link', attrs: {href: '/en/contact/'}}]
+                }
+              ]
+            }
+          ]
+        },
         inline('/api/content/multimedia/61', 'Roses in the article'),
         inline(adminOrigin + '/storage/unrelated.png', 'Unattached image')
       ]

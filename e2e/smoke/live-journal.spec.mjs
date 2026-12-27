@@ -124,7 +124,11 @@ test('browses published tenant articles and switches to the localized article sl
   await expect(main.locator('a[href^="javascript:"]')).toHaveCount(0);
   await expect(main.locator('.vf-post-eyebrow')).toContainText('Sep 28, 2026');
   await expect(main.locator('ol li')).toHaveText('Rinse the vase.');
-  await expect(main.locator('blockquote')).toHaveText('Change the water daily.');
+  await expect(main.locator('blockquote')).toHaveText('Change the water daily. Contact us');
+  await expect(main.locator('blockquote').getByRole('link', {name: 'Contact us'})).toHaveAttribute(
+    'href',
+    '/en/contact/'
+  );
   const cover = main.getByRole('img', {name: 'Garden roses cover'});
   await expect(cover).toHaveAttribute(
     'src',

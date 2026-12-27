@@ -18,6 +18,13 @@ export function readInlineContent(node: unknown, preserveBreaks = false): Conten
   const groups = node.content
     .map(child => readInlineContent(child, preserveBreaks))
     .filter(parts => parts.length);
-  const separate = preserveBreaks && node.type !== 'paragraph' && node.type !== 'heading';
-  return groups.flatMap((parts, index) => (index && separate ? [{text: '\n'}, ...parts] : parts));
+  const separator =
+    preserveBreaks && node.type !== 'paragraph' && node.type !== 'heading'
+      ? '\n'
+      : node.type === 'blockquote' || node.type === 'listItem'
+        ? ' '
+        : '';
+  return groups.flatMap((parts, index) =>
+    index && separator ? [{text: separator}, ...parts] : parts
+  );
 }

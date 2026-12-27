@@ -5,6 +5,7 @@ import {
   unsupportedPublicContent
 } from '../src/storefront/content/content-composition.ts';
 import {publicContentLink} from '../src/storefront/content/content-links.ts';
+import {readInlineContent} from '../src/storefront/content/laravel/inline-content.ts';
 import {publicInquiry, sampleInquiry} from '../src/storefront/content/inquiry-action.ts';
 import {
   publicJournal,
@@ -78,6 +79,33 @@ test('published links accept explicit web URLs and safe rooted paths only', () =
     ''
   ])
     assert.equal(publicContentLink(href), undefined);
+});
+
+test('linked blockquotes preserve paragraph boundaries without splitting inline text', () => {
+  const quote = {
+    type: 'blockquote',
+    content: [
+      {type: 'paragraph', content: [{type: 'text', text: 'First paragraph.'}]},
+      {
+        type: 'paragraph',
+        content: [
+          {type: 'text', text: 'Contact', marks: [{type: 'link', attrs: {href: '/en/contact/'}}]},
+          {type: 'text', text: ' us'}
+        ]
+      }
+    ]
+  };
+  const first = {text: 'First paragraph.'};
+  const linked = {text: 'Contact', href: '/en/contact/'};
+  const last = {text: ' us'};
+  assert.deepEqual(readInlineContent(quote), [first, {text: ' '}, linked, last]);
+  assert.deepEqual(readInlineContent(quote, true), [first, {text: '\n'}, linked, last]);
+  assert.equal(
+    readInlineContent(quote)
+      .map(part => part.text)
+      .join(''),
+    'First paragraph. Contact us'
+  );
 });
 
 test('public inquiry requires authoritative acceptance and preserves failure outcomes', async () => {
