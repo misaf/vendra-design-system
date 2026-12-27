@@ -3,6 +3,7 @@ import React from 'react';
 import {Button} from '../../../design-system/components/Button/Button.jsx';
 import {StorefrontSigninLayout} from './components/StorefrontSigninLayout/StorefrontSigninLayout.jsx';
 import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';
+import {StorefrontSigninCredentials} from './components/StorefrontSigninCredentials.jsx';
 import {StorefrontSigninPhoneControls} from './components/StorefrontSigninPhoneControls/StorefrontSigninPhoneControls.jsx';
 import {StorefrontSigninCodeControls} from './components/StorefrontSigninCodeControls/StorefrontSigninCodeControls.jsx';
 import {StorefrontSigninResend} from './components/StorefrontSigninResend/StorefrontSigninResend.jsx';
@@ -17,7 +18,12 @@ export function View({v}) {
       content={
         <StorefrontSigninLayout
           phone={
-            v.isPhone ? (
+            v.signInStep === 'credentials' ? (
+              <>
+                <StorefrontPageHeading title={v.t?.inA} accent={v.t?.inB} intro={v.t?.inP} />
+                <StorefrontSigninCredentials controls={v.credentials} />
+              </>
+            ) : v.signInStep === 'phone' ? (
               <>
                 <StorefrontPageHeading title={v.t?.inA} accent={v.t?.inB} intro={v.t?.inP} />
                 <StorefrontSigninPhoneControls
@@ -41,7 +47,7 @@ export function View({v}) {
             ) : null
           }
           code={
-            v.isCode ? (
+            v.signInStep === 'code' ? (
               <>
                 <StorefrontPageHeading title={v.t?.codeA} accent={v.t?.codeB} intro={v.codeP} />
                 <StorefrontSigninCodeControls
@@ -68,7 +74,7 @@ export function View({v}) {
             ) : null
           }
           feedback={
-            v.isOk ? (
+            v.signInStep === 'complete' ? (
               <StorefrontSigninCompletion
                 title={v.okTitle}
                 accent={v.okAccent}

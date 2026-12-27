@@ -441,3 +441,42 @@ active custom pages in either locale. The local production build rendered the
 Journal index and a published article, FAQ, Contact and the unavailable policy
 and wedding routes with HTTP 200 and the expected English/Persian direction.
 Public inquiry mutations were verified against the Laravel-shaped fixture.
+
+## PR 6A — shared customer identity, account and saved items
+
+The [customer contracts](../src/storefront/customer/customer-contract.ts) define
+identity access, credential/action results, account capabilities and saved
+cards. Sign-in, account and saved sections reuse their existing layouts and
+controls. The demo retains its phone/code steps, local profile, saved items,
+undo and checkout handoff. Laravel supplies email/password sign-in through the
+existing private same-origin customer-session BFF, preserving the opaque
+Secure/HttpOnly cookie and tenant validation. Only actual BFF acceptance
+navigates to the account.
+
+The account shell no longer serializes private email into route HTML. A scoped
+identity read projects the customer ID, email and expiration; identity is
+cleared on page hide and revalidated on return/expiry. Sign-out carries the
+expected identity before revocation, so a stale tab cannot revoke a replacement
+session. Existing no-body session checks and legacy sign-out remain compatible.
+Account tabs expose supported order history and saved items, and the same
+wishlist context serves catalog, product, account and saved pages. Reads and
+mutation results are decoded, with unavailable products still removable by
+the authenticated saved-item ID. Localized saved cards are refreshed after
+server-confirmed additions; malformed and expired results do not publish
+private data.
+
+Profile edits, address/reminder management and balances are gated by actual
+provider support. [Vendra #293](https://github.com/misaf/vendra/issues/293)
+records the verified missing customer-scoped profile/address/reminder contracts.
+Existing order history remains intact for PR 6C; cart/checkout presentation is
+owned by PR 6B. No new authentication mechanisms, online-payment or wallet
+functionality is introduced. #729 remains open through the subsequent sections.
+
+
+The fixture suite exercises the real session BFF and Laravel-shaped store for
+both single-language deployments: guest access, rejected/rate-limited and
+unavailable sign-in, actual session issue and revoke, expiry, a switched
+customer, authenticated wishlist save/removal, failed removal and retry, and
+server-scoped existing order history. It captures the shared sign-in, account
+and saved layouts in both modes, English/Persian and mobile/desktop, with live
+WCAG A/AA scans. Authenticated real deployment acceptance remains under #717.

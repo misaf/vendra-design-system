@@ -61,6 +61,24 @@ export async function handleBrowserCustomerSession(
   const {client, origin} = service;
 
   if (request.method === 'GET') {
+    const identity = new URL(request.url).searchParams.get('identity') === '1';
+    if (identity) {
+      const requestOrigin = request.headers.get('Origin');
+      if (
+        (requestOrigin && requestOrigin !== origin) ||
+        request.headers.get('Sec-Fetch-Site') === 'cross-site'
+      )
+        return reply(403);
+      const result = await restoreCustomerCredential(id, client);
+      if (result.kind === 'unavailable') return reply(502);
+      if (result.kind !== 'customer')
+        return reply(401, result.kind === 'rejected' ? expiredCookie : undefined);
+      const {customer, expiresAt} = result.credential;
+      return Response.json(
+        {id: customer.id, email: customer.email, expiresAt},
+        {headers: {'Cache-Control': 'private, no-store'}}
+      );
+    }
     const result = await restoreBrowserCustomer(id, client);
     return result.kind === 'unavailable'
       ? reply(502)
@@ -71,6 +89,22 @@ export async function handleBrowserCustomerSession(
 
   try {
     if (request.method === 'DELETE') {
+      const type = request.headers.get('Content-Type')?.split(';')[0].trim();
+      if (request.body !== null || type) {
+        if (type !== 'application/json') return reply(415);
+        const input: unknown = await request.json().catch(() => null);
+        if (
+          !isRecord(input) ||
+          typeof input.customerId !== 'number' ||
+          !Number.isSafeInteger(input.customerId) ||
+          input.customerId <= 0
+        )
+          return reply(422);
+        const result = await restoreCustomerCredential(id, client);
+        if (result.kind === 'unavailable') return reply(502);
+        if (result.kind !== 'customer') return reply(204, expiredCookie);
+        if (result.credential.customer.id !== input.customerId) return reply(409);
+      }
       if (id && validId.test(id)) await client.revoke(id);
       return reply(204, expiredCookie);
     }

@@ -72,7 +72,7 @@ These requirement numbers are used in source comments. They originated with the 
 
 ### Customers and accounts
 
-11. **Authentication.** The planned live boundary is a same-origin Next.js backend for frontend. The browser holds an opaque host-only, Secure, HttpOnly cookie. The Next.js server uses a tenant-bound Laravel Sanctum credential over TLS. The browser session has to survive storefront replacement and be usable by every instance serving that storefront. Laravel owns credential validation and revocation. See the [shared session contract](https://github.com/misaf/vendra/pull/270).
+11. **Authentication.** The live boundary is a same-origin Next.js backend for frontend. The browser holds an opaque host-only, Secure, HttpOnly cookie. The Next.js server uses a tenant-bound Laravel Sanctum credential over TLS. The browser session has to survive storefront replacement and be usable by every instance serving that storefront. Laravel owns credential validation and revocation. See the [shared session contract](https://github.com/misaf/vendra/pull/270).
 12. **Profile.** The audited customer API does not expose `GET` or `PATCH /api/customers/me`. Agree on the current-customer resource and enable only the fields Laravel can read or update. Keep personal details and credentials out of persistent browser storage and clear the rendered customer state on sign-out.
 13. **Addresses.** Manage addresses accessible by `Checkout.addressId`.
 14. **Reminders.** Manage annual occasion reminders.
@@ -91,10 +91,15 @@ use the same-origin `/api/customer-session/` endpoint. Sign-in exchanges an
 email and password and sets a Secure, HttpOnly, host-only session cookie.
 Sign-out revokes the Laravel session before clearing the cookie. Both
 mutations require the exact configured `VF_ORIGIN`, and sign-in accepts
-JSON only. The account page restores identity on the server and renders
-only the customer's email. Session replies are private and non-cacheable.
+JSON only. The account shell contains no serialized private identity; the
+browser reads the current ID, email and expiration through the same-origin
+`GET /api/customer-session/?identity=1` operation. It clears identity on
+page hide and revalidates on return and expiry. Its sign-out JSON includes
+the expected customer ID; the BFF rejects a switched customer before
+revocation. Session replies are private and non-cacheable.
 Registration, recovery, verification, and profile editing stay unavailable
-until their Laravel contracts are verified.
+until their Laravel contracts are verified. The missing authorized profile,
+address and reminder capabilities are tracked in [Vendra #293](https://github.com/misaf/vendra/issues/293).
 
 For [live customer sign-in #648](https://github.com/misaf/vendra-design-system/issues/648) test each
 step in English and Persian. Establish a session, reload a private route, expire the credential,
@@ -103,7 +108,7 @@ customer identifier. An unauthenticated direct visit must return no private data
 
 **Saved items.** Laravel exposes the customer's wishlists through `GET /api/customers/wishlists`. The storefront uses the list marked `isDefault`. `POST /api/customers/saved-items` accepts `sellableType: "product"` and the numeric catalog `sellableId`. It returns the default wishlist with its items and is safe to repeat for the same product. `DELETE /api/customers/saved-items/{id}` uses the nested saved item's `id` and returns `204`. The API requires Sanctum authentication. Laravel scopes the lists to the active tenant and signed-in owner. [Laravel wishlist API](https://github.com/misaf/vendra/tree/3.x/packages/vendra-wishlist-api)
 
-Set `VF_WISHLIST_ENABLED=1` after deploying Laravel's storefront-session authorization for the three wishlist operations and verifying live sign-in. The same-origin `/api/customer-wishlist/` endpoint restores the existing HttpOnly session on the server for each request. Writes require the configured storefront Origin and the customer ID from the last successful list read. A changed identity rejects a stale write. Responses are private and non-cacheable. Save controls appear after the authenticated list loads, and the saved list resolves product details by numeric catalog ID. Demo saved items stay in the demo.
+Set `VF_WISHLIST_ENABLED=1` after deploying Laravel's storefront-session authorization for the three wishlist operations and verifying live sign-in. The same-origin `/api/customer-wishlist/` endpoint restores the existing HttpOnly session on the server for each request. Writes require the configured storefront Origin and the customer ID from the last successful list read. A changed identity rejects a stale write. Responses are private and non-cacheable. Save controls appear after the authenticated list loads, and the saved/account lists resolve localized product details by numeric catalog ID. Malformed or expired snapshots fail closed; an unavailable catalog record can still be removed using its actual saved-item ID. Demo saved items stay in the demo.
 
 ### Orders
 

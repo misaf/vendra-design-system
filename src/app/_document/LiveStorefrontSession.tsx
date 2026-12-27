@@ -68,7 +68,11 @@ export function LiveStorefrontSession({
   }
 
   const content = liveWishlist ? (
-    <LiveWishlist locale={routeInfo.view === 'saved' ? lang : undefined}>{children}</LiveWishlist>
+    <LiveWishlist
+      locale={routeInfo.view === 'saved' || routeInfo.view === 'account' ? lang : undefined}
+    >
+      {children}
+    </LiveWishlist>
   ) : (
     children
   );

@@ -105,3 +105,99 @@ test('sign-out revokes before clearing and preserves the cookie while revocation
   }
   assert.deepEqual(revoked, [oldId]);
 });
+
+test('identity reads project only the current customer and expiration and reject foreign origins', async () => {
+  const service = {
+    origin,
+    client: {
+      restore: async () => ({
+        customer: {id: 42, email: input.email},
+        expiresAt,
+        accessToken: 'private-bearer'
+      })
+    }
+  };
+  const url = origin + '/api/customer-session/?identity=1';
+  const reply = await handleBrowserCustomerSession(new Request(url), oldId, service);
+  assert.equal(reply.status, 200);
+  assert.equal(reply.headers.get('cache-control'), 'private, no-store');
+  assert.deepEqual(await reply.json(), {id: 42, email: input.email, expiresAt});
+  assert.equal(
+    (
+      await handleBrowserCustomerSession(
+        new Request(url, {headers: {Origin: 'https://other.example.test'}}),
+        oldId,
+        service
+      )
+    ).status,
+    403
+  );
+  assert.equal(
+    (
+      await handleBrowserCustomerSession(
+        new Request(url, {headers: {'Sec-Fetch-Site': 'cross-site'}}),
+        oldId,
+        service
+      )
+    ).status,
+    403
+  );
+  assert.equal(
+    (await handleBrowserCustomerSession(new Request(url), undefined, service)).status,
+    401
+  );
+  const expired = {
+    origin,
+    client: {
+      restore: async () => ({
+        customer: {id: 42, email: input.email},
+        expiresAt: '2000-01-01T00:00:00Z',
+        accessToken: 'private-bearer'
+      })
+    }
+  };
+  const rejected = await handleBrowserCustomerSession(new Request(url), oldId, expired);
+  assert.equal(rejected.status, 401);
+  assert.match(rejected.headers.get('set-cookie'), /Max-Age=0/);
+});
+
+test('identity-scoped sign-out rejects a stale customer before revoking the current session', async () => {
+  const revoked = [];
+  const service = {
+    origin,
+    client: {
+      restore: async () => ({
+        customer: {id: 42, email: input.email},
+        expiresAt,
+        accessToken: 'private-bearer'
+      }),
+      revoke: async id => revoked.push(id)
+    }
+  };
+  const signOut = customerId =>
+    request(
+      'DELETE',
+      {Origin: origin, 'Content-Type': 'application/json'},
+      JSON.stringify({customerId})
+    );
+  const stale = await handleBrowserCustomerSession(signOut(43), oldId, service);
+  assert.equal(stale.status, 409);
+  assert.equal(stale.headers.has('set-cookie'), false);
+  assert.deepEqual(revoked, []);
+  assert.equal((await handleBrowserCustomerSession(signOut(0), oldId, service)).status, 422);
+  assert.equal(
+    (
+      await handleBrowserCustomerSession(
+        request('DELETE', {Origin: origin, 'Content-Type': 'text/plain'}, 'customerId=43'),
+        oldId,
+        service
+      )
+    ).status,
+    415
+  );
+  assert.deepEqual(revoked, []);
+  const accepted = await handleBrowserCustomerSession(signOut(42), oldId, service);
+  assert.equal(accepted.status, 204);
+  assert.match(accepted.headers.get('set-cookie'), /Max-Age=0/);
+  assert.deepEqual(revoked, [oldId]);
+});
