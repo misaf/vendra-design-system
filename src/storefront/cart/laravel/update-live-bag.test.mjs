@@ -24,7 +24,7 @@ test('reads the bag with a cancellation signal and sends an additive product wri
 test('sends an absolute quantity and accepts the updated bag, including removal of its final item', async t => {
   const snapshot = {
     customerId: 7,
-    expiresAt: '2026-12-23T12:00:00Z',
+    expiresAt: new Date(Date.now() + 60000).toISOString(),
     currencyCode: 'IRR',
     bankTransfer: true
   };
@@ -65,4 +65,25 @@ test('rejects invalid writes and responses from a different customer without ret
   assert.deepEqual(await updateLiveBag(7, 42, 3), {kind: 'guest'});
   assert.deepEqual(await updateLiveBag(7, 42, 3), {kind: 'failed', code: 'failed'});
   assert.deepEqual(await updateLiveBag(7, 42, 3), {kind: 'failed', code: 'failed'});
+});
+
+test('rejects a malformed or mismatched server-confirmed quantity response', async t => {
+  const valid = {
+    customerId: 7,
+    expiresAt: new Date(Date.now() + 60000).toISOString(),
+    currencyCode: 'IRT',
+    bankTransfer: true,
+    lines: [{productId: 42, quantity: 2, name: {en: 'Roses'}, unitAmount: 1000}],
+    linesAmount: 2000
+  };
+  const responses = [
+    valid,
+    {...valid, linesAmount: 3000},
+    {...valid, expiresAt: '2000-01-01'},
+    {...valid, lines: [{...valid.lines[0], quantity: 3}], linesAmount: 3000}
+  ];
+  t.mock.method(globalThis, 'fetch', async () => Response.json(responses.shift()));
+  for (let i = 0; i < 3; i++)
+    assert.deepEqual(await updateLiveBag(7, 42, 3), {kind: 'failed', code: 'failed'});
+  assert.equal((await updateLiveBag(7, 42, 3)).kind, 'updated');
 });

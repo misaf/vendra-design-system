@@ -8,6 +8,11 @@ const en = {
   shop: 'Browse flowers',
   remove: 'Remove',
   quantity: 'Quantity',
+  decrease: 'Decrease quantity',
+  increase: 'Increase quantity',
+  summary: 'Order summary',
+  deliveryDetails: 'Delivery details',
+  deliveryPending: 'Delivery fee is calculated after you choose a location.',
   update: 'Update quantity',
   unavailable: 'Unavailable',
   items: 'Items',
@@ -35,6 +40,7 @@ const en = {
   place: 'Place order',
   receipt: 'Order received',
   number: 'Order number',
+  paymentNote: 'The store verifies your bank transfer after receiving your order.',
   paymentPending: 'Bank transfer is pending verification.'
 };
 
@@ -48,6 +54,11 @@ const fa: typeof en = {
   shop: 'مشاهدهٔ گل‌ها',
   remove: 'حذف',
   quantity: 'تعداد',
+  decrease: 'کاهش تعداد',
+  increase: 'افزایش تعداد',
+  summary: 'خلاصه سفارش',
+  deliveryDetails: 'جزئیات تحویل',
+  deliveryPending: 'هزینه ارسال پس از انتخاب محل تعیین می‌شود.',
   update: 'به‌روزرسانی تعداد',
   unavailable: 'ناموجود',
   items: 'کالاها',
@@ -75,6 +86,7 @@ const fa: typeof en = {
   place: 'ثبت سفارش',
   receipt: 'سفارش دریافت شد',
   number: 'شمارهٔ سفارش',
+  paymentNote: 'فروشگاه انتقال بانکی را پس از دریافت سفارش بررسی می‌کند.',
   paymentPending: 'انتقال بانکی در انتظار تأیید است.'
 };
 

@@ -7,13 +7,15 @@ export class VendraApiError extends Error {
    * @param {ErrorKind} kind
    * @param {number | null} [status]
    * @param {Array<{field: string, message: string}>} [issues]
+   * @param {string | null} [code]
    */
-  constructor(kind, status = null, issues = []) {
+  constructor(kind, status = null, issues = [], code = null) {
     super(`Vendra API: ${kind}${status === null ? '' : ` (${status})`}`);
     this.name = 'VendraApiError';
     this.kind = kind;
     this.status = status;
     this.issues = issues;
+    this.code = code;
   }
 }
 
@@ -47,5 +49,7 @@ export function responseError(status, body) {
       )
     : [];
 
-  return new VendraApiError(kind, status, issues);
+  const code =
+    kind === 'validation' && isRecord(body) && typeof body.code === 'string' ? body.code : null;
+  return new VendraApiError(kind, status, issues, code);
 }

@@ -1,3 +1,4 @@
+import {decodeBag} from '../bag-contract.ts';
 import {writeLiveBag, type Bag} from './live-bag.ts';
 
 type BagUpdate = {kind: 'updated'; bag: Bag} | {kind: 'guest'} | {kind: 'failed'; code: string};
@@ -15,8 +16,10 @@ export async function updateLiveBag(
       return {kind: 'failed', code: code === 'bag' ? 'bagChanged' : (code ?? 'failed')};
     }
     if (response.ok) {
-      const bag: Bag = await response.json();
-      if (bag.customerId === customerId) return {kind: 'updated', bag};
+      const bag = decodeBag(await response.json());
+      const line = bag?.lines.find(item => item.productId === productId);
+      if (bag?.customerId === customerId && (quantity === 0 ? !line : line?.quantity === quantity))
+        return {kind: 'updated', bag};
     }
   } catch {
     return {kind: 'failed', code: 'failed'};

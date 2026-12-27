@@ -126,8 +126,32 @@ test('distinguishes a server refusal from an unknown checkout outcome', async ()
   );
   assert.equal(refusal.status, 422);
   assert.deepEqual(await refusal.json(), {code: 'review'});
+  for (const code of ['bag', 'delivery', 'gateway', 'review']) {
+    const direct = await handleBrowserOrdering(request(), cookie, service, backend, async () =>
+      Response.json({code}, {status: 422})
+    );
+    assert.equal(direct.status, 422);
+    assert.deepEqual(await direct.json(), {code});
+  }
+  const unknown = await handleBrowserOrdering(request(), cookie, service, backend, async () =>
+    Response.json({code: 'private-internal-diagnostic'}, {status: 422})
+  );
+  assert.deepEqual(await unknown.json(), {code: 'invalid'});
   const uncertain = await handleBrowserOrdering(request(), cookie, service, backend, async () => {
     throw new Error('Connection interrupted after submit');
   });
   assert.equal(uncertain.status, 502);
+});
+
+test('maps Laravel bag mutation validation failures to a bag refusal', async () => {
+  const request = new Request(origin + '/api/customer-ordering/?action=bag', {
+    method: 'PUT',
+    headers: {Origin: origin, 'Content-Type': 'application/json'},
+    body: JSON.stringify({customerId: 42, productId: 71, quantity: 3})
+  });
+  const result = await handleBrowserOrdering(request, cookie, service, backend, async () =>
+    Response.json({message: 'Invalid', errors: {productId: ['Unavailable']}}, {status: 422})
+  );
+  assert.equal(result.status, 422);
+  assert.deepEqual(await result.json(), {code: 'bag'});
 });

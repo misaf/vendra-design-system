@@ -49,6 +49,11 @@
   font-weight: var(--weight-medium);
   line-height: var(--lh-snug);
 }
+.ag-line__name--title {
+  font-family: var(--font-body);
+  font-variant-numeric: normal;
+  letter-spacing: normal;
+}
 .ag-line--sm .ag-line__name {
   font-size: var(--text-base);
 }

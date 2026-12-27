@@ -430,6 +430,7 @@ export function useBag(props) {
       value: C.quantity
     },
     lines: live.map((l, i) => ({
+      id: l.id,
       unavailable: !vfLineAvailable(l),
       unavailableLabel: fa
         ? 'ناموجود؛ برای ادامه از سبد حذف کنید'

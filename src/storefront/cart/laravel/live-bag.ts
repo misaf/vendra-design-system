@@ -1,20 +1,6 @@
 import {requestCustomerOrdering} from '../../../platform/browser/integrations/customer-ordering.ts';
 
-export type BagLine = {
-  productId: number;
-  quantity: number;
-  name: Record<string, string>;
-  unitAmount: number | null;
-};
-
-export type Bag = {
-  customerId: number;
-  expiresAt: string;
-  lines: BagLine[];
-  currencyCode: string;
-  linesAmount: number;
-  bankTransfer: boolean;
-};
+export type {Bag, BagLine} from '../bag-contract.ts';
 
 type BagChange = {
   customerId: number;

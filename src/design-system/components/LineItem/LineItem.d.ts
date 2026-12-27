@@ -8,6 +8,7 @@ export interface LineItemProps extends Omit<RootAttributes<HTMLDivElement>, 'chi
   /** A URL or a photo object (see Picture); sized to the thumbnail */
   image?: Photo;
   name: React.ReactNode;
+  nameKind?: 'title' | 'identifier';
   /** e.g. "Classic · 2,400,000 Toman" */
   meta?: React.ReactNode;
   /** e.g. the card message */

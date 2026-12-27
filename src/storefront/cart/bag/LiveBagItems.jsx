@@ -2,12 +2,11 @@
 
 import React, {useRef, useState} from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
-import {Button} from '../../../design-system/components/Button/Button.jsx';
-import {Input} from '../../../design-system/components/Input/Input.jsx';
+import {StorefrontBagItems} from './components/StorefrontBagItems/StorefrontBagItems.jsx';
 import {useRefreshLiveBagCount} from '../LiveBagCount';
 import {updateLiveBag} from '../laravel/update-live-bag';
 
-export function LiveBagItems({bag, copy, format, name, onUpdated, onGuest}) {
+export function LiveBagItems({bag, copy, format, name, formatQuantity, onUpdated, onGuest}) {
   const refreshBagCount = useRefreshLiveBagCount();
   const writing = useRef(false);
   const [pending, setPending] = useState(false);
@@ -33,63 +32,24 @@ export function LiveBagItems({bag, copy, format, name, onUpdated, onGuest}) {
   return (
     <>
       {error && <Alert tone="danger" title={copy[error]} />}
-      <LiveBagLines
-        lines={bag.lines}
-        copy={copy}
-        format={format}
-        name={name}
-        renderControls={line => (
-          <form
-            key={line.quantity}
-            className="tw:flex tw:flex-wrap tw:items-end tw:gap-2"
-            onSubmit={event => {
-              event.preventDefault();
-              void change(
-                line.productId,
-                Number(new FormData(event.currentTarget).get('quantity'))
-              );
-            }}
-          >
-            <Input
-              label={copy.quantity}
-              name="quantity"
-              type="number"
-              min={1}
-              max={99}
-              defaultValue={String(line.quantity)}
-              required
-            />
-            <Button type="submit" variant="secondary" disabled={pending}>
-              {copy.update}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => void change(line.productId, 0)}
-              disabled={pending}
-            >
-              {copy.remove}
-            </Button>
-          </form>
-        )}
+      <StorefrontBagItems
+        lines={bag.lines.map(line => ({
+          id: line.productId,
+          name: name(line.name) || copy.unavailable,
+          nameKind: /** @type {const} */ ('title'),
+          price: line.unitAmount === null ? '' : format(line.unitAmount * line.quantity),
+          qty: line.quantity,
+          quantityMax: 99,
+          unavailable: line.unitAmount === null,
+          unavailableLabel: copy.unavailable,
+          busy: pending,
+          setQty: quantity => void change(line.productId, quantity),
+          remove: () => void change(line.productId, 0)
+        }))}
+        removeLabel={copy.remove}
+        quantityLabels={{value: copy.quantity, decrease: copy.decrease, increase: copy.increase}}
+        formatQuantity={formatQuantity}
       />
     </>
-  );
-}
-
-export function LiveBagLines({lines, copy, format, name, renderControls = undefined}) {
-  return (
-    <ul className="tw:flex tw:flex-col tw:gap-4">
-      {lines.map(line => (
-        <li key={line.productId} className="tw:flex tw:flex-col tw:gap-2">
-          <strong>{name(line.name) || copy.unavailable}</strong>
-          <span>
-            {line.unitAmount === null ? copy.unavailable : format(line.unitAmount)} ×{' '}
-            {line.quantity}
-          </span>
-          {renderControls?.(line)}
-        </li>
-      ))}
-    </ul>
   );
 }

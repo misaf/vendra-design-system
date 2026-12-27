@@ -84,7 +84,8 @@ export default defineConfig({
         'storefront-product.spec.mjs',
         'storefront-content.spec.mjs',
         'storefront-customer.spec.mjs',
-        'live-bag-history.spec.mjs'
+        'live-bag-history.spec.mjs',
+        'storefront-ordering.spec.mjs'
       ]
     : live
       ? 'localized-routes.spec.mjs'
@@ -195,7 +196,7 @@ export default defineConfig({
               VF_WISHLIST_ENABLED: '1',
               VF_ORDER_HISTORY_ENABLED: '1',
               VF_JOURNAL_ENABLED: '0',
-              VF_ORDERING_ENABLED: '0',
+              VF_ORDERING_ENABLED: '1',
               VF_STOREFRONT_PROFILE: JSON.stringify(profile),
               VF_TENANT_LOCALE_SETTINGS: JSON.stringify({
                 default: {defaultLocale: locale, enabledLocales: [locale], multilingual: false}

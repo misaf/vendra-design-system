@@ -6,7 +6,10 @@ import {VF_STORE} from '../../store/store-config.js';
 import {vfLocationFromInput} from '../location.js';
 
 export function DeliveryPin({copy, location, onChange}) {
-  const [point, setPoint] = useState({lat: '', lng: ''});
+  const [point, setPoint] = useState({
+    lat: location ? String(location.lat) : '',
+    lng: location ? String(location.lng) : ''
+  });
 
   function update(next) {
     setPoint(next);
@@ -22,7 +25,8 @@ export function DeliveryPin({copy, location, onChange}) {
         value={location}
         onChange={next => update({lat: String(next.lat), lng: String(next.lng)})}
         loadLeaflet={/** @type {any} */ (vfLoadLeaflet)}
-        center={[VF_STORE.map.center[0], VF_STORE.map.center[1]]}
+        center={[0, 0]}
+        zoom={2}
         tiles={{url: VF_STORE.map.tiles, attribution: VF_STORE.map.attribution}}
         locateLabel={copy.locate}
       />

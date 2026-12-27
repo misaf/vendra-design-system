@@ -50,6 +50,8 @@ export function StorefrontBagSummary({summary, freeDelivery, promo, actions, pay
               size="lg"
               block={true}
               iconEnd="arrow-right"
+              href={actions.delivery.href}
+              disabled={actions.delivery.disabled}
               onClick={actions.delivery.onClick}
             >
               <>{actions.delivery.label}</>
@@ -63,6 +65,8 @@ export function StorefrontBagSummary({summary, freeDelivery, promo, actions, pay
               size="lg"
               block={true}
               iconEnd="arrow-right"
+              href={actions.payment.href}
+              disabled={actions.payment.disabled}
               onClick={actions.payment.onClick}
             >
               <>{actions.payment.label}</>

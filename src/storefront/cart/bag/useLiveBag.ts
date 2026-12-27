@@ -2,6 +2,7 @@
 
 import {useEffect, useState} from 'react';
 import {useRefreshLiveBagCount} from '../LiveBagCount';
+import {decodeBag} from '../bag-contract';
 import {readLiveBag, type Bag} from '../laravel/live-bag';
 
 type BagSnapshot = {kind: 'loading' | 'guest' | 'failed'} | {kind: 'ready'; bag: Bag};
@@ -25,7 +26,8 @@ export function useLiveBag({
           if (response.status === 401) void refreshBagCount?.();
           return;
         }
-        const bag: Bag = await response.json();
+        const bag = decodeBag(await response.json());
+        if (!bag) throw new Error('Invalid bag response');
         if (controller.signal.aborted) return;
         setSnapshot({kind: 'ready', bag});
         onLoaded?.(bag);
