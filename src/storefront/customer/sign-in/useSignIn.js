@@ -45,9 +45,8 @@ export function useSignIn(props) {
       ...S.t,
       ...C
     },
-    isPhone: form.step === 'phone',
-    isCode: form.step === 'code',
-    isOk: form.step === 'ok',
+    /** @type {import('../customer-contract.ts').SignInStep} */
+    signInStep: form.step === 'ok' ? 'complete' : form.step === 'code' ? 'code' : 'phone',
     // Greets the customer by first name when the account has one, never with a sample name;
     // a first sign-in is a welcome, not a welcome back.
     ...greeting(),

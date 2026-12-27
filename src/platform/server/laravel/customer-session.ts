@@ -65,7 +65,10 @@ export function createCustomerSessionClient(fetchApi: typeof fetch = fetch) {
         !Number.isFinite(Date.parse(result.expiresAt)) ||
         !isRecord(result.customer) ||
         typeof result.customer.id !== 'number' ||
-        typeof result.customer.email !== 'string'
+        !Number.isSafeInteger(result.customer.id) ||
+        result.customer.id <= 0 ||
+        typeof result.customer.email !== 'string' ||
+        !result.customer.email.trim()
       ) {
         throw new VendraApiError('invalid-response', 200);
       }

@@ -294,6 +294,9 @@ async function handle(request, response) {
     request.socket.encrypted &&
     ([
       '/store/api/customers/session/restore',
+      '/store/api/customers/session',
+      '/store/api/customers/session/bff',
+      '/store/api/sales/orders',
       '/store/api/storefront/bag',
       '/store/api/customers/wishlists'
     ].includes(url.pathname) ||

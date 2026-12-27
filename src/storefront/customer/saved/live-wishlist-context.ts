@@ -1,16 +1,7 @@
 import {createContext, useContext} from 'react';
-import type {SavedCatalogProducts} from '../../catalog/laravel/storefront-catalog';
-
-export type SavedItem = {id: number; sellableId: number};
-type Ready = {
-  kind: 'ready';
-  customerId: number;
-  expiresAt: string;
-  items: SavedItem[];
-  products?: SavedCatalogProducts;
-};
-export type WishlistState = Ready | {kind: 'loading' | 'guest' | 'failed'};
-type Wishlist = {
+import type {WishlistState} from '../customer-contract.ts';
+export type {SavedItem, WishlistState} from '../customer-contract.ts';
+export type Wishlist = {
   state: WishlistState;
   pending: boolean;
   writeFailed: boolean;

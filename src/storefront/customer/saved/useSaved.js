@@ -46,6 +46,7 @@ export function useSaved(props) {
   const items = VF_PRODUCTS.filter(p => ids.includes(p.id));
   // A card's bag action: sold-out designs can't be added, designs with sizes choose one on the
   // product page (bag rows never edit sizes or extras), and the rest add one straight away.
+  /** @returns {import('../customer-contract.ts').SavedCardAction} */
   const bagAction = product => {
     const name = vfTokenText(product.id);
     if (product.inStock === false) return {kind: 'unavailable', label: C.soldOut};
@@ -81,6 +82,30 @@ export function useSaved(props) {
       }
     };
   };
+  /** @type {import('../customer-contract.ts').SavedPageModel} */
+  const saved = {
+    state: 'ready',
+    pending: false,
+    items: items.map(p => ({
+      ...S.productLink(p.id),
+      id: p.id,
+      images: [vfProductImage(p, L)],
+      name: p.id,
+      sub: vfProductSub(p, L),
+      badge: vfProductBadge(p, L),
+      price: S.m(p.price),
+      stock: p.stock,
+      action: bagAction(p),
+      remove: () => {
+        const current = savedItems.readIds();
+        if (!current.includes(p.id)) return;
+        const nextRemoval = {id: p.id};
+        latestRemoval.current = nextRemoval;
+        setRemoval(nextRemoval);
+        savedItems.toggle(p.id);
+      }
+    }))
+  };
   return {
     ...S,
     vfAnnouncement,
@@ -88,8 +113,7 @@ export function useSaved(props) {
       ...S.t,
       ...C
     },
-    hasItems: items.length > 0,
-    noItems: !items.length,
+    saved,
     countLabel: C.designCount(items.length),
     removedMessage: removal?.id ? C.removed.replace('{name}', vfTokenText(removal.id)) : '',
     undoRemove: () => {
@@ -129,24 +153,6 @@ export function useSaved(props) {
         else cart.remove(added.id);
       }
       setAddedItem(null);
-    },
-    items: items.map(p => ({
-      ...S.productLink(p.id),
-      images: [vfProductImage(p, L)],
-      name: p.id,
-      sub: vfProductSub(p, L),
-      badge: vfProductBadge(p, L),
-      price: S.m(p.price),
-      stock: p.stock,
-      action: bagAction(p),
-      remove: () => {
-        const current = savedItems.readIds();
-        if (!current.includes(p.id)) return;
-        const nextRemoval = {id: p.id};
-        latestRemoval.current = nextRemoval;
-        setRemoval(nextRemoval);
-        savedItems.toggle(p.id);
-      }
-    }))
+    }
   };
 }

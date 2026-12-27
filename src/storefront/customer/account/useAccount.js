@@ -184,9 +184,41 @@ export function useAccount(props) {
       month: 'short',
       year: 'numeric'
     }).format(new Date(iso));
+  const signOut = () => {
+    vfAccountSignOut();
+    if (props.go) props.go({view: 'home', lang: L});
+    else location.assign(S.href.home);
+  };
+  /** @type {import('../customer-contract.ts').AccountAccessModel} */
+  const access = {
+    identity: {kind: 'customer', customer: {id: phone, phone}},
+    capabilities: tabs,
+    signOut: {label: C.signOut, onClick: signOut}
+  };
+  /** @type {import('../customer-contract.ts').SavedPageModel} */
+  const savedModel = {
+    state: 'ready',
+    pending: false,
+    items: saved.map((p, i) => ({
+      ...S.productLink(p.id),
+      id: p.id,
+      images: [vfProductImage(p, L)],
+      name: p.id,
+      sub: vfProductSub(p, L),
+      badge: vfProductBadge(p, L),
+      price: S.m(p.price),
+      stock: p.stock,
+      remove: () => {
+        if (!savedItems.readIds().includes(p.id)) return;
+        savedItems.toggle(p.id);
+        VF_NAV.focusAfterRemoval('.ag-product__fav', i);
+      }
+    }))
+  };
   return {
     ...S,
     vfAnnouncement,
+    access,
     t: {
       ...S.t,
       ...C
@@ -274,22 +306,7 @@ export function useAccount(props) {
     placesMap: !accountState.placesFailed && addresses.some(a => vfValidLocation(a.location)),
     placesView,
     addrLabels: C.addrLabels,
-    hasSaved: saved.length > 0,
-    noSaved: !saved.length,
-    savedItems: saved.map((p, i) => ({
-      ...S.productLink(p.id),
-      images: [vfProductImage(p, L)],
-      name: p.id,
-      sub: vfProductSub(p, L),
-      badge: vfProductBadge(p, L),
-      price: S.m(p.price),
-      stock: p.stock,
-      remove: () => {
-        if (!savedItems.readIds().includes(p.id)) return;
-        savedItems.toggle(p.id);
-        VF_NAV.focusAfterRemoval('.ag-product__fav', i);
-      }
-    })),
+    saved: savedModel,
     addAddress: () => editorActions.openAddress(null),
     reminders,
     remLabels: C.remLabels,
@@ -310,15 +327,7 @@ export function useAccount(props) {
       ? [{text: accountState.errors.email, target: 'vf-pemail'}]
       : [],
     saveProfile: editorActions.saveProfile,
-    signOut: () => {
-      vfAccountSignOut();
-      if (props.go)
-        props.go({
-          view: 'home',
-          lang: L
-        });
-      else location.assign(S.href.home);
-    },
+    signOut,
     langOptions: C.langOptions,
     formOpen: !!accountState.form,
     isAddress,

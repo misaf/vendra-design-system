@@ -1,9 +1,11 @@
 'use client';
 
 import React, {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import {flushSync} from 'react-dom';
 import {vfAssetBase} from '../../../platform/browser/environment.js';
 
-import {WishlistContext, type WishlistState, type SavedItem} from './live-wishlist-context';
+import {WishlistContext, type WishlistState} from './live-wishlist-context';
+import {decodeWishlist, decodeSavedItem} from '../customer-validation.ts';
 
 export function LiveWishlist({children, locale}: {children: ReactNode; locale?: string}) {
   const endpoint = vfAssetBase() + 'api/customer-wishlist/';
@@ -37,7 +39,10 @@ export function LiveWishlist({children, locale}: {children: ReactNode; locale?: 
       .then(async (response): Promise<WishlistState> => {
         if (response.status === 401) return {kind: 'guest'};
         if (!response.ok) return {kind: 'failed'};
-        return {...(await response.json()), kind: 'ready'};
+        const result = decodeWishlist(await response.json());
+        return result && (!locale || result.products)
+          ? {...result, kind: 'ready'}
+          : {kind: 'failed'};
       })
       .catch((): WishlistState => ({kind: 'failed'}))
       .then(next => {
@@ -49,7 +54,7 @@ export function LiveWishlist({children, locale}: {children: ReactNode; locale?: 
     // Drop private state on tab changes and on entry to the back-forward cache.
     function hide() {
       invalidate();
-      setSnapshot({locale, state: {kind: 'loading'}});
+      flushSync(() => setSnapshot({locale, state: {kind: 'loading'}}));
     }
     function onVisibilityChange() {
       if (document.visibilityState === 'hidden') hide();
@@ -102,11 +107,35 @@ export function LiveWishlist({children, locale}: {children: ReactNode; locale?: 
         refresh();
         return;
       }
-      if (!response.ok) throw new Error('Wishlist write failed');
-      const next = saved
-        ? items.filter(item => item.id !== saved.id)
-        : [...items, (await response.json()) as SavedItem];
-      if (!controller.signal.aborted) setSnapshot({locale, state: {...state, items: next}});
+      if (saved ? response.status !== 204 : response.status !== 200)
+        throw new Error('Wishlist write failed');
+      const added = saved ? null : decodeSavedItem(await response.json());
+      if (
+        !saved &&
+        (!added || added.sellableId !== productId || items.some(item => item.id === added.id))
+      )
+        throw new Error('Malformed wishlist result');
+      if (controller.signal.aborted) return;
+      if (locale && !saved) {
+        // A localized saved view must refresh the server-projected cards as well as the IDs.
+        refresh();
+      } else {
+        const next = saved ? items.filter(item => item.id !== saved.id) : [...items, added!];
+        setSnapshot({
+          locale,
+          state: {
+            ...state,
+            items: next,
+            ...(saved && state.products
+              ? {
+                  products: Object.fromEntries(
+                    Object.entries(state.products).filter(([id]) => Number(id) !== productId)
+                  )
+                }
+              : {})
+          }
+        });
+      }
     } catch {
       if (!controller.signal.aborted) setWriteFailed(true);
     } finally {

@@ -83,6 +83,7 @@ export default defineConfig({
         'storefront-catalog.spec.mjs',
         'storefront-product.spec.mjs',
         'storefront-content.spec.mjs',
+        'storefront-customer.spec.mjs',
         'live-bag-history.spec.mjs'
       ]
     : live
@@ -172,6 +173,30 @@ export default defineConfig({
                 ? {...liveEnvironment, VF_STOREFRONT_PROFILE: JSON.stringify(profile)}
                 : {VF_API_BASE: '', VF_ORIGIN: ''}),
               VF_STOREFRONT_MODE: mode,
+              VF_TENANT_LOCALE_SETTINGS: JSON.stringify({
+                default: {defaultLocale: locale, enabledLocales: [locale], multilingual: false}
+              })
+            },
+            reuseExistingServer: false
+          })),
+          ...[
+            {port: 3044, locale: 'en'},
+            {port: 3045, locale: 'fa'}
+          ].map(({port, locale}) => ({
+            cwd,
+            command: `npm start -- --port ${port} --hostname 127.0.0.1`,
+            url: `http://127.0.0.1:${port}/api/health/`,
+            env: {
+              ...liveEnvironment,
+              VF_ORIGIN: 'https://rosehouse.example.test/',
+              VF_API_BASE: `https://127.0.0.1:${tlsFixturePort}/store`,
+              NODE_EXTRA_CA_CERTS: tls.cert,
+              VF_BFF_SECRET: fixtureBffSecret,
+              VF_WISHLIST_ENABLED: '1',
+              VF_ORDER_HISTORY_ENABLED: '1',
+              VF_JOURNAL_ENABLED: '0',
+              VF_ORDERING_ENABLED: '0',
+              VF_STOREFRONT_PROFILE: JSON.stringify(profile),
               VF_TENANT_LOCALE_SETTINGS: JSON.stringify({
                 default: {defaultLocale: locale, enabledLocales: [locale], multilingual: false}
               })
