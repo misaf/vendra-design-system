@@ -1,6 +1,6 @@
 # StorefrontCheckoutConfirmation
 
-Composes noninteractive completion progress, success heading, payment-status Badge, DetailList, conditional account offer and track/shop links from explicit progress, heading, status, rows, account and links props. Preserves fragment order with no added wrapper, h1/check/accent semantics, detail/account wrappers, classes, Card variants/padding and button variants/icons. The layout retains the success wrapper.
+Composes noninteractive completion progress, success heading, payment-status Badge, DetailList, conditional account offer and track/shop links from explicit progress, heading, status, rows, account and links props. Preserves fragment order with no added wrapper, h1/check/accent semantics, detail/account wrappers, classes, Card variants/padding and button variants/icons. The layout retains the success wrapper. Progress and the tracking link are optional, so the authenticated offline receipt can present confirmed placement even where order history is disabled.
 
 View/logic retain completion visibility, localized copy/status, detail formatting, customer eligibility, account prefill, routing, order state and persistence. No page model, state/effects, browser APIs or commerce rules belong here.
 

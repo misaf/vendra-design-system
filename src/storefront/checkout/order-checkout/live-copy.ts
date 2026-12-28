@@ -39,6 +39,8 @@ const en = {
   edit: 'Edit delivery details',
   place: 'Place order',
   receipt: 'Order received',
+  track: 'View order',
+  paymentPendingLabel: 'Payment pending',
   number: 'Order number',
   paymentNote: 'The store verifies your bank transfer after receiving your order.',
   paymentPending: 'Bank transfer is pending verification.'
@@ -85,6 +87,8 @@ const fa: typeof en = {
   edit: 'ویرایش مشخصات تحویل',
   place: 'ثبت سفارش',
   receipt: 'سفارش دریافت شد',
+  track: 'مشاهدهٔ سفارش',
+  paymentPendingLabel: 'پرداخت در انتظار تأیید',
   number: 'شمارهٔ سفارش',
   paymentNote: 'فروشگاه انتقال بانکی را پس از دریافت سفارش بررسی می‌کند.',
   paymentPending: 'انتقال بانکی در انتظار تأیید است.'

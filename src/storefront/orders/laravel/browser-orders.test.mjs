@@ -40,6 +40,7 @@ test('returns paginated history privately and distinguishes an empty history', a
   });
   assert.equal(full.headers.get('Cache-Control'), 'private, no-store');
   const history = await full.json();
+  assert.equal(history.customerId, 42);
   assert.equal(history.hasNext, true);
   assert.equal(history.orders[0].number, fixtures.order.number);
   assert.equal(Object.hasOwn(history.orders[0], 'lines'), false);
@@ -52,7 +53,7 @@ test('returns paginated history privately and distinguishes an empty history', a
     Response.json({'hydra:member': [], 'hydra:totalItems': 0})
   );
   assert.equal(empty.status, 200);
-  assert.deepEqual(await empty.json(), {expiresAt, orders: [], hasNext: false});
+  assert.deepEqual(await empty.json(), {customerId: 42, expiresAt, orders: [], hasNext: false});
 });
 
 test('withholds order reads from guests, malformed requests and a substituted session', async () => {
@@ -102,9 +103,25 @@ test('reads owned detail with localized status and omits private delivery, payme
     assert.equal(response.status, 200);
     const detail = await response.json();
     assert.equal(liveOrderStatus(detail.order.status, locale), label);
+    assert.equal(detail.customerId, 42);
     assert.equal(detail.order.scheduledDeliveryDate, '2026-12-24');
     assert.equal(detail.order.lines[0].name, fixtures.order.lines[0].name);
     assert.deepEqual(Object.keys(detail.order.lines[0]), ['id', 'name', 'quantity', 'lineAmount']);
     assert.doesNotMatch(JSON.stringify(detail), /Private|addressId|server-only-token/);
   }
+});
+
+test('rejects malformed or mismatched order results before publishing them', async () => {
+  for (const order of [
+    {...fixtures.order, id: 2},
+    {...fixtures.order, totalAmount: -1},
+    {...fixtures.order, lines: [{...fixtures.order.lines[0], quantity: 0}]}
+  ]) {
+    const result = await invoke('order=1&customer=42', async () => Response.json(order));
+    assert.equal(result.status, 502);
+  }
+  const duplicate = await invoke('page=1&customer=42', async () =>
+    Response.json({member: [fixtures.order, fixtures.order], totalItems: 2})
+  );
+  assert.equal(duplicate.status, 502);
 });

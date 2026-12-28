@@ -1,6 +1,6 @@
 # StorefrontAccountOrders
 
-Composes order cards from explicit, normalized presentation records. Preserves grid/body/number/meta/total classes, LTR order numbers, Card padding 20, Badge tone/text and secondary small tracking links. Keeps record order, positional keys and the existing empty grid behavior.
+Composes order cards from explicit, normalized presentation records. Preserves grid/body/number/meta/total classes, LTR order numbers, Card padding 20, Badge tone/text and secondary small tracking links. Keeps record order and the existing empty grid behavior. Uses a supplied stable key when available, with positional keys for existing callers. Optional dates and accessible tracking labels come from the provider.
 
 View retains tab visibility and list normalization. Account/shared logic retains customer isolation, order selection/history, status interpretation, localization/formatting, tracking URLs, loading and persistence. No page model, state/effects, browser APIs or commerce rules belong here.
 

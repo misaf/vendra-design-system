@@ -4,6 +4,9 @@ const labels = {
   en: {
     history: 'Order history',
     tracking: 'Order details',
+    progress: 'Order status',
+    done: 'Complete',
+    item: 'Item',
     empty: 'You haven’t placed any orders yet.',
     choose: 'Choose an order from your account to see its status.',
     guest: 'Sign in to see your orders.',
@@ -27,6 +30,9 @@ const labels = {
   fa: {
     history: 'سفارش‌های من',
     tracking: 'جزئیات سفارش',
+    progress: 'وضعیت سفارش',
+    done: 'انجام‌شده',
+    item: 'کالا',
     empty: 'هنوز سفارشی ثبت نکرده‌اید.',
     choose: 'برای مشاهده وضعیت، سفارشی را از حساب خود انتخاب کنید.',
     guest: 'برای مشاهده سفارش‌ها وارد حساب خود شوید.',

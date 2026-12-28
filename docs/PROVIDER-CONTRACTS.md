@@ -183,7 +183,7 @@ a parity gap.
 | signin/, account/ | Demo identity and profile | /customers/session and restore operations via BFF; authenticated/anonymous distinctions | Shared identity/account UX preserving actual authorization; #729 |
 | saved/ | Demo locally saved products | /customers/wishlists and /customers/saved-items with eligible authenticated session/rollout | Shared save controls/list/empty/unauthorized behavior; #726/#729 |
 | bag/, checkout/ | Sample cart/delivery/payment flows | /storefront/bag, /storefront/checkout/review and /storefront/checkout, customer scope and offline bank-transfer method; rollout gated | Shared bag, delivery review, order summary and action UI; authoritative offline checkout; #729 |
-| track/, track/{id}/ | Demo tracking, local sample order | /sales/orders with authenticated session and history rollout; existing legacy tracking routes | Shared order list/tracking and auth/error states; #729 |
+| track/, track/{id}/ | Demo tracking, local sample order | /sales/orders and /sales/orders/{id} with authenticated session and history rollout; existing legacy tracking routes | Shared order cards, tracking layout, actual lifecycle and auth/error states; #729 |
 | error/, not found, catch-all | Demo static export fallback and route restoration | Next errors/404; failed catalog notices | Localized honest states and preserve route restoration where supported; each feature owner |
 | presentation/, query previews, gifts/moment/custom/care special screens | Demo presentation/preview and feature samples | Live availability unconfirmed or intentionally unavailable | Audit direct entry; keep demo-only special presentations explicitly supported by demo capability; no live sample content; #724–#729 as applicable |
 | Gallery/component source fixtures, Pages export/service worker | Demo design-system and static distribution tooling | Not customer business functionality | Preserve design-system fixture isolation and static export; #723/#730 |
@@ -516,3 +516,34 @@ guest and expired session access, and lost placement response recovery in Englis
 storefronts. Comparative bag and checkout screenshots cover both providers
 at mobile and desktop widths. Actual authenticated deployment acceptance
 remains under #717.
+
+## PR 6C — shared confirmation, order history and tracking
+
+The [order contracts](../src/storefront/orders/order-contract.ts) define
+validated customer-scoped order history and detail and shared order
+presentation records. Both providers reuse the checkout confirmation, account
+order cards and tracking layout, progress, details and summary components.
+The live receipt uses the confirmed checkout response and links to the
+authorized detail only when the history capability is enabled. The existing
+scoped opaque checkout attempt and exact replay remain intact.
+
+The private order BFF preserves the existing tenant and customer authorization,
+pagination and locale behavior, and projects the authenticated customer ID
+with safe order fields. The browser validates the scope, session expiry,
+expected numeric order ID, amounts, dates and distinct lines before rendering.
+Visibility, page history and customer identity changes clear private results.
+The existing demo order-number URLs and live numeric `track/?order=` links
+are retained.
+
+Laravel exposes pending, confirmed, completed and cancelled order states.
+Live tracking presents only these authoritative states, with an unavailable
+status for unknown values. A scheduled date appears only when supplied.
+The demo retains its existing detailed fixture milestones and actions. Live
+guest lookup, delivery photos, recipient/payment details and repeat-order
+actions remain unavailable under the current API and authorization contract.
+
+Fixture tests use the authenticated HTTPS BFF and observe the actual private
+order collection/detail responses. Both providers exercise their shared
+confirmation, history and tracking layouts in English and Persian at phone
+and desktop widths. Actual authenticated deployment parity is tracked under
+#717.

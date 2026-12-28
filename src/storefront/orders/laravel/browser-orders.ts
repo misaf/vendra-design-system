@@ -6,6 +6,8 @@ import {VendraApiError} from '../../../platform/server/laravel/errors.mjs';
 import {createLaravelHttp} from '../../../platform/server/laravel-http.ts';
 import {readOrderHistory} from './order-history-resource.mjs';
 import {orderFromApi} from './order-resource.mjs';
+import {decodeOrderDetail, decodeOrderSummary, orderResourceId} from '../order-contract.ts';
+export {orderResourceId} from '../order-contract.ts';
 
 type Service = NonNullable<ReturnType<typeof browserCustomerSession>>;
 type Order = ReturnType<typeof orderFromApi>;
@@ -15,12 +17,6 @@ function reply(status: number, body?: unknown) {
   return body === undefined
     ? new Response(null, {status, headers})
     : Response.json(body, {status, headers});
-}
-
-export function orderResourceId(value: string | null) {
-  if (value === null || !/^[1-9]\d*$/.test(value)) return null;
-  const number = Number(value);
-  return Number.isSafeInteger(number) ? number : null;
 }
 
 function orderSummary({id, number, status, currencyCode, totalAmount, placedAt}: Order) {
@@ -77,12 +73,20 @@ export async function handleBrowserOrders(
     if (id !== null) {
       const order = orderFromApi(await request('/api/sales/orders/' + id, {}, 200));
       if (order.id !== id) return reply(502);
-      return reply(200, {expiresAt, order: orderDetail(order)});
+      const detail = decodeOrderDetail(orderDetail(order));
+      return detail ? reply(200, {customerId: customer.id, expiresAt, order: detail}) : reply(502);
     }
     const history = await readOrderHistory(request, page, locale);
+    const orders = history.orders.map(order => decodeOrderSummary(orderSummary(order)));
+    if (
+      orders.some(order => !order) ||
+      new Set(orders.map(order => order?.id)).size !== orders.length
+    )
+      return reply(502);
     return reply(200, {
+      customerId: customer.id,
       expiresAt,
-      orders: history.orders.map(orderSummary),
+      orders,
       hasNext: history.hasNext === true
     });
   } catch (error) {

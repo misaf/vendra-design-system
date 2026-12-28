@@ -85,7 +85,8 @@ export default defineConfig({
         'storefront-content.spec.mjs',
         'storefront-customer.spec.mjs',
         'live-bag-history.spec.mjs',
-        'storefront-ordering.spec.mjs'
+        'storefront-ordering.spec.mjs',
+        'storefront-orders.spec.mjs'
       ]
     : live
       ? 'localized-routes.spec.mjs'
