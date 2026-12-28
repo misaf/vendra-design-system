@@ -25,7 +25,12 @@ export function StorefrontTrackOrderActions({contact, repeat, lookup}) {
           <>{repeat.label}</>
         </Button>
       ) : null}
-      <Button variant="ghost" iconStart="package-search" onClick={lookup.onClick}>
+      <Button
+        variant="ghost"
+        iconStart="package-search"
+        href={lookup.href}
+        onClick={lookup.onClick}
+      >
         <>{lookup.label}</>
       </Button>
     </div>

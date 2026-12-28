@@ -18,7 +18,8 @@ export const orderingCustomers = [
   {id: 107, sessionId: '1'.repeat(64)},
   {id: 108, sessionId: '2'.repeat(64)},
   {id: 109, sessionId: '3'.repeat(64), disabled: true},
-  {id: 110, sessionId: '4'.repeat(64)}
+  {id: 110, sessionId: '4'.repeat(64)},
+  {id: 114, sessionId: '8'.repeat(64)}
 ];
 const orderingBags = new Map(
   orderingCustomers.map(customer => [
@@ -34,17 +35,25 @@ const orderingBags = new Map(
 const reviews = new Map();
 const deliveryFees = new Map();
 const ordersPlaced = new Map();
+export const historyCustomers = [
+  {id: 111, sessionId: '5'.repeat(64)},
+  {id: 112, sessionId: '6'.repeat(64)},
+  {id: 113, sessionId: '7'.repeat(64), empty: true}
+];
 const allCustomers = [
   ...customerBags,
   ...purchaseCustomers,
   ...accountCustomers,
-  ...orderingCustomers
+  ...orderingCustomers,
+  ...historyCustomers
 ];
 const sessions = new Map(
-  [...customerBags, ...purchaseCustomers, ...orderingCustomers].map(customer => [
-    customer.sessionId,
-    {customer, expiresAt: new Date(Date.now() + 3600000).toISOString()}
-  ])
+  [...customerBags, ...purchaseCustomers, ...orderingCustomers, ...historyCustomers].map(
+    customer => [
+      customer.sessionId,
+      {customer, expiresAt: new Date(Date.now() + 3600000).toISOString()}
+    ]
+  )
 );
 const revokeFailures = new Set();
 const failedRemovals = new Set();
@@ -99,55 +108,104 @@ export async function serveCustomerBag(request, response, path, secret) {
       expiresAt
     });
   }
-  if (path === '/store/api/sales/orders' && request.method === 'GET') {
+  if (
+    (path === '/store/api/sales/orders' || path.startsWith('/store/api/sales/orders/')) &&
+    request.method === 'GET'
+  ) {
     const customer = allCustomers.find(customer => bearer === 'Bearer ' + credential(customer));
     if (!customer) return json(401, {});
-    const orders = accountCustomers.includes(customer)
-      ? [
-          {
-            id: customer.id,
-            number: 'ORD-FIXTURE-' + customer.id,
-            status: 'pending',
-            currencyCode: 'IRT',
-            itemsAmount: 240000,
-            deliveryAmount: 10000,
-            totalAmount: 250000,
-            placedAt: '2026-12-20T00:00:00Z',
-            lines: [
-              {
-                id: 1,
-                sellableType: 'product',
-                sellableId: 71,
-                name: 'Garden roses',
-                quantity: 1,
-                unitAmount: 240000,
-                lineAmount: 240000
-              }
-            ]
-          }
-        ]
-      : [...ordersPlaced.entries()]
-          .filter(([key]) => reviews.get(key).customer === customer.id)
-          .map(([key, order]) => {
-            const {quote} = reviews.get(key);
-            return {
-              ...order,
-              status: 'pending',
+    const lang = request.headers['accept-language'] === 'fa' ? 'fa' : 'en';
+    const orders = historyCustomers.includes(customer)
+      ? customer.empty
+        ? []
+        : ['pending', 'confirmed', 'completed', 'cancelled', 'future-status'].map(
+            (status, index) => ({
+              id: customer.id * 10 + 5 - index,
+              number: 'ORD-HISTORY-' + customer.id + '-' + index,
+              status,
+              currencyCode: 'IRT',
+              itemsAmount: 240000,
+              deliveryAmount: 10000,
+              totalAmount: 250000,
               placedAt: '2026-12-20T00:00:00Z',
-              itemsAmount: quote.linesAmount,
-              deliveryAmount: quote.deliveryAmount,
-              lines: quote.lines.map(line => ({
-                id: line.productId,
-                sellableId: line.productId,
-                sellableType: 'product',
-                name: line.name.en,
-                quantity: line.quantity,
-                unitAmount: line.unitAmount,
-                lineAmount: line.quantity * line.unitAmount
-              }))
-            };
-          });
-    return json(200, {member: orders, totalItems: orders.length});
+              scheduledDeliveryDate: index === 2 ? '2026-12-22' : null,
+              lines: [
+                {
+                  id: 1,
+                  sellableType: 'product',
+                  sellableId: 71,
+                  name: lang === 'fa' ? 'رزهای باغی' : 'Garden roses',
+                  quantity: 1,
+                  unitAmount: 240000,
+                  lineAmount: 240000
+                }
+              ],
+              recipientName: 'Private recipient',
+              paymentReference: 'Private reference',
+              cardMessage: 'Private message'
+            })
+          )
+      : accountCustomers.includes(customer)
+        ? [
+            {
+              id: customer.id,
+              number: 'ORD-FIXTURE-' + customer.id,
+              status: 'pending',
+              currencyCode: 'IRT',
+              itemsAmount: 240000,
+              deliveryAmount: 10000,
+              totalAmount: 250000,
+              placedAt: '2026-12-20T00:00:00Z',
+              lines: [
+                {
+                  id: 1,
+                  sellableType: 'product',
+                  sellableId: 71,
+                  name: lang === 'fa' ? 'رزهای باغی' : 'Garden roses',
+                  quantity: 1,
+                  unitAmount: 240000,
+                  lineAmount: 240000
+                }
+              ]
+            }
+          ]
+        : [...ordersPlaced.entries()]
+            .filter(([key]) => reviews.get(key).customer === customer.id)
+            .map(([key, order]) => {
+              const {quote} = reviews.get(key);
+              return {
+                ...order,
+                status: 'pending',
+                placedAt: '2026-12-20T00:00:00Z',
+                itemsAmount: quote.linesAmount,
+                deliveryAmount: quote.deliveryAmount,
+                lines: quote.lines.map(line => ({
+                  id: line.productId,
+                  sellableId: line.productId,
+                  sellableType: 'product',
+                  name: line.name[lang],
+                  quantity: line.quantity,
+                  unitAmount: line.unitAmount,
+                  lineAmount: line.quantity * line.unitAmount
+                }))
+              };
+            });
+    if (path !== '/store/api/sales/orders') {
+      const order = orders.find(item => path.endsWith('/' + item.id));
+      return order ? json(200, order) : json(404, {});
+    }
+    const page = Number(
+      new URL(request.url, 'https://fixture.test').searchParams.get('page') ?? '1'
+    );
+    const pageSize = 3;
+    const start = (page - 1) * pageSize;
+    return json(200, {
+      member: orders.slice(start, start + pageSize),
+      totalItems: orders.length,
+      ...(start + pageSize < orders.length
+        ? {view: {next: '/api/sales/orders?page=' + (page + 1)}}
+        : {})
+    });
   }
 
   if (
@@ -303,7 +361,7 @@ export async function serveCustomerBag(request, response, path, secret) {
       });
     }
     if (request.method !== 'GET') return json(405, {});
-    if (accountCustomers.includes(customer))
+    if (accountCustomers.includes(customer) || historyCustomers.includes(customer))
       return json(200, {lines: [], currencyCode: 'IRT', linesAmount: 0, bankTransfer: true});
     return json(200, {
       lines: [

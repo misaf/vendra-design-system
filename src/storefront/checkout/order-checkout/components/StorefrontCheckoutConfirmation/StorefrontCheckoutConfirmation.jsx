@@ -6,16 +6,19 @@ import {DetailList} from '../../../../../design-system/components/DetailList/Det
 import {EmptyState} from '../../../../../design-system/components/EmptyState/EmptyState.jsx';
 import {StorefrontStepProgress} from '../../../../shell/components/StorefrontStepProgress/StorefrontStepProgress.jsx';
 
+/** @param {import('../../../../orders/order-contract.ts').OrderConfirmationPresentation<React.ReactNode>} props */
 export function StorefrontCheckoutConfirmation({progress, heading, status, rows, account, links}) {
   return (
     <>
-      <StorefrontStepProgress
-        steps={progress.steps}
-        current={progress.current}
-        labels={progress.labels}
-        formatNumber={progress.formatNumber}
-        captionFormat={progress.captionFormat}
-      />
+      {progress && (
+        <StorefrontStepProgress
+          steps={progress.steps}
+          current={progress.current}
+          labels={progress.labels}
+          formatNumber={progress.formatNumber}
+          captionFormat={progress.captionFormat}
+        />
+      )}
       <EmptyState
         icon="check"
         tone="accent"
@@ -53,9 +56,11 @@ export function StorefrontCheckoutConfirmation({progress, heading, status, rows,
         </>
       ) : null}
       <div className="tw:flex tw:gap-3 tw:flex-wrap tw:justify-center">
-        <Button variant="primary" iconStart="package-search" href={links.track.href}>
-          <>{links.track.label}</>
-        </Button>
+        {links.track && (
+          <Button variant="primary" iconStart="package-search" href={links.track.href}>
+            <>{links.track.label}</>
+          </Button>
+        )}
         <Button variant="secondary" href={links.shop.href}>
           <>{links.shop.label}</>
         </Button>

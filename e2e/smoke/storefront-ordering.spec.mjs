@@ -125,6 +125,37 @@ for (const lang of ['en', 'fa']) {
     await expect(main).toContainText('ORD-OFFLINE-' + customer.id);
     expect(attempts).toHaveLength(2);
     expect(attempts[1]).toEqual(attempts[0]);
+    await expect(
+      main.getByRole('heading', {name: copy('Order received', 'سفارش دریافت شد')})
+    ).toBeVisible();
+    await expect(main).toContainText(
+      copy('Bank transfer is pending verification.', 'انتقال بانکی در انتظار تأیید است.')
+    );
+    const orderLink = main.getByRole('link', {
+      name: copy('View order', 'مشاهدهٔ سفارش'),
+      exact: true
+    });
+    await expect(orderLink).toHaveAttribute(
+      'href',
+      new RegExp('/track/\\?order=' + customer.id + '$')
+    );
+    const orderOutput = 'e2e/test-results/orders-parity';
+    mkdirSync(orderOutput, {recursive: true});
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({width, height: 900});
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({
+        path: orderOutput + '/laravel-confirmation-' + lang + '-' + width + '.png',
+        animations: 'disabled'
+      });
+      expect(await scanAxe(page, {restoreBottomBar: true})).toEqual([]);
+    }
+    await orderLink.click();
+    await expect(main.locator('.vf-track-header')).toContainText('ORD-OFFLINE-' + customer.id);
+    await expect(main.locator('.vf-track-summary')).toContainText(
+      copy('530,000 Toman', '۵۳۰٬۰۰۰ تومان')
+    );
+
     const history = await context.request.get(
       new URL('/api/customer-orders/?page=1&customer=' + customer.id, origin).href
     );
@@ -187,6 +218,23 @@ for (const lang of ['en', 'fa']) {
         animations: 'disabled'
       });
     }
+    await page.locator('#vf-last4').fill('6037');
+    await page
+      .getByRole('button', {name: fa ? 'پرداخت کردم — ثبت سفارش' : 'I’ve paid — place order'})
+      .locator('visible=true')
+      .first()
+      .click();
+    await expect(page.locator('.vf-checkout-success')).toBeVisible();
+    const orderOutput = 'e2e/test-results/orders-parity';
+    mkdirSync(orderOutput, {recursive: true});
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({width, height: 900});
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({
+        path: orderOutput + '/demo-confirmation-' + lang + '-' + width + '.png',
+        animations: 'disabled'
+      });
+    }
   });
 }
 
@@ -234,4 +282,37 @@ test('changed or expired quotes require a fresh review and preserve the bag', as
   await page.reload();
   await expect(main).toContainText('Sign in to order');
   await expect(main.locator('.ag-line')).toHaveCount(0);
+});
+
+test('confirmed receipt offers only supported navigation when order history is disabled', async ({
+  page,
+  context
+}) => {
+  const customer = orderingCustomers.find(item => item.id === 114);
+  const origin = 'http://127.0.0.1:3036/en';
+  await context.addCookies([cookie(customer)]);
+  await stubMapTiles(page);
+  await page.route(/\/api\/customer-ordering\/\?action=(review|place)$/, async route => {
+    await route.fulfill({
+      response: await route.fetch({
+        headers: {...(await route.request().allHeaders()), origin: 'https://rosehouse.example.test'}
+      })
+    });
+  });
+  await page.goto(origin + '/checkout/');
+  const main = page.getByRole('main');
+  await main.getByLabel('Recipient name').fill('Mina');
+  await main.getByLabel('Latitude').fill('29.59');
+  await main.getByLabel('Longitude').fill('52.58');
+  await main.getByRole('button', {name: 'Review order', exact: true}).click();
+  await page
+    .getByRole('button', {name: 'Place order', exact: true})
+    .locator('visible=true')
+    .click();
+  await expect(main.getByRole('heading', {name: 'Order received'})).toBeVisible();
+  await expect(main).toContainText('ORD-OFFLINE-114');
+  await expect(main.getByRole('link', {name: 'View order'})).toHaveCount(0);
+  await expect(main.getByRole('link', {name: 'Browse flowers'})).toBeVisible();
+  const history = await context.request.get(new URL('/api/customer-orders/?page=1', origin).href);
+  expect(history.status()).toBe(404);
 });

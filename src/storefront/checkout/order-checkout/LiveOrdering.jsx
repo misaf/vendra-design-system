@@ -20,6 +20,8 @@ import {StorefrontBagFeedback} from '../../cart/bag/components/StorefrontBagFeed
 import {StorefrontBagLayout} from '../../cart/bag/components/StorefrontBagLayout/StorefrontBagLayout.jsx';
 import {StorefrontBagSummary} from '../../cart/bag/components/StorefrontBagSummary/StorefrontBagSummary.jsx';
 import {StorefrontBagSticky} from '../../cart/bag/components/StorefrontBagSticky/StorefrontBagSticky.jsx';
+import {StorefrontCheckoutConfirmation} from './components/StorefrontCheckoutConfirmation/StorefrontCheckoutConfirmation.jsx';
+import {ownedOrderHref} from '../../orders/customer-orders/order-presentation';
 import {StorefrontCheckoutLayout} from './components/StorefrontCheckoutLayout/StorefrontCheckoutLayout.jsx';
 import {StorefrontCheckoutDeliveryReview} from './components/StorefrontCheckoutDeliveryReview/StorefrontCheckoutDeliveryReview.jsx';
 import {StorefrontCheckoutSticky} from './components/StorefrontCheckoutSticky/StorefrontCheckoutSticky.jsx';
@@ -225,18 +227,39 @@ function OrderingBody({view, shell, copy}) {
 
   const problem = error && <Alert tone="danger" title={copy[error]} />;
   if (receipt)
-    return simple(
-      <Card padding={20}>
-        <section aria-label={copy.receipt} role="status">
-          <h2>{copy.receipt}</h2>
-          <p>
-            {copy.number} <bdi>{receipt.number}</bdi>
-          </p>
-          <p>{print(receipt.totalAmount, receipt.currencyCode)}</p>
-          <p>{copy.paymentPending}</p>
-          <Button href={href.shop}>{copy.shop}</Button>
-        </section>
-      </Card>
+    return wrap(
+      <StorefrontCheckoutLayout
+        showPayment={false}
+        notices={null}
+        progress={null}
+        heading={null}
+        review={null}
+        payment={null}
+        summary={null}
+        bank={null}
+        success={
+          <StorefrontCheckoutConfirmation
+            progress={null}
+            heading={{title: copy.receipt, body: copy.paymentPending}}
+            status={copy.paymentPendingLabel}
+            rows={[
+              {label: copy.number, value: <bdi dir="ltr">{receipt.number}</bdi>, icon: 'receipt'},
+              {
+                label: copy.total,
+                value: print(receipt.totalAmount, receipt.currencyCode),
+                icon: 'banknote'
+              }
+            ]}
+            account={{visible: false}}
+            links={{
+              track: href.track
+                ? {href: ownedOrderHref(lang, receipt.id), label: copy.track}
+                : null,
+              shop: {href: href.shop, label: copy.shop}
+            }}
+          />
+        }
+      />
     );
   if (view === 'checkout' && attempt)
     return simple(

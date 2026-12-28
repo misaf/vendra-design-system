@@ -214,6 +214,14 @@ jobs:
           path: e2e/test-results/ordering-parity
           if-no-files-found: error
           retention-days: 14
+      - name: Attach comparable order screenshots
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: orders-parity-${{ github.run_attempt }}
+          path: e2e/test-results/orders-parity
+          if-no-files-found: error
+          retention-days: 14
       - run: npm run test:e2e:demo
       - name: Test the Next.js export under the Pages base path
         env:

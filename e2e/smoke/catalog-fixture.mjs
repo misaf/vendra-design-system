@@ -302,7 +302,8 @@ async function handle(request, response) {
       '/store/api/storefront/checkout',
       '/store/api/customers/wishlists'
     ].includes(url.pathname) ||
-      url.pathname.startsWith('/store/api/customers/saved-items'))
+      url.pathname.startsWith('/store/api/customers/saved-items') ||
+      url.pathname.startsWith('/store/api/sales/orders/'))
   )
     return serveCustomerBag(request, response, url.pathname, process.env.VF_BFF_SECRET);
   if (request.method === 'POST' && url.pathname === '/store/api/marketing/newsletter-subscriptions')
