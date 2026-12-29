@@ -1,6 +1,6 @@
 import React from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
-import {IconButton} from '../../../../../design-system/components/IconButton/IconButton.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
+import {IconButton} from '../../../../../design-system/components/IconButton/IconButton.tsx';
 import {Price} from '../../../../../design-system/components/Price/Price.jsx';
 import {QuantityInput} from '../../../../../design-system/components/QuantityInput/QuantityInput.jsx';
 

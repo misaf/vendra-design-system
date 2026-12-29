@@ -53,3 +53,34 @@ test('inverse is light on a dark surface, its edge and focus ring visible there'
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'IconButton');
 });
+
+for (const lang of ['en', 'fa']) {
+  test(`disabled links cannot activate from pointer or keyboard (${lang})`, async ({page}) => {
+    await openComponent(page, 'IconButton', lang);
+    const link = page.getByRole('link', {name: 'Unavailable bag'});
+    const url = page.url();
+    await expect(link).not.toHaveAttribute('href');
+    await expect(link).toHaveAttribute('aria-disabled', 'true');
+    await link.evaluate(element => element.click());
+    await link.press('Enter');
+    await expect(page.locator('[data-test="blocked-clicks"]')).toHaveText('0');
+    expect(page.url()).toBe(url);
+  });
+}
+
+test('plain utility overrides apply while inline style keeps precedence', async ({page}) => {
+  const button = page.getByRole('button', {name: 'Utility override'});
+  const defaultButton = page.getByRole('button', {name: 'Save'});
+  const bounds = await button.boundingBox();
+  const standard = await defaultButton.boundingBox();
+  expect(bounds.width).toBeGreaterThan(standard.width);
+  const radius = await button.evaluate(el => {
+    const sample = document.createElement('span');
+    sample.style.borderRadius = 'var(--radius-md)';
+    el.append(sample);
+    const value = getComputedStyle(sample).borderTopLeftRadius;
+    sample.remove();
+    return value;
+  });
+  await expect(button).toHaveCSS('border-top-left-radius', radius);
+});

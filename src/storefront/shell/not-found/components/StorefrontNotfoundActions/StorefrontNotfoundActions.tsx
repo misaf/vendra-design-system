@@ -1,6 +1,6 @@
 import React from 'react';
 import type {ReactNode} from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 
 type NotFoundActionsProps = {
   homeLabel: ReactNode;

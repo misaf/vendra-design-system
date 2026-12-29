@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {Button} from '../Button/Button.jsx';
+import {Button} from '../Button/Button.tsx';
 import {Icon} from '../Icon/Icon.jsx';
 import {Input} from '../Input/Input.jsx';
 import {cx} from '../../utils/cx.js';

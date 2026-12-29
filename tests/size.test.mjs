@@ -32,6 +32,10 @@ const SMALL = ['Badge', 'Card', 'Chip', 'Skeleton', 'Switch', 'VendraProvider', 
 
 const ui = path.resolve(import.meta.dirname, '../src/design-system');
 const entry = path.resolve(import.meta.dirname, 'fixtures/design-system.js');
+// These pilot dependencies are bundled and counted toward the existing limits.
+const pilotDependencies = ['tailwind-variants'].map(
+  name => path.resolve(import.meta.dirname, '../node_modules', name) + path.sep
+);
 const gzipped = async source => {
   const input = '\0design-system-budget';
   const bundle = await rolldown({
@@ -61,7 +65,13 @@ const gzipped = async source => {
   const chunks = output.filter(file => file.type === 'chunk');
   // Keep shared dependencies outside the component size measurement.
   for (const id of chunks.flatMap(chunk => chunk.moduleIds))
-    assert.ok(id === input || id === entry || id.startsWith(ui + path.sep), id + ' got bundled');
+    assert.ok(
+      id === input ||
+        id === entry ||
+        id.startsWith(ui + path.sep) ||
+        pilotDependencies.some(prefix => id.startsWith(prefix)),
+      id + ' got bundled'
+    );
   return {
     bytes: zlib.gzipSync(chunks.map(chunk => chunk.code).join('')).length,
     modules: chunks.flatMap(chunk => chunk.moduleIds).filter(id => id !== input)

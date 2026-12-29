@@ -60,8 +60,10 @@ try {
     'tools/paths.mjs',
     'src/design-system/index.js',
     'src/design-system/components/index.css',
-    'src/design-system/components/Button/Button.jsx',
-    'src/design-system/utils/messages.d.ts'
+    'src/design-system/components/Button/Button.tsx',
+    'src/design-system/utils/messages.d.ts',
+    'src/design-system/utils/locale.d.ts',
+    'src/design-system/utils/locales.d.ts'
   ]) {
     const target = path.join(temporary, file);
     fs.mkdirSync(path.dirname(target), {recursive: true});
@@ -77,17 +79,44 @@ try {
   const result = generate('Sample', '--wording');
   assert.equal(result.status, 0, result.stderr);
   const base = path.join(temporary, 'src/design-system/components/Sample/Sample');
-  for (const suffix of ['.jsx', '.d.ts', '.css', '.spec.mjs', '.fixture.jsx'])
+  for (const suffix of ['.tsx', '.css', '.spec.mjs', '.fixture.tsx'])
     assert.ok(fs.existsSync(base + suffix), `Sample${suffix} generated`);
   const read = file => fs.readFileSync(path.join(temporary, file), 'utf8');
   assert.ok(fs.existsSync(path.join(path.dirname(base), 'README.md')));
-  assert.match(fs.readFileSync(base + '.jsx', 'utf8'), /from '..\/..\/utils\/messages\.js'/);
+  assert.match(fs.readFileSync(base + '.tsx', 'utf8'), /from '..\/..\/utils\/messages\.js'/);
   assert.ok(
     fs.readFileSync(base + '.spec.mjs', 'utf8').includes("from '../../../e2e/component-test.mjs'")
   );
-  assert.ok(read('src/design-system/index.js').includes('./components/Sample/Sample.jsx'));
+  assert.ok(read('src/design-system/index.js').includes('./components/Sample/Sample.tsx'));
   assert.ok(read('src/design-system/components/index.css').includes('Sample/Sample.css'));
   assert.ok(read('src/design-system/utils/messages.d.ts').includes('Sample: {label: string}'));
+  assert.ok(fs.existsSync(path.join(path.dirname(base), 'messages.ts')));
+  assert.ok(!fs.existsSync(base + '.d.ts'));
+  assert.match(fs.readFileSync(base + '.tsx', 'utf8'), /tw:component:flex/);
+  const typed = spawnSync(
+    process.execPath,
+    [
+      path.join(repo, 'node_modules/@vendra/typescript-native/bin/tsc'),
+      '--ignoreConfig',
+      '--noEmit',
+      '--strict',
+      '--module',
+      'esnext',
+      '--moduleResolution',
+      'bundler',
+      '--target',
+      'es2023',
+      '--jsx',
+      'react-jsx',
+      '--allowImportingTsExtensions',
+      '--types',
+      'react',
+      base + '.tsx',
+      base + '.fixture.tsx'
+    ],
+    {cwd: temporary, encoding: 'utf8'}
+  );
+  assert.equal(typed.status, 0, typed.stdout + typed.stderr);
   assert.notEqual(generate('Sample').status, 0, 'duplicate scaffold is rejected');
   assert.notEqual(generate('Button').status, 0, 'existing components are protected');
   const noCss = generate('Unstyled', '--no-css');

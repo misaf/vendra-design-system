@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button} from './Button.jsx';
+import {Button} from './Button.tsx';
 
 export function Fixture() {
   const [presses, setPresses] = React.useState(0);
@@ -20,6 +20,9 @@ export function Fixture() {
       </Button>
       <Button variant="ghost" href="https://wa.me/989129333034" target="_blank">
         WhatsApp
+      </Button>
+      <Button className="tw:px-2 tw:md:px-4 tw:rounded-xs tw:h-[var(--control-h-sm)] tw:bg-sunken tw:text-body tw:hover:bg-card">
+        Utility overrides
       </Button>
       <Button loading loadingLabel="Paying…">
         Pay

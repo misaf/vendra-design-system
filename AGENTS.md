@@ -17,3 +17,10 @@ presentation branch exceptions as the corresponding workstream migrates.
 Run the existing import, type, lint, unit, production and relevant browser
 checks; verify both modes, English/Persian and responsive layouts. Mocked
 Laravel-shaped tests and real Laravel integration verification are distinct.
+
+Use native TypeScript for newly scaffolded or migrated reusable UI. Use
+`tailwind-variants/lite` for typed variants, `tw:component:` for component
+defaults and ordinary `tw:` caller overrides. Keep the existing utility
+cascade, token mapping and native CSS where justified. The lightweight
+variant runtime counts toward the existing component budgets. See [the
+coordinated pilot conventions](docs/UI.md#section-b--button-and-iconbutton-pilot).

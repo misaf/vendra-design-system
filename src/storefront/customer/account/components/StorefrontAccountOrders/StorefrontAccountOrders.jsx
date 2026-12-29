@@ -1,6 +1,6 @@
 import React from 'react';
 import {Badge} from '../../../../../design-system/components/Badge/Badge.jsx';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Card} from '../../../../../design-system/components/Card/Card.jsx';
 
 /** @param {{orders: import('../../../../orders/order-contract.ts').OrderCard[]}} props */

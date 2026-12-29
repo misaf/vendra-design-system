@@ -3,7 +3,7 @@ import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
 import {MenuList} from '../../../../design-system/components/MenuList/MenuList.jsx';
 import {NavLink} from '../../../../design-system/components/NavLink/NavLink.jsx';
 import {LanguageSwitch} from '../../../../design-system/components/LanguageSwitch/LanguageSwitch.jsx';
-import {Button} from '../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../design-system/components/Button/Button.tsx';
 
 export function StorefrontMenu({
   open,

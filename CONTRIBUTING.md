@@ -74,14 +74,14 @@ Manual CI runs on other branches do not deploy. Pages deployments run one at a t
 Put reusable UI in `src/design-system/components/<Name>/`, UI shared by storefront routes in `src/storefront/shell/components/`, and feature-owned UI in the capability’s `components/` directory. See [Vendra UI ownership](docs/UI.md).
 
 ```sh
-npm run new:component -- Name           # component, types, CSS, README, fixture and spec
+npm run new:component -- Name           # typed component, optional CSS, README, fixture and spec
 npm run new:component -- Name --wording # plus English and Persian wording
 npm run new:component -- Name --no-css  # when it reuses existing component classes
 ```
 
 The `--` matters: without it npm keeps the flags for itself. The generator adds the folder, imports its CSS in `src/design-system/components/index.css`, adds it to the gallery inventory (`src/design-system/index.js`) and, with `--wording`, adds its type to `ComponentMessages`. Then:
 
-- **Fill in the TODOs.** Build on React Aria Components for anything interactive, on `Field` for form controls, and on the existing components (Alert, Button, Price…) before writing new markup. Class names are `ag-…` with `cx()`; tenant data (copy, prices, contact) comes in as props.
+- **Fill in the TODOs.** Build on React Aria Components for anything interactive, on `Field` for form controls, and on the existing components (Alert, Button, Price…) before writing new markup. Use typed Tailwind Variants from `tailwind-variants/lite` for variant APIs, `tw:component:` defaults and plain `tw:` consumer utilities. Keep `ag-…` hooks for existing contextual consumers, and native CSS where justified. Tenant data (copy, prices, contact) comes in as props. See [the pilot conventions](docs/UI.md#section-b--button-and-iconbutton-pilot).
 - **Wording.** A component's own words (accessible names, small labels) go in its `messages.js` in English and Persian, read with `useMessages('Name', messages, props, locale)`; never an English default prop. Components that can sit on a page with both languages use `usePageLocale()`.
 - **Server rendering.** Touch `window` and `document` only in effects and event handlers.
 - **Test it** in `<Name>.spec.mjs`: role and name, keyboard, wording in both languages, the main props, and `expectAccessible` (axe in English and Persian). `<output>` elements count as `role=status`, so use a `<span data-test>` to show what a callback reported.

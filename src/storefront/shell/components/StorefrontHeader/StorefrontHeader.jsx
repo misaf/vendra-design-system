@@ -1,7 +1,7 @@
 import {StorefrontLink} from '../../ui/StorefrontLink';
 import React from 'react';
 import {BrandLogo} from '../BrandLogo/BrandLogo.jsx';
-import {IconButton} from '../../../../design-system/components/IconButton/IconButton.jsx';
+import {IconButton} from '../../../../design-system/components/IconButton/IconButton.tsx';
 import {LanguageSwitch} from '../../../../design-system/components/LanguageSwitch/LanguageSwitch.jsx';
 import {NavLink} from '../../../../design-system/components/NavLink/NavLink.jsx';
 

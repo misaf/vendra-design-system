@@ -23,9 +23,9 @@ Atomic Design terms describe composition. Use the same ownership rules for every
 
 ## Working with components
 
-1. Scaffold reusable controls with `npm run new:component -- Name`. Keep implementation, declarations, styles, fixture, spec, and README beside the component.
+1. Scaffold reusable controls with `npm run new:component -- Name`. Keep the typed implementation, optional native styles, fixture, spec, and README beside the component.
 2. Import the control directly. The gallery uses `src/design-system/index.js`. `VendraProvider` supplies locale and navigation.
-3. Load [storefront.css](../src/design-system/storefront.css) for complete component styles and tokens. The partial [styles.css](../src/design-system/styles.css) serves [thumbnail tooling](../thumbnail.html). Follow the [layer order](../README.md#overriding-the-styles).
+3. Load the compiled [Tailwind entry](../src/app/_styles/tailwind.css) and [storefront.css](../src/design-system/storefront.css) for component defaults, native styles and tokens. The partial [styles.css](../src/design-system/styles.css) serves [thumbnail tooling](../thumbnail.html). Follow the [layer order](../README.md#overriding-the-styles).
 4. Edit tenant JSON under [`src/design-system/tokens/tenants/`](../src/design-system/tokens/tenants/) and run `npm run generate`.
 5. Run `npm run dev:gallery` and open `/guidelines/ui-gallery.html`. Check Clay and Fern in English and Persian.
 
@@ -289,3 +289,47 @@ mobile/desktop; include tenant schema, contrast and focus visibility, disabled/p
 consumer overrides and native CSS exceptions. The complete migration closes #730 and #733 only
 after their respective acceptance criteria, including theme/asset and ownership decisions, are
 verified. Later styling and ownership work must continue to follow the same contracts.
+
+
+### Section B — Button and IconButton pilot
+
+Button and IconButton now own native strict TypeScript implementations. Their public variant
+names and types are inferred from colocated Tailwind Variants definitions; their React Aria
+state, focus, refs and pending behavior remain functional. Existing `ag-*` hooks are kept for
+contextual CSS and existing consumers. IconButton's disabled navigation is unavailable through
+both pointer and keyboard activation.
+
+Use the pinned `tailwind-variants/lite` entry (3.0.0) when a reusable component has typed variants.
+The 3.7.3 Tailwind Merge package is a declaration-only development peer of that release.
+The runtime uses Tailwind's own cascade for overrides. Apply `tw:component:` to default utility
+classes inside reusable implementations, and ordinary `tw:` classes at call sites. In the
+reference stylesheet the existing Tailwind `utilities` layer retains its priority relative
+to `vendra` layers. Within it, `component` utilities sit in the nested `defaults` layer, below
+ordinary caller utilities. The native base anchor rule excludes only Button/IconButton link
+hooks so these two components own their token-based link appearance. Other anchor styles retain
+their existing cascade. The latter therefore win even if their utility declaration is
+compiled earlier. Scoped native CSS keeps precedence for existing contextual overrides and
+interaction-specific exceptions. Unlayered consumer CSS and inline styles retain their normal
+precedence. Default conflicts within one component should be avoided by selecting mutually
+exclusive variant values. Use ordinary static utilities for simple components with no variants.
+
+`control-hover` and `control-pressed` use the existing hover media policy and React Aria/Vendra
+state attributes; they exclude disabled and pending controls. Keep the actual disabled and pending
+interaction logic independent of styling. Button and IconButton keep token-based native CSS for
+transitions, focus outline, coarse-pointer touch targets and scaled badge geometry. The fixture
+preparation compiles and supplies the same utility stylesheet to standalone gallery/fixture
+pages that load shared component CSS. Thumbnail branding still uses its existing token assets.
+
+The pilot compared these dependency strategies using the unchanged size limits and actual
+retained library imports. A configured runtime merger with the 3.0.0 lite entry and a compact
+3.7.3 Tailwind Merge config measured 45.6 KiB for the library and 18.3 KiB for its largest export
+(above the limits of 43.5 and 15 KiB). Lite variants and lower-priority CSS defaults avoid that
+added runtime merger while providing tested responsive, state, arbitrary-value and semantic-token
+class overrides. The library measures 42.3 KiB and its largest export 14.7 KiB; the existing
+budget measures the full retained dependency and tree-shaking checks remain in force. The optimized fixture utility sheet grew from 17,719 to 22,747 bytes (3,705 to 4,355 gzip bytes), including the newly scanned component and fixture utilities. Existing component CSS shrinks as superseded rules are removed.
+
+New scaffolds use native `.tsx` and optional `.ts` messages, with component-default utilities
+and colocated optional CSS, fixture, spec and README. Legacy components continue to work until
+their individual migrations. Do not introduce the full merger entry, duplicate token sources,
+provider-dependent styling, or a new general composition helper. The import and size guards
+cover the approved lightweight runtime entry and reject the unapproved runtime styling packages.

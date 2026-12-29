@@ -1,6 +1,6 @@
 // StorefrontFaq: the page inside the storefront shell.
 import React from 'react';
-import {Button} from '../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../design-system/components/Button/Button.tsx';
 import {EmptyState} from '../../../design-system/components/EmptyState/EmptyState.jsx';
 import {StorefrontFaqLayout} from './components/StorefrontFaqLayout/StorefrontFaqLayout';
 import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';

@@ -20,3 +20,5 @@ For links, `onClick` receives the native React click event once for pointer or k
 **Use when:** One `primary` per view for the main action; `secondary`/`soft`/`ghost` for the rest. `loading` while a request runs (keep the label; add `loadingLabel`). `disabled` only when the reason is visible nearby.
 
 **Don’t use when:** Don’t use for navigation-heavy lists (NavLink, MenuList) or icon-only actions (IconButton). Don’t disable a submit button to hide validation — show the errors instead.
+
+- Caller `className` may supply ordinary `tw:` utilities to override variant defaults. The underlying React Aria interaction state is independent of styling.

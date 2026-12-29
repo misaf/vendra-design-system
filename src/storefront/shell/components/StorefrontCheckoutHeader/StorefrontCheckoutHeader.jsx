@@ -1,7 +1,7 @@
 import {StorefrontLink} from '../../ui/StorefrontLink';
 import React from 'react';
 import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
-import {Button} from '../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {BrandLogo} from '../BrandLogo/BrandLogo.jsx';
 
 export function StorefrontCheckoutHeader({brand, logo = null, homeHref, back, help, leave = null}) {

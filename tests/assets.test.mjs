@@ -32,6 +32,18 @@ assert.ok(
   tailwind.includes('.tw\\:hover\\:bg-sunken'),
   'Tailwind must compile the migrated hover state'
 );
+assert.ok(tailwind.includes('@layer defaults'), 'the default variant utility layer is compiled');
+for (const selector of [
+  'tw\\:component\\:h-control-md',
+  'tw\\:component\\:control-hover\\:bg-action-hover',
+  'tw\\:component\\:size-tap',
+  'tw\\:px-2'
+]) {
+  assert.ok(
+    tailwind.includes('.' + selector),
+    selector + ' must be generated from native component sources'
+  );
+}
 assert.ok(
   custom.includes('.vf-product-add .ag-btn'),
   'Component internals remain explicit custom exceptions'

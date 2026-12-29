@@ -1,6 +1,6 @@
 // Serve the existing fixture documents and their compiled React entrypoints from Next dev.
 import {copyFile, mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
-import {dirname, join, normalize} from 'node:path';
+import {dirname, join, normalize, relative} from 'node:path';
 import {rolldown} from 'rolldown';
 
 import {repo, uiFolder as ui, componentsFolder as components} from '../paths.mjs';
@@ -38,6 +38,14 @@ const entries = new Set([emailTemplates]);
 for (const dir of [gallery, components, 'e2e/fixtures', communicationsPreviews]) {
   for (const file of await list(dir, '.html')) {
     let html = await readFile(join(root, file), 'utf8');
+    const uiStyles = /<link\b[^>]*href="[^"]*\/ui\/(?:storefront|styles)\.css"[^>]*>/;
+    if (uiStyles.test(html) && !html.includes('/_runtime/tailwind.css')) {
+      const utilities = relative(dirname(fixtureOutput(file)), '_runtime/tailwind.css');
+      html = html.replace(
+        uiStyles,
+        match => `<link rel="stylesheet" href="${utilities}">\n${match}`
+      );
+    }
     for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)) {
       const src = match[1];
       if (/^(https?:|\/\/)/.test(src)) continue;

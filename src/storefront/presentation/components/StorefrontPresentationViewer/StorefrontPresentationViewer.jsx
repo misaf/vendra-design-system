@@ -1,7 +1,7 @@
 import React from 'react';
-import {Button} from '../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {Chip} from '../../../../design-system/components/Chip/Chip.jsx';
-import {IconButton} from '../../../../design-system/components/IconButton/IconButton.jsx';
+import {IconButton} from '../../../../design-system/components/IconButton/IconButton.tsx';
 import {Lightbox} from '../../../../design-system/components/Lightbox/Lightbox.jsx';
 import {Price} from '../../../../design-system/components/Price/Price.jsx';
 

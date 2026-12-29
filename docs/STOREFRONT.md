@@ -161,7 +161,7 @@ Require a fixture/spec pair for reusable components and remove newly covered sto
 
 ## Styling rules
 
-- **Tailwind 4.3.5, local build, `tw:` prefix.** Use named spacing, layout, and semantic colors. Write full utility names and prefer logical sides such as `ps-` and `pe-`. Preflight is off.
+- **Tailwind 4.3.5, local build, `tw:` prefix.** Use named spacing, layout, and semantic colors. Write full utility names and prefer logical sides such as `ps-` and `pe-`. Preflight is off. Reusable migrated components use `tw:component:` defaults and call sites use ordinary `tw:` utilities. See [the pilot conventions](UI.md#section-b--button-and-iconbutton-pilot).
 - Put component styles beside their owner and shared route styles under [`src/app/_styles/`](../src/app/_styles/). Keep custom CSS for contextual selectors and component internals.
 - Use media breakpoints at 768px, 1024px, and 1440px. Use container queries for finer layout and CSS for phone, tablet, and desktop variants. Give each mobile view one primary action above the tab bar.
 - For compact or TV layouts, use `data-density` and match the provider density for overlays. Check English and Persian on phone, tablet, and desktop.

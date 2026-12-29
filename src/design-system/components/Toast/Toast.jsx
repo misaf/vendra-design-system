@@ -9,7 +9,7 @@ import {
   UNSTABLE_ToastStateContext as ToastStateContext
 } from 'react-aria-components';
 import {Icon} from '../Icon/Icon.jsx';
-import {Button} from '../Button/Button.jsx';
+import {Button} from '../Button/Button.tsx';
 import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';

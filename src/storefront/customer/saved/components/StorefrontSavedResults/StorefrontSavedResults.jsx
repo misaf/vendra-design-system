@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {ProductCard} from '../../../../../design-system/components/ProductCard/ProductCard.jsx';
 
 // action: {kind: 'add', label, ariaLabel, onAdd} | {kind: 'size', label, ariaLabel, href}

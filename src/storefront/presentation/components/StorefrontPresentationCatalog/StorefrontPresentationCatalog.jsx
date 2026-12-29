@@ -1,8 +1,8 @@
 import React from 'react';
 import {Badge} from '../../../../design-system/components/Badge/Badge.jsx';
-import {Button} from '../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {EmptyState} from '../../../../design-system/components/EmptyState/EmptyState.jsx';
-import {IconButton} from '../../../../design-system/components/IconButton/IconButton.jsx';
+import {IconButton} from '../../../../design-system/components/IconButton/IconButton.tsx';
 import {Picture} from '../../../../design-system/components/Picture/Picture.jsx';
 import {Price} from '../../../../design-system/components/Price/Price.jsx';
 

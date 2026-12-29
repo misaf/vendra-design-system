@@ -123,3 +123,51 @@ test('pending blocks pointer, keyboard and implicit submission, then recovers', 
   await send.click();
   await expect(page.locator('output[data-test=requests]')).toHaveText('2');
 });
+
+for (const theme of ['clay', 'fern']) {
+  for (const lang of ['en', 'fa']) {
+    test(`plain utilities override variant defaults in ${theme}/${lang}`, async ({page}) => {
+      await openComponent(page, 'Button', lang);
+      await page.addStyleTag({url: '/ui/tokens/tenants.css'});
+      await page.locator('html').evaluate((el, tenant) => (el.dataset.tenant = tenant), theme);
+      const button = page.getByRole('button', {name: 'Utility overrides'});
+      const reference = async (property, token) =>
+        button.evaluate(
+          (el, {property, token}) => {
+            const sample = document.createElement('span');
+            sample.style.display = 'block';
+            sample.style[property] = `var(${token})`;
+            el.append(sample);
+            const value = getComputedStyle(sample)[property];
+            sample.remove();
+            return value;
+          },
+          {property, token}
+        );
+      await page.setViewportSize({width: 390, height: 844});
+      await expect(button).toHaveCSS(
+        'padding-inline-start',
+        await reference('paddingInlineStart', '--space-2')
+      );
+      await expect(button).toHaveCSS(
+        'border-top-left-radius',
+        await reference('borderTopLeftRadius', '--radius-xs')
+      );
+      await expect(button).toHaveCSS('height', await reference('height', '--control-h-sm'));
+      await expect(button).toHaveCSS(
+        'background-color',
+        await reference('backgroundColor', '--surface-sunken')
+      );
+      await page.setViewportSize({width: 1280, height: 900});
+      await expect(button).toHaveCSS(
+        'padding-inline-start',
+        await reference('paddingInlineStart', '--space-4')
+      );
+      await button.hover();
+      await expect(button).toHaveCSS(
+        'background-color',
+        await reference('backgroundColor', '--surface-card')
+      );
+    });
+  }
+}

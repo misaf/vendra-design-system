@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {StorefrontPageHeading} from '../../../../shell/components/StorefrontPageHeading/StorefrontPageHeading';
 
 export function StorefrontWeddingsHeading({eyebrow, title, accent, intro, plan, whatsapp}) {

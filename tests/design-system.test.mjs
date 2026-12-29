@@ -119,11 +119,14 @@ const routed = renderToString(
 );
 assert.match(routed, /href="\/store\/shop"/, 'VendraProvider useHref reaches Button links');
 const link = renderToString(React.createElement(ds.Button, {href: '/shop'}, 'Shop'));
-assert.match(link, /^<a class="ag-btn ag-btn--primary ag-btn--md"[^>]* href="\/shop"/);
+assert.match(
+  link,
+  /^<a class="[^"]*\bag-btn\b[^"]*\bag-btn--primary\b[^"]*\bag-btn--md\b[^"]*"[^>]* href="\/shop"/
+);
 assert.ok(Object.keys(ds.ICON_SVGS).includes('flower-2'));
 // 'use client' leads every component module so React Server Components frameworks treat them as client components.
 assert.match(
-  fs.readFileSync(path.join(ui, 'components/Button/Button.jsx'), 'utf8'),
+  fs.readFileSync(path.join(ui, 'components/Button/Button.tsx'), 'utf8'),
   /^'use client';\n/
 );
 

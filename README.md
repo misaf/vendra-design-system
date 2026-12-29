@@ -45,7 +45,7 @@ Components take all copy, prices, currency and contact details as props. Run `ch
 
 ## Overriding the styles
 
-Use [`src/design-system/storefront.css`](src/design-system/storefront.css) for storefronts and component galleries. It loads the tokens and the complete component stylesheet. [`src/design-system/styles.css`](src/design-system/styles.css) is tooling-only and supplies a subset of component styles for [`thumbnail.html`](thumbnail.html).
+Use the compiled [`src/app/_styles/tailwind.css`](src/app/_styles/tailwind.css) together with [`src/design-system/storefront.css`](src/design-system/storefront.css) for storefronts and component galleries. It loads the tokens and the complete component stylesheet. [`src/design-system/styles.css`](src/design-system/styles.css) is tooling-only and supplies a subset of component styles for [`thumbnail.html`](thumbnail.html).
 
 The design system CSS sits in cascade layers, `vendra.tokens`, `vendra.base` and `vendra.components`, so your own CSS wins without specificity battles: anything unlayered (your stylesheets, tenant themes) overrides a component class, as does any layer declared after `vendra`. With Tailwind, declare the order before importing anything, so the preflight reset sits below the components and utilities above them:
 
@@ -57,7 +57,7 @@ The design system CSS sits in cascade layers, `vendra.tokens`, `vendra.base` and
 
 Two rules stay `!important` on purpose: Persian text is never italic or letter-spaced. Load Leaflet's stylesheet (PlacesMap, LocationPicker) into the components' layer: `@import 'leaflet/dist/leaflet.css' layer(vendra.components);`.
 
-The reference storefront imports its Tailwind layers first, skips Preflight, and keeps its page CSS in `vendra.components` alongside the component styles.
+The reference storefront skips Preflight and keeps its page CSS in `vendra.components` alongside component styles. The `defaults` sublayer of Tailwind utilities sits below ordinary caller utilities; contextual page CSS and unlayered consumer styles keep precedence. Gallery fixtures receive the same compiled stylesheet.
 
 ## Design tokens for other platforms
 

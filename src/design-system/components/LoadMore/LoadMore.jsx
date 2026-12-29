@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {Button} from '../Button/Button.jsx';
+import {Button} from '../Button/Button.tsx';
 import {cx} from '../../utils/cx.js';
 
 // "Show more" for a long list: how many of the total are showing, a progress bar, and a button that

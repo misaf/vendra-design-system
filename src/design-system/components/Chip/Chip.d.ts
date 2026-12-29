@@ -1,4 +1,4 @@
-import type {ButtonDOMProps} from '../Button/Button.jsx';
+import type {ButtonDOMProps} from '../Button/Button.tsx';
 
 export interface ChipProps extends ButtonDOMProps {
   /** The button. */

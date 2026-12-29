@@ -1,6 +1,6 @@
 import React from 'react';
 import {Alert} from '../../../../design-system/components/Alert/Alert.jsx';
-import {Button} from '../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../design-system/components/Button/Button.tsx';
 
 export function StorefrontSavedState({state, labels, signInHref, retry}) {
   if (state === 'loading') return <p role="status">{labels.loading}</p>;

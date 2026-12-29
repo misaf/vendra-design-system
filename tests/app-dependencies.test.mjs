@@ -140,6 +140,16 @@ check(
   },
   /forbidden reusable UI dependency/
 );
+check('reusable components can use the approved lightweight variant entry', {
+  [component]: "import {tv} from 'tailwind-variants/lite';"
+});
+for (const dependency of ['tailwind-variants', 'tailwind-merge', 'clsx']) {
+  check(
+    'reusable components reject unapproved runtime styling package ' + dependency,
+    {[component]: `import '${dependency}';`},
+    /forbidden reusable UI dependency/
+  );
+}
 const icon = 'src/design-system/components/Icon/Icon.jsx';
 check('reusable components can compose each other', {
   [component]: "import '../Icon/Icon.jsx';",

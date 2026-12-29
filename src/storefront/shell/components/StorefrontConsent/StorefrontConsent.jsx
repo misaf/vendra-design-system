@@ -1,6 +1,6 @@
 import {StorefrontLink} from '../../ui/StorefrontLink';
 import React from 'react';
-import {IconButton} from '../../../../design-system/components/IconButton/IconButton.jsx';
+import {IconButton} from '../../../../design-system/components/IconButton/IconButton.tsx';
 
 export function StorefrontConsent({
   shown,
