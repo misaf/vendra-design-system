@@ -1,5 +1,5 @@
 import React from 'react';
-import {Checkbox} from '../../../../../design-system/components/Checkbox/Checkbox.jsx';
+import {Checkbox} from '../../../../../design-system/components/Checkbox/Checkbox.tsx';
 import {ChoiceGroup} from '../../../../../design-system/components/ChoiceGroup/ChoiceGroup.jsx';
 import {ChoiceTile} from '../../../../../design-system/components/ChoiceTile/ChoiceTile.jsx';
 

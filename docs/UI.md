@@ -348,3 +348,14 @@ colors, inherited text-control typography and browser-specific search behavior.
 
 The form-field slice retains the existing lightweight runtime and size budgets. Static
 class strings avoid a second variant runtime for controls without public visual variants.
+
+### Section C2 — Checkbox and radio selection controls
+
+Checkbox, Radio and RadioGroup now own native TypeScript contracts and reuse React Aria
+selection and change types. The static shared `Checkbox/check-styles.ts` defaults describe
+label layout, scaled selection-mark geometry and token-based borders. RadioGroup uses the
+existing Field layout and label utilities. Existing `ag-check`, `ag-radios` and related hooks
+remain available to contextual consumers. Native CSS retains selection, hover, focus,
+forced-color indicators, touch-target and TV-density rules, and the hidden native input.
+The group still owns its locale, form value, validation and keyboard interaction through
+React Aria, including the fieldset/legend and unwrapped group paths.

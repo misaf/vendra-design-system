@@ -1,3 +1,6 @@
+import {Checkbox} from '../../src/design-system/components/Checkbox/Checkbox.tsx';
+import {Radio} from '../../src/design-system/components/Radio/Radio.tsx';
+import {RadioGroup} from '../../src/design-system/components/RadioGroup/RadioGroup.tsx';
 import {Input} from '../../src/design-system/components/Input/Input.tsx';
 import {SearchField} from '../../src/design-system/components/SearchField/SearchField.tsx';
 import {PhoneInput} from '../../src/design-system/components/PhoneInput/PhoneInput.tsx';
@@ -86,3 +89,29 @@ export const invalidField = <Input value={23} />;
 export const invalidPhone = <PhoneInput multiline />;
 // @ts-expect-error Search keeps the search input type.
 export const invalidSearch = <SearchField type="email" />;
+
+export const typedSelection = (
+  <>
+    <Checkbox
+      ref={createRef<HTMLInputElement>()}
+      checked
+      name="consent"
+      value={1}
+      onChange={checked => checked.valueOf()}
+    />
+    <RadioGroup
+      ref={createRef<HTMLFieldSetElement>()}
+      legend="Choice"
+      value={null}
+      onChange={value => value.trim()}
+    >
+      <Radio ref={createRef<HTMLInputElement>()} value="one" label="One" />
+    </RadioGroup>
+  </>
+);
+// @ts-expect-error Radio values are strings.
+export const invalidRadio = <Radio value={7} />;
+// @ts-expect-error Group values must be string or null.
+export const invalidRadioGroup = <RadioGroup value={7}>{null}</RadioGroup>;
+// @ts-expect-error Checkbox change callbacks receive boolean state.
+export const invalidCheckbox = <Checkbox onChange={(value: string) => value.trim()} />;

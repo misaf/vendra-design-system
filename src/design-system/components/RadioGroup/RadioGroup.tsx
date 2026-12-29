@@ -1,11 +1,42 @@
 'use client';
 
 import React from 'react';
-import {I18nProvider, RadioGroup as AriaRadioGroup} from 'react-aria-components';
+import {
+  I18nProvider,
+  RadioGroup as AriaRadioGroup,
+  type RadioGroupProps as AriaRadioGroupProps
+} from 'react-aria-components';
 import {useField, FieldMessage} from '../Field/Field.tsx';
-import {cx} from '../../utils/cx.js';
+import {fieldRoot, fieldLabel} from '../Field/field-styles.ts';
 import {usePageLocale} from '../../utils/locale.js';
 import {useMergedRef} from '../../utils/refs.js';
+
+import type {RootAttributes} from '../../utils/root-attributes.js';
+
+export interface RadioGroupProps
+  extends
+    Omit<RootAttributes<HTMLElement>, 'onChange' | 'defaultValue'>,
+    Pick<AriaRadioGroupProps, 'value' | 'defaultValue' | 'onChange'> {
+  /** The outer element (a fieldset with `legend`). */
+  ref?: React.Ref<HTMLElement>;
+  /** aria-label (or use labelledBy) */
+  label?: string;
+  labelledBy?: string;
+  /** Visible group label → renders <fieldset><legend> (legend labels the radiogroup). Overrides label/labelledBy. */
+  legend?: React.ReactNode;
+  /** Helper text under the radios, linked with aria-describedby */
+  hint?: React.ReactNode;
+  /** Error text: aria-invalid + aria-errormessage on the radiogroup */
+  error?: React.ReactNode;
+  id?: string;
+  /** Form field name; the chosen Radio's value is posted under it */
+  name?: string;
+  /** Turns every Radio off */
+  disabled?: boolean;
+  required?: boolean;
+  /** Radios */
+  children: React.ReactNode;
+}
 
 // A list of Radios on React Aria's RadioGroup: one Tab stop, arrow keys move and select (mirrored
 // in RTL, following the page's language). Controlled with `value`, or not with `defaultValue`;
@@ -34,7 +65,7 @@ export function RadioGroup({
   'aria-details': details,
   ref,
   ...rest
-}) {
+}: RadioGroupProps) {
   const {fieldId, messageId, message, controlProps} = useField({id, hint, error, describedBy});
   const legendId = fieldId + '-legend';
   const {locale, ref: localeRef} = usePageLocale();
@@ -43,23 +74,25 @@ export function RadioGroup({
   const group = (
     <I18nProvider locale={locale}>
       <AriaRadioGroup
-        {...(!wrapped && rest)}
+        {...(!wrapped && (rest as AriaRadioGroupProps))}
         ref={wrapped ? undefined : rootRef}
         id={fieldId}
         name={name}
-        value={value === undefined ? undefined : (value ?? null)}
+        value={value}
         defaultValue={defaultValue}
-        onChange={next => onChange && onChange(next)}
+        onChange={onChange}
         isDisabled={disabled}
         isRequired={required}
         isInvalid={!!error}
         validationBehavior="aria"
         aria-label={legend ? undefined : (label ?? ariaLabel)}
-        aria-labelledby={cx(legend && legendId, labelledBy ?? ariaLabelledBy) || undefined}
+        aria-labelledby={
+          [legend && legendId, labelledBy ?? ariaLabelledBy].filter(Boolean).join(' ') || undefined
+        }
         aria-details={details}
         aria-describedby={controlProps['aria-describedby']}
         aria-errormessage={controlProps['aria-errormessage']}
-        className={cx('ag-radios', !wrapped && className)}
+        className={`ag-radios tw:component:flex tw:component:flex-col tw:component:gap-3${!wrapped && className ? ` ${className}` : ''}`}
         style={wrapped ? undefined : style}
       >
         {children}
@@ -77,10 +110,10 @@ export function RadioGroup({
       <fieldset
         {...rest}
         ref={rootRef}
-        className={cx('ag-field ag-fieldset', className)}
+        className={`ag-fieldset ${fieldRoot}${className ? ` ${className}` : ''}`}
         style={style}
       >
-        <legend id={legendId} className="ag-field__label">
+        <legend id={legendId} className={fieldLabel}>
           {legend}
         </legend>
         {group}
@@ -88,7 +121,12 @@ export function RadioGroup({
       </fieldset>
     );
   return (
-    <div {...rest} ref={rootRef} className={cx('ag-field', className)} style={style}>
+    <div
+      {...rest}
+      ref={rootRef}
+      className={className ? `${fieldRoot} ${className}` : fieldRoot}
+      style={style}
+    >
       {group}
       {messageElement}
     </div>
