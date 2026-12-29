@@ -17,9 +17,6 @@
 .ag-field__hint--error:where(:not(.ag-field__hint--utilities)) {
   color: var(--danger);
 }
-.ag-field--check {
-  gap: var(--space-1);
-}
 .ag-field--check .ag-field__hint {
   padding-inline-start: calc(20px + var(--space-3));
 }

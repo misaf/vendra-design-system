@@ -1,6 +1,6 @@
 import React from 'react';
-import {RadioGroup} from '../RadioGroup/RadioGroup.jsx';
-import {Radio} from './Radio.jsx';
+import {RadioGroup} from '../RadioGroup/RadioGroup.tsx';
+import {Radio} from './Radio.tsx';
 
 export function Fixture() {
   return (

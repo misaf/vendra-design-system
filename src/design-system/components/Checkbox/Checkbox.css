@@ -2,16 +2,6 @@
 .ag-check--error .ag-check__box {
   border-color: var(--danger);
 }
-.ag-check {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  color: var(--text-body);
-  cursor: pointer;
-  line-height: 1.4;
-}
 /* Read from across the room: each row is a TV-sized target. */
 [data-density='tv'] .ag-check {
   min-height: var(--control-h-xs);
@@ -24,26 +14,10 @@
   height: 1px;
 }
 .ag-check__box {
-  flex: none;
-  width: calc(20px * var(--size-scale));
-  height: calc(20px * var(--size-scale));
-  box-sizing: border-box;
-  border: var(--border-thick) solid var(--border-input-strong);
-  background: var(--white);
-  display: grid;
-  place-items: center;
-  color: transparent;
   transition:
     background var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
-  margin-top: 1px;
-}
-.ag-check--checkbox .ag-check__box {
-  border-radius: var(--radius-xs);
-}
-.ag-check--radio .ag-check__box {
-  border-radius: 50%;
 }
 .ag-check[data-hovered]:not([data-disabled], [data-selected]) .ag-check__box {
   border-color: var(--border-strong);
@@ -64,14 +38,6 @@
 .ag-check--disabled {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
-}
-.ag-check__text {
-  display: flex;
-  flex-direction: column;
-}
-.ag-check__desc {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
 }
 /* Forced colours drop backgrounds and shadows: the checked box and the radio dot take the system
    highlight, the unchecked tick stays hidden and an error edge is dashed. */

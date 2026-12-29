@@ -1,8 +1,8 @@
 import React from 'react';
 import {Alert} from '../../../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Radio} from '../../../../../design-system/components/Radio/Radio.jsx';
-import {RadioGroup} from '../../../../../design-system/components/RadioGroup/RadioGroup.jsx';
+import {Radio} from '../../../../../design-system/components/Radio/Radio.tsx';
+import {RadioGroup} from '../../../../../design-system/components/RadioGroup/RadioGroup.tsx';
 
 export function StorefrontCheckoutMethods({intro, methods, unavailable, wallet, notice}) {
   return (

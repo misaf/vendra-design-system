@@ -39,6 +39,8 @@ for (const selector of [
   'tw\\:component\\:size-tap',
   'tw\\:component\\:border-input',
   'tw\\:component\\:placeholder\\:text-quiet',
+  'tw\\:component\\:items-start',
+  'tw\\:component\\:text-transparent',
   'tw\\:px-2'
 ]) {
   assert.ok(
