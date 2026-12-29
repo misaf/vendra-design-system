@@ -359,3 +359,15 @@ remain available to contextual consumers. Native CSS retains selection, hover, f
 forced-color indicators, touch-target and TV-density rules, and the hidden native input.
 The group still owns its locale, form value, validation and keyboard interaction through
 React Aria, including the fieldset/legend and unwrapped group paths.
+
+### Section C3 — Choice tiles
+
+ChoiceGroup and ChoiceTile now own native TypeScript contracts, sharing the C2 group
+and radio prop types and C1 field layout. ChoiceGroup keeps dynamic grid columns and
+minimum tile widths as runtime style values. ChoiceTile uses typed `sm` and `md` slots
+from the pinned lightweight Tailwind Variants entry; the size controls both the tile
+and its label with mutually exclusive default utilities. Retain `ag-choices`,
+`ag-choice` and related hooks for existing product and delivery contextual CSS.
+Native CSS preserves hover, disabled, selected, validation, focus, reduced-motion and
+forced-color behavior. React Aria continues to own the group selection, locale, form
+and keyboard interactions.

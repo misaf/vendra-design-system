@@ -1,7 +1,7 @@
 import React from 'react';
 import {Checkbox} from '../../../../../design-system/components/Checkbox/Checkbox.tsx';
-import {ChoiceGroup} from '../../../../../design-system/components/ChoiceGroup/ChoiceGroup.jsx';
-import {ChoiceTile} from '../../../../../design-system/components/ChoiceTile/ChoiceTile.jsx';
+import {ChoiceGroup} from '../../../../../design-system/components/ChoiceGroup/ChoiceGroup.tsx';
+import {ChoiceTile} from '../../../../../design-system/components/ChoiceTile/ChoiceTile.tsx';
 
 export function StorefrontProductConfiguration({
   showSizes,

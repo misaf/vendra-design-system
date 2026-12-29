@@ -1,11 +1,22 @@
 'use client';
 
 import React from 'react';
-import {I18nProvider, RadioGroup} from 'react-aria-components';
+import {
+  I18nProvider,
+  RadioGroup,
+  type RadioGroupProps as AriaRadioGroupProps
+} from 'react-aria-components';
+import type {RadioGroupProps} from '../RadioGroup/RadioGroup.tsx';
 import {useField, FieldMessage} from '../Field/Field.tsx';
-import {cx} from '../../utils/cx.js';
+import {fieldRoot, fieldLabel} from '../Field/field-styles.ts';
 import {usePageLocale} from '../../utils/locale.js';
 import {useMergedRef} from '../../utils/refs.js';
+
+export interface ChoiceGroupProps extends Omit<RadioGroupProps, 'required'> {
+  /** Fixed column count; otherwise auto-fills tiles of minTileWidth. */
+  columns?: number;
+  minTileWidth?: number;
+}
 
 // A radiogroup of ChoiceTiles on React Aria: arrow keys move and select (mirrored in RTL, following
 // the page's language), with one Tab stop. Controlled with `value`, or not with `defaultValue`;
@@ -35,7 +46,7 @@ export function ChoiceGroup({
   'aria-details': details,
   ref,
   ...rest
-}) {
+}: ChoiceGroupProps) {
   const {fieldId, messageId, message, controlProps} = useField({id, hint, error, describedBy});
   const legendId = fieldId + '-legend';
   const {locale, ref: localeRef} = usePageLocale();
@@ -44,21 +55,23 @@ export function ChoiceGroup({
   const group = (
     <I18nProvider locale={locale}>
       <RadioGroup
-        {...(!wrapped && rest)}
+        {...(!wrapped && (rest as AriaRadioGroupProps))}
         ref={wrapped ? undefined : rootRef}
         id={fieldId}
         name={name}
-        value={value === undefined ? undefined : (value ?? null)}
+        value={value}
         defaultValue={defaultValue}
-        onChange={next => onChange && onChange(next)}
+        onChange={onChange}
         isDisabled={disabled}
         aria-label={legend ? undefined : (label ?? ariaLabel)}
-        aria-labelledby={cx(legend && legendId, labelledBy ?? ariaLabelledBy) || undefined}
+        aria-labelledby={
+          [legend && legendId, labelledBy ?? ariaLabelledBy].filter(Boolean).join(' ') || undefined
+        }
         aria-details={details}
         aria-describedby={controlProps['aria-describedby']}
         aria-errormessage={controlProps['aria-errormessage']}
         isInvalid={!!error}
-        className={cx('ag-choices', error && 'ag-choices--error', !wrapped && className)}
+        className={`ag-choices tw:component:grid tw:component:gap-3${error ? ' ag-choices--error' : ''}${!wrapped && className ? ` ${className}` : ''}`}
         style={{
           gridTemplateColumns: columns
             ? 'repeat(' + columns + ',minmax(0,1fr))'
@@ -81,10 +94,10 @@ export function ChoiceGroup({
       <fieldset
         {...rest}
         ref={rootRef}
-        className={cx('ag-field ag-fieldset', className)}
+        className={`ag-fieldset ${fieldRoot}${className ? ` ${className}` : ''}`}
         style={style}
       >
-        <legend id={legendId} className="ag-field__label">
+        <legend id={legendId} className={fieldLabel}>
           {legend}
         </legend>
         {group}
@@ -92,7 +105,12 @@ export function ChoiceGroup({
       </fieldset>
     );
   return (
-    <div {...rest} ref={rootRef} className={cx('ag-field', className)} style={style}>
+    <div
+      {...rest}
+      ref={rootRef}
+      className={className ? `${fieldRoot} ${className}` : fieldRoot}
+      style={style}
+    >
       {group}
       {hintElement}
     </div>
