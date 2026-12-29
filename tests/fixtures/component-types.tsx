@@ -1,3 +1,5 @@
+import {ChoiceGroup} from '../../src/design-system/components/ChoiceGroup/ChoiceGroup.tsx';
+import {ChoiceTile} from '../../src/design-system/components/ChoiceTile/ChoiceTile.tsx';
 import {Checkbox} from '../../src/design-system/components/Checkbox/Checkbox.tsx';
 import {Radio} from '../../src/design-system/components/Radio/Radio.tsx';
 import {RadioGroup} from '../../src/design-system/components/RadioGroup/RadioGroup.tsx';
@@ -115,3 +117,22 @@ export const invalidRadio = <Radio value={7} />;
 export const invalidRadioGroup = <RadioGroup value={7}>{null}</RadioGroup>;
 // @ts-expect-error Checkbox change callbacks receive boolean state.
 export const invalidCheckbox = <Checkbox onChange={(value: string) => value.trim()} />;
+
+export const typedChoices = (
+  <ChoiceGroup
+    ref={createRef<HTMLFieldSetElement>()}
+    legend="Size"
+    columns={2}
+    value={null}
+    onChange={value => value.trim()}
+  >
+    <ChoiceTile ref={createRef<HTMLInputElement>()} label="Small" value="small" size="sm" />
+    <ChoiceTile label="Large" value="large" />
+  </ChoiceGroup>
+);
+// @ts-expect-error Only the supported tile size variants are accepted.
+export const invalidChoiceSize = <ChoiceTile label="Small" value="small" size="xs" />;
+// @ts-expect-error Choice tiles require labels.
+export const missingChoiceLabel = <ChoiceTile value="small" />;
+// @ts-expect-error Grid columns are numeric.
+export const invalidChoiceColumns = <ChoiceGroup columns="3">{null}</ChoiceGroup>;

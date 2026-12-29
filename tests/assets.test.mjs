@@ -41,6 +41,8 @@ for (const selector of [
   'tw\\:component\\:placeholder\\:text-quiet',
   'tw\\:component\\:items-start',
   'tw\\:component\\:text-transparent',
+  'tw\\:component\\:min-h-control-lg',
+  'tw\\:component\\:tabular-nums',
   'tw\\:px-2'
 ]) {
   assert.ok(
