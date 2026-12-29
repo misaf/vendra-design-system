@@ -60,6 +60,16 @@ for (const lang of ['en', 'fa']) {
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(new RegExp('#' + hash + '$'));
     }
+    const search = header.getByRole('link', {name: t.search, exact: true});
+    const searchColors = await search.evaluate(link => {
+      const sample = document.createElement('span');
+      sample.style.color = 'var(--text-body)';
+      link.append(sample);
+      const colors = [getComputedStyle(link).color, getComputedStyle(sample).color];
+      sample.remove();
+      return colors;
+    });
+    expect(searchColors[0]).toBe(searchColors[1]);
     const bag = header.locator('a[href="#bag"]:visible');
     await expect(bag).toHaveText(lang === 'fa' ? '۳' : '3');
     await page.getByRole('checkbox', {name: 'Show bag count'}).uncheck();

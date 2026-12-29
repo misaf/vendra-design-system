@@ -1,4 +1,6 @@
-import {Button} from '../../src/design-system/components/Button/Button.jsx';
+import {createRef} from 'react';
+import {IconButton} from '../../src/design-system/components/IconButton/IconButton.tsx';
+import {Button} from '../../src/design-system/components/Button/Button.tsx';
 import {ProductCard} from '../../src/design-system/components/ProductCard/ProductCard.jsx';
 import {VendraProvider} from '../../src/design-system/components/VendraProvider/VendraProvider.jsx';
 import {commerce, type Totals} from '../../src/design-system/gallery/commerce-adapter.js';
@@ -10,8 +12,33 @@ export const App = () => (
   </VendraProvider>
 );
 
-// @ts-expect-error Invalid component variants must remain rejected by component declarations.
+// @ts-expect-error Invalid component variants must remain rejected by the native definition.
 export const invalid = <Button variant="unknown" />;
+// @ts-expect-error Unknown icon-button size is rejected by inferred variants.
+export const invalidIcon = <IconButton icon="heart" label="Save" size="tiny" />;
+// @ts-expect-error IconButton requires an accessible label.
+export const missingLabel = <IconButton icon="heart" />;
+export const typedActions = (
+  <>
+    <Button
+      ref={createRef<HTMLButtonElement>()}
+      type="submit"
+      form="form"
+      loading
+      aria-describedby="status"
+    >
+      Send
+    </Button>
+    <IconButton
+      ref={createRef<HTMLAnchorElement>()}
+      href="/shop"
+      icon="bag"
+      label="Bag"
+      disabled
+      className="custom"
+    />
+  </>
+);
 
 declare const totals: Totals;
 const labels = {

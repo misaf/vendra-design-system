@@ -1,7 +1,7 @@
 // StorefrontAccount: the page inside the storefront shell.
 import React from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
-import {Button} from '../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../design-system/components/Button/Button.tsx';
 import {Tabs} from '../../../design-system/components/Tabs/Tabs.jsx';
 import {asList} from '../../shell/ui/as-list.js';
 import {StorefrontAccountLayout} from './components/StorefrontAccountLayout/StorefrontAccountLayout.jsx';

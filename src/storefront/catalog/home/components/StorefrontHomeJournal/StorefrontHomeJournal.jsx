@@ -1,6 +1,6 @@
 import React from 'react';
 import {BlogCard} from '../../../../../design-system/components/BlogCard/BlogCard.jsx';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.jsx';
 import {CollectionCarousel} from '../../../../shell/ui/collection-carousel.jsx';
 

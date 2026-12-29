@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Icon} from '../Icon/Icon.jsx';
-import {IconButton} from '../IconButton/IconButton.jsx';
+import {IconButton} from '../IconButton/IconButton.tsx';
 import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';

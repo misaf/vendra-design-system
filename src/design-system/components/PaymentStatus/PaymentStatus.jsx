@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {Button} from '../Button/Button.jsx';
+import {Button} from '../Button/Button.tsx';
 import {DetailList} from '../DetailList/DetailList.jsx';
 import {EmptyState} from '../EmptyState/EmptyState.jsx';
 import {Spinner} from '../Spinner/Spinner.jsx';

@@ -4,8 +4,25 @@
 @import 'tailwindcss/utilities.css' layer(utilities) prefix(tw) source(none);
 
 /* Scan maintained markup only, never generated runtimes or dependencies. */
-@source "../**/*.{js,jsx,tsx}";
-@source "../../storefront/**/*.{js,jsx,tsx}";
+@source "../**/*.{js,jsx,ts,tsx}";
+@source "../../storefront/**/*.{js,jsx,ts,tsx}";
+@source "../../design-system/components/**/*.{js,jsx,ts,tsx}";
+
+/* Plain consumer utilities outrank component defaults without a runtime merger. */
+@custom-variant component {
+  @layer defaults {
+    @slot;
+  }
+}
+
+@custom-variant control-hover {
+  @media (hover: hover) {
+    &:hover:not([data-disabled], [data-loading]) {
+      @slot;
+    }
+  }
+}
+@custom-variant control-pressed (&:is(:active, [data-pressed]):not([data-disabled], [data-loading]));
 
 /* Inline aliases resolve on the current tenant / language wrapper. */
 @theme inline {
@@ -30,6 +47,18 @@
   --color-header: var(--surface-header);
   --color-sunken: var(--surface-sunken);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-hover: var(--accent-soft-hover);
+  --color-action: var(--accent);
+  --color-action-hover: var(--accent-hover);
+  --color-action-press: var(--accent-press);
+  --color-on-action: var(--text-on-accent);
+  --color-surface-strong: var(--surface-strong);
+  --color-on-strong: var(--text-on-strong);
+  --color-surface-hover: var(--surface-hover);
+  --color-strong: var(--border-strong);
+  --color-inverse-edge: var(--border-inverse);
+  --color-raised: var(--white);
+  --color-inverse-hover: color-mix(in srgb, var(--text-on-inverse) 12%, transparent);
   --color-subtle: var(--border-subtle);
   --color-input: var(--border-input);
   --radius-md: var(--radius-md);
@@ -49,6 +78,8 @@
   --leading-body: var(--lh-body);
   --tracking-eyebrow: var(--tracking-eyebrow);
   --tracking-display: var(--tracking-display);
+  --tracking-button: var(--tracking-button);
+  --border-width-hair: var(--border-hair);
   --spacing-0: var(--space-0);
   --spacing-1: var(--space-1);
   --spacing-2: var(--space-2);
@@ -67,6 +98,11 @@
   --spacing-header: var(--header-h);
   --spacing-header-mobile: var(--header-h-mobile);
   --spacing-tap: var(--tap-min);
+  --spacing-control-xs: var(--control-h-xs);
+  --spacing-control-sm: var(--control-h-sm);
+  --spacing-control-md: var(--control-h-md);
+  --spacing-control-lg: var(--control-h-lg);
+  --spacing-control-icon-lg: calc(var(--tap-min) + var(--space-2));
   --container-page: var(--container-max);
   --container-measure: var(--measure);
   --container-sidebar: var(--width-sidebar);

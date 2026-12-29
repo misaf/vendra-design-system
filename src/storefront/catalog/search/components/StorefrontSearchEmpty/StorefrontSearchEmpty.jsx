@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {EmptyState} from '../../../../../design-system/components/EmptyState/EmptyState.jsx';
 
 export function StorefrontSearchEmpty({countLabel, title, accent, body, retry, browse}) {

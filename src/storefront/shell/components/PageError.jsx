@@ -2,7 +2,7 @@
 // while the tab was open): an alert with a reload instead of a blank screen.
 import React from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
-import {Button} from '../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../design-system/components/Button/Button.tsx';
 import {usePageSession} from '../page-lifecycle.js';
 import {vfReadRoute} from '../routing.js';
 import {VF_STORE, vfDefaultLanguage, vfLocale, vfLocalize} from '../../store/store-config.js';

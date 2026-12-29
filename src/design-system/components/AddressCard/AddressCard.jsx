@@ -2,8 +2,8 @@
 
 import React from 'react';
 import {Badge} from '../Badge/Badge.jsx';
-import {IconButton} from '../IconButton/IconButton.jsx';
-import {Button} from '../Button/Button.jsx';
+import {IconButton} from '../IconButton/IconButton.tsx';
+import {Button} from '../Button/Button.tsx';
 import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';

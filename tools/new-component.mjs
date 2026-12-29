@@ -21,7 +21,13 @@ if (
 )
   fail('Usage: npm run new:component -- <Name> [--wording] [--no-css]');
 const existing = fs.readdirSync(path.join(repo, componentsFolder), {recursive: true});
-if (existing.some(file => path.basename(file) === name || path.basename(file) === name + '.jsx'))
+if (
+  existing.some(
+    file =>
+      path.basename(file) === name ||
+      ['.jsx', '.tsx'].some(ext => path.basename(file) === name + ext)
+  )
+)
   fail('A component named ' + name + ' already exists');
 const componentPath = `${componentsFolder}/${name}`;
 const folder = path.join(repo, componentPath);
@@ -29,32 +35,37 @@ const folder = path.join(repo, componentPath);
 const className = 'ag-' + name.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase();
 const files = {};
 
-files[name + '.jsx'] = `'use client';
+files[name + '.tsx'] = `'use client';
 
-import React from 'react';
-import {cx} from '../../utils/cx.js';
+import type {ReactNode, CSSProperties} from 'react';
 ${
   wording
     ? `import {usePageLocale} from '../../utils/locale.js';
 import {useMessages} from '../../utils/messages.js';
-import {messages} from './messages.js';
+import {messages} from './messages.ts';
 `
     : ''
 }
+export interface ${name}Props {
+${wording ? '  /** Accessible name; defaults to the localized wording. */\n  label?: string;\n' : ''}  children?: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+}
+
 // TODO: what ${name} is for, and what a reader of this file needs to know that the code doesn't say.
-export function ${name}({${wording ? 'label, ' : ''}children, className, style}) {
+export function ${name}({${wording ? 'label, ' : ''}children, className = '', style}: ${name}Props) {
 ${
   wording
     ? `  // Its wording follows the page's lang (pages can mix languages), then VendraProvider's.
   const {locale, ref} = usePageLocale();
   const text = useMessages('${name}', messages, {label}, locale);
   return (
-    <div ref={ref} className={cx('${className}', className)} style={style} aria-label={text.label}>
+    <div ref={node => {ref.current = node}} className={'${className} tw:component:flex tw:component:gap-2 ' + className} style={style} aria-label={text.label}>
       {children}
     </div>
   );`
     : `  return (
-    <div className={cx('${className}', className)} style={style}>
+    <div className={'${className} tw:component:flex tw:component:gap-2 ' + className} style={style}>
       {children}
     </div>
   );`
@@ -62,37 +73,19 @@ ${
 }
 `;
 
-files[name + '.d.ts'] = `export interface ${name}Props {
-${wording ? `  /** Its accessible name. Default: the built-in wording in the page's language */\n  label?: string;\n` : ''}  children?: React.ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
-}
-/** TODO: one line on what ${name} is. */
-export declare function ${name}(props: ${name}Props): React.JSX.Element;
-`;
-
 if (css)
   files[name + '.css'] =
-    `/* ${name}: TODO what its parts look like. Colours from tokens, logical sides (start/end). */
-.${className} {
-  display: flex;
-  gap: var(--space-2);
-}
-`;
+    `/* ${name}: add native CSS only for styles that are clearer than token utilities. */\n`;
 
-if (wording) {
-  files['messages.js'] =
-    `// ${name}'s built-in wording (accessible names and small labels), read with useMessages.
+if (wording)
+  files['messages.ts'] = `import type {ComponentMessages} from '../../utils/messages.js';
+
+// Its accessible wording follows the page language.
 export const messages = {
   en: {label: 'TODO'},
   fa: {label: 'TODO'}
-};
+} satisfies {en: ComponentMessages['${name}']; fa: ComponentMessages['${name}']};
 `;
-  files['messages.d.ts'] = `import type {ComponentMessages} from '../../utils/messages.js';
-/** ${name}'s built-in wording in English and Persian. */
-export declare const messages: {en: ComponentMessages['${name}']; fa: ComponentMessages['${name}']};
-`;
-}
 
 files['README.md'] = `# ${name}
 
@@ -111,8 +104,8 @@ TODO: what it is and where it appears, in a sentence or two.
 **Don’t use when:** TODO.
 `;
 
-files[name + '.fixture.jsx'] = `import React from 'react';
-import {${name}} from './${name}.jsx';
+files[name + '.fixture.tsx'] = `import React from 'react';
+import {${name}} from './${name}.tsx';
 
 // The states the spec needs; <output data-test=…> elements show what callbacks report.
 export function Fixture() {
@@ -149,7 +142,7 @@ const insertSorted = (file, pattern, line) => {
 insertSorted(
   path.join(uiRoot, 'index.js'),
   /^export \* from '\.\/components\//,
-  `export * from '${'./components/' + name}/${name}.jsx';`
+  `export * from '${'./components/' + name}/${name}.tsx';`
 );
 if (css)
   fs.appendFileSync(

@@ -48,7 +48,13 @@ function appDependencyViolation(source, target, local) {
   if (isReusableUi(source)) {
     const allowed = local
       ? isReusableUi(target)
-      : ['react', 'react-dom', 'react-aria-components', '@internationalized/date'].includes(target);
+      : [
+          'react',
+          'react-dom',
+          'react-aria-components',
+          '@internationalized/date',
+          'tailwind-variants/lite'
+        ].includes(target);
     return allowed ? null : `${source}: forbidden reusable UI dependency ${target}`;
   }
   if (source.startsWith(storefront) && local && target.startsWith('src/app/'))

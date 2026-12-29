@@ -1,6 +1,6 @@
 // StorefrontSignin: the page inside the storefront shell.
 import React from 'react';
-import {Button} from '../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../design-system/components/Button/Button.tsx';
 import {StorefrontSigninLayout} from './components/StorefrontSigninLayout/StorefrontSigninLayout.jsx';
 import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';
 import {StorefrontSigninCredentials} from './components/StorefrontSigninCredentials.jsx';

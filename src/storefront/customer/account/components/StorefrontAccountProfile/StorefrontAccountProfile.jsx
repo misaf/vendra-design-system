@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
 import {Input} from '../../../../../design-system/components/Input/Input.jsx';
 import {Select} from '../../../../../design-system/components/Select/Select.jsx';

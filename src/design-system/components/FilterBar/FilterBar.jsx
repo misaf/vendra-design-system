@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Button as AriaButton} from 'react-aria-components';
-import {Button} from '../Button/Button.jsx';
+import {Button} from '../Button/Button.tsx';
 import {Icon} from '../Icon/Icon.jsx';
 import {cx} from '../../utils/cx.js';
 import {useClientLayoutEffect} from '../../utils/effects.js';

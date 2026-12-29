@@ -5,8 +5,8 @@ body{transition:background var(--dur-base) var(--ease-out),color var(--dur-base)
 :lang(fa) *{font-style:normal!important}
 :lang(fa) *:not(.ag-code-input input){letter-spacing:0!important}
 :lang(fa) em,:lang(fa) .ag-accent-italic{font-weight:var(--weight-medium)}
-a{color:var(--text-accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{color:var(--accent-press)}
+a:where(:not(.ag-btn,.ag-iconbtn)){color:var(--text-accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+a:where(:not(.ag-btn,.ag-iconbtn)):hover{color:var(--accent-press)}
 ::selection{background:var(--blush-300);color:var(--ink-900)}
 [dir="rtl"] .ag-flip-rtl{transform:scaleX(-1)}
 :where(a,button,[role="button"],summary,[tabindex]:not([tabindex="-1"])):focus-visible{outline:var(--focus-width) solid var(--focus-ring);outline-offset:var(--focus-offset)}

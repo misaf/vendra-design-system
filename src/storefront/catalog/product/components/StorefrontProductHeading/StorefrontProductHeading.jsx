@@ -1,6 +1,6 @@
 import React from 'react';
 import {Badge} from '../../../../../design-system/components/Badge/Badge.jsx';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {ProductDetails} from './ProductDetails';
 import {StockStatus} from '../../../../../design-system/components/StockStatus/StockStatus.jsx';
 

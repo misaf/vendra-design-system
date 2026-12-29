@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Card} from '../../../../../design-system/components/Card/Card.jsx';
 import {Meter} from '../../../../../design-system/components/Meter/Meter.jsx';
 import {OrderSummary} from '../../../../../design-system/components/OrderSummary/OrderSummary.jsx';

@@ -17,3 +17,5 @@ On a dark surface (the footer, the consent banner) pass `inverse`: a light icon,
 **Use when:** Compact actions where the icon is universal: favourite, close, edit, delete, bag. Always pass `label`.
 
 **Don’t use when:** Don’t use when the meaning isn’t obvious from the icon — use Button with a label.
+
+- Caller `className` may supply ordinary `tw:` utilities to override variant defaults. The underlying React Aria interaction state is independent of styling.

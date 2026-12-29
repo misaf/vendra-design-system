@@ -1,90 +1,26 @@
-.ag-iconbtn:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-.ag-iconbtn:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
+/* Keep focus contrast, token-driven transitions and scaled badge geometry in native CSS. */
 .ag-iconbtn {
-  box-sizing: border-box;
-  display: inline-grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  border: var(--border-hair) solid transparent;
-  background: transparent;
-  color: var(--text-body);
-  cursor: pointer;
-  padding: 0;
-  position: relative;
   transition:
     background var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
-.ag-iconbtn--sm {
-  width: var(--control-h-xs);
-  height: var(--control-h-xs);
-}
-.ag-iconbtn--md {
-  width: var(--tap-min);
-  height: var(--tap-min);
-}
-.ag-iconbtn--lg {
-  width: calc(var(--tap-min) + var(--space-2));
-  height: calc(var(--tap-min) + var(--space-2));
-}
-@media (hover: hover) {
-  .ag-iconbtn--ghost:hover:not(:disabled) {
-    background: var(--surface-hover);
-  }
-}
-a.ag-iconbtn {
-  text-decoration: none;
-  box-sizing: border-box;
-}
 .ag-iconbtn--secondary {
-  border-color: var(--border-subtle);
   transition:
     background var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
-@media (hover: hover) {
-  .ag-iconbtn--secondary:hover:not(:disabled) {
-    background: var(--surface-hover);
-    border-color: var(--border-strong);
-  }
-}
-.ag-iconbtn--inverse {
-  color: var(--text-on-inverse);
-}
-.ag-iconbtn--inverse.ag-iconbtn--secondary {
-  border-color: var(--border-inverse);
-}
-@media (hover: hover) {
-  .ag-iconbtn--inverse:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--text-on-inverse) 12%, transparent);
-  }
-}
-@media (hover: hover) {
-  .ag-iconbtn--inverse.ag-iconbtn--secondary:hover:not(:disabled) {
-    border-color: var(--text-inverse-muted);
-  }
+.ag-iconbtn:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 .ag-iconbtn--inverse:focus-visible {
   outline-color: var(--focus-ring-on-inverse);
 }
-.ag-iconbtn--raised {
-  background: var(--white);
-  box-shadow: var(--shadow-sm);
-}
-@media (hover: hover) {
-  .ag-iconbtn--raised:hover:not(:disabled) {
-    background: var(--surface-sunken);
-  }
-}
-.ag-iconbtn--active {
-  color: var(--text-accent);
+.ag-iconbtn:disabled,
+.ag-iconbtn[data-disabled] {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
 }
 .ag-iconbtn__count {
   position: absolute;

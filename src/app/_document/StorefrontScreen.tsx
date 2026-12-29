@@ -3,7 +3,7 @@
 import {Fragment, Suspense, useContext, useLayoutEffect, useState} from 'react';
 import type {ComponentType, ReactNode} from 'react';
 import {Alert} from '../../design-system/components/Alert/Alert.jsx';
-import {Button} from '../../design-system/components/Button/Button.jsx';
+import {Button} from '../../design-system/components/Button/Button.tsx';
 import {LiveRegion} from '../../design-system/components/LiveRegion/LiveRegion.jsx';
 import {VendraProvider} from '../../design-system/components/VendraProvider/VendraProvider.jsx';
 import {BagRouteScreen} from '../../storefront/cart/bag/BagRouteScreen.jsx';

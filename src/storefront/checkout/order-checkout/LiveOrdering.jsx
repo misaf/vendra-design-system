@@ -2,7 +2,7 @@
 
 import React, {useCallback, useContext, useEffect, useRef, useState} from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
-import {Button} from '../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../design-system/components/Button/Button.tsx';
 import {Input} from '../../../design-system/components/Input/Input.jsx';
 import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';

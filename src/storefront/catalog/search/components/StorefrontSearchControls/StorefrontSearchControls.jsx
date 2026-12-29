@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconButton} from '../../../../../design-system/components/IconButton/IconButton.jsx';
+import {IconButton} from '../../../../../design-system/components/IconButton/IconButton.tsx';
 import {SearchField} from '../../../../../design-system/components/SearchField/SearchField.jsx';
 
 export function StorefrontSearchControls({query, close}) {

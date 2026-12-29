@@ -1,6 +1,6 @@
 import React from 'react';
 import {Alert} from '../../../../../design-system/components/Alert/Alert.jsx';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Icon} from '../../../../../design-system/components/Icon/Icon.jsx';
 import {Input} from '../../../../../design-system/components/Input/Input.jsx';
 import {PaymentCard} from '../../../../../design-system/components/PaymentCard/PaymentCard.jsx';

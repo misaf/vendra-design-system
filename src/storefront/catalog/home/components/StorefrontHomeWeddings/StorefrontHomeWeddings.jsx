@@ -1,6 +1,6 @@
 import {StorefrontLink} from '../../../../shell/ui/StorefrontLink';
 import React from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 
 export function StorefrontHomeWeddings({labels, weddingHref, contactHref}) {
   return (

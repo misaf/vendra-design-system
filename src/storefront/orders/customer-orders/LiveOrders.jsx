@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useContext, useState} from 'react';
-import {Button} from '../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../design-system/components/Button/Button.tsx';
 import {StorefrontPageContext} from '../../session/page-context';
 import {vfRoutePath} from '../../shell/routing.js';
 import {StorefrontAccountOrders} from '../../customer/account/components/StorefrontAccountOrders/StorefrontAccountOrders.jsx';

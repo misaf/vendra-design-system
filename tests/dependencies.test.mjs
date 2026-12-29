@@ -18,6 +18,21 @@ const singletons = [
 ];
 const lock = readJson('package-lock.json');
 
+// The lightweight variant runtime is pinned, and its declaration peer is dev-only.
+for (const [section, name] of [
+  ['dependencies', 'tailwind-variants'],
+  ['devDependencies', 'tailwind-merge']
+]) {
+  const version = storefront[section][name];
+  assert.match(version, /^\d+\.\d+\.\d+$/, name + ' should be pinned exactly');
+  assert.equal(lock.packages[''][section][name], version);
+  assert.equal(lock.packages['node_modules/' + name].version, version);
+}
+assert.ok(
+  !storefront.dependencies['tailwind-merge'],
+  'Tailwind Merge is a declaration peer, not the runtime override mechanism'
+);
+
 // Oxc and its compatibility plugins are checked together with the lockfile.
 for (const name of ['oxlint', 'oxfmt', '@next/eslint-plugin-next', 'eslint-plugin-react']) {
   const version = storefront.devDependencies[name];

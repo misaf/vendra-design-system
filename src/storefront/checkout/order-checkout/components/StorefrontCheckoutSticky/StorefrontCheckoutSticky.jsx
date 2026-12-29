@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button} from '../../../../../design-system/components/Button/Button.jsx';
+import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Price} from '../../../../../design-system/components/Price/Price.jsx';
 
 /** @param {{summary: {label: string, value: string}, place: import('../../ordering-contract.ts').CheckoutPlaceAction}} props */

@@ -9,15 +9,15 @@ const packageComponents = path.resolve(root, 'src/design-system/components');
 const sourcesIn = folder =>
   fs
     .readdirSync(folder, {recursive: true})
-    .filter(file => file.endsWith('.jsx') && !file.endsWith('.fixture.jsx'))
+    .filter(file => /\.[jt]sx$/.test(file) && !/\.fixture\.[jt]sx$/.test(file))
     .map(file => path.join(folder, file));
 const sources = sourcesIn(packageComponents);
-const components = sources.map(file => path.basename(file, '.jsx'));
+const components = sources.map(file => path.parse(file).name);
 assert.equal(components.length, new Set(components).size, 'duplicate component implementation');
 const used = new Set();
 for (const file of [...sources, ...['src/storefront', 'src/app'].flatMap(sourcesIn)]) {
   const code = fs.readFileSync(file, 'utf8');
-  for (const match of code.matchAll(/from ['"][^'"]+\/([A-Za-z][A-Za-z0-9]*)\.jsx['"]/g))
+  for (const match of code.matchAll(/from ['"][^'"]+\/([A-Za-z][A-Za-z0-9]*)\.[jt]sx['"]/g))
     used.add(match[1]);
 }
 assert.ok(components.length > 40, 'found the component sources');
@@ -30,10 +30,17 @@ assert.deepEqual(
 const fixtureName = {ChoiceTile: 'ChoiceGroup'};
 for (const name of components) {
   const folder = path.join(packageComponents, name);
-  assert.ok(fs.existsSync(path.join(folder, name + '.jsx')), name + ' needs its own folder');
+  assert.equal(
+    ['.jsx', '.tsx'].filter(ext => fs.existsSync(path.join(folder, name + ext))).length,
+    1,
+    name + ' needs one implementation in its own folder'
+  );
   const fixture = fixtureName[name] || name;
   const base = path.join(packageComponents, fixture, fixture);
-  assert.ok(fs.existsSync(base + '.fixture.jsx'), name + ' needs a fixture');
+  assert.ok(
+    ['.fixture.jsx', '.fixture.tsx'].some(ext => fs.existsSync(base + ext)),
+    name + ' needs a fixture'
+  );
   assert.ok(
     fs.readFileSync(base + '.spec.mjs', 'utf8').includes("'" + fixture + "'"),
     name + ' needs a spec that opens its fixture'

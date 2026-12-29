@@ -6,6 +6,7 @@ const docs = [
   'CONTRIBUTING.md',
   'AGENTS.md',
   'docs/STOREFRONT.md',
+  'docs/UI.md',
   'docs/PROVIDER-CONTRACTS.md',
   'docs/PILOT-AUDIT.md'
 ];

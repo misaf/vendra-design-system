@@ -1,4 +1,4 @@
-// Renders one component's fixture (components/<Name>/<Name>.fixture.jsx, its `Fixture` export)
+// Renders one component's fixture (components/<Name>/<Name>.fixture.jsx or .tsx, its `Fixture` export)
 // inside VendraProvider, in the page language: ?component=FilterBar&lang=fa.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
@@ -11,7 +11,7 @@ const lang = query.get('lang') === 'fa' ? 'fa' : 'en';
 document.documentElement.lang = lang;
 document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
 const matches = Object.entries(fixtures).filter(([file]) =>
-  file.endsWith('/' + name + '/' + name + '.fixture.jsx')
+  ['.fixture.jsx', '.fixture.tsx'].some(ext => file.endsWith('/' + name + '/' + name + ext))
 );
 if (matches.length > 1) throw new Error('Duplicate fixture for ' + name);
 const load = matches[0]?.[1];

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button} from '../../design-system/components/Button/Button.jsx';
+import {Button} from '../../design-system/components/Button/Button.tsx';
 import {vfRouteUrl} from '../shell/routing.js';
 import {liveCatalogCopy} from './live-copy.js';
 
