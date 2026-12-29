@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Input} from '../../../../../design-system/components/Input/Input.jsx';
+import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 
 export function StorefrontHomeNewsletter({
   open,

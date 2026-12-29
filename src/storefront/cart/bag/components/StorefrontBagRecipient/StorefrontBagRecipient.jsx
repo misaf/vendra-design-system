@@ -1,7 +1,7 @@
 import React from 'react';
 import {Chip} from '../../../../../design-system/components/Chip/Chip.jsx';
-import {Input} from '../../../../../design-system/components/Input/Input.jsx';
-import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.jsx';
+import {Input} from '../../../../../design-system/components/Input/Input.tsx';
+import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';
 
 export function StorefrontBagRecipient({title, saved, name, phone}) {
   return (

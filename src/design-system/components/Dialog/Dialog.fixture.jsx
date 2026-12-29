@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../Button/Button.tsx';
-import {Input} from '../Input/Input.jsx';
+import {Input} from '../Input/Input.tsx';
 import {Dialog} from './Dialog.jsx';
 
 export function Fixture() {

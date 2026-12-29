@@ -12,7 +12,7 @@ import {
   SelectValue
 } from 'react-aria-components';
 import {Icon} from '../Icon/Icon.jsx';
-import {useField, FieldMessage} from '../Field/Field.jsx';
+import {useField, FieldMessage} from '../Field/Field.tsx';
 import {cx} from '../../utils/cx.js';
 import {usePageLocale} from '../../utils/locale.js';
 import {useDensity} from '../../utils/density.js';

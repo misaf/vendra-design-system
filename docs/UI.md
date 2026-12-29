@@ -333,3 +333,18 @@ and colocated optional CSS, fixture, spec and README. Legacy components continue
 their individual migrations. Do not introduce the full merger entry, duplicate token sources,
 provider-dependent styling, or a new general composition helper. The import and size guards
 cover the approved lightweight runtime entry and reject the unapproved runtime styling packages.
+
+### Section C1 — Text and form fields
+
+Field, Input, SearchField and PhoneInput now own native TypeScript contracts. Input and
+SearchField reuse React Aria's value/change contracts and share static text-field defaults
+from `Field/field-styles.ts`. PhoneInput continues to wrap Input with telephone attributes
+and the existing normalization utilities. Keep `ag-field`, `ag-input`, label and message
+hooks for contextual storefront CSS. Legacy form controls still use the corresponding
+rules in Field.css. The `--utilities` hooks scope the legacy declarations so Tailwind
+component defaults and ordinary caller utilities resolve through the established cascade.
+Native CSS still handles shared shell focus, hover, error, disabled, transitions, forced
+colors, inherited text-control typography and browser-specific search behavior.
+
+The form-field slice retains the existing lightweight runtime and size budgets. Static
+class strings avoid a second variant runtime for controls without public visual variants.

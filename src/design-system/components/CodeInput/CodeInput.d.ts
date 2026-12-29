@@ -1,4 +1,4 @@
-import type {InputProps} from '../Input/Input.jsx';
+import type {InputProps} from '../Input/Input.tsx';
 export interface CodeInputProps extends Omit<
   InputProps,
   'type' | 'multiline' | 'maxLength' | 'onChange'

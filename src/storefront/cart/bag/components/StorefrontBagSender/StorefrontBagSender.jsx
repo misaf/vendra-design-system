@@ -1,6 +1,6 @@
 import React from 'react';
-import {Input} from '../../../../../design-system/components/Input/Input.jsx';
-import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.jsx';
+import {Input} from '../../../../../design-system/components/Input/Input.tsx';
+import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';
 
 export function StorefrontBagSender({labels, name, phone}) {
   return (

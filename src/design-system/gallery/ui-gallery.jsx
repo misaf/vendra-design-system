@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {Button} from '../components/Button/Button.tsx';
 import {DatePicker} from '../components/DatePicker/DatePicker.jsx';
 import {Dialog} from '../components/Dialog/Dialog.jsx';
-import {Input} from '../components/Input/Input.jsx';
+import {Input} from '../components/Input/Input.tsx';
 import {VendraProvider} from '../components/VendraProvider/VendraProvider.jsx';
 
 const params = new URLSearchParams(location.search);

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Input} from '../../../design-system/components/Input/Input.jsx';
+import {Input} from '../../../design-system/components/Input/Input.tsx';
 import {LocationPicker} from '../../../design-system/components/LocationPicker/LocationPicker.jsx';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {VF_STORE} from '../../store/store-config.js';
