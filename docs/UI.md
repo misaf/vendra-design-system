@@ -28,3 +28,264 @@ Atomic Design terms describe composition. Use the same ownership rules for every
 3. Load [storefront.css](../src/design-system/storefront.css) for complete component styles and tokens. The partial [styles.css](../src/design-system/styles.css) serves [thumbnail tooling](../thumbnail.html). Follow the [layer order](../README.md#overriding-the-styles).
 4. Edit tenant JSON under [`src/design-system/tokens/tenants/`](../src/design-system/tokens/tenants/) and run `npm run generate`.
 5. Run `npm run dev:gallery` and open `/guidelines/ui-gallery.html`. Check Clay and Fern in English and Persian.
+
+## Component modernization audit
+
+The inventory below is the baseline for [#730](https://github.com/misaf/vendra-design-system/issues/730)
+and [#733](https://github.com/misaf/vendra-design-system/issues/733), reviewed at master
+`b28ee0df`. There are 72 component directories, all with `.jsx` implementations and
+separate `.d.ts` declarations. All have a caller and fixture/spec coverage (ChoiceTile is
+exercised in ChoiceGroup). The decisions are proposed migration targets. Current imports,
+CSS, props and behavior remain supported until the corresponding family is approved and migrated.
+
+### Inventory and ownership
+
+**Keep** means retain the reusable public API. **Simplify** means retain the useful visual or
+interaction contract while reducing duplicate declarations, wrapper logic or style rules where
+proved safe. **Move** means the owning feature should own the business-specific presentation and
+its copy; migrate all consumers and associated fixtures in the same section. No component is
+currently proved unused. Direct primitive usage is appropriate at call sites that need no Vendra
+visual API; this audit identifies no wholesale replacement or deletion. React Aria ownership is
+recorded alongside the decision. For components using native DOM, that remains the default.
+
+| Component | Decision and reason | Interaction / migration dependency |
+| --- | --- | --- |
+| Accordion | Keep — disclosure rows and grouped visual treatment | React Aria Disclosure/DisclosureGroup, Icon |
+| AddressCard | Move — customer address labels and edit/delete/default actions | Customer account; Badge, Button, IconButton |
+| Alert | Keep — generic persistent feedback and tone | Native role/announcement, IconButton dismissal |
+| AnnouncementBar | Keep — dismissible inverse banner with supplied content | Native structure, IconButton; shell owns merchant content |
+| ArchFrame | Keep — signature image shape and motion | Picture; preserve crop and reduced motion |
+| Badge | Simplify — static status-label variants | Native span, token utilities |
+| BlogCard | Move — Journal metadata, excerpt and article link | Content/Journal; React Aria Link/Button, Picture |
+| BottomTabBar | Keep — responsive navigation and safe-area layout | React Aria Link/Button, Icon; shell selects destinations |
+| Breadcrumb | Simplify — useful breadcrumb styling on existing primitives | React Aria Breadcrumbs/Breadcrumb/Link; preserve current page |
+| Button | Keep — action/link variants, pending and icon behavior | React Aria Button/Link, Spinner, Icon, merged refs; pilot |
+| Card | Simplify — generic surface and variants | Native element, consumer style/className |
+| Carousel | Keep — responsive scroll-snap navigation | Native scrolling, IconButton; retain RTL measurement |
+| CategoryCard | Move — catalog category tile with product taxonomy data | Catalog; React Aria Link/Button, Picture |
+| Checkbox | Keep — Vendra square control and shared field errors | React Aria Checkbox, Field, Icon |
+| Chip | Simplify — selection surface | React Aria ToggleButton; preserve selected semantics |
+| ChoiceGroup | Keep — labelled grid radio semantics | React Aria RadioGroup/I18nProvider, Field |
+| ChoiceTile | Keep — reusable labelled/disabled radio tile | React Aria Radio within ChoiceGroup; delivery supplies availability |
+| CodeInput | Move — verification code length and sign-in conventions | Customer identity; Input, one accessible input |
+| DatePicker | Keep — Jalali/Gregorian control with shared field UI | React Aria Calendar/DatePicker/segments/toggle group, Select, Field; calendar and focus tests |
+| DetailList | Simplify — generic label/value rows | Native list/description semantics, Icon |
+| Dialog | Keep — themed modal, close and heading structure | React Aria Dialog/Modal/ModalOverlay, IconButton; portal density, focus restoration |
+| EmptyState | Keep — generic empty/error presentation with supplied text/actions | Native heading, Icon; feature selects outcome and localized message |
+| ErrorBoundary | Keep — reusable render-failure containment and fallback | React error boundary, Alert/Button; callers supply safe localized error/retry |
+| ErrorSummary | Keep — form-level errors linked to fields | Native links/focus, Alert; preserve validation order |
+| Field | Keep — shared form label, hint, validation and control layout | Native label/ARIA association; Input, Select, Checkbox, RadioGroup, ChoiceGroup, DatePicker |
+| FilterBar | Move — catalog active filters, clearing and filter tracking | Catalog/shop; React Aria Button, Button/Icon; analytics event stays feature-owned |
+| Gallery | Keep — photo carousel and active slide controls | React Aria Button, Picture, native snap and RTL |
+| Icon | Keep — canonical shared glyph API | Bundled Lucide masks, accessible/decorative labels, directional mirroring |
+| IconButton | Keep — labelled actions/links, count, inverse and active variants | React Aria Button/Link, Icon, refs/title; pilot |
+| Input | Keep — labelled field with adornments and multiline | React Aria TextField/Input/TextArea/Label, Field shared CSS |
+| LanguageSwitch | Move — storefront locale selection and language availability | Shell; React Aria ToggleButton; configured locale contract and RTL |
+| Lightbox | Keep — generic media dialog and navigation | React Aria Dialog/Modal/Button, Picture and IconButton; preserve focus and gestures |
+| LineItem | Move — editable purchased/cart line and amount display | Cart; React Aria Button, Price, Picture, QuantityInput; orders retain their own read-only snapshot |
+| LiveRegion | Keep — generic persistent announcement mechanism | Native live region; caller owns timing and message |
+| LoadMore | Simplify — generic progress and incremental paging UI | Button; feature owns authoritative paging |
+| LocationPicker | Move — delivery pin and location confirmation | Delivery; native/Leaflet interactions and keyboard, Button/Icon; no address policy in shared map |
+| MenuList | Simplify — styled navigation list | Native navigation, NavLink children; preserve heading/label |
+| Meter | Keep — generic formatted progress semantics | Native role/value text, locale formatting |
+| NavLink | Keep — link/action with current state | React Aria Link/Button, Icon; preserve router behavior |
+| OfflineNotice | Keep — reusable connection status banner | Native connectivity events and live announcement, Icon; no business or provider rules |
+| OrderSummary | Move — order lines, currency amounts and totals | Pricing/order presentation; React Aria Link, ArchFrame, Price; use accepted amounts |
+| OrderTimeline | Move — order progress and cancellation state | Orders/tracking; native ordered list, Icon; status mapping owned by orders |
+| Pagination | Keep — generic page controls | React Aria Link/Button, Icon; preserve labels, current page, link semantics |
+| PaymentCard | Move — offline transfer fields and copy confirmation | Checkout; Button, clipboard, localized digits; authoritative payment details |
+| PaymentStatus | Move — payment workflow states and redirects | Checkout; Button, DetailList, EmptyState, Spinner; existing behavior only, deferred online-payment issues outside scope |
+| PhoneInput | Simplify — thin but useful phone input defaults | Input; preserve keyboard, autocomplete, direction and existing constraints |
+| Picture | Keep — generic image loading, sizing and missing media | Native image, generic placeholder; caller owns source/alt and failure state |
+| PlacesMap | Keep — generic map for supplied points | Leaflet and validated geometry; native CSS for attribution/layers, feature supplies places |
+| Price | Keep — display of already formatted amounts and reductions | Native text and accessible previous/current amount; calculation remains pricing-owned |
+| ProductCard | Move — product state, badges, saved action and localized catalog text | Catalog; React Aria Button/Link, Picture, Price, StockStatus, IconButton; shared callers incl. saved/Journal |
+| PromoCodeField | Move — applying/removing a commerce discount | Checkout/pricing; Input, Button, Icon; feature validates discount result |
+| QuantityInput | Keep — general numeric step control with bounds supplied | React Aria NumberField/Group/Input/Button/I18nProvider; no inventory logic |
+| Radio | Simplify — Vendra-styled React Aria Radio | React Aria Radio, RadioGroup styles and focus |
+| RadioGroup | Keep — field wrapper and locale-aware radio group | React Aria RadioGroup/I18nProvider, Field |
+| RangeSlider | Keep — styled single-purpose range control with thumb labels | React Aria Slider/Thumb/Track; preserve locale, bounds, keyboard; catalog supplies legal ranges |
+| ReminderRow | Move — occasion reminder actions and wording | Customer account; Badge, IconButton, Button, Switch |
+| ResendCode | Move — verification retry countdown and event | Customer identity; Button; preserve timer and accessible announcements |
+| SearchField | Keep — reusable labelled search input and clear action | React Aria SearchField/Input/Label/Button, Field |
+| SectionHeader | Keep — generic heading/action layout and optional navigation | Native heading, IconButton; callers own labels/content |
+| Select | Keep — branded field and popup selection | React Aria Select/ListBox/Popover/Button/I18nProvider, Field; portal and keyboard |
+| Skeleton | Simplify — generic loading shape with motion token | Native aria-hidden, reduced motion; caller owns aria-busy and data loading |
+| SkipLink | Simplify — accessible native navigation to content | Native anchor and focus styles; shell supplies localized label |
+| Spinner | Simplify — indeterminate status and decorative form | Native status/aria-hidden, CSS animation and reduced motion |
+| Stepper | Keep — generic step navigation based on supplied steps | React Aria Button, native ordered list; shell provides localized step labels/caption |
+| StockStatus | Move — product availability states and stock wording | Catalog; Icon, date/number locale formatting, validated stock model; preserve all consumers |
+| Switch | Simplify — styled React Aria Switch | React Aria Switch; preserve checked/controlled behavior |
+| Tabs | Keep — themed tab layout and RTL interaction | React Aria Tabs/TabList/Tab/TabPanel/I18nProvider; controlled state and panel focus |
+| Toast | Keep — shared transient notification appearance | React Aria Toast/Content/Button; generic messages, dismiss/action |
+| ToastRegion | Keep — accessible queue and region | React Aria ToastQueue/ToastRegion, Toast; preserve F6 navigation and region lifetime |
+| Tooltip | Simplify — themed tooltip on accessible interaction primitives | React Aria TooltipTrigger/Tooltip/Focusable; preserve focus/hover timing |
+| TrustSeal | Move — merchant trust seal kinds and labels | Shell; native link/media, validated tenant seal records; no fabricated marks |
+| VendraProvider | Keep — shared locale/router/theme-density context composition | React Aria I18nProvider/RouterProvider, existing contexts; keep tenant business config outside |
+
+For moved components, decide the feature's stable import surface first. Keep reusable generic
+parts in their existing owners when they already satisfy the contract. Move business wording,
+styles, specs and fixtures with the feature and update the gallery references, message types,
+component inventory and tests. The storefront keeps the same UI across demo and Laravel.
+PaymentStatus is an existing checkout component with demo behavior; ownership assessment does
+not authorize any change to online-payment capabilities or workflows.
+
+### Type and styling audit
+
+- **Types.** The current strict root TypeScript project checks `.ts`, `.tsx` and declaration
+  files; `checkJs` is disabled. `ButtonDOMProps` manually enumerates DOM props used by Button,
+  IconButton and Chip. Chip imports the type from Button and must continue to resolve during the
+  pilot. In the pilot compose React Aria public Button/Link types with explicit Vendra
+  additions, preserving existing common DOM/ARIA props, event semantics and typed refs for action
+  and anchor elements. Preserve explicit variant enums, consumer `className` and `style`, and
+  the distinction between navigation and submit/action props. Remove a `.d.ts` only when its
+  implementation owns the corresponding types and all runtime/type imports resolve. Type errors
+  for unknown variants and valid combinations belong in `tests/fixtures/component-types.tsx`.
+- **React Aria.** Button's existing pending implementation blocks pointer, keyboard, implicit
+  form submission and delayed clicks, retains focus and avoids broken status announcements after
+  unmount; preserve these tested semantics. IconButton's accessible label, native title, active
+  state, count badge (including Persian numerals), inverse focus ring and touch target are pilot
+  contracts. The current IconButton link branch ignores its `disabled` prop; its test covers
+  a disabled button only. Resolve the intended disabled-link contract explicitly in the pilot
+  approval, with a regression case for keyboard/pointer activation. Use React Aria data attributes
+  for interaction styles, with explicit Vendra pending
+  state where needed. Native controls and native CSS remain appropriate when equivalent.
+- **Icons and placeholders.** `Icon/icon-svgs.js` is the canonical bundled Lucide source. CSS
+  masks inherit color, accessible labels are optional, and the directional list controls RTL
+  mirroring. Preserve brand media and specialist assets (including map assets); keep size scaling,
+  fallback and accessible naming. Picture, Skeleton, Spinner, Alert and EmptyState are generic
+  visual building blocks. The owning feature selects error/empty/loading/disabled/unsupported
+  content, and provides data-derived image URLs, alt text and labels. Form placeholders never
+  substitute for labels.
+- **Tailwind.** `src/app/_styles/tailwind.css` uses 4.3.5 theme and utilities imports with
+  `prefix(tw)` and `source(none)`, omits Preflight and scans app/storefront JS/JSX/TSX; it excludes
+  `.ts` and design-system source. Extend the explicit scan for literal TS/TSX variant strings
+  and shared components as part of the pilot. Existing `@theme inline` aliases resolve runtime
+  tenant variables, rather than copying palette values. Reuse this mapping, including current
+  768/1024/1440 breakpoints, logical spacing, focus and motion tokens. Semantic aliases that are
+  absent can be added only for existing tokens used by the pilot. Preserve Clay/Fern, density
+  scaling, Persian typography and the `vendra` cascade order including unlayered consumer CSS.
+- **CSS.** There are 70 source files importing `utils/cx.js` at this revision. Retire callers in
+  their own migrations. Button and IconButton CSS includes native hover media, `any-pointer:
+  coarse` touch sizing, active/disabled/pending state, inverse focus and count geometry. Existing
+  `.ag-btn` / `.ag-iconbtn` hooks are used by storefront CSS (`headings.css`, `page-layouts.css`,
+  catalog product and shell carousel CSS), Spinner, ProductCard and browser selectors. Keep root
+  and child hooks until affected consumers have been migrated or verified; test overrides in
+  both contexts. Keep justified animation, complex selectors and third-party CSS colocated;
+  dynamic values may use validated CSS variables or inline styles. No CSS Modules, additional
+  general class helper, direct clsx/CVA/Sass, Preflight change, or new icon library is proposed.
+- **Themes and distribution.** Generated theme schemas, tenant specs, semantic aliases, defaults,
+  contrast checks, focus/density and logical RTL rules stay authoritative. The existing
+  `tests/tenants.test.mjs`, theme type fixture and gallery Contrast/Theme builder checks cover
+  these conventions. Components use one
+  implementation for all themes and providers. The design system remains internal; preserve
+  public exports and boundaries so future extraction is feasible if there is another consumer.
+
+### Compatibility experiments (Section A)
+
+The tests used the repository's pinned Tailwind CSS/PostCSS 4.3.5, React Aria Components 1.23.0,
+TypeScript compiler and Rolldown. Candidate packages were installed at exact versions in temporary
+outside-repository directories; the application dependency manifest and lockfile are unmodified.
+
+1. Generated utilities with the current stylesheet and a disposable `.ts` source under
+   `src/design-system/components`. The existing source configuration did not generate the
+   unique `tw:data-[pressed]:px-4` probe. Adding
+   `@source "../../design-system/components/**/*.{js,jsx,ts,tsx}";` generated all tested
+   classes, including responsive `tw:md:px-6`, state `tw:data-[pressed]:px-4`, arbitrary
+   `tw:h-[var(--control-h-lg)]`, logical `tw:ps-4h` and reduced-motion variants. Semantic
+   `tw:rounded-control`, `tw:px-4h` and `tw:bg-sunken` emitted the corresponding existing
+   `--radius-control`, `--space-4h` and `--surface-sunken` variables. Unoptimized CSS for this
+   isolated experiment was 22,589 bytes before and 23,181 with the probe. This is a source
+   discovery measurement; actual production CSS and JS sizes must be measured in the pilot.
+2. Tailwind Variants **4.2.2** default merging recognized `tw:` state/responsive prefixes but
+   retained both `tw:rounded-control` and `tw:rounded-pill` for an override. The supported
+   `tailwind-variants/config` `createTV` entry with `twMergeConfig` below resolved the conflict,
+   including font sizing and text color as separate groups, and preserved caller-owned classes.
+   Compound variants, slots, className override, arbitrary height, responsive and pressed-state
+   merging all passed. Strict TypeScript accepted legal variants and rejected an unknown one.
+   The config is a compatibility example, not a component API or complete token map.
+
+   ```ts
+   import {createTV} from 'tailwind-variants/config';
+
+   const tv = createTV({
+     twMergeConfig: {
+       prefix: 'tw',
+       extend: {
+         theme: {
+           text: ['2xs', 'md'],
+           radius: ['control', 'pill', 'xs'],
+           spacing: ['tap', '4h', '5h', 'gutter']
+         }
+       }
+     }
+   });
+
+   const button = tv({
+     base: 'tw:px-2 tw:rounded-control tw:text-md tw:text-body tw:bg-accent',
+     variants: {size: {sm: 'tw:gap-2', lg: 'tw:gap-4'}},
+     defaultVariants: {size: 'sm'}
+   });
+   // Override keeps one radius, size and color, and independent non-conflicting utilities.
+   button({size: 'lg', className: 'tw:rounded-pill tw:text-2xs tw:text-secondary'});
+   ```
+
+3. Tailwind Variants **3.3.1** with Tailwind Merge **3.7.3** produced the same configured
+   runtime merge and slot results, but its published `TWMergeConfig` type rejected literal
+   `prefix` in strict TypeScript. The v4 release exposes the typed custom configuration API.
+   No React Aria Tailwind plugin was necessary for the tested native data attribute variants.
+4. Minified/gzipped Rolldown probe measuring a small exported variant factory including its
+   actual dependency code (bytes, not a route budget):
+
+   | Candidate | Gzip bytes |
+   | --- | ---: |
+   | 4.2.2 default | 16,948 |
+   | 4.2.2 configured | 26,878 |
+   | 4.2.2 lite | 5,660 |
+   | 3.3.1 configured with Tailwind Merge 3.7.3 | 12,760 |
+
+   The existing baseline passed at 39.6 KiB for the whole library (43.5 KiB limit), largest
+   individual export 12.3 KiB (15 KiB limit). Even the smaller configured probe would use
+   most of a component's existing allowance. The `lite` entry is smaller but retains both
+   `tw:px-2` and `tw:px-5` as well as both conflicting radius classes; it cannot by itself
+   meet the required class override behavior. **The pilot must resolve this measured cost**
+   while preserving override behavior. 4.2.2 is the type-compatible candidate, not an approved
+   production pin. Evaluate the package's smaller supported entry points and a bounded shared
+   merger strategy against equivalent conflict, type, tree-shaking and actual route/component
+   budget tests. If compliant integration is infeasible, report concrete results for a separate
+   maintainer decision before changing a budget or dependency policy. Do not exclude the
+   dependency from measurement or weaken existing checks just to pass the pilot.
+
+### Tooling and rollout
+
+The audit-only section does not alter runtime code, tokens, generated assets, tests or dependencies.
+The next section migrates Button and IconButton together in one PR, subject to approval. Update
+these consumers as needed in the same bounded migration:
+
+| Consumer | Required compatibility work |
+| --- | --- |
+| `src/design-system/index.js`, direct imports, fixture `design-system.js`, declaration imports | Resolve the new `.tsx` exports/types and preserve ref/prop contracts; avoid duplicate declarations and entry points. |
+| `tools/new-component.mjs`, `tests/component-scaffolding.test.mjs`, component READMEs and `CONTRIBUTING.md` | Scaffold native TypeScript and approved token utilities once proven; preserve gallery, colocated fixtures/specs and bilingual messages. |
+| `tests/components.test.mjs`, `tests/design-system.test.mjs`, `tests/fixtures/component-types.tsx` | Inventory both JS and TS during transition; preserve caller, unique implementation, SSR markup, fixture/spec, and strict type assertions. |
+| `src/app/_styles/tailwind.css`, `tools/next/fixture-styles.mjs`, `tools/next/prepare-fixtures.mjs` | Use one compiled prefixed utility source for Next server, export and standalone fixture runtime. Confirm design-system gallery pages that load raw shared CSS also receive the needed compiled styles. |
+| `src/design-system/storefront.css`, `styles.css`, `components/index.css`, `thumbnail.html` | Audit legacy component CSS imports and thumbnail's partial stylesheet. Thumbnail presently uses token/brand visuals; retain those and verify any migrated component in partial consumers before removing CSS. |
+| `e2e/design-system/{refs,attributes,package,ui-gallery}.spec.mjs`, component specs, device/storefront selectors, `tests/assets.test.mjs` | Preserve legacy CSS hooks until consumers migrate; prefer semantic locators where behavior is being tested. Exercise hover/pressed/focus/loading/disabled, native link cancellation and submit recovery, external class/style overrides and mobile touch targets. |
+| `tests/size.test.mjs`, production browser performance/visual tests | Keep dependency and tree-shaking accounting, prove tested server and Pages static output and measure CSS/JS and route impact. Review screenshot changes against the existing baselines. |
+
+After the pilot is accepted, group migrations into independently approved families. Field and
+choice controls (including DatePicker) share types and styles; navigation/overlays share
+React Aria and focus dependencies; display/placeholders/icons share token and asset rules;
+feature-owned controls move with their callers. Split those families further where their
+interactions or ownership require focused review. Each component's ownership, types, style
+and associated coverage are migrated together. Keep the existing provider boundaries,
+locale opt-in, RTL, public URLs and offline commerce contracts. No backend changes are needed.
+
+Before each family PR, check existing consumers, identify its precise scope and run the existing
+checks. Add behavioral assertions for the contracts being changed. For the pilot retain
+`npm run check`, `npm test`, `npm run test:e2e` (or relevant component/fixture plus full required
+CI), server build and demo export smoke; serialize builds that share output. Use gallery and
+responsive visual/axe tests across Clay/Fern, English/Persian LTR/RTL, pointer/keyboard and
+mobile/desktop; include tenant schema, contrast and focus visibility, disabled/pending recovery,
+consumer overrides and native CSS exceptions. The complete migration closes #730 and #733 only
+after their respective acceptance criteria, including theme/asset and ownership decisions, are
+verified. Later styling and ownership work must continue to follow the same contracts.
