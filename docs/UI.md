@@ -305,7 +305,7 @@ The runtime uses Tailwind's own cascade for overrides. Apply `tw:component:` to 
 classes inside reusable implementations, and ordinary `tw:` classes at call sites. In the
 reference stylesheet the existing Tailwind `utilities` layer retains its priority relative
 to `vendra` layers. Within it, `component` utilities sit in the nested `defaults` layer, below
-ordinary caller utilities. The native base anchor rule excludes only Button/IconButton link
+ordinary caller utilities. The native base and storefront shell anchor rules exclude only Button/IconButton link
 hooks so these two components own their token-based link appearance. Other anchor styles retain
 their existing cascade. The latter therefore win even if their utility declaration is
 compiled earlier. Scoped native CSS keeps precedence for existing contextual overrides and

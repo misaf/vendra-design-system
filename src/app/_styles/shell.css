@@ -2,11 +2,11 @@
 body {
   margin: 0;
 }
-a {
+a:where(:not(.ag-btn, .ag-iconbtn)) {
   color: var(--text-accent);
 }
 @media (hover: hover) {
-  a:hover {
+  a:where(:not(.ag-btn, .ag-iconbtn)):hover {
     color: var(--accent-hover);
   }
 }

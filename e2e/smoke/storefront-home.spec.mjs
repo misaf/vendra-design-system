@@ -22,6 +22,18 @@ for (const lang of ['en', 'fa']) {
           expect(await links.last().getAttribute('href')).toContain('RICH');
           await expect(page.locator('.vf-home-weddings, .vf-home-categories')).toHaveCount(0);
           await expect(featured.locator('.ag-product__fav')).toHaveCount(0);
+        } else {
+          const wedding = page.locator('.vf-home-weddings a.ag-btn--primary');
+          await expect(wedding).toBeVisible();
+          const colors = await wedding.evaluate(link => {
+            const sample = document.createElement('span');
+            sample.style.color = 'var(--text-on-accent)';
+            link.append(sample);
+            const result = [getComputedStyle(link).color, getComputedStyle(sample).color];
+            sample.remove();
+            return result;
+          });
+          expect(colors[0]).toBe(colors[1]);
         }
         const output = 'e2e/test-results/home-parity';
         mkdirSync(output, {recursive: true});
