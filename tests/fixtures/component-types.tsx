@@ -1,3 +1,4 @@
+import {Switch} from '../../src/design-system/components/Switch/Switch.tsx';
 import {ChoiceGroup} from '../../src/design-system/components/ChoiceGroup/ChoiceGroup.tsx';
 import {ChoiceTile} from '../../src/design-system/components/ChoiceTile/ChoiceTile.tsx';
 import {Checkbox} from '../../src/design-system/components/Checkbox/Checkbox.tsx';
@@ -136,3 +137,15 @@ export const invalidChoiceSize = <ChoiceTile label="Small" value="small" size="x
 export const missingChoiceLabel = <ChoiceTile value="small" />;
 // @ts-expect-error Grid columns are numeric.
 export const invalidChoiceColumns = <ChoiceGroup columns="3">{null}</ChoiceGroup>;
+
+export const typedSwitch = (
+  <Switch
+    ref={createRef<HTMLInputElement>()}
+    checked
+    name="stock"
+    value={1}
+    onChange={checked => checked.valueOf()}
+  />
+);
+// @ts-expect-error Switch change callbacks receive boolean state.
+export const invalidSwitch = <Switch onChange={(value: string) => value.trim()} />;
