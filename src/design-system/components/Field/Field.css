@@ -1,20 +1,20 @@
 /* Label, hint and error around a form control (.ag-field), fieldsets, and the text-control shell (.ag-input) used by Input and Select. */
-.ag-field {
+.ag-field:where(:not(.ag-field--utilities)) {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   font-family: var(--font-body);
 }
-.ag-field__label {
+.ag-field__label:where(:not(.ag-field__label--utilities)) {
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
 }
-.ag-field__hint {
+.ag-field__hint:where(:not(.ag-field__hint--utilities)) {
   font-size: var(--text-xs);
   color: var(--text-muted);
 }
-.ag-field__hint--error {
+.ag-field__hint--error:where(:not(.ag-field__hint--utilities)) {
   color: var(--danger);
 }
 .ag-field--check {
@@ -33,7 +33,7 @@
   padding: 0;
   margin-bottom: var(--space-2);
 }
-.ag-input {
+.ag-input:where(:not(.ag-input--utilities)) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -43,10 +43,12 @@
   border: var(--border-hair) solid var(--border-input);
   border-radius: var(--radius-sm);
   color: var(--text-muted);
+  position: relative;
+}
+.ag-input {
   transition:
     border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
-  position: relative;
 }
 @media (hover: hover) {
   .ag-input:hover {
@@ -64,8 +66,8 @@
   background: var(--surface-disabled);
   opacity: var(--opacity-disabled);
 }
-.ag-input input,
-.ag-input textarea {
+.ag-input:where(:not(.ag-input--utilities)) input,
+.ag-input:where(:not(.ag-input--utilities)) textarea {
   flex: 1;
   min-width: 0;
   border: 0;
@@ -76,14 +78,24 @@
   color: var(--text-body);
   padding-block: var(--space-3);
 }
-.ag-input textarea {
+.ag-input:where(:not(.ag-input--utilities)) textarea {
   resize: vertical;
   min-height: 96px;
   line-height: var(--lh-body);
 }
-.ag-input input::placeholder,
-.ag-input textarea::placeholder {
+.ag-input:where(:not(.ag-input--utilities)) input::placeholder,
+.ag-input:where(:not(.ag-input--utilities)) textarea::placeholder {
   color: var(--text-muted);
+}
+.ag-input--utilities :is(input, textarea) {
+  font-family: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  font-variant: inherit;
+  line-height: inherit;
+}
+.ag-input--utilities textarea {
+  line-height: var(--lh-body);
 }
 .ag-input__chev {
   position: absolute;

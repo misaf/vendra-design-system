@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {Input} from '../Input/Input.jsx';
+import {Input} from '../Input/Input.tsx';
 import {latin} from '../../utils/input.js';
 import {cx} from '../../utils/cx.js';
 

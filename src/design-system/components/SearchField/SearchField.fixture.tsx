@@ -1,5 +1,5 @@
 import React from 'react';
-import {SearchField} from './SearchField.jsx';
+import {SearchField} from './SearchField.tsx';
 
 export function Fixture() {
   const [query, setQuery] = React.useState('peony');

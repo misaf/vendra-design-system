@@ -17,7 +17,7 @@ const {fieldId, messageId, message, controlProps} = useField({id, hint, error});
 
 - `useField` returns the control id, the message id and `controlProps` (`aria-invalid`, `aria-describedby`, `aria-errormessage`). An error replaces the hint.
 - `FieldMessage` renders the hint or error under the control (`.ag-field__hint`, red with `error`).
-- `Field.css` holds `.ag-field` (label/control/message stack), `.ag-fieldset` and `.ag-input`, the bordered shell of Input and Select.
+- `field-styles.ts` holds the shared Tailwind defaults for Input and SearchField. `Field.css` retains shared interaction styles and legacy `.ag-field`, `.ag-fieldset` and `.ag-input` defaults for other controls.
 
 ## Usage
 

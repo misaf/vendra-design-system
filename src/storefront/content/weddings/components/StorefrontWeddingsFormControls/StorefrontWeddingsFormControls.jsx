@@ -3,8 +3,8 @@ import {Button} from '../../../../../design-system/components/Button/Button.tsx'
 import {Card} from '../../../../../design-system/components/Card/Card.jsx';
 import {DatePicker} from '../../../../../design-system/components/DatePicker/DatePicker.jsx';
 import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
-import {Input} from '../../../../../design-system/components/Input/Input.jsx';
-import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.jsx';
+import {Input} from '../../../../../design-system/components/Input/Input.tsx';
+import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';
 import {Select} from '../../../../../design-system/components/Select/Select.jsx';
 
 export function StorefrontWeddingsFormControls({

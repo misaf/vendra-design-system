@@ -29,3 +29,29 @@ test('multiline is a textarea; the start icon is decorative', async ({page}) => 
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'Input');
 });
+
+for (const lang of ['en', 'fa']) {
+  test(`native refs, disabled state and consumer spacing (${lang})`, async ({page}) => {
+    await openComponent(page, 'Input', lang);
+    const note = page.getByRole('textbox', {name: 'Note'});
+    const message = page.getByRole('textbox', {name: 'Message'});
+    const disabled = page.getByRole('textbox', {name: 'Disabled'});
+    await page.getByRole('button', {name: 'Focus note'}).click();
+    await expect(note).toBeFocused();
+    await page.getByRole('button', {name: 'Focus message'}).click();
+    await expect(message).toBeFocused();
+    await expect(message).toHaveAccessibleDescription('Optional Additional details');
+    await expect(disabled).toBeDisabled();
+    await expect(disabled).toHaveValue('Locked');
+    const root = disabled.locator('xpath=../..');
+    const expectedGap = await root.evaluate(el => {
+      const probe = document.createElement('span');
+      probe.style.gap = 'var(--space-4)';
+      el.append(probe);
+      const gap = getComputedStyle(probe).gap;
+      probe.remove();
+      return gap;
+    });
+    await expect(root).toHaveCSS('gap', expectedGap);
+  });
+}

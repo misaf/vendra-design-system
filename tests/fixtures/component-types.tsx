@@ -1,3 +1,7 @@
+import {Input} from '../../src/design-system/components/Input/Input.tsx';
+import {SearchField} from '../../src/design-system/components/SearchField/SearchField.tsx';
+import {PhoneInput} from '../../src/design-system/components/PhoneInput/PhoneInput.tsx';
+import {FieldMessage} from '../../src/design-system/components/Field/Field.tsx';
 import {createRef} from 'react';
 import {IconButton} from '../../src/design-system/components/IconButton/IconButton.tsx';
 import {Button} from '../../src/design-system/components/Button/Button.tsx';
@@ -56,3 +60,29 @@ commerce.summaryRows(
 );
 // @ts-expect-error Summary callers must supply localized balance discount wording.
 commerce.summaryRows(totals, '', labels, String);
+
+export const typedFields = (
+  <>
+    <Input
+      ref={createRef<HTMLInputElement>()}
+      name="email"
+      type="email"
+      onChange={value => value.toUpperCase()}
+    />
+    <Input ref={createRef<HTMLTextAreaElement>()} multiline rows={4} label="Message" />
+    <SearchField ref={createRef<HTMLInputElement>()} onSubmit={value => value.trim()} />
+    <PhoneInput
+      ref={createRef<HTMLInputElement>()}
+      onChange={(typed, parsed) => `${typed} ${parsed.number} ${parsed.mobile}`}
+    />
+    <FieldMessage id="error" ref={createRef<HTMLSpanElement>()} error>
+      Required
+    </FieldMessage>
+  </>
+);
+// @ts-expect-error Text fields accept string values.
+export const invalidField = <Input value={23} />;
+// @ts-expect-error Phone input only renders a native input.
+export const invalidPhone = <PhoneInput multiline />;
+// @ts-expect-error Search keeps the search input type.
+export const invalidSearch = <SearchField type="email" />;

@@ -1,7 +1,7 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
-import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.jsx';
+import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';
 
 export function StorefrontSigninPhoneControls({problems, phone, send}) {
   return (

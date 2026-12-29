@@ -22,7 +22,7 @@ import {GregorianCalendar, PersianCalendar, parseDate, toCalendar} from '@intern
 import {Icon} from '../Icon/Icon.jsx';
 import {dates} from '../../utils/dates.js';
 import {Select} from '../Select/Select.jsx';
-import {FieldMessage} from '../Field/Field.jsx';
+import {FieldMessage} from '../Field/Field.tsx';
 import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';
 import {useLocaleConfig} from '../../utils/locale.js';

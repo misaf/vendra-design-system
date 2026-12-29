@@ -4,20 +4,6 @@
   -webkit-appearance: none;
   appearance: none;
 }
-.ag-search__clear {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  inline-size: var(--tap-min);
-  block-size: var(--tap-min);
-  margin-inline-end: calc(var(--space-3) * -1);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
 .ag-search__clear[data-hovered] {
   background: var(--surface-hover);
   color: var(--text-body);

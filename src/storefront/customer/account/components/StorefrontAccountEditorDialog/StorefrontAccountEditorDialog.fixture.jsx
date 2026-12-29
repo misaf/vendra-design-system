@@ -1,5 +1,5 @@
 import React from 'react';
-import {Input} from '../../../../../design-system/components/Input/Input.jsx';
+import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {StorefrontAccountEditorDialog} from './StorefrontAccountEditorDialog.jsx';
 
 const copy = {

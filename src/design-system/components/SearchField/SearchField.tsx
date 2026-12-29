@@ -1,17 +1,41 @@
 'use client';
 
 import React from 'react';
+
+import type {DataAttributes} from '../../utils/root-attributes.js';
+
 import {
   Button,
   Input as AriaInput,
   Label,
-  SearchField as AriaSearchField
+  SearchField as AriaSearchField,
+  type SearchFieldProps as AriaSearchFieldProps
 } from 'react-aria-components';
 import {Icon} from '../Icon/Icon.jsx';
-import {useField, FieldMessage} from '../Field/Field.jsx';
-import {cx} from '../../utils/cx.js';
+import {useField, FieldMessage} from '../Field/Field.tsx';
+import {fieldRoot, fieldLabel, inputShell, textControl} from '../Field/field-styles.ts';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';
+
+export interface SearchFieldProps
+  extends
+    Omit<
+      React.InputHTMLAttributes<HTMLInputElement>,
+      'onChange' | 'onSubmit' | 'value' | 'defaultValue' | 'type'
+    >,
+    DataAttributes,
+    Pick<AriaSearchFieldProps, 'value' | 'defaultValue' | 'onChange' | 'onSubmit' | 'onClear'> {
+  /** The native input, for focusing it or a form library. */
+  ref?: React.Ref<HTMLInputElement>;
+  label?: string;
+  /** Helper text below the control, linked with aria-describedby="{id}-hint" */
+  hint?: string;
+  /** Error message: danger border, aria-invalid, and aria-errormessage → the hint element */
+  error?: string;
+  /** The clear button's accessible name. Default: "Clear search" in the current language */
+  clearLabel?: string;
+}
+/** React Aria SearchField styled like Input: Esc or the clear button empties it, Enter submits. */
 
 // A search box on React Aria's SearchField, styled like Input: a search icon, the text, and a clear
 // button once there is text. Esc clears the text, Enter calls onSubmit(value). value or defaultValue
@@ -34,12 +58,13 @@ export function SearchField({
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
+  ref,
   ...rest
-}) {
+}: SearchFieldProps) {
   const {fieldId, messageId, message, controlProps} = useField({id, hint, error, describedBy});
   const text = useMessages('SearchField', messages, {clear: clearLabel});
   // Clicking the padding around the control (or its icon) focuses the control.
-  const focusControl = event => {
+  const focusControl = (event: React.MouseEvent<HTMLSpanElement>) => {
     if (event.target === event.currentTarget) document.getElementById(fieldId)?.focus();
   };
   return (
@@ -57,17 +82,20 @@ export function SearchField({
       aria-labelledby={labelledBy}
       aria-describedby={controlProps['aria-describedby']}
       aria-errormessage={controlProps['aria-errormessage']}
-      className={cx('ag-field ag-search', className)}
+      className={`ag-search ${fieldRoot}${className ? ` ${className}` : ''}`}
       style={style}
     >
-      {label && <Label className="ag-field__label">{label}</Label>}
+      {label && <Label className={fieldLabel}>{label}</Label>}
       <span
-        className={cx('ag-input', error && 'ag-input--error', disabled && 'ag-input--disabled')}
+        className={`${inputShell}${error ? ' ag-input--error' : ''}${disabled ? ' ag-input--disabled' : ''}`}
         onClick={focusControl}
       >
         <Icon name="search" size={18} />
-        <AriaInput {...rest} />
-        <Button className="ag-search__clear" aria-label={text.clear}>
+        <AriaInput {...rest} ref={ref} className={textControl} />
+        <Button
+          className="ag-search__clear tw:component:inline-grid tw:component:place-items-center tw:component:flex-none tw:component:size-tap tw:component:me-[calc(var(--space-3)*-1)] tw:component:p-0 tw:component:border-0 tw:component:rounded-[50%] tw:component:bg-transparent tw:component:text-quiet tw:component:cursor-pointer"
+          aria-label={text.clear}
+        >
           <Icon name="x" size={16} />
         </Button>
       </span>

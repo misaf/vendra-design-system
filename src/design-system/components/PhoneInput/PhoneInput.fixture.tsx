@@ -1,5 +1,5 @@
 import React from 'react';
-import {PhoneInput} from './PhoneInput.jsx';
+import {PhoneInput} from './PhoneInput.tsx';
 
 export function Fixture() {
   const [phone, setPhone] = React.useState('');
