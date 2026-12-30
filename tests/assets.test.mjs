@@ -38,6 +38,7 @@ for (const selector of [
   'tw\\:component\\:control-hover\\:bg-action-hover',
   'tw\\:component\\:size-tap',
   'tw\\:component\\:h-tap',
+  'tw\\:component\\:cursor-grab',
   'tw\\:component\\:border-input',
   'tw\\:component\\:placeholder\\:text-quiet',
   'tw\\:component\\:items-start',

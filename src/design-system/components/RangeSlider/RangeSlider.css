@@ -1,10 +1,3 @@
-.ag-range {
-  font-family: var(--font-body);
-}
-.ag-range__track {
-  position: relative;
-  height: 44px;
-}
 .ag-range__track::before,
 .ag-range__fill {
   content: '';
@@ -18,13 +11,9 @@
   inset-inline: 0;
   background: var(--border-input);
 }
-.ag-range__fill {
-  background: var(--text-accent);
-}
 .ag-range__rail {
   /* Pressable area (React Aria makes it position: relative): the handle centres run from 22px in
      from each end, as on a native range. */
-  height: 100%;
   margin-inline: 22px;
 }
 .ag-range__thumb {
@@ -33,7 +22,6 @@
   width: max(44px, var(--tap-min));
   height: max(44px, var(--tap-min));
   border-radius: 50%;
-  cursor: grab;
   background: radial-gradient(
     circle,
     var(--surface-card) 0 9px,
@@ -53,14 +41,6 @@
     var(--focus-ring) 13.5px 15px,
     transparent 15.5px
   );
-}
-.ag-range__vals {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
 }
 /* Forced colours drop backgrounds: the rail, the chosen span and the handles are redrawn in system
    colours. */

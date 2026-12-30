@@ -416,3 +416,11 @@ change types from React Aria NumberField and size variants from Tailwind Variant
 component utilities own the default layout, borders and typography. Native CSS retains
 the transparent root box, scaled button geometry, adaptive number input sizing, focus,
 disabled/hover states and coarse-pointer and TV density rules. Product and bag callers supply authoritative bounds.
+
+### Section C8 — RangeSlider
+
+RangeSlider retains its numeric tuple and single-value public contract in native TypeScript,
+using React Aria Slider types. Static semantic utilities cover layout and value typography.
+Native CSS retains the aligned rail/fill geometry, thumb gradients and density-sized targets,
+focus, dragging and forced-color rules. The component owns step separation, formatted
+accessible values and external label references; shop callers supply the bounds and callbacks.
