@@ -489,3 +489,12 @@ the documented standalone component-budget exception. Native CSS retains the shi
 keyframes, RTL animation direction, reduced motion and forced-color outlines. The root element
 and aria-hidden behavior, ref, DOM attributes, and class/style overrides remain supported;
 storefront loading wrappers continue to own their busy state and localized loading text.
+
+### Section C14 — Spinner
+
+Spinner retains its native TypeScript span contract, localized polite status announcement
+and decorative mode, with native TypeScript messages checked against `ComponentMessages`.
+Static semantic utilities cover ring and wrapper geometry, current-color border, logical open
+edge and alignment. Native CSS retains animation, reduced-motion timing and forced-color
+CanvasText/ButtonText treatment. Dynamic size, ref and DOM forwarding and caller class/style
+overrides remain supported. Button and PaymentStatus continue to own their pending behavior.

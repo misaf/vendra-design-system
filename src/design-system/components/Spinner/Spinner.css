@@ -1,16 +1,6 @@
 /* Spinner: a ring with one edge open, turning in the current text colour. */
-.ag-spinner {
-  display: inline-flex;
-  vertical-align: middle;
-}
 .ag-spin {
-  display: inline-block;
-  box-sizing: border-box;
-  border: 2px solid currentColor;
-  border-inline-end-color: transparent;
-  border-radius: 50%;
   animation: ag-spin 0.7s linear infinite;
-  flex: none;
 }
 @keyframes ag-spin {
   to {

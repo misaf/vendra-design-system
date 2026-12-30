@@ -4,7 +4,7 @@ import React from 'react';
 import {Button} from '../Button/Button.tsx';
 import {DetailList} from '../DetailList/DetailList.tsx';
 import {EmptyState} from '../EmptyState/EmptyState.jsx';
-import {Spinner} from '../Spinner/Spinner.jsx';
+import {Spinner} from '../Spinner/Spinner.tsx';
 import {cx} from '../../utils/cx.js';
 import {usePageLocale} from '../../utils/locale.js';
 import {useMessages} from '../../utils/messages.js';
