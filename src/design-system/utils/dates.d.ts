@@ -23,13 +23,14 @@ export interface Dates {
   ): {date: Date; days: number};
   /** Next Hijri (Umm al-Qura) month/day within 400 days. */
   nextHijri(hm: number, hd: number, today?: Date): {date: Date; days: number} | null;
-  /** Explicit Intl locale for a language + calendar, e.g. 'fa-IR-u-ca-persian'. */
-  locale(lang: Lang, cal?: Calendar): string;
+  /** Explicit Intl locale for a language + calendar. Persian for 'fa', English otherwise. */
+  locale(lang: string, cal?: Calendar): string;
   fullDate(date: Date | null | undefined, loc?: string, withWeekday?: boolean): string;
   dayMonth(date: Date, loc: string): string;
-  monthNames(cal: Calendar, lang: Lang): string[];
+  /** Localized month names in Persian for 'fa', English otherwise. */
+  monthNames(cal: Calendar, lang: string): string[];
   /** Persian digits for 'fa'. */
-  digits(n: number | string, lang: Lang): string;
+  digits(n: number | string, lang: string): string;
 }
 /** Jalali (Shamsi) / Gregorian date helpers. */
 export declare const dates: Dates;

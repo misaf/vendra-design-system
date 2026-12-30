@@ -154,6 +154,12 @@ assert.throws(
   /no rate/
 );
 assert.deepEqual([...ds.dates.g2j(new Date(2026, 2, 21, 12))], [1405, 1, 1]);
+assert.equal(ds.dates.daysInMonth('g', 2024, 2), 29);
+assert.equal(ds.dates.daysInMonth('g', 2026, 2), 28);
+assert.equal(ds.dates.daysInMonth('j', 1403, 12), 30);
+assert.equal(ds.dates.daysInMonth('j', 1404, 12), 29);
+assert.deepEqual(ds.dates.parts('j', ds.dates.toDate('g', 2026, 2, 28)), [1404, 12, 9]);
+assert.equal(ds.dates.iso(ds.dates.toDate('j', 1404, 12, 9)), '2026-02-28');
 // Pagination: first, last and one page either side of the current one; a one-page gap shows the page.
 assert.deepEqual(ds.paginationRange(5, 10), [1, null, 4, 5, 6, null, 10]);
 assert.deepEqual(ds.paginationRange(1, 3), [1, 2, 3]);

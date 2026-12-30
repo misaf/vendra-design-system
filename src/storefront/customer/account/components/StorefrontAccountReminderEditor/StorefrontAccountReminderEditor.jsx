@@ -1,5 +1,5 @@
 import React from 'react';
-import {DatePicker} from '../../../../../design-system/components/DatePicker/DatePicker.jsx';
+import {DatePicker} from '../../../../../design-system/components/DatePicker/DatePicker.tsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {Select} from '../../../../../design-system/components/Select/Select.tsx';
 
