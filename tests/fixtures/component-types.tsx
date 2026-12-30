@@ -4,12 +4,14 @@ import type {
   ChipProps,
   DetailListProps,
   DetailListRow,
-  SkeletonProps
+  SkeletonProps,
+  SpinnerProps
 } from '../../src/design-system/index.js';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
 import {DetailList} from '../../src/design-system/components/DetailList/DetailList.tsx';
 import {Skeleton} from '../../src/design-system/components/Skeleton/Skeleton.tsx';
+import {Spinner} from '../../src/design-system/components/Spinner/Spinner.tsx';
 import {Chip} from '../../src/design-system/components/Chip/Chip.tsx';
 import {
   RangeSlider,
@@ -322,3 +324,15 @@ export const typedSkeleton = <Skeleton {...skeletonProps} />;
 export const invalidSkeletonShape = <Skeleton shape="unknown" />;
 // @ts-expect-error Dynamic dimensions are CSS lengths or numbers.
 export const invalidSkeletonDimension = <Skeleton width={true} />;
+
+export const spinnerProps: SpinnerProps = {
+  size: 16,
+  decorative: true,
+  ref: createRef<HTMLSpanElement>(),
+  'data-test': 'spinner'
+};
+export const typedSpinner = <Spinner {...spinnerProps} />;
+// @ts-expect-error Spinner size is numeric.
+export const invalidSpinnerSize = <Spinner size="large" />;
+// @ts-expect-error Decorative mode is boolean.
+export const invalidSpinnerDecorative = <Spinner decorative="true" />;
