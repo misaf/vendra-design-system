@@ -35,6 +35,8 @@ assert.ok(
 assert.ok(tailwind.includes('@layer defaults'), 'the default variant utility layer is compiled');
 for (const selector of [
   'tw\\:component\\:h-control-md',
+  'tw\\:component\\:size-\\[48px\\]',
+  'tw\\:component\\:rounded-\\[50\\%\\]',
   'tw\\:component\\:wrap-anywhere',
   'tw\\:component\\:m-\\[2px_0_0\\]',
   'tw\\:component\\:bg-card',

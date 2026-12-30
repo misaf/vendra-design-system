@@ -14,3 +14,7 @@ Loading placeholder on --surface-sunken with a soft shimmer (off under reduced m
 **Use when:** Placeholder at the final size while content loads — product cards, line items, text.
 
 **Don’t use when:** Don’t use for actions in flight (Button `loading`) or for waits under ~300ms.
+
+The native TypeScript `SkeletonProps` contract supports dynamic CSS dimensions, element refs
+and DOM attributes as well as consumer class/style overrides. Static Tailwind utilities cover
+shape geometry; native CSS retains the RTL-aware shimmer and accessibility media rules.

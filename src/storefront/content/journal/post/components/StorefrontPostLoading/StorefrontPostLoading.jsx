@@ -1,5 +1,5 @@
 import React from 'react';
-import {Skeleton} from '../../../../../../design-system/components/Skeleton/Skeleton.jsx';
+import {Skeleton} from '../../../../../../design-system/components/Skeleton/Skeleton.tsx';
 
 export function StorefrontPostLoading({title, message}) {
   return (

@@ -3,11 +3,13 @@ import type {
   CardProps,
   ChipProps,
   DetailListProps,
-  DetailListRow
+  DetailListRow,
+  SkeletonProps
 } from '../../src/design-system/index.js';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
 import {DetailList} from '../../src/design-system/components/DetailList/DetailList.tsx';
+import {Skeleton} from '../../src/design-system/components/Skeleton/Skeleton.tsx';
 import {Chip} from '../../src/design-system/components/Chip/Chip.tsx';
 import {
   RangeSlider,
@@ -307,3 +309,16 @@ export const typedDetailList = (
 export const invalidDetailRow = <DetailList rows={[{label: 'Missing value'}]} />;
 // @ts-expect-error Empty rows are false or null.
 export const invalidDetailList = <DetailList rows={[true]} />;
+
+export const skeletonProps: SkeletonProps = {
+  shape: 'circle',
+  width: '2rem',
+  height: 32,
+  ref: createRef<HTMLElement>(),
+  'data-test': 'skeleton'
+};
+export const typedSkeleton = <Skeleton {...skeletonProps} />;
+// @ts-expect-error Unknown placeholder shapes remain rejected.
+export const invalidSkeletonShape = <Skeleton shape="unknown" />;
+// @ts-expect-error Dynamic dimensions are CSS lengths or numbers.
+export const invalidSkeletonDimension = <Skeleton width={true} />;
