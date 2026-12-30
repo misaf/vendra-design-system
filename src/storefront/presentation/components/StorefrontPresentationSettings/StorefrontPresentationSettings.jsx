@@ -8,7 +8,7 @@ import {Input} from '../../../../design-system/components/Input/Input.tsx';
 import {Picture} from '../../../../design-system/components/Picture/Picture.jsx';
 import {SearchField} from '../../../../design-system/components/SearchField/SearchField.tsx';
 import {Select} from '../../../../design-system/components/Select/Select.jsx';
-import {Switch} from '../../../../design-system/components/Switch/Switch.jsx';
+import {Switch} from '../../../../design-system/components/Switch/Switch.tsx';
 
 function PinInput({label, hint, onSave}) {
   const [value, setValue] = React.useState('');

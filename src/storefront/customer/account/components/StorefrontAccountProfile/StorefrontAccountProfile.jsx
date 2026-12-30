@@ -3,7 +3,7 @@ import {Button} from '../../../../../design-system/components/Button/Button.tsx'
 import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {Select} from '../../../../../design-system/components/Select/Select.jsx';
-import {Switch} from '../../../../../design-system/components/Switch/Switch.jsx';
+import {Switch} from '../../../../../design-system/components/Switch/Switch.tsx';
 
 export function StorefrontAccountProfile({problems, name, phone, email, language, sms, save}) {
   return (

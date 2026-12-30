@@ -5,7 +5,7 @@ import {Icon} from '../Icon/Icon.jsx';
 import {Badge} from '../Badge/Badge.jsx';
 import {IconButton} from '../IconButton/IconButton.tsx';
 import {Button} from '../Button/Button.tsx';
-import {Switch} from '../Switch/Switch.jsx';
+import {Switch} from '../Switch/Switch.tsx';
 import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';

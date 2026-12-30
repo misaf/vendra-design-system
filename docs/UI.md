@@ -371,3 +371,11 @@ and its label with mutually exclusive default utilities. Retain `ag-choices`,
 Native CSS preserves hover, disabled, selected, validation, focus, reduced-motion and
 forced-color behavior. React Aria continues to own the group selection, locale, form
 and keyboard interactions.
+
+### Section C4 — Switch
+
+Switch uses native TypeScript and the React Aria boolean selection contract. Static component
+utilities own the default layout, typography and track/thumb appearance; the native CSS retains
+scaled travel and geometry, TV targets, disabled/focus states, transitions and forced colors.
+The public native input ref, form attributes and contextual hooks remain supported. No variant
+runtime is needed for this control; the existing small-export budget continues to apply.

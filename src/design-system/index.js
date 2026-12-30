@@ -64,7 +64,7 @@ export * from './components/SkipLink/SkipLink.jsx';
 export * from './components/Spinner/Spinner.jsx';
 export * from './components/Stepper/Stepper.jsx';
 export * from './components/StockStatus/StockStatus.jsx';
-export * from './components/Switch/Switch.jsx';
+export * from './components/Switch/Switch.tsx';
 export * from './components/Tabs/Tabs.jsx';
 export * from './components/Toast/Toast.jsx';
 export * from './components/ToastRegion/ToastRegion.jsx';
