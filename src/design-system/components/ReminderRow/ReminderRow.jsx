@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Icon} from '../Icon/Icon.jsx';
-import {Badge} from '../Badge/Badge.jsx';
+import {Badge} from '../Badge/Badge.tsx';
 import {IconButton} from '../IconButton/IconButton.tsx';
 import {Button} from '../Button/Button.tsx';
 import {Switch} from '../Switch/Switch.tsx';

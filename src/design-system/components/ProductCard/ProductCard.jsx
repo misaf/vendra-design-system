@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Button, Link} from 'react-aria-components';
-import {Badge} from '../Badge/Badge.jsx';
+import {Badge} from '../Badge/Badge.tsx';
 import {IconButton} from '../IconButton/IconButton.tsx';
 import {Picture} from '../Picture/Picture.jsx';
 import {Price} from '../Price/Price.jsx';

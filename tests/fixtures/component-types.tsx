@@ -1,4 +1,5 @@
-import type {ChipProps} from '../../src/design-system/index.js';
+import type {BadgeProps, ChipProps} from '../../src/design-system/index.js';
+import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Chip} from '../../src/design-system/components/Chip/Chip.tsx';
 import {
   RangeSlider,
@@ -263,3 +264,12 @@ export const typedChip = <Chip {...chipProps} aria-describedby="filter-hint" dat
 export const invalidChipSelection = <Chip selected="true" />;
 // @ts-expect-error The ref targets a button.
 export const invalidChipRef = <Chip ref={createRef<HTMLDivElement>()} />;
+
+export const badgeProps: BadgeProps = {
+  tone: 'success',
+  ref: createRef<HTMLSpanElement>(),
+  'data-status': 'ready'
+};
+export const typedBadge = <Badge {...badgeProps} aria-describedby="status-hint" />;
+// @ts-expect-error Unknown badge tones remain rejected.
+export const invalidBadge = <Badge tone="unknown" />;
