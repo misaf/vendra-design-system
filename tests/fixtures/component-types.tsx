@@ -1,4 +1,8 @@
 import {
+  RangeSlider,
+  type RangeSliderProps
+} from '../../src/design-system/components/RangeSlider/RangeSlider.tsx';
+import {
   QuantityInput,
   type QuantityStepperProps
 } from '../../src/design-system/components/QuantityInput/QuantityInput.tsx';
@@ -214,3 +218,19 @@ export const typedQuantity = <QuantityInput {...quantityProps} />;
 export const invalidQuantitySize = <QuantityInput size="lg" />;
 // @ts-expect-error Quantity values must be numeric.
 export const invalidQuantityValue = <QuantityInput value="2" />;
+
+export const rangeProps: RangeSliderProps = {
+  value: [20, 80],
+  min: 0,
+  max: 100,
+  onChange: value => (Array.isArray(value) ? value[0].toFixed() : value.toFixed()),
+  ref: createRef<HTMLDivElement>()
+};
+export const typedRange = <RangeSlider {...rangeProps} />;
+export const typedSingle = (
+  <RangeSlider range={false} defaultValue={5} formatValue={value => value.toFixed()} />
+);
+// @ts-expect-error A range accepts exactly two numeric endpoints.
+export const invalidRangeValue = <RangeSlider value={[1, 2, 3]} />;
+// @ts-expect-error Slider values are numeric.
+export const invalidSingleValue = <RangeSlider range={false} value="5" />;

@@ -53,7 +53,7 @@ export * from './components/ProductCard/ProductCard.jsx';
 export * from './components/QuantityInput/QuantityInput.tsx';
 export * from './components/Radio/Radio.tsx';
 export * from './components/RadioGroup/RadioGroup.tsx';
-export * from './components/RangeSlider/RangeSlider.jsx';
+export * from './components/RangeSlider/RangeSlider.tsx';
 export * from './components/ReminderRow/ReminderRow.jsx';
 export * from './components/SearchField/SearchField.tsx';
 export * from './components/SectionHeader/SectionHeader.jsx';
