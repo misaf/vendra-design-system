@@ -1,5 +1,6 @@
 import '../card-runtime.js';
-const {SearchField, FilterBar, Breadcrumb, Pagination, Meter, Spinner, Button, format} = window.VendraDesignSystem;
+import {FilterBar} from '../../../storefront/catalog/shop/components/FilterBar/FilterBar.tsx';
+const {SearchField, Breadcrumb, Pagination, Meter, Spinner, Button, format} = window.VendraDesignSystem;
 const T = {
   en: {h: 'English', ks: 'SearchField · empty and with text', search: 'Search the shop', ph: 'Roses, peonies, a gift box…', typed: 'peony',
     kf: 'FilterBar · remove one, or clear all', filters: [['occasion', 'Anniversary'], ['price', '1,000,000 – 3,000,000 Toman'], ['stock', 'In stock only']], reset: 'Show the filters again',

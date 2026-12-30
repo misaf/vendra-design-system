@@ -43,7 +43,6 @@ const expected = {
   DetailList: 'dl.ag-dl',
   EmptyState: 'div.ag-empty',
   ErrorSummary: 'div.ag-error-summary',
-  FilterBar: 'div.ag-filterbar',
   LanguageSwitch: 'div.ag-lang',
   LineItem: 'div.ag-linewrap',
   LoadMore: 'div.ag-loadmore',

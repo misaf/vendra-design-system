@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {ToggleButton} from 'react-aria-components';
+import {Button as AriaButton, ToggleButton} from 'react-aria-components';
 import {cx} from '../../utils/cx.js';
 
 // A filter chip: React Aria's ToggleButton (aria-pressed) that fills with ink when `selected`. It
@@ -17,4 +17,9 @@ export function Chip({selected, disabled, className = '', children, ...rest}) {
       {children}
     </ToggleButton>
   );
+}
+
+// A filled action chip shares Chip's presentation and React Aria press handling.
+export function ActionChip({className, ...props}) {
+  return <AriaButton {...props} className={cx('ag-chip ag-chip--selected', className)} />;
 }

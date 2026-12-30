@@ -1,6 +1,6 @@
 import React from 'react';
 import {Alert} from '../Alert/Alert.jsx';
-import {FilterBar} from '../FilterBar/FilterBar.jsx';
+import {FilterBar} from '../../../storefront/catalog/shop/components/FilterBar/FilterBar.tsx';
 import {LanguageSwitch} from '../LanguageSwitch/LanguageSwitch.jsx';
 import {NavLink} from '../NavLink/NavLink.jsx';
 import {VendraProvider} from './VendraProvider.jsx';

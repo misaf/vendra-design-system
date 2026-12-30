@@ -105,7 +105,6 @@ const samples = {
   ErrorSummary: props => (
     <DS.ErrorSummary {...props} errors={[{text: 'Enter a name', target: 'name'}]} />
   ),
-  FilterBar: props => <DS.FilterBar {...props} filters={[{id: 'red', label: 'Red'}]} />,
   LanguageSwitch: props => <DS.LanguageSwitch {...props} />,
   LineItem: props => <DS.LineItem {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
   LoadMore: props => (

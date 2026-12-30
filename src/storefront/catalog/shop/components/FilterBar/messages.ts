@@ -1,3 +1,5 @@
+import type {ComponentMessages} from '../../../../../design-system/utils/messages.js';
+
 // FilterBar's built-in wording (accessible names and small labels), read with useMessages.
 export const messages = {
   en: {
@@ -10,4 +12,4 @@ export const messages = {
     remove: 'حذف {label}',
     clearAll: 'پاک کردن همه'
   }
-};
+} satisfies {en: ComponentMessages['FilterBar']; fa: ComponentMessages['FilterBar']};

@@ -424,3 +424,15 @@ using React Aria Slider types. Static semantic utilities cover layout and value 
 Native CSS retains the aligned rail/fill geometry, thumb gradients and density-sized targets,
 focus, dragging and forced-color rules. The component owns step separation, formatted
 accessible values and external label references; shop callers supply the bounds and callbacks.
+
+### Section D2 — FilterBar ownership
+
+The active filter row belongs to catalog/shop, its only storefront caller. Its native
+TypeScript implementation owns removal and clearing, focus recovery, localized accessible
+names and the existing filter analytics events. Static component utilities cover the flex
+layout and remove icon; the shared selected Chip classes remain until the coordinated Chip
+migration. An internal ActionChip in the shared Chip module keeps React Aria press handling
+inside the design system and reuses the same filled presentation. The provider message override
+contract remains supported. Gallery and provider
+fixtures import the shop component directly, and SSR and hydration samples retain coverage
+without adding it back to the reusable library.
