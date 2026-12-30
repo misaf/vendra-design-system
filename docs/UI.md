@@ -471,3 +471,12 @@ budget exception. AddressCard shares the default surface classes while retaining
 layout and feature-specific presentation. The static Motion and RTL gallery pages use the
 same semantic default utilities. Native print CSS retains `break-inside: avoid`; existing
 contextual hooks, style/class overrides, refs and DOM attributes remain supported.
+
+### Section C12 — DetailList
+
+DetailList retains native description-list semantics and its typed public row and DOM
+contracts. Static semantic utilities cover layout, spacing, typography, and long-value
+wrapping. Existing hooks and caller overrides are retained. Native CSS aligns value rows
+with decorative icons through logical indentation and keeps lists together when printing.
+Null and false rows are omitted; callers continue to supply authoritative localized labels
+and values, including payment, delivery, tracking and contact details.

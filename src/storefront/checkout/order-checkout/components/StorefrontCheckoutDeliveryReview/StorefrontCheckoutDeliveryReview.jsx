@@ -1,7 +1,7 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Card} from '../../../../../design-system/components/Card/Card.tsx';
-import {DetailList} from '../../../../../design-system/components/DetailList/DetailList.jsx';
+import {DetailList} from '../../../../../design-system/components/DetailList/DetailList.tsx';
 
 export function StorefrontCheckoutDeliveryReview({labels, edit, rows}) {
   return (
