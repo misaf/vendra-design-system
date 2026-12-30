@@ -1,5 +1,5 @@
 import React from 'react';
-import {Chip} from '../../../../../design-system/components/Chip/Chip.jsx';
+import {Chip} from '../../../../../design-system/components/Chip/Chip.tsx';
 
 export function StorefrontSearchPopular({title, terms}) {
   return (

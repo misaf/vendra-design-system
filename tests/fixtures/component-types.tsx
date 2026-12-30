@@ -1,4 +1,5 @@
 import type {ChipProps} from '../../src/design-system/index.js';
+import {Chip} from '../../src/design-system/components/Chip/Chip.tsx';
 import {
   RangeSlider,
   type RangeSliderProps
@@ -252,4 +253,13 @@ export const invalidFilterBar = <FilterBar filters={[{label: 'Stock'}]} />;
 // @ts-expect-error Filter labels are strings.
 export const invalidFilterLabel = <FilterBar filters={[{label: 1, onRemove() {}}]} />;
 
-export const chipProps: ChipProps = {selected: true};
+export const chipProps: ChipProps = {
+  selected: true,
+  ref: createRef<HTMLButtonElement>(),
+  onClick() {}
+};
+export const typedChip = <Chip {...chipProps} aria-describedby="filter-hint" data-test="chip" />;
+// @ts-expect-error Selection is boolean.
+export const invalidChipSelection = <Chip selected="true" />;
+// @ts-expect-error The ref targets a button.
+export const invalidChipRef = <Chip ref={createRef<HTMLDivElement>()} />;

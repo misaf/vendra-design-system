@@ -436,3 +436,12 @@ inside the design system and reuses the same filled presentation. The provider m
 contract remains supported. Gallery and provider
 fixtures import the shop component directly, and SSR and hydration samples retain coverage
 without adding it back to the reusable library.
+
+### Section C9 — Chip
+
+Chip and the internal ActionChip use native TypeScript and one shared typed class definition. Static utilities keep the single binary state within the
+standalone small-component bundle budget. Chip retains controlled selection through React Aria ToggleButton; ActionChip
+uses React Aria Button for removable filters. Semantic component utilities cover geometry,
+typography and selection colors. Native CSS retains React Aria hover and disabled states,
+focus, transitions, forced colors and coarse-pointer targets. The existing contextual hooks,
+public ChipProps contract and consumer overrides remain supported.
