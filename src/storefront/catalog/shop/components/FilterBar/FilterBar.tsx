@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {ActionChip} from '../../../../../design-system/components/Chip/Chip.jsx';
+import {ActionChip} from '../../../../../design-system/components/Chip/Chip.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Icon} from '../../../../../design-system/components/Icon/Icon.jsx';
 import {cx} from '../../../../../design-system/utils/cx.js';

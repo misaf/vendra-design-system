@@ -13,8 +13,8 @@ export * from './components/Card/Card.jsx';
 export * from './components/Carousel/Carousel.jsx';
 export * from './components/CategoryCard/CategoryCard.jsx';
 export * from './components/Checkbox/Checkbox.tsx';
-/** @typedef {import('./components/Chip/Chip.jsx').ChipProps} ChipProps */
-export {Chip} from './components/Chip/Chip.jsx';
+/** @typedef {import('./components/Chip/Chip.tsx').ChipProps} ChipProps */
+export {Chip} from './components/Chip/Chip.tsx';
 export * from './components/ChoiceGroup/ChoiceGroup.tsx';
 export * from './components/ChoiceTile/ChoiceTile.tsx';
 export * from './components/CodeInput/CodeInput.jsx';
