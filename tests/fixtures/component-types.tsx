@@ -1,3 +1,4 @@
+import {ResendCode} from '../../src/storefront/customer/sign-in/components/ResendCode/ResendCode.tsx';
 import {
   DatePicker,
   type YearlyDate
@@ -186,3 +187,14 @@ export const typedYearlyDatePicker = <DatePicker yearly value={recurringDate} />
 export const invalidCalendar = <DatePicker calendar="h" />;
 // @ts-expect-error Date values must be ISO strings or yearly date objects.
 export const invalidDateValue = <DatePicker value={42} />;
+
+export const typedResendCode = (
+  <ResendCode
+    ref={createRef<HTMLDivElement>()}
+    seconds={90}
+    resendLabel="Resend"
+    onResend={() => {}}
+  />
+);
+// @ts-expect-error Countdown duration is a number of seconds.
+export const invalidResendCode = <ResendCode seconds="90" />;

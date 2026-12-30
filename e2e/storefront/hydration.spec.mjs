@@ -17,7 +17,7 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'viewpo
 
 for (const lang of ['en', 'fa'])
   test(`every component hydrates its server HTML (${lang})`, async ({page}) => {
-    const ds = await loadDesignSystem();
+    const ds = await loadDesignSystem(path.join(ROOT, 'e2e/fixtures/hydration-components.js'));
     const html = renderToString(componentSamples(ds, React, lang));
     for (const name of componentNames(ds)) expect(html).toContain(`data-component="${name}"`);
     await page.goto(FIXTURE);

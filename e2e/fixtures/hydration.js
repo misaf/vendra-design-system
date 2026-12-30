@@ -3,7 +3,7 @@
 // attributes, which React 18 only logs).
 import React from 'react';
 import {hydrateRoot} from 'react-dom/client';
-import * as ds from '../../src/design-system/index.js';
+import * as ds from './hydration-components.js';
 import {componentSamples} from './component-samples.js';
 
 const problems = [];

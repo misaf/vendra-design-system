@@ -1,3 +1,5 @@
+import type {ComponentMessages} from '../../../../../design-system/utils/messages.js';
+
 // ResendCode's built-in wording (accessible names and small labels), read with useMessages.
 export const messages = {
   en: {
@@ -10,4 +12,4 @@ export const messages = {
     ready: 'اکنون می‌توانید کد تازه بخواهید.',
     resend: 'ارسال کد تازه'
   }
-};
+} satisfies {en: ComponentMessages['ResendCode']; fa: ComponentMessages['ResendCode']};

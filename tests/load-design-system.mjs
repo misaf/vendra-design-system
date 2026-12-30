@@ -7,12 +7,12 @@ const store = path.resolve(import.meta.dirname, '..');
 const entry = path.join(import.meta.dirname, 'fixtures/design-system.js');
 const external = [/^react(?:-dom|-aria-components)?(?:\/|$)/, /^@internationalized\//];
 
-export async function loadDesignSystem() {
+export async function loadDesignSystem(input = entry) {
   const dir = await mkdtemp(path.resolve(store, 'node_modules/.vendra-design-test-'));
   const file = path.join(dir, 'design-system.mjs');
   try {
     const bundle = await rolldown({
-      input: entry,
+      input,
       platform: 'node',
       external,
       checks: {moduleLevelDirective: false}

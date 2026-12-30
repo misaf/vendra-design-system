@@ -132,7 +132,6 @@ const samples = {
   ReminderRow: props => (
     <DS.ReminderRow {...props} name="Rosa" day="12" month="Mehr" occasion="Birthday" />
   ),
-  ResendCode: props => <DS.ResendCode {...props} onResend={() => {}} />,
   SectionHeader: props => <DS.SectionHeader {...props} title="New in" />,
   StepperCompact: props => <DS.Stepper {...props} compact steps={[{label: 'Bag'}]} />,
   Stepper: props => (

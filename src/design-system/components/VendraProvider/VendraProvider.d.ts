@@ -16,7 +16,7 @@ export interface VendraProviderProps {
   /** Turns a route into the href written on the link, e.g. adding a base path. */
   useHref?: (href: string) => string;
   /** Receives the analytics events the components report (FilterBar filter, PaymentStatus
-   * payment_result, ResendCode code_resent, LanguageSwitch language_switch), already reduced to
+   * payment_result, sign-in ResendCode code_resent, LanguageSwitch language_switch), already reduced to
    * their own parameters by `analytics.event`. Send them on to your backend after consent. A nested
    * VendraProvider without it keeps the outer one. */
   onEvent?: (event: AnalyticsEvent) => void;
