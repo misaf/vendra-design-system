@@ -20,19 +20,81 @@ import {
 } from 'react-aria-components';
 import {GregorianCalendar, PersianCalendar, parseDate, toCalendar} from '@internationalized/date';
 import {Icon} from '../Icon/Icon.jsx';
-import {dates} from '../../utils/dates.js';
+import {dates, type Calendar as CalendarKind} from '../../utils/dates.js';
+import type {RootAttributes} from '../../utils/root-attributes.js';
 import {Select} from '../Select/Select.tsx';
 import {FieldMessage} from '../Field/Field.tsx';
-import {cx} from '../../utils/cx.js';
+import {fieldLabel, inputShell, textControl} from '../Field/field-styles.ts';
 import {useMessages} from '../../utils/messages.js';
 import {useLocaleConfig} from '../../utils/locale.js';
 import {useDensity} from '../../utils/density.js';
 import {messages} from './messages.js';
 
+export interface YearlyDate {
+  cal: CalendarKind;
+  m: number;
+  d: number;
+}
+export interface DatePickerLabels {
+  /** Names the calendar switch. Default "Calendar" · «تقویم» */
+  calendar?: string;
+  jalali?: string;
+  gregorian?: string;
+  year?: string;
+  month?: string;
+  day?: string;
+  /** The calendar button. Default "Choose a date" · «انتخاب از تقویم» */
+  open?: string;
+  /** Month grid arrows. Default "Previous month"/"Next month" · «ماه قبل»/«ماه بعد» */
+  previous?: string;
+  next?: string;
+  /** "That’s {date}" · fa «برابر با {date}» */ equivalent?: string;
+}
+export interface DatePickerProps extends Omit<
+  RootAttributes<HTMLFieldSetElement>,
+  'onChange' | 'children'
+> {
+  /** The fieldset. */
+  ref?: React.Ref<HTMLFieldSetElement>;
+  label?: string;
+  /** ISO 'YYYY-MM-DD', or {cal, m, d} when yearly */
+  value?: string | YearlyDate | null;
+  onChange?: (value: string | YearlyDate) => void;
+  /** Controlled calendar. Default 'j' for fa, 'g' for en */
+  calendar?: CalendarKind;
+  onCalendarChange?: (cal: CalendarKind) => void;
+  /** Default ['j','g']; one entry hides the toggle and the equivalent line */
+  calendars?: CalendarKind[];
+  /** Yearly date (birthdays, reminders): hides the year select, value is {cal, m, d}. Switching calendar converts the day. */
+  yearly?: boolean;
+  /** Number of years offered, starting from the current (or minDate's) year; later days are off. Default 3 */
+  years?: number;
+  /** ISO; earlier months/days are disabled */
+  minDate?: string;
+  hint?: string;
+  /** Rendered in #{id}-hint; the date segments (or, yearly, the day Select) are marked invalid */
+  error?: string;
+  /** Labels, digits and the preferred calendar (its `locales` entry's calendar). A language VendraProvider offers; defaults to VendraProvider's language (else en). */
+  lang?: string;
+  labels?: DatePickerLabels;
+  /** "That’s {fullDate in the other calendar}", aria-live="polite". Default true */
+  showEquivalent?: boolean;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+interface DateDraft {
+  year?: number;
+  month?: number;
+  day?: number;
+}
+
 const GREGORIAN = new GregorianCalendar();
 const PERSIAN = new PersianCalendar();
 // ISO ↔ React Aria's CalendarDate (a value in any calendar comes back as an ISO Gregorian date).
-const toDateValue = iso => {
+const toDateValue = (iso: string | null) => {
   try {
     return iso ? parseDate(iso) : null;
   } catch {
@@ -40,11 +102,10 @@ const toDateValue = iso => {
   }
 };
 // React Aria lines the month grid up with minValue/maxValue, so they must be in the shown calendar.
-const toBound = (iso, cal) => {
+const toBound = (iso: string, cal: CalendarKind) => {
   const dateValue = toDateValue(iso);
   return dateValue ? toCalendar(dateValue, cal === 'j' ? PERSIAN : GREGORIAN) : undefined;
 };
-const toIso = dateValue => (dateValue ? toCalendar(dateValue, GREGORIAN).toString() : '');
 // Longest Gregorian months, for a yearly date that has no year to check against.
 const GREGORIAN_MAX_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -69,16 +130,18 @@ export function DatePicker({
   showEquivalent = true,
   disabled,
   id,
-  className = '',
+  className,
   style,
   'aria-describedby': externalDescription,
   ref,
   ...rest
-}) {
+}: DatePickerProps) {
   // Its own language (labels, digits, the preferred calendar), else the app's (VendraProvider).
   const appLocale = useLocale().locale;
   const config = useLocaleConfig(langProp || appLocale);
   const lang = config.code;
+  const yearlyValue = yearly && value && typeof value !== 'string' ? value : null;
+  const isoValue = typeof value === 'string' ? value : null;
   const text = useMessages('DatePicker', messages, labels, lang);
   const density = useDensity();
   const generatedId = React.useId();
@@ -87,71 +150,67 @@ export function DatePicker({
   const labelId = fieldId + '-label';
   const message = error || hint;
   const preferredCalendar = config.calendar === 'persian' ? 'j' : 'g';
-  const [uncontrolledCalendar, setUncontrolledCalendar] = React.useState(
+  const [uncontrolledCalendar, setUncontrolledCalendar] = React.useState<CalendarKind>(
     () =>
-      (yearly && value && value.cal) ||
-      (calendars.includes(preferredCalendar) ? preferredCalendar : calendars[0])
+      yearlyValue?.cal || (calendars.includes(preferredCalendar) ? preferredCalendar : calendars[0])
   );
   React.useEffect(() => {
-    if (yearly && !calendar && value && value.cal && value.cal !== uncontrolledCalendar)
+    if (!calendar && yearlyValue?.cal && yearlyValue.cal !== uncontrolledCalendar)
       // oxlint-disable-next-line react/set-state-in-effect -- The controlled yearly value can switch the calendar after mount.
-      setUncontrolledCalendar(value.cal);
-  }, [yearly && value && value.cal]);
+      setUncontrolledCalendar(yearlyValue.cal);
+  }, [yearlyValue?.cal]);
   const activeCalendar = calendar || uncontrolledCalendar;
   // oxlint-disable-next-line react/purity -- Calendar bounds and conversion use the current local day on each render.
   const today = new Date();
 
   // The current value as {year, month, day} in calendar `cal` (no year when yearly).
-  const partsFromValue = cal => {
+  const partsFromValue = (cal: CalendarKind): DateDraft | null => {
     if (!value) return null;
     if (yearly) {
-      if (!value.m || !value.d) return null;
-      const valueCalendar = value.cal || 'j';
-      if (valueCalendar === cal) return {month: value.m, day: value.d};
+      if (!yearlyValue?.m || !yearlyValue.d) return null;
+      const valueCalendar = yearlyValue.cal || 'j';
+      if (valueCalendar === cal) return {month: yearlyValue.m, day: yearlyValue.d};
       const thisYear = dates.yearOf(valueCalendar, today);
-      const lastDay = dates.daysInMonth(valueCalendar, thisYear, value.m);
-      const date = dates.toDate(valueCalendar, thisYear, value.m, Math.min(value.d, lastDay));
+      const lastDay = dates.daysInMonth(valueCalendar, thisYear, yearlyValue.m);
+      const date = dates.toDate(
+        valueCalendar,
+        thisYear,
+        yearlyValue.m,
+        Math.min(yearlyValue.d, lastDay)
+      );
       const [, month, day] = dates.parts(cal, date);
       return {month, day};
     }
-    const date = dates.fromIso(value);
+    const date = dates.fromIso(isoValue);
     if (!date) return null;
     const [year, month, day] = dates.parts(cal, date);
     return {year, month, day};
   };
   const valueKey = yearly
-    ? value
-      ? (value.cal || 'j') + value.m + '-' + value.d
+    ? yearlyValue
+      ? (yearlyValue.cal || 'j') + yearlyValue.m + '-' + yearlyValue.d
       : ''
-    : value || '';
-  const [draft, setDraft] = React.useState(() => partsFromValue(activeCalendar) || {});
+    : isoValue || '';
+  const [draft, setDraft] = React.useState<DateDraft>(() => partsFromValue(activeCalendar) || {});
   React.useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- External date changes replace the editable segmented draft.
     setDraft(partsFromValue(activeCalendar) || {});
   }, [valueKey, activeCalendar]);
 
-  const daysIn = ({year, month}) => {
+  const daysIn = ({year, month}: DateDraft) => {
     if (!month) return 31;
     if (!yearly && year) return dates.daysInMonth(activeCalendar, year, month);
     if (activeCalendar === 'j') return month <= 6 ? 31 : 30;
     return GREGORIAN_MAX_DAYS[month - 1];
   };
-  const emit = next => {
-    if (!onChange) return;
-    if (yearly) {
-      if (next.month && next.day) onChange({cal: activeCalendar, m: next.month, d: next.day});
-    } else if (next.year && next.month && next.day) {
-      onChange(dates.iso(dates.toDate(activeCalendar, next.year, next.month, next.day)));
-    }
-  };
-  // Changing year or month clamps the day (Mehr 30 → Esfand 1404 = 29). Never rolls over into the next month.
-  const onPartChange = part => selected => {
+  // Changing the month clamps the recurring day rather than rolling into the next month.
+  const onPartChange = (part: 'month' | 'day') => (selected: string) => {
     const next = {...draft, [part]: selected ? +selected : undefined};
     if (next.day && next.month) next.day = Math.min(next.day, daysIn(next));
     setDraft(next);
-    emit(next);
+    if (next.month && next.day) onChange?.({cal: activeCalendar, m: next.month, d: next.day});
   };
-  const switchCalendar = cal => {
+  const switchCalendar = (cal: CalendarKind) => {
     if (cal === activeCalendar) return;
     if (!calendar) setUncontrolledCalendar(cal);
     onCalendarChange?.(cal);
@@ -180,8 +239,8 @@ export function DatePicker({
     dates.toDate(activeCalendar, lastYear, 12, dates.daysInMonth(activeCalendar, lastYear, 12))
   );
   const monthNames = dates.monthNames(activeCalendar, lang);
-  const localDigits = n => dates.digits(n, lang);
-  const monthBeforeMin = month =>
+  const localDigits = (n: number) => dates.digits(n, lang);
+  const monthBeforeMin = (month: number) =>
     !!(
       earliest &&
       draft.year &&
@@ -192,26 +251,31 @@ export function DatePicker({
         dates.daysInMonth(activeCalendar, draft.year, month)
       ) < earliest
     );
-  const dayBeforeMin = day =>
+  const dayBeforeMin = (day: number) =>
     !!(
       earliest &&
       draft.year &&
       draft.month &&
       dates.toDate(activeCalendar, draft.year, draft.month, day) < earliest
     );
-  const complete = yearly ? draft.month && draft.day : draft.year && draft.month && draft.day;
   const otherCalendar = calendars.find(cal => cal !== activeCalendar);
   let equivalent = '';
-  if (showEquivalent && otherCalendar && complete) {
+  if (showEquivalent && otherCalendar && draft.month && draft.day) {
     const date = yearly
       ? dates.nextYearly({cal: activeCalendar, m: draft.month, d: draft.day}).date
-      : dates.toDate(activeCalendar, draft.year, draft.month, draft.day);
-    equivalent = text.equivalent.replace(
-      '{date}',
-      dates.fullDate(date, dates.locale(lang, otherCalendar), false)
-    );
+      : draft.year
+        ? dates.toDate(activeCalendar, draft.year, draft.month, draft.day)
+        : null;
+    if (date)
+      equivalent = text.equivalent.replace(
+        '{date}',
+        dates.fullDate(date, dates.locale(lang, otherCalendar), false)
+      );
   }
-  const describedBy = cx(message && messageId, externalDescription) || undefined;
+  // DateInput forwards the existing DOM id through Group at runtime.
+  const segmentedInput: Pick<React.HTMLAttributes<HTMLDivElement>, 'id'> = {id: fieldId};
+  const describedBy =
+    [message && messageId, externalDescription].filter(Boolean).join(' ') || undefined;
 
   return (
     <fieldset
@@ -219,13 +283,13 @@ export function DatePicker({
       id={yearly ? id : undefined}
       aria-describedby={externalDescription}
       ref={ref}
-      className={cx('ag-fieldset', 'ag-date', className)}
+      className={`ag-fieldset ag-date tw:component:flex tw:component:flex-col tw:component:gap-2${className ? ` ${className}` : ''}`}
       style={style}
       disabled={disabled}
     >
       <legend className="ag-date__legend">
         {label && (
-          <span id={labelId} className="ag-field__label">
+          <span id={labelId} className={fieldLabel}>
             {label}
           </span>
         )}
@@ -235,7 +299,10 @@ export function DatePicker({
             selectionMode="single"
             disallowEmptySelection
             selectedKeys={[activeCalendar]}
-            onSelectionChange={keys => keys.size && switchCalendar([...keys][0])}
+            onSelectionChange={keys => {
+              const [key] = keys;
+              if (key === 'j' || key === 'g') switchCalendar(key);
+            }}
             className="ag-date__cal"
           >
             {calendars.map(cal => (
@@ -280,8 +347,10 @@ export function DatePicker({
       ) : (
         <I18nProvider locale={dates.locale(lang, activeCalendar)}>
           <AriaDatePicker
-            value={toDateValue(value)}
-            onChange={dateValue => dateValue && onChange && onChange(toIso(dateValue))}
+            value={toDateValue(isoValue)}
+            onChange={dateValue =>
+              dateValue && onChange && onChange(toCalendar(dateValue, GREGORIAN).toString())
+            }
             minValue={earliest ? toBound(dates.iso(earliest), activeCalendar) : undefined}
             maxValue={toBound(lastIso, activeCalendar)}
             isDisabled={disabled}
@@ -292,15 +361,15 @@ export function DatePicker({
             aria-describedby={describedBy}
             className="ag-date__picker"
           >
-            <Group className={cx('ag-input ag-date__field', error && 'ag-input--error')}>
-              <DateInput id={fieldId} className="ag-date__input">
+            <Group className={`${inputShell} ag-date__field${error ? ' ag-input--error' : ''}`}>
+              <DateInput
+                {...segmentedInput}
+                className={`${textControl} ag-date__input tw:component:flex tw:component:items-center tw:component:tabular-nums tw:component:whitespace-nowrap tw:component:overflow-hidden`}
+              >
                 {segment => (
                   <DateSegment
                     segment={segment}
-                    className={cx(
-                      'ag-date__segment',
-                      segment.isEditable && segment.text.length < 2 && 'ag-date__segment--narrow'
-                    )}
+                    className={`ag-date__segment${segment.isEditable && segment.text.length < 2 ? ' ag-date__segment--narrow' : ''}`}
                   />
                 )}
               </DateInput>
@@ -309,7 +378,7 @@ export function DatePicker({
               </Button>
             </Group>
             <Popover
-              className="ag-date__popover"
+              className="ag-date__popover tw:component:p-3 tw:component:bg-card tw:component:border-hair tw:component:border-solid tw:component:border-input tw:component:rounded-sm tw:component:font-body"
               placement="bottom end"
               offset={4}
               data-density={density}

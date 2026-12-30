@@ -45,6 +45,7 @@ for (const selector of [
   'tw\\:component\\:tabular-nums',
   'tw\\:component\\:bg-input',
   'tw\\:component\\:pe-5h',
+  'tw\\:component\\:whitespace-nowrap',
   'tw\\:px-2'
 ]) {
   assert.ok(

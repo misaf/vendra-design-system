@@ -17,7 +17,7 @@ export * from './components/Chip/Chip.jsx';
 export * from './components/ChoiceGroup/ChoiceGroup.tsx';
 export * from './components/ChoiceTile/ChoiceTile.tsx';
 export * from './components/CodeInput/CodeInput.jsx';
-export * from './components/DatePicker/DatePicker.jsx';
+export * from './components/DatePicker/DatePicker.tsx';
 export * from './components/DetailList/DetailList.jsx';
 export * from './components/Dialog/Dialog.jsx';
 export * from './components/EmptyState/EmptyState.jsx';

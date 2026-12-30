@@ -388,3 +388,12 @@ utilities with text fields. Static utilities style the trigger, value, portal an
 CSS preserves the measured popup constraints, focus, selection, empty-value line, forced colors
 and DatePicker's narrow-column override. The popup inherits the provider density, and the public
 button ref, external field messages and existing `ag-select` hooks remain supported.
+
+### Section C6 — DatePicker
+
+DatePicker owns its strict native TypeScript date/recurrence contracts and typed calendar draft.
+React Aria retains the segment editing, calendar navigation and focus behavior; shared field
+styles and Select remain the controls for standard and yearly dates. Static default utilities
+cover shared field and popup appearance. Native CSS retains calendar-specific layout, scaled
+calendar and segment geometry, interaction states, touch and forced-color rules. Preserve the existing ISO and recurring values,
+locale preferences, fieldset ref, message ids and equivalent-date announcement.

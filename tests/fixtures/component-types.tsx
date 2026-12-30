@@ -1,3 +1,7 @@
+import {
+  DatePicker,
+  type YearlyDate
+} from '../../src/design-system/components/DatePicker/DatePicker.tsx';
 import {Select, type SelectOption} from '../../src/design-system/components/Select/Select.tsx';
 import {Switch} from '../../src/design-system/components/Switch/Switch.tsx';
 import {ChoiceGroup} from '../../src/design-system/components/ChoiceGroup/ChoiceGroup.tsx';
@@ -166,3 +170,19 @@ export const typedSelect = (
 export const invalidSelect = <Select options={[{value: 1, label: 'One'}]} />;
 // @ts-expect-error Select exposes a single string-selected value.
 export const invalidSelectValue = <Select options={['One']} value={['One']} />;
+
+export const recurringDate: YearlyDate = {cal: 'j', m: 12, d: 29};
+export const typedDatePicker = (
+  <DatePicker
+    ref={createRef<HTMLFieldSetElement>()}
+    value="2026-10-08"
+    onChange={value => (typeof value === 'string' ? value.trim() : value.m)}
+    calendar="g"
+    onCalendarChange={value => value.toUpperCase()}
+  />
+);
+export const typedYearlyDatePicker = <DatePicker yearly value={recurringDate} />;
+// @ts-expect-error Calendar must be Gregorian or Jalali.
+export const invalidCalendar = <DatePicker calendar="h" />;
+// @ts-expect-error Date values must be ISO strings or yearly date objects.
+export const invalidDateValue = <DatePicker value={42} />;
