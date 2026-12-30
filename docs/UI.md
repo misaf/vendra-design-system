@@ -397,3 +397,14 @@ styles and Select remain the controls for standard and yearly dates. Static defa
 cover shared field and popup appearance. Native CSS retains calendar-specific layout, scaled
 calendar and segment geometry, interaction states, touch and forced-color rules. Preserve the existing ISO and recurring values,
 locale preferences, fieldset ref, message ids and equivalent-date announcement.
+
+### Section D1 — ResendCode ownership
+
+The verification resend countdown belongs to customer sign-in, its only storefront caller. Its
+feature-owned native TypeScript implementation retains wall-clock timing, keyboard activation,
+locale/provider wording, accessible announcements and the `code_resent` event. Static semantic
+utilities own the layout and countdown typography; the existing DOM hooks and provider override
+contract remain supported. The feature fixture exercises refs, attributes and behavior, and the
+hydration fixture explicitly retains the moved component alongside the reusable UI samples.
+The shared component budget continues to measure only the reusable exports, and storefront route
+budgets continue to account for the actual sign-in UI.

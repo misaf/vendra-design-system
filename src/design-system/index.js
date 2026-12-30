@@ -49,7 +49,6 @@ export * from './components/PaymentStatus/PaymentStatus.jsx';
 export * from './components/Picture/Picture.jsx';
 export * from './components/Price/Price.jsx';
 export * from './components/PromoCodeField/PromoCodeField.jsx';
-export * from './components/ResendCode/ResendCode.jsx';
 export * from './components/ProductCard/ProductCard.jsx';
 export * from './components/QuantityInput/QuantityInput.jsx';
 export * from './components/Radio/Radio.tsx';

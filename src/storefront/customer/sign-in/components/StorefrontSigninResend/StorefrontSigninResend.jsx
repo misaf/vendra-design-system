@@ -1,5 +1,5 @@
 import React from 'react';
-import {ResendCode} from '../../../../../design-system/components/ResendCode/ResendCode.jsx';
+import {ResendCode} from '../ResendCode/ResendCode.tsx';
 
 export function StorefrontSigninResend({seconds, onResend, resentText}) {
   return (

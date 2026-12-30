@@ -145,26 +145,45 @@ for (const [lang, copy] of Object.entries({
   });
 }
 
-test('a new code can be sent once the countdown ends', async ({page}) => {
-  await page.clock.install();
-  await openSite(page, 'signin', 'en');
-  await page.fill('#vf-phone', '09125649438');
-  await page.locator('main').getByRole('button', {name: 'Send code'}).click();
-  await expect(page.locator('main')).toContainText('You can ask for a new code in 1:00.');
-  await expect(page.getByRole('button', {name: 'Send a new code'})).toHaveCount(0);
-  const code = page.locator('#vf-code');
-  await code.fill('12');
-  await page.getByRole('main').getByRole('button', {name: 'Sign in', exact: true}).click();
-  await expect(page.locator('#vf-code-errors').getByRole('link')).toHaveCount(1);
-  await page.clock.runFor(61000);
-  await page.getByRole('button', {name: 'Send a new code'}).click();
-  await expect(page.getByRole('status').filter({hasText: 'We sent a new code.'})).toBeVisible();
-  await expect(code).toBeFocused();
-  await expect(code).toHaveValue('');
-  await expect(page.locator('#vf-code-errors').getByRole('link')).toHaveCount(0);
-  await expect(page.locator('main')).toContainText('You can ask for a new code in 1:00.');
-  expect(await scanAxe(page)).toEqual([]);
-});
+for (const [lang, copy] of Object.entries({
+  en: {
+    send: 'Send code',
+    verify: 'Sign in',
+    resend: 'Send a new code',
+    wait: 'You can ask for a new code in 1:00.',
+    resent: 'We sent a new code.'
+  },
+  fa: {
+    send: 'ارسال کد',
+    verify: 'ورود',
+    resend: 'ارسال کد تازه',
+    wait: 'تا ⁦۱:۰۰⁩ دیگر می‌توانید کد تازه بخواهید.',
+    resent: 'کد تازه فرستادیم'
+  }
+})) {
+  test(`a new code can be sent once the countdown ends (${lang})`, async ({page}) => {
+    await page.clock.install();
+    await openSite(page, 'signin', lang);
+    await page.fill('#vf-phone', '09125649438');
+    await page.locator('main').getByRole('button', {name: copy.send}).click();
+    const main = page.locator('main');
+    const resend = main.getByRole('button', {name: copy.resend, exact: true});
+    await expect(main).toContainText(copy.wait);
+    await expect(resend).toHaveCount(0);
+    const code = page.locator('#vf-code');
+    await code.fill('12');
+    await main.getByRole('button', {name: copy.verify, exact: true}).click();
+    await expect(page.locator('#vf-code-errors').getByRole('link')).toHaveCount(1);
+    await page.clock.runFor(61000);
+    await resend.click();
+    await expect(page.getByRole('status').filter({hasText: copy.resent})).toBeVisible();
+    await expect(code).toBeFocused();
+    await expect(code).toHaveValue('');
+    await expect(page.locator('#vf-code-errors').getByRole('link')).toHaveCount(0);
+    await expect(main).toContainText(copy.wait);
+    expect(await scanAxe(page)).toEqual([]);
+  });
+}
 
 test('on Android the code fills itself from the SMS and signs in', async ({page}) => {
   // Chrome on Android hands over the code from an SMS ending "@<domain> #<code>" (Web OTP).

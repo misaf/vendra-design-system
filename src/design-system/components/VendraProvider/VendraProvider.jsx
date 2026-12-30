@@ -15,7 +15,7 @@ import {DensityContext} from '../../utils/density.js';
 // router's push, e.g. Next.js's router.push) makes links (Button href, NavLink, ProductCard, ...)
 // navigate client-side; `useHref` turns a route into a real href (e.g. adding a base path). A
 // `onEvent(event)` receives the
-// analytics events the components report (FilterBar, PaymentStatus, ResendCode, LanguageSwitch), in
+// analytics events the components report (FilterBar, PaymentStatus, sign-in ResendCode, LanguageSwitch), in
 // the shape of `analytics.event`; the app adds its own and sends them on after consent. `density`
 // ('compact', 'comfortable' or 'tv') reaches the overlays, which open outside the page's flow; set
 // the same value as `data-density` on the container it applies to. Put one around the app; a

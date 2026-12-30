@@ -56,7 +56,6 @@ const expected = {
   ProductCard: 'div.ag-product',
   PromoCodeField: 'div.ag-promo',
   ReminderRow: 'div.ag-remwrap',
-  ResendCode: 'div.ag-resend',
   SectionHeader: 'div.ag-sechead',
   Stepper: 'ol.ag-steps',
   StockStatus: 'span.ag-stock',

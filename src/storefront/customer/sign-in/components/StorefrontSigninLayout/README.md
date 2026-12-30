@@ -12,7 +12,7 @@ StorefrontSigninPhoneControls composes the controlled phone input, summary and s
 
 StorefrontSigninCodeControls composes the controlled five-digit code input, summary and verify action. View retains code-step visibility, localized descriptors and heading; StorefrontSigninResend and the inline change-number Button retain their controls; sign-in/shared logic retains validation, focus, verification and continuation. Package CodeInput retains digit cleaning, completion and Web OTP effects.
 
-StorefrontSigninResend composes the countdown/action and application resend status. View retains code-step visibility and mapping; package ResendCode retains timing, visibility updates, cleanup, announcements and tracking. Sign-in/shared logic retains wait configuration, code/error reset, feedback state and code-field focus.
+StorefrontSigninResend composes the countdown/action and application resend status. View retains code-step visibility and mapping; feature ResendCode retains timing, visibility updates, cleanup, announcements and tracking. Sign-in/shared logic retains wait configuration, code/error reset, feedback state and code-field focus.
 
 StorefrontSigninPolicies composes the localized policy note and native terms/privacy links. View retains phone-step visibility and mapping; sign-in/shared logic retains destinations and the shared shell/router retains navigation, history and focus behavior.
 
