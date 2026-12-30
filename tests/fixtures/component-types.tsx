@@ -1,3 +1,7 @@
+import {
+  QuantityInput,
+  type QuantityStepperProps
+} from '../../src/design-system/components/QuantityInput/QuantityInput.tsx';
 import {ResendCode} from '../../src/storefront/customer/sign-in/components/ResendCode/ResendCode.tsx';
 import {
   DatePicker,
@@ -198,3 +202,15 @@ export const typedResendCode = (
 );
 // @ts-expect-error Countdown duration is a number of seconds.
 export const invalidResendCode = <ResendCode seconds="90" />;
+
+export const quantityProps: QuantityStepperProps = {
+  size: 'sm',
+  value: 2,
+  onChange: value => value.toFixed(),
+  ref: createRef<HTMLInputElement>()
+};
+export const typedQuantity = <QuantityInput {...quantityProps} />;
+// @ts-expect-error Only the supported quantity size variants are accepted.
+export const invalidQuantitySize = <QuantityInput size="lg" />;
+// @ts-expect-error Quantity values must be numeric.
+export const invalidQuantityValue = <QuantityInput value="2" />;

@@ -2,7 +2,7 @@ import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {IconButton} from '../../../../../design-system/components/IconButton/IconButton.tsx';
 import {Price} from '../../../../../design-system/components/Price/Price.jsx';
-import {QuantityInput} from '../../../../../design-system/components/QuantityInput/QuantityInput.jsx';
+import {QuantityInput} from '../../../../../design-system/components/QuantityInput/QuantityInput.tsx';
 
 export function StorefrontProductPurchase({summary, quantity, save, add}) {
   if (!summary && !quantity && !save && !add) return null;

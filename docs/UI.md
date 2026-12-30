@@ -408,3 +408,11 @@ contract remain supported. The feature fixture exercises refs, attributes and be
 hydration fixture explicitly retains the moved component alongside the reusable UI samples.
 The shared component budget continues to measure only the reusable exports, and storefront route
 budgets continue to account for the actual sign-in UI.
+
+### Section C7 — QuantityInput
+
+QuantityInput retains the public numeric `QuantityStepperProps` contract, deriving value and
+change types from React Aria NumberField and size variants from Tailwind Variants. Semantic
+component utilities own the default layout, borders and typography. Native CSS retains
+the transparent root box, scaled button geometry, adaptive number input sizing, focus,
+disabled/hover states and coarse-pointer and TV density rules. Product and bag callers supply authoritative bounds.

@@ -4,7 +4,7 @@ import React from 'react';
 import {Button} from 'react-aria-components';
 import {Picture} from '../Picture/Picture.jsx';
 import {Price} from '../Price/Price.jsx';
-import {QuantityInput} from '../QuantityInput/QuantityInput.jsx';
+import {QuantityInput} from '../QuantityInput/QuantityInput.tsx';
 import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';

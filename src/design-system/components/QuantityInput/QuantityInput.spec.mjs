@@ -30,3 +30,25 @@ test('built-in names follow the page language; disabled turns everything off', a
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'QuantityInput');
 });
+
+for (const lang of ['en', 'fa'])
+  test(`controlled updates, independent values and native input ref (${lang})`, async ({page}) => {
+    await openComponent(page, 'QuantityInput', lang);
+    const count = page.getByRole('textbox', {name: 'Quantity', exact: true, disabled: false});
+    const independent = page.getByRole('textbox', {name: 'Independent quantity'});
+    const digits = n => new Intl.NumberFormat(lang).format(n);
+    await expect(independent).toHaveValue(digits(2));
+    await expect(page.locator('[data-test=independent]')).toHaveClass(/consumer-quantity/);
+    await expect(page.locator('[data-test=independent]')).toHaveCSS('display', 'contents');
+    await page.getByRole('button', {name: 'Focus independent'}).click();
+    await expect(independent).toBeFocused();
+    await independent.press('ArrowUp');
+    await expect(independent).toHaveValue(digits(3));
+    await page.getByRole('button', {name: 'Reset controlled'}).click();
+    await expect(count).toHaveValue(digits(1));
+    await expect(independent).toHaveValue(digits(3));
+    await independent.fill(digits(9));
+    await independent.press('Enter');
+    await expect(independent).toHaveValue(digits(4));
+    await expect(page.getByRole('button', {name: 'Increase independent'})).toBeDisabled();
+  });
