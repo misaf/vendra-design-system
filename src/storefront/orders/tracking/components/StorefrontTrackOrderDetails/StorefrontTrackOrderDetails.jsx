@@ -1,6 +1,6 @@
 import React from 'react';
 import {Card} from '../../../../../design-system/components/Card/Card.tsx';
-import {DetailList} from '../../../../../design-system/components/DetailList/DetailList.jsx';
+import {DetailList} from '../../../../../design-system/components/DetailList/DetailList.tsx';
 
 /** @param {{rows: (import('../../../order-contract.ts').OrderDetailRow<React.ReactNode> | null | false)[]}} props */
 export function StorefrontTrackOrderDetails({rows}) {

@@ -23,3 +23,7 @@ Label / value details: order details (address · zone, day · slot, recipient, c
 **Use when:** Label/value facts: order details, studio info, delivery info.
 
 **Don’t use when:** Don’t use for editable fields (Input) or long prose.
+
+The native TypeScript `DetailListRow` and `DetailListProps` contracts retain React node labels
+and values, optional rows, list refs and DOM/ARIA attributes. Static semantic Tailwind utilities
+cover the layout; native CSS retains logical icon indentation and print pagination.

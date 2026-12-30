@@ -1,6 +1,13 @@
-import type {BadgeProps, CardProps, ChipProps} from '../../src/design-system/index.js';
+import type {
+  BadgeProps,
+  CardProps,
+  ChipProps,
+  DetailListProps,
+  DetailListRow
+} from '../../src/design-system/index.js';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
+import {DetailList} from '../../src/design-system/components/DetailList/DetailList.tsx';
 import {Chip} from '../../src/design-system/components/Chip/Chip.tsx';
 import {
   RangeSlider,
@@ -286,3 +293,17 @@ export const typedCard = <Card {...cardProps} aria-describedby="card-description
 export const invalidCardVariant = <Card variant="unknown" />;
 // @ts-expect-error Padding is a CSS length or number.
 export const invalidCardPadding = <Card padding={true} />;
+
+export const detailRow: DetailListRow = {icon: 'truck', label: <span>Delivery</span>, value: 42};
+export const detailListProps: DetailListProps = {
+  rows: [detailRow, null, false],
+  ref: createRef<HTMLDListElement>(),
+  'data-test': 'details'
+};
+export const typedDetailList = (
+  <DetailList {...detailListProps} aria-describedby="details-description" />
+);
+// @ts-expect-error Each nonempty row requires a value.
+export const invalidDetailRow = <DetailList rows={[{label: 'Missing value'}]} />;
+// @ts-expect-error Empty rows are false or null.
+export const invalidDetailList = <DetailList rows={[true]} />;

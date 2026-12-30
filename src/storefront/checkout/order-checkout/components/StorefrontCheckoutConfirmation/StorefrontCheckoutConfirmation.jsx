@@ -2,7 +2,7 @@ import React from 'react';
 import {Badge} from '../../../../../design-system/components/Badge/Badge.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Card} from '../../../../../design-system/components/Card/Card.tsx';
-import {DetailList} from '../../../../../design-system/components/DetailList/DetailList.jsx';
+import {DetailList} from '../../../../../design-system/components/DetailList/DetailList.tsx';
 import {EmptyState} from '../../../../../design-system/components/EmptyState/EmptyState.jsx';
 import {StorefrontStepProgress} from '../../../../shell/components/StorefrontStepProgress/StorefrontStepProgress.jsx';
 
