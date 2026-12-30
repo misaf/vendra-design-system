@@ -19,8 +19,10 @@ checks; verify both modes, English/Persian and responsive layouts. Mocked
 Laravel-shaped tests and real Laravel integration verification are distinct.
 
 Use native TypeScript for newly scaffolded or migrated reusable UI. Use
-`tailwind-variants/lite` for typed variants, `tw:component:` for component
-defaults and ordinary `tw:` caller overrides. Keep the existing utility
-cascade, token mapping and native CSS where justified. The lightweight
-variant runtime counts toward the existing component budgets. See [the
-coordinated pilot conventions](docs/UI.md#section-b--button-and-iconbutton-pilot).
+`tailwind-variants/lite` by default for typed variants. A component may use typed static
+utility classes when a measurement shows the variant runtime would exceed an
+existing component bundle budget. Document the exception in the UI guidance
+and keep the budget intact. Use `tw:component:` for component defaults and
+ordinary `tw:` caller overrides. Keep the existing utility cascade, token
+mapping and native CSS where justified. See [the coordinated pilot
+conventions](docs/UI.md#section-b--button-and-iconbutton-pilot).

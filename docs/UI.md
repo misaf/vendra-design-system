@@ -299,7 +299,8 @@ state, focus, refs and pending behavior remain functional. Existing `ag-*` hooks
 contextual CSS and existing consumers. IconButton's disabled navigation is unavailable through
 both pointer and keyboard activation.
 
-Use the pinned `tailwind-variants/lite` entry (3.0.0) when a reusable component has typed variants.
+Use the pinned `tailwind-variants/lite` entry (3.0.0) by default for reusable components with typed
+variants.
 The 3.7.3 Tailwind Merge package is a declaration-only development peer of that release.
 The runtime uses Tailwind's own cascade for overrides. Apply `tw:component:` to default utility
 classes inside reusable implementations, and ordinary `tw:` classes at call sites. In the
@@ -312,6 +313,11 @@ compiled earlier. Scoped native CSS keeps precedence for existing contextual ove
 interaction-specific exceptions. Unlayered consumer CSS and inline styles retain their normal
 precedence. Default conflicts within one component should be avoided by selecting mutually
 exclusive variant values. Use ordinary static utilities for simple components with no variants.
+Typed static utility definitions are also appropriate when a measured variant runtime cost
+would exceed an existing component bundle budget. Document the measurement and component
+exception in this guidance, preserve the public variant types and caller override contract,
+and keep the existing size checks and limits. Chip and Badge follow this exception; the
+standalone component budget is 1,024 bytes gzipped.
 
 `control-hover` and `control-pressed` use the existing hover media policy and React Aria/Vendra
 state attributes; they exclude disabled and pending controls. Keep the actual disabled and pending
@@ -450,6 +456,9 @@ public ChipProps contract and consumer overrides remain supported.
 
 Badge retains its native span and all seven public tones in native TypeScript. Static
 semantic utilities cover geometry, type and color, with a typed tone map that stays within
-the standalone small-component budget. Native CSS retains Persian typography and forced-color
-outlines. Existing tone hooks and caller class, style, ref and DOM attribute contracts remain
-supported; storefront consumers supply their own status labels and tones.
+the standalone small-component budget. Bundling the pinned lite `tv` export alone with
+Rolldown's ES minification and gzip measurement retained 2,342 bytes, above the 1,024-byte
+standalone budget. Badge uses the documented budget-driven exception. Native CSS retains
+Persian typography and forced-color outlines. Existing tone hooks and caller class, style, ref
+and DOM attribute contracts remain supported; storefront consumers supply their own status labels
+and tones.
