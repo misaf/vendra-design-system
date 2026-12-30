@@ -480,3 +480,12 @@ wrapping. Existing hooks and caller overrides are retained. Native CSS aligns va
 with decorative icons through logical indentation and keeps lists together when printing.
 Null and false rows are omitted; callers continue to supply authoritative localized labels
 and values, including payment, delivery, tracking and contact details.
+
+### Section C13 — Skeleton
+
+Skeleton retains all five public loading shapes and dynamic dimensions in native TypeScript.
+Static typed utility classes cover geometry, token-based surfaces and text/card layout within
+the documented standalone component-budget exception. Native CSS retains the shimmer
+keyframes, RTL animation direction, reduced motion and forced-color outlines. The root element
+and aria-hidden behavior, ref, DOM attributes, and class/style overrides remain supported;
+storefront loading wrappers continue to own their busy state and localized loading text.
