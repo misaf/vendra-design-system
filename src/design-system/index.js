@@ -4,7 +4,7 @@ export * from './components/AddressCard/AddressCard.jsx';
 export * from './components/Alert/Alert.jsx';
 export * from './components/AnnouncementBar/AnnouncementBar.jsx';
 export * from './components/ArchFrame/ArchFrame.jsx';
-export * from './components/Badge/Badge.jsx';
+export * from './components/Badge/Badge.tsx';
 export * from './components/BlogCard/BlogCard.jsx';
 export * from './components/BottomTabBar/BottomTabBar.jsx';
 export * from './components/Breadcrumb/Breadcrumb.jsx';

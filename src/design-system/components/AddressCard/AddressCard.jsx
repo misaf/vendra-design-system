@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {Badge} from '../Badge/Badge.jsx';
+import {Badge} from '../Badge/Badge.tsx';
 import {IconButton} from '../IconButton/IconButton.tsx';
 import {Button} from '../Button/Button.tsx';
 import {cx} from '../../utils/cx.js';

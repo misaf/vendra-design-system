@@ -445,3 +445,11 @@ uses React Aria Button for removable filters. Semantic component utilities cover
 typography and selection colors. Native CSS retains React Aria hover and disabled states,
 focus, transitions, forced colors and coarse-pointer targets. The existing contextual hooks,
 public ChipProps contract and consumer overrides remain supported.
+
+### Section C10 — Badge
+
+Badge retains its native span and all seven public tones in native TypeScript. Static
+semantic utilities cover geometry, type and color, with a typed tone map that stays within
+the standalone small-component budget. Native CSS retains Persian typography and forced-color
+outlines. Existing tone hooks and caller class, style, ref and DOM attribute contracts remain
+supported; storefront consumers supply their own status labels and tones.

@@ -3,7 +3,7 @@
 import React, {useContext} from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
 import {Button} from '../../../design-system/components/Button/Button.tsx';
-import {Badge} from '../../../design-system/components/Badge/Badge.jsx';
+import {Badge} from '../../../design-system/components/Badge/Badge.tsx';
 import {StorefrontPageContext} from '../../session/page-context';
 import {Shell} from '../../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../../shell/navigation.js';
