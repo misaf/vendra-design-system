@@ -50,7 +50,7 @@ export * from './components/Picture/Picture.jsx';
 export * from './components/Price/Price.jsx';
 export * from './components/PromoCodeField/PromoCodeField.jsx';
 export * from './components/ProductCard/ProductCard.jsx';
-export * from './components/QuantityInput/QuantityInput.jsx';
+export * from './components/QuantityInput/QuantityInput.tsx';
 export * from './components/Radio/Radio.tsx';
 export * from './components/RadioGroup/RadioGroup.tsx';
 export * from './components/RangeSlider/RangeSlider.jsx';
