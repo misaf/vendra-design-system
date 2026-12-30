@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Card} from '../../../../../design-system/components/Card/Card.jsx';
+import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 import {DatePicker} from '../../../../../design-system/components/DatePicker/DatePicker.tsx';
 import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';

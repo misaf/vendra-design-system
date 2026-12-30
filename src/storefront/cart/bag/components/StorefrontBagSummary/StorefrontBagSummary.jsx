@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Card} from '../../../../../design-system/components/Card/Card.jsx';
+import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 import {Meter} from '../../../../../design-system/components/Meter/Meter.jsx';
 import {OrderSummary} from '../../../../../design-system/components/OrderSummary/OrderSummary.jsx';
 import {PromoCodeField} from '../../../../../design-system/components/PromoCodeField/PromoCodeField.jsx';

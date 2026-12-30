@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Card} from '../../../../../design-system/components/Card/Card.jsx';
+import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 import {DetailList} from '../../../../../design-system/components/DetailList/DetailList.jsx';
 import {ErrorBoundary} from '../../../../../design-system/components/ErrorBoundary/ErrorBoundary.jsx';
 import {IconButton} from '../../../../../design-system/components/IconButton/IconButton.tsx';

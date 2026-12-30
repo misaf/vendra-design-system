@@ -13,7 +13,7 @@ import {useLiveBag} from '../../cart/bag/useLiveBag';
 import {formatLaravelOrderMoney} from '../../pricing/laravel-order-money.js';
 import {vfLocalize} from '../../store/store-config.js';
 import {DeliveryPin} from '../../delivery/ui/DeliveryPin.jsx';
-import {Card} from '../../../design-system/components/Card/Card.jsx';
+import {Card} from '../../../design-system/components/Card/Card.tsx';
 import {StorefrontOrderSummaryCard} from '../../pricing/components/StorefrontOrderSummaryCard/StorefrontOrderSummaryCard.jsx';
 import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';
 import {StorefrontBagFeedback} from '../../cart/bag/components/StorefrontBagFeedback/StorefrontBagFeedback.jsx';

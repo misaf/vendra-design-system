@@ -1,5 +1,6 @@
-import type {BadgeProps, ChipProps} from '../../src/design-system/index.js';
+import type {BadgeProps, CardProps, ChipProps} from '../../src/design-system/index.js';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
+import {Card} from '../../src/design-system/components/Card/Card.tsx';
 import {Chip} from '../../src/design-system/components/Chip/Chip.tsx';
 import {
   RangeSlider,
@@ -273,3 +274,15 @@ export const badgeProps: BadgeProps = {
 export const typedBadge = <Badge {...badgeProps} aria-describedby="status-hint" />;
 // @ts-expect-error Unknown badge tones remain rejected.
 export const invalidBadge = <Badge tone="unknown" />;
+
+export const cardProps: CardProps = {
+  variant: 'raised',
+  padding: '1rem',
+  ref: createRef<HTMLDivElement>(),
+  'data-test': 'card'
+};
+export const typedCard = <Card {...cardProps} aria-describedby="card-description" />;
+// @ts-expect-error Unknown surface variants are rejected.
+export const invalidCardVariant = <Card variant="unknown" />;
+// @ts-expect-error Padding is a CSS length or number.
+export const invalidCardPadding = <Card padding={true} />;

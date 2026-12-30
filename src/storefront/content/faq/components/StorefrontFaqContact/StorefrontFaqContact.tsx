@@ -1,7 +1,7 @@
 import React from 'react';
 import type {ReactNode} from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Card} from '../../../../../design-system/components/Card/Card.jsx';
+import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 import {Icon} from '../../../../../design-system/components/Icon/Icon.jsx';
 
 type ContactLink = {href: string; label: ReactNode};

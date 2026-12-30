@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import {cardBase, cardVariants} from '../Card/card-styles.ts';
 import {Badge} from '../Badge/Badge.tsx';
 import {IconButton} from '../IconButton/IconButton.tsx';
 import {Button} from '../Button/Button.tsx';
@@ -28,7 +29,12 @@ export function AddressCard({
   const text = useMessages('AddressCard', messages, labels);
   const named = template => template.replace('{name}', label || '');
   return (
-    <div {...rest} ref={ref} className={cx('ag-card', 'ag-addr', className)} style={style}>
+    <div
+      {...rest}
+      ref={ref}
+      className={cx(cardBase, cardVariants.default, 'ag-addr', className)}
+      style={style}
+    >
       <div className="ag-addr__head">
         <span className="ag-addr__label">{label}</span>
         <div className="ag-addr__tools">

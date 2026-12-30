@@ -1,5 +1,5 @@
 import React from 'react';
-import {Card} from '../../../../../design-system/components/Card/Card.jsx';
+import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 import {OrderTimeline} from '../../../../../design-system/components/OrderTimeline/OrderTimeline.jsx';
 
 /** @param {import('../../../order-contract.ts').OrderProgress & {label?: string, doneLabel?: string}} props */

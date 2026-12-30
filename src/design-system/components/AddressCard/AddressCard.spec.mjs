@@ -21,3 +21,28 @@ test('the phone stays left to right; names follow the page language', async ({pa
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'AddressCard');
 });
+
+test('retains the shared default card surface', async ({page}) => {
+  await openComponent(page, 'AddressCard');
+  const card = page.locator('.ag-addr').first();
+  await expect(card).toHaveClass(/ag-card/);
+  await expect(card).toHaveCSS('border-top-style', 'solid');
+  expect(
+    await card.evaluate(element => {
+      const probe = document.createElement('span');
+      Object.assign(probe.style, {
+        backgroundColor: 'var(--surface-card)',
+        borderColor: 'var(--border-subtle)',
+        borderRadius: 'var(--radius-md)'
+      });
+      element.append(probe);
+      const actual = getComputedStyle(element);
+      const expected = getComputedStyle(probe);
+      const result = ['backgroundColor', 'borderTopColor', 'borderTopLeftRadius'].every(
+        property => actual[property] === expected[property]
+      );
+      probe.remove();
+      return result;
+    })
+  ).toBe(true);
+});
