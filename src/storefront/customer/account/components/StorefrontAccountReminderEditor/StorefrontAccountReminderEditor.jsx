@@ -1,7 +1,7 @@
 import React from 'react';
 import {DatePicker} from '../../../../../design-system/components/DatePicker/DatePicker.jsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
-import {Select} from '../../../../../design-system/components/Select/Select.jsx';
+import {Select} from '../../../../../design-system/components/Select/Select.tsx';
 
 export function StorefrontAccountReminderEditor({name, occasion, date, before, channel}) {
   return (

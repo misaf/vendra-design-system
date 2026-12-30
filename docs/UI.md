@@ -379,3 +379,12 @@ utilities own the default layout, typography and track/thumb appearance; the nat
 scaled travel and geometry, TV targets, disabled/focus states, transitions and forced colors.
 The public native input ref, form attributes and contextual hooks remain supported. No variant
 runtime is needed for this control; the existing small-export budget continues to apply.
+
+### Section C5 — Select
+
+Select uses native TypeScript with the existing string option/value contract and React Aria's
+selection, focus and form behavior. It shares the field root, label and input-shell default
+utilities with text fields. Static utilities style the trigger, value, portal and options; native
+CSS preserves the measured popup constraints, focus, selection, empty-value line, forced colors
+and DatePicker's narrow-column override. The popup inherits the provider density, and the public
+button ref, external field messages and existing `ag-select` hooks remain supported.

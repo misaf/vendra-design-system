@@ -3,7 +3,7 @@ import {Button} from '../../../../../design-system/components/Button/Button.tsx'
 import {Chip} from '../../../../../design-system/components/Chip/Chip.jsx';
 import {Dialog} from '../../../../../design-system/components/Dialog/Dialog.jsx';
 import {RangeSlider} from '../../../../../design-system/components/RangeSlider/RangeSlider.jsx';
-import {Select} from '../../../../../design-system/components/Select/Select.jsx';
+import {Select} from '../../../../../design-system/components/Select/Select.tsx';
 import {Switch} from '../../../../../design-system/components/Switch/Switch.tsx';
 
 export function StorefrontShopFilterDialog({

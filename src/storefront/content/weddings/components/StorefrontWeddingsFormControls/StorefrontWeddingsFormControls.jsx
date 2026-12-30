@@ -5,7 +5,7 @@ import {DatePicker} from '../../../../../design-system/components/DatePicker/Dat
 import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';
-import {Select} from '../../../../../design-system/components/Select/Select.jsx';
+import {Select} from '../../../../../design-system/components/Select/Select.tsx';
 
 export function StorefrontWeddingsFormControls({
   problems,

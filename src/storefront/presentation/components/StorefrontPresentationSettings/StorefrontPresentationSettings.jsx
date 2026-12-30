@@ -7,7 +7,7 @@ import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
 import {Input} from '../../../../design-system/components/Input/Input.tsx';
 import {Picture} from '../../../../design-system/components/Picture/Picture.jsx';
 import {SearchField} from '../../../../design-system/components/SearchField/SearchField.tsx';
-import {Select} from '../../../../design-system/components/Select/Select.jsx';
+import {Select} from '../../../../design-system/components/Select/Select.tsx';
 import {Switch} from '../../../../design-system/components/Switch/Switch.tsx';
 
 function PinInput({label, hint, onSave}) {

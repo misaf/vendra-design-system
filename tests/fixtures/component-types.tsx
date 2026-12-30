@@ -1,3 +1,4 @@
+import {Select, type SelectOption} from '../../src/design-system/components/Select/Select.tsx';
 import {Switch} from '../../src/design-system/components/Switch/Switch.tsx';
 import {ChoiceGroup} from '../../src/design-system/components/ChoiceGroup/ChoiceGroup.tsx';
 import {ChoiceTile} from '../../src/design-system/components/ChoiceTile/ChoiceTile.tsx';
@@ -149,3 +150,19 @@ export const typedSwitch = (
 );
 // @ts-expect-error Switch change callbacks receive boolean state.
 export const invalidSwitch = <Switch onChange={(value: string) => value.trim()} />;
+
+export const typedSelectOption: SelectOption = {value: 'city', label: 'City', disabled: false};
+export const typedSelect = (
+  <Select
+    ref={createRef<HTMLButtonElement>()}
+    options={['Tehran', typedSelectOption]}
+    value=""
+    name="city"
+    autoComplete="address-level2"
+    onChange={value => value.trim()}
+  />
+);
+// @ts-expect-error Select values must be strings.
+export const invalidSelect = <Select options={[{value: 1, label: 'One'}]} />;
+// @ts-expect-error Select exposes a single string-selected value.
+export const invalidSelectValue = <Select options={['One']} value={['One']} />;
