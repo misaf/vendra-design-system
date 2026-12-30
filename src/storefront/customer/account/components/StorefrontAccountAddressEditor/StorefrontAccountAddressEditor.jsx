@@ -2,7 +2,7 @@ import React from 'react';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {LocationPicker} from '../../../../../design-system/components/LocationPicker/LocationPicker.jsx';
 import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';
-import {Select} from '../../../../../design-system/components/Select/Select.jsx';
+import {Select} from '../../../../../design-system/components/Select/Select.tsx';
 
 export function StorefrontAccountAddressEditor({label, zone, pin, address, recipient, phone}) {
   return (

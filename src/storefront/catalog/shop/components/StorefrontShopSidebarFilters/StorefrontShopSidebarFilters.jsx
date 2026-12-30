@@ -1,7 +1,7 @@
 import React from 'react';
 import {Chip} from '../../../../../design-system/components/Chip/Chip.jsx';
 import {RangeSlider} from '../../../../../design-system/components/RangeSlider/RangeSlider.jsx';
-import {Select} from '../../../../../design-system/components/Select/Select.jsx';
+import {Select} from '../../../../../design-system/components/Select/Select.tsx';
 import {Switch} from '../../../../../design-system/components/Switch/Switch.tsx';
 
 export function StorefrontShopSidebarFilters({occasion, date, price, stock}) {

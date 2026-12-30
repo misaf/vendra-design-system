@@ -21,7 +21,7 @@ import {
 import {GregorianCalendar, PersianCalendar, parseDate, toCalendar} from '@internationalized/date';
 import {Icon} from '../Icon/Icon.jsx';
 import {dates} from '../../utils/dates.js';
-import {Select} from '../Select/Select.jsx';
+import {Select} from '../Select/Select.tsx';
 import {FieldMessage} from '../Field/Field.tsx';
 import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';

@@ -44,6 +44,7 @@ for (const selector of [
   'tw\\:component\\:min-h-control-lg',
   'tw\\:component\\:tabular-nums',
   'tw\\:component\\:bg-input',
+  'tw\\:component\\:pe-5h',
   'tw\\:px-2'
 ]) {
   assert.ok(

@@ -58,7 +58,7 @@ export * from './components/RangeSlider/RangeSlider.jsx';
 export * from './components/ReminderRow/ReminderRow.jsx';
 export * from './components/SearchField/SearchField.tsx';
 export * from './components/SectionHeader/SectionHeader.jsx';
-export * from './components/Select/Select.jsx';
+export * from './components/Select/Select.tsx';
 export * from './components/Skeleton/Skeleton.jsx';
 export * from './components/SkipLink/SkipLink.jsx';
 export * from './components/Spinner/Spinner.jsx';
