@@ -1,7 +1,7 @@
 import React from 'react';
 import {Badge} from '../../../../../design-system/components/Badge/Badge.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Card} from '../../../../../design-system/components/Card/Card.jsx';
+import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 
 /** @param {{orders: import('../../../../orders/order-contract.ts').OrderCard[]}} props */
 export function StorefrontAccountOrders({orders}) {

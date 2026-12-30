@@ -1,5 +1,5 @@
 import React from 'react';
-import {Card} from '../../../../../design-system/components/Card/Card.jsx';
+import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 
 export function StorefrontAccountBalanceOverview({title, amount, status}) {
   return (

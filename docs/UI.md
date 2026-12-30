@@ -462,3 +462,12 @@ standalone budget. Badge uses the documented budget-driven exception. Native CSS
 Persian typography and forced-color outlines. Existing tone hooks and caller class, style, ref
 and DOM attribute contracts remain supported; storefront consumers supply their own status labels
 and tones.
+
+### Section C11 — Card
+
+Card retains its native div, three surface variants and dynamic padding contract in native
+TypeScript using typed static semantic utilities under the documented standalone 1,024-byte
+budget exception. AddressCard shares the default surface classes while retaining its own
+layout and feature-specific presentation. The static Motion and RTL gallery pages use the
+same semantic default utilities. Native print CSS retains `break-inside: avoid`; existing
+contextual hooks, style/class overrides, refs and DOM attributes remain supported.

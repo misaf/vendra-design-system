@@ -9,7 +9,7 @@ export * from './components/BlogCard/BlogCard.jsx';
 export * from './components/BottomTabBar/BottomTabBar.jsx';
 export * from './components/Breadcrumb/Breadcrumb.jsx';
 export * from './components/Button/Button.tsx';
-export * from './components/Card/Card.jsx';
+export * from './components/Card/Card.tsx';
 export * from './components/Carousel/Carousel.jsx';
 export * from './components/CategoryCard/CategoryCard.jsx';
 export * from './components/Checkbox/Checkbox.tsx';
