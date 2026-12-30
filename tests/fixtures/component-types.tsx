@@ -1,3 +1,4 @@
+import type {ChipProps} from '../../src/design-system/index.js';
 import {
   RangeSlider,
   type RangeSliderProps
@@ -6,6 +7,10 @@ import {
   QuantityInput,
   type QuantityStepperProps
 } from '../../src/design-system/components/QuantityInput/QuantityInput.tsx';
+import {
+  FilterBar,
+  type FilterBarProps
+} from '../../src/storefront/catalog/shop/components/FilterBar/FilterBar.tsx';
 import {ResendCode} from '../../src/storefront/customer/sign-in/components/ResendCode/ResendCode.tsx';
 import {
   DatePicker,
@@ -234,3 +239,17 @@ export const typedSingle = (
 export const invalidRangeValue = <RangeSlider value={[1, 2, 3]} />;
 // @ts-expect-error Slider values are numeric.
 export const invalidSingleValue = <RangeSlider range={false} value="5" />;
+
+export const filterBarProps: FilterBarProps = {
+  ref: createRef<HTMLDivElement>(),
+  filters: [{id: 'stock', label: 'In stock', onRemove() {}}],
+  onClearAll() {},
+  clearAllLabel: 'Reset'
+};
+export const typedFilterBar = <FilterBar {...filterBarProps} />;
+// @ts-expect-error Each active filter requires a removal callback.
+export const invalidFilterBar = <FilterBar filters={[{label: 'Stock'}]} />;
+// @ts-expect-error Filter labels are strings.
+export const invalidFilterLabel = <FilterBar filters={[{label: 1, onRemove() {}}]} />;
+
+export const chipProps: ChipProps = {selected: true};
