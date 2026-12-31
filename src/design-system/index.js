@@ -34,7 +34,7 @@ export * from './components/LineItem/LineItem.jsx';
 export * from './components/LiveRegion/LiveRegion.jsx';
 export * from './components/LoadMore/LoadMore.jsx';
 export * from './components/LocationPicker/LocationPicker.jsx';
-export * from './components/MenuList/MenuList.jsx';
+export * from './components/MenuList/MenuList.tsx';
 export * from './components/Meter/Meter.jsx';
 export * from './components/NavLink/NavLink.jsx';
 export * from './components/OfflineNotice/OfflineNotice.jsx';

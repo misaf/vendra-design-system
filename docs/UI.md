@@ -509,3 +509,12 @@ keeps pressed and keyboard behavior inside the design system. Static semantic ut
 layout, colors, focus, coarse pointer targets, TV density and forced colors. The shell still
 controls whether language switching is offered; existing locale routes and analytics remain
 unchanged. Gallery, provider, ref and hydration fixtures import the shell component directly.
+
+
+### Section C15 — MenuList
+
+MenuList retains its native navigation landmark and list semantics in TypeScript. Static
+semantic utilities cover list resets, vertical layout and title spacing. Native CSS retains
+contextual inverse colors, including the selected NavLink and muted title. The public title,
+label precedence, child wrapping, ref, DOM attributes and caller class/style contracts remain
+supported. StorefrontMenu continues to supply its localized navigation label and links.
