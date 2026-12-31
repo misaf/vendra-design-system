@@ -31,7 +31,7 @@ export * from './components/IconButton/IconButton.tsx';
 export * from './components/Input/Input.tsx';
 export * from './components/Lightbox/Lightbox.jsx';
 export * from './components/LineItem/LineItem.jsx';
-export * from './components/LiveRegion/LiveRegion.jsx';
+export * from './components/LiveRegion/LiveRegion.tsx';
 export * from './components/LoadMore/LoadMore.jsx';
 export * from './components/LocationPicker/LocationPicker.jsx';
 export * from './components/MenuList/MenuList.tsx';
