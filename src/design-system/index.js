@@ -29,7 +29,6 @@ export * from './components/Gallery/Gallery.jsx';
 export * from './components/Icon/Icon.jsx';
 export * from './components/IconButton/IconButton.tsx';
 export * from './components/Input/Input.tsx';
-export * from './components/LanguageSwitch/LanguageSwitch.jsx';
 export * from './components/Lightbox/Lightbox.jsx';
 export * from './components/LineItem/LineItem.jsx';
 export * from './components/LiveRegion/LiveRegion.jsx';

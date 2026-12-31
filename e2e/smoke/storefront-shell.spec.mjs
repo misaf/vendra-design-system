@@ -30,6 +30,15 @@ for (const lang of ['en', 'fa']) {
         await page.goto(`http://127.0.0.1:${port}/${lang}/shop/`);
         await expect(page.locator('html')).toHaveAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
         await expect(page.locator('#root')).not.toHaveAttribute('inert', '');
+        if (mode === 'demo') {
+          // Settle the consent banner before clicking disclosures in the compact footer.
+          const essential = page.getByRole('button', {
+            name: lang === 'fa' ? 'فقط ضروری' : 'Essential only'
+          });
+          await expect(essential).toBeVisible();
+          await essential.click();
+          await expect(essential).toBeHidden();
+        }
         const footer = page.getByRole('contentinfo');
         const copy = localized[lang];
         if (width === 390) {
@@ -65,12 +74,6 @@ for (const lang of ['en', 'fa']) {
           await expect(
             footer.getByRole('button', {name: lang === 'fa' ? 'تنظیمات کوکی' : 'Cookie settings'})
           ).toBeVisible();
-        }
-        if (mode === 'demo') {
-          const essential = page.getByRole('button', {
-            name: lang === 'fa' ? 'فقط ضروری' : 'Essential only'
-          });
-          if (await essential.isVisible()) await essential.click();
         }
         const output = 'e2e/test-results/shell-parity';
         mkdirSync(output, {recursive: true});

@@ -1,5 +1,6 @@
 import '../card-runtime.js';
-const { Tabs, LanguageSwitch, Accordion, Stepper, BottomTabBar, NavLink, MenuList, SectionHeader, Carousel, LoadMore, Button, ArchFrame } = window.VendraDesignSystem;
+import {LanguageSwitch} from '../../../storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
+const { Tabs, Accordion, Stepper, BottomTabBar, NavLink, MenuList, SectionHeader, Carousel, LoadMore, Button, ArchFrame } = window.VendraDesignSystem;
 const fa=n=>window.AG_FORMAT.number(n,'fa');
 const chip={height:52,display:'grid',placeItems:'center',background:'var(--surface-sunken)',borderRadius:8,fontSize:14};
 const T={

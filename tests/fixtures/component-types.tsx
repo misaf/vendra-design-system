@@ -1,3 +1,7 @@
+import {
+  LanguageSwitch,
+  type LanguageSwitchProps
+} from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
   BadgeProps,
   CardProps,
@@ -336,3 +340,13 @@ export const typedSpinner = <Spinner {...spinnerProps} />;
 export const invalidSpinnerSize = <Spinner size="large" />;
 // @ts-expect-error Decorative mode is boolean.
 export const invalidSpinnerDecorative = <Spinner decorative="true" />;
+
+export const languageSwitchProps: LanguageSwitchProps = {
+  value: 'fa',
+  options: [{id: 'fa', label: 'فا'}],
+  onChange: id => id.toUpperCase(),
+  'data-test': 'locale'
+};
+export const typedLanguageSwitch = <LanguageSwitch {...languageSwitchProps} />;
+// @ts-expect-error locale ids must be strings
+export const invalidLanguageSwitch = <LanguageSwitch options={[{id: 1, label: 'FA'}]} />;
