@@ -1,6 +1,6 @@
 // StorefrontJournal: the page inside the storefront shell.
 import React from 'react';
-import {Pagination} from '../../../design-system/components/Pagination/Pagination.jsx';
+import {Pagination} from '../../../design-system/components/Pagination/Pagination.tsx';
 import {SearchField} from '../../../design-system/components/SearchField/SearchField.tsx';
 import {asList} from '../../shell/ui/as-list.js';
 import {StorefrontJournalLayout} from './components/StorefrontJournalLayout/StorefrontJournalLayout.jsx';

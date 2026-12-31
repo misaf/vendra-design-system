@@ -40,7 +40,7 @@ export * from './components/NavLink/NavLink.tsx';
 export * from './components/OfflineNotice/OfflineNotice.jsx';
 export * from './components/OrderSummary/OrderSummary.jsx';
 export * from './components/OrderTimeline/OrderTimeline.jsx';
-export * from './components/Pagination/Pagination.jsx';
+export * from './components/Pagination/Pagination.tsx';
 export * from './components/PaymentCard/PaymentCard.jsx';
 export * from './components/PhoneInput/PhoneInput.tsx';
 export * from './components/PlacesMap/PlacesMap.jsx';

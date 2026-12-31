@@ -9,15 +9,42 @@ import {useLocaleConfig, usePageLocale} from '../../utils/locale.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';
 import {useMergedRef} from '../../utils/refs.js';
+import type {RootAttributes} from '../../utils/root-attributes.js';
+
+export interface PaginationProps extends Omit<
+  RootAttributes<HTMLElement>,
+  'onChange' | 'children'
+> {
+  /** The nav. */
+  ref?: React.Ref<HTMLElement>;
+  /** The current page, from 1 */
+  page: number;
+  /** Pages in the whole list (from the API's total and itemsPerPage). Renders nothing below 2 */
+  pageCount: number;
+  /** Each page's URL: pages render as real links */
+  href?: (page: number) => string;
+  /** Change the page in place (with `href`, the link's navigation is prevented) */
+  onChange?: (page: number) => void;
+  /** Pages shown either side of the current one. Default 1 */
+  siblings?: number;
+  /** The nav's accessible name. Default: "Pages" in the current language */
+  label?: string;
+  /** Default: "Previous page" in the current language */
+  previousLabel?: string;
+  /** Default: "Next page" in the current language */
+  nextLabel?: string;
+  className?: string;
+  style?: React.CSSProperties;
+}
 
 // The pages to show: the first, the last, and `siblings` either side of the current one, with null
 // for each gap. A gap of one page shows that page instead.
-export function paginationRange(page, pageCount, siblings = 1) {
+export function paginationRange(page: number, pageCount: number, siblings = 1): (number | null)[] {
   const shown = new Set([1, pageCount]);
   for (let number = page - siblings; number <= page + siblings; number++)
     if (number >= 1 && number <= pageCount) shown.add(number);
   const numbers = [...shown].sort((a, b) => a - b);
-  const range = [];
+  const range: (number | null)[] = [];
   numbers.forEach((number, index) => {
     const previous = numbers[index - 1];
     if (previous && number - previous === 2) range.push(previous + 1);
@@ -44,7 +71,7 @@ export function Pagination({
   style,
   ref,
   ...rest
-}) {
+}: PaginationProps) {
   const {locale, ref: localeRef} = usePageLocale();
   const rootRef = useMergedRef(localeRef, ref);
   const text = useMessages(
@@ -56,18 +83,23 @@ export function Pagination({
   const language = useLocaleConfig(locale).code;
   if (!(pageCount > 1)) return null;
   const current = Math.min(Math.max(1, page), pageCount);
-  const control = (target, content, props) => {
+  const control = (
+    target: number,
+    content: React.ReactNode,
+    props: {className: string; 'aria-label': string; 'aria-current'?: 'page'}
+  ) => {
     const disabled = target < 1 || target > pageCount;
-    const onPress = () => !disabled && onChange && onChange(target);
+    const onPress = () => !disabled && onChange?.(target);
     return href ? (
       <Link
         {...props}
         href={disabled ? undefined : href(target)}
         isDisabled={disabled}
-        onClick={event => {
+        // Capture the native activation before React Aria synthesizes a click at key-up.
+        onClickCapture={event => {
           if (onChange && !disabled) {
             event.preventDefault();
-            onChange(target);
+            onPress();
           }
         }}
       >
@@ -87,7 +119,7 @@ export function Pagination({
       className={cx('ag-pages', className)}
       style={style}
     >
-      <ul className="ag-pages__list">
+      <ul className="ag-pages__list tw:component:flex">
         <li>
           {control(current - 1, <Icon name="chevron-left" size={18} />, {
             className: 'ag-pages__step',

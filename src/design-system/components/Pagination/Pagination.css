@@ -1,6 +1,5 @@
 /* Pagination: a centred row of round page buttons; the current page is filled. */
 .ag-pages__list {
-  display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
