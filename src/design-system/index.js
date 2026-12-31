@@ -7,7 +7,7 @@ export * from './components/ArchFrame/ArchFrame.jsx';
 export * from './components/Badge/Badge.tsx';
 export * from './components/BlogCard/BlogCard.jsx';
 export * from './components/BottomTabBar/BottomTabBar.jsx';
-export * from './components/Breadcrumb/Breadcrumb.jsx';
+export * from './components/Breadcrumb/Breadcrumb.tsx';
 export * from './components/Button/Button.tsx';
 export * from './components/Card/Card.tsx';
 export * from './components/Carousel/Carousel.jsx';

@@ -1,9 +1,12 @@
+import {Breadcrumb} from '../../src/design-system/components/Breadcrumb/Breadcrumb.tsx';
 import {
   LanguageSwitch,
   type LanguageSwitchProps
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
   BadgeProps,
+  BreadcrumbItem,
+  BreadcrumbProps,
   CardProps,
   ChipProps,
   DetailListProps,
@@ -463,4 +466,22 @@ export const invalidPaginationCount = <Pagination {...paginationProps} pageCount
 export const invalidPaginationCallback = (
   // @ts-expect-error Pagination callbacks receive the page number.
   <Pagination {...paginationProps} onChange={(page: string) => page} />
+);
+
+export const breadcrumbItem: BreadcrumbItem = {
+  label: <span>Shop</span>,
+  href: '/shop',
+  onClick: event => event.preventDefault()
+};
+export const breadcrumbProps: BreadcrumbProps = {
+  items: [breadcrumbItem, {label: 'Current'}],
+  ref: createRef<HTMLElement>(),
+  'data-test': 'breadcrumb'
+};
+export const typedBreadcrumb = <Breadcrumb {...breadcrumbProps} />;
+// @ts-expect-error Breadcrumb hrefs are URLs.
+export const invalidBreadcrumbHref = <Breadcrumb items={[{label: 'Shop', href: 3}]} />;
+export const invalidBreadcrumbCallback = (
+  // @ts-expect-error Breadcrumb callbacks receive mouse events.
+  <Breadcrumb items={[{label: 'Shop', onClick: (event: string) => event}]} />
 );
