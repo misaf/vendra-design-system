@@ -55,7 +55,7 @@ export * from './components/RadioGroup/RadioGroup.tsx';
 export * from './components/RangeSlider/RangeSlider.tsx';
 export * from './components/ReminderRow/ReminderRow.jsx';
 export * from './components/SearchField/SearchField.tsx';
-export * from './components/SectionHeader/SectionHeader.jsx';
+export * from './components/SectionHeader/SectionHeader.tsx';
 export * from './components/Select/Select.tsx';
 export * from './components/Skeleton/Skeleton.tsx';
 export * from './components/SkipLink/SkipLink.tsx';

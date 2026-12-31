@@ -1,6 +1,6 @@
 import React from 'react';
 import {Chip} from '../../../../../design-system/components/Chip/Chip.tsx';
-import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.jsx';
+import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.tsx';
 
 export function StorefrontJournalHeading({
   eyebrow,

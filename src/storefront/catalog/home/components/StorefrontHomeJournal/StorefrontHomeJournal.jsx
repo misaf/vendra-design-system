@@ -1,7 +1,7 @@
 import React from 'react';
 import {BlogCard} from '../../../../../design-system/components/BlogCard/BlogCard.jsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.jsx';
+import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.tsx';
 import {CollectionCarousel} from '../../../../shell/ui/collection-carousel.jsx';
 
 export function StorefrontHomeJournal({posts, labels, journalHref}) {

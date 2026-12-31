@@ -19,7 +19,12 @@ const [scroll, setScroll] = React.useState({canPrev: false, canNext: true});
 <Carousel ref={carouselRef} onScrollStateChange={setScroll} label="Occasions">…</Carousel>
 ```
 
-The title size follows `level` (h1–h3) and steps down on phones.
+The title size follows `level` (h1–h3, default h2) and the available container width.
+`SectionHeaderProps` is exported from the design-system entry point; `ref`, `className`,
+`style` and DOM attributes target the outer div, while `id` labels the heading. Arrow labels
+follow the provider locale unless explicitly supplied with `prevLabel` and `nextLabel`.
+Each arrow is disabled when its callback is absent or its corresponding `canPrev`/`canNext`
+flag is false.
 
 ## Usage
 

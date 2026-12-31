@@ -1,7 +1,7 @@
 import {CatalogPaging} from '../CatalogPaging.jsx';
 // StorefrontShop: the page inside the storefront shell.
 import React from 'react';
-import {SectionHeader} from '../../../design-system/components/SectionHeader/SectionHeader.jsx';
+import {SectionHeader} from '../../../design-system/components/SectionHeader/SectionHeader.tsx';
 import {asList} from '../../shell/ui/as-list.js';
 import {StorefrontShopLayout} from './components/StorefrontShopLayout/StorefrontShopLayout.jsx';
 import {StorefrontShopCategories} from './components/StorefrontShopCategories/StorefrontShopCategories.jsx';
