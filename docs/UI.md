@@ -551,3 +551,14 @@ remains the accessibility primitive: it includes important clipping and layout d
 used across the design system and storefront, so a separate Tailwind hiding rule would
 duplicate behavior and could change visibility precedence. The shared shell/document own
 localized announcement text and timing; the region remains mounted while messages change.
+
+
+### Section C19 — LoadMore
+
+LoadMore uses native TypeScript for its public props and root ref, with static semantic
+utilities for flex layout and gap. Native CSS retains alignment, logical margin, text and
+progress geometry/colors. A fuller utility candidate measured 44,580 gzipped bytes against
+the unchanged aggregate limit of 44,544 bytes. The narrower utility list fits within that
+limit. The visible status and decorative progress remain when paging completes; the shared
+Button handles the busy state and link semantics. The catalog feature retains authority over
+counts, destinations, localized labels and focus after loading.
