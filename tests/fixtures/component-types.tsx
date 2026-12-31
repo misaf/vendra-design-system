@@ -9,11 +9,13 @@ import type {
   DetailListProps,
   DetailListRow,
   MenuListProps,
+  NavLinkProps,
   SkeletonProps,
   SpinnerProps
 } from '../../src/design-system/index.js';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
+import {NavLink} from '../../src/design-system/components/NavLink/NavLink.tsx';
 import {MenuList} from '../../src/design-system/components/MenuList/MenuList.tsx';
 import {DetailList} from '../../src/design-system/components/DetailList/DetailList.tsx';
 import {Skeleton} from '../../src/design-system/components/Skeleton/Skeleton.tsx';
@@ -369,3 +371,22 @@ export const menuListProps: MenuListProps = {
 export const typedMenuList = <MenuList {...menuListProps} aria-describedby="menu-description" />;
 // @ts-expect-error Menu labels are strings.
 export const invalidMenuLabel = <MenuList label={1}>Orders</MenuList>;
+
+export const navLinkProps: NavLinkProps = {
+  variant: 'menu',
+  current: true,
+  href: '/shop',
+  children: 'Shop',
+  ref: createRef<HTMLAnchorElement>(),
+  'data-test': 'nav-link'
+};
+export const typedNavLink = <NavLink {...navLinkProps} aria-describedby="nav-description" />;
+export const typedNavAction = (
+  <NavLink ref={createRef<HTMLButtonElement>()} onClick={event => event.preventDefault()}>
+    Open
+  </NavLink>
+);
+// @ts-expect-error Unknown navigation styles are rejected.
+export const invalidNavVariant = <NavLink variant="unknown">Shop</NavLink>;
+// @ts-expect-error Current-page state is boolean.
+export const invalidNavCurrent = <NavLink current="true">Shop</NavLink>;

@@ -36,7 +36,7 @@ export * from './components/LoadMore/LoadMore.jsx';
 export * from './components/LocationPicker/LocationPicker.jsx';
 export * from './components/MenuList/MenuList.tsx';
 export * from './components/Meter/Meter.jsx';
-export * from './components/NavLink/NavLink.jsx';
+export * from './components/NavLink/NavLink.tsx';
 export * from './components/OfflineNotice/OfflineNotice.jsx';
 export * from './components/OrderSummary/OrderSummary.jsx';
 export * from './components/OrderTimeline/OrderTimeline.jsx';
