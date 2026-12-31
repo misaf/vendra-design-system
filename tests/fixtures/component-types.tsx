@@ -1,3 +1,4 @@
+import {Stepper} from '../../src/design-system/components/Stepper/Stepper.tsx';
 import {SectionHeader} from '../../src/design-system/components/SectionHeader/SectionHeader.tsx';
 import {Breadcrumb} from '../../src/design-system/components/Breadcrumb/Breadcrumb.tsx';
 import {
@@ -18,6 +19,8 @@ import type {
   NavLinkProps,
   PaginationProps,
   SectionHeaderProps,
+  StepperProps,
+  StepperStep,
   SkeletonProps,
   SpinnerProps,
   SkipLinkProps
@@ -505,4 +508,28 @@ export const invalidSectionHeaderTitle = <SectionHeader />;
 export const invalidSectionHeaderRef = (
   // @ts-expect-error SectionHeader forwards a native div ref.
   <SectionHeader title="New" ref={createRef<HTMLAnchorElement>()} />
+);
+
+const stepperSteps: StepperStep[] = [{label: <strong>Delivery</strong>, number: '۲'}];
+export const stepperProps: StepperProps = {
+  steps: stepperSteps,
+  current: 0,
+  ref: createRef<HTMLElement>(),
+  formatNumber: number => number.toLocaleString('fa-IR'),
+  captionFormat: (number, total, label) => (
+    <span>
+      {number}/{total} {label}
+    </span>
+  ),
+  onStepClick: index => index.toFixed(),
+  'aria-describedby': 'details'
+};
+export const typedStepper = <Stepper {...stepperProps} compact />;
+// @ts-expect-error The current step is a numeric index.
+export const invalidStepperCurrent = <Stepper steps={stepperSteps} current="0" />;
+// @ts-expect-error Pre-localized step numbers are strings.
+export const invalidStepperNumber: StepperStep = {label: 'Delivery', number: 2};
+export const invalidStepperCallback = (
+  // @ts-expect-error Completed step callbacks receive a numeric index.
+  <Stepper steps={stepperSteps} current={0} onStepClick={(index: string) => index} />
 );

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Stepper} from '../../../../design-system/components/Stepper/Stepper.jsx';
+import {Stepper} from '../../../../design-system/components/Stepper/Stepper.tsx';
 
 export function StorefrontStepProgress({
   steps,

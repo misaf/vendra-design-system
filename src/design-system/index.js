@@ -60,7 +60,7 @@ export * from './components/Select/Select.tsx';
 export * from './components/Skeleton/Skeleton.tsx';
 export * from './components/SkipLink/SkipLink.tsx';
 export * from './components/Spinner/Spinner.tsx';
-export * from './components/Stepper/Stepper.jsx';
+export * from './components/Stepper/Stepper.tsx';
 export * from './components/StockStatus/StockStatus.jsx';
 export * from './components/Switch/Switch.tsx';
 export * from './components/Tabs/Tabs.jsx';
