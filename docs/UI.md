@@ -518,3 +518,16 @@ semantic utilities cover list resets, vertical layout and title spacing. Native 
 contextual inverse colors, including the selected NavLink and muted title. The public title,
 label precedence, child wrapping, ref, DOM attributes and caller class/style contracts remain
 supported. StorefrontMenu continues to supply its localized navigation label and links.
+
+
+### Section C16 — NavLink
+
+NavLink retains all three public navigation variants and React Aria Link/Button semantics in
+native TypeScript, including current page, callback, ref and attribute contracts. Static typed
+semantic utilities cover layout, typography, spacing and chevron color. The lite variant
+implementation measured 43.6 KB aggregate against the existing 43.5 KB limit, so NavLink uses
+the documented budget-driven static class exception. Native CSS retains shorthand resets,
+scaled menu height/divider, shared-anchor color and decoration overrides, hover and current
+color precedence (including inverse MenuList),
+focus and transitions. The storefront shell still supplies localized labels, destinations and
+current route state through existing navigation contracts.

@@ -3,7 +3,7 @@ import React from 'react';
 import {BrandLogo} from '../BrandLogo/BrandLogo.jsx';
 import {IconButton} from '../../../../design-system/components/IconButton/IconButton.tsx';
 import {LanguageSwitch} from '../LanguageSwitch/LanguageSwitch.tsx';
-import {NavLink} from '../../../../design-system/components/NavLink/NavLink.jsx';
+import {NavLink} from '../../../../design-system/components/NavLink/NavLink.tsx';
 
 // Storefront header composition. Shell supplies content and actions; CSS selects the layout.
 export function StorefrontHeader({

@@ -1,5 +1,5 @@
 import React from 'react';
-import {NavLink} from '../NavLink/NavLink.jsx';
+import {NavLink} from '../NavLink/NavLink.tsx';
 import {MenuList} from './MenuList.tsx';
 
 export function Fixture() {

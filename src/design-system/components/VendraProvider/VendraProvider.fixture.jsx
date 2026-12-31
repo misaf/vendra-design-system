@@ -2,7 +2,7 @@ import React from 'react';
 import {Alert} from '../Alert/Alert.jsx';
 import {FilterBar} from '../../../storefront/catalog/shop/components/FilterBar/FilterBar.tsx';
 import {LanguageSwitch} from '../../../storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
-import {NavLink} from '../NavLink/NavLink.jsx';
+import {NavLink} from '../NavLink/NavLink.tsx';
 import {VendraProvider} from './VendraProvider.jsx';
 
 const regionalMessages = {
