@@ -541,3 +541,13 @@ fixed logical placement, padding and inverse anchor color, the hidden/focused ge
 focus shadow and ring, reduced motion and print hiding. The fuller utility class list measured
 44,554 gzipped bytes against the unchanged aggregate limit of 44,544 bytes, so fixed positioning
 and padding stay in CSS. The shell continues to supply its localized label and focus callback.
+
+
+### Section C18 — LiveRegion
+
+LiveRegion retains its persistent native status/alert region in strict TypeScript, with
+politeness, atomic updates, native div refs and DOM attributes. The shared `ag-sr-only` rule
+remains the accessibility primitive: it includes important clipping and layout declarations
+used across the design system and storefront, so a separate Tailwind hiding rule would
+duplicate behavior and could change visibility precedence. The shared shell/document own
+localized announcement text and timing; the region remains mounted while messages change.

@@ -4,7 +4,7 @@ import React from 'react';
 import {useShellConsent} from '../consent.js';
 import {vfBrandUrl} from '../../store/brand.js';
 import {BottomTabBar} from '../../../design-system/components/BottomTabBar/BottomTabBar.jsx';
-import {LiveRegion} from '../../../design-system/components/LiveRegion/LiveRegion.jsx';
+import {LiveRegion} from '../../../design-system/components/LiveRegion/LiveRegion.tsx';
 import {OfflineNotice} from '../../../design-system/components/OfflineNotice/OfflineNotice.jsx';
 import {SkipLink} from '../../../design-system/components/SkipLink/SkipLink.tsx';
 import {VendraProvider} from '../../../design-system/components/VendraProvider/VendraProvider.jsx';

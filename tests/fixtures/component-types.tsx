@@ -9,12 +9,14 @@ import type {
   DetailListProps,
   DetailListRow,
   MenuListProps,
+  LiveRegionProps,
   NavLinkProps,
   SkeletonProps,
   SpinnerProps,
   SkipLinkProps
 } from '../../src/design-system/index.js';
 import {SkipLink} from '../../src/design-system/components/SkipLink/SkipLink.tsx';
+import {LiveRegion} from '../../src/design-system/components/LiveRegion/LiveRegion.tsx';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
 import {NavLink} from '../../src/design-system/components/NavLink/NavLink.tsx';
@@ -405,3 +407,18 @@ export const typedSkipLink = <SkipLink {...skipLinkProps} aria-describedby="desc
 export const invalidSkipLink = <SkipLink href="#main" />;
 // @ts-expect-error SkipLink forwards a native anchor ref.
 export const invalidSkipLinkRef = <SkipLink ref={createRef<HTMLButtonElement>()}>Skip</SkipLink>;
+
+export const liveRegionProps: LiveRegionProps = {
+  politeness: 'assertive',
+  atomic: false,
+  ref: createRef<HTMLDivElement>(),
+  'aria-relevant': 'additions text',
+  'data-test': 'live-region'
+};
+export const typedLiveRegion = <LiveRegion {...liveRegionProps} />;
+// @ts-expect-error LiveRegion only supports polite or assertive announcements.
+export const invalidPoliteness = <LiveRegion politeness="off" />;
+// @ts-expect-error Atomic announcements use a boolean.
+export const invalidAtomic = <LiveRegion atomic="true" />;
+// @ts-expect-error LiveRegion forwards a native div ref.
+export const invalidLiveRegionRef = <LiveRegion ref={createRef<HTMLAnchorElement>()} />;
