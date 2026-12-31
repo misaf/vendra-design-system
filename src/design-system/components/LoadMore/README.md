@@ -19,7 +19,7 @@ const {items, shown, total} = commerce.page(products, page, 12);
 ```
 
 - `href` keeps the next page a real link: it works without JavaScript, can be opened in a new tab, and lets crawlers reach every product.
-- When everything is showing, the button goes and only the status stays.
+- When everything is showing, the button disappears while the status and progress remain.
 - The status is a polite live region, so screen readers hear the new count. After loading, move focus to the first new item; the component doesn’t know where the list is.
 
 ## Usage

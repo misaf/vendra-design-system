@@ -10,6 +10,7 @@ import type {
   DetailListRow,
   MenuListProps,
   LiveRegionProps,
+  LoadMoreProps,
   NavLinkProps,
   SkeletonProps,
   SpinnerProps,
@@ -17,6 +18,7 @@ import type {
 } from '../../src/design-system/index.js';
 import {SkipLink} from '../../src/design-system/components/SkipLink/SkipLink.tsx';
 import {LiveRegion} from '../../src/design-system/components/LiveRegion/LiveRegion.tsx';
+import {LoadMore} from '../../src/design-system/components/LoadMore/LoadMore.tsx';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
 import {NavLink} from '../../src/design-system/components/NavLink/NavLink.tsx';
@@ -422,3 +424,21 @@ export const invalidPoliteness = <LiveRegion politeness="off" />;
 export const invalidAtomic = <LiveRegion atomic="true" />;
 // @ts-expect-error LiveRegion forwards a native div ref.
 export const invalidLiveRegionRef = <LiveRegion ref={createRef<HTMLAnchorElement>()} />;
+
+export const loadMoreProps: LoadMoreProps = {
+  shown: 4,
+  total: 6,
+  status: <span>Showing 4 of 6</span>,
+  label: 'Show more',
+  href: '?page=2',
+  onClick: event => event.preventDefault(),
+  ref: createRef<HTMLDivElement>(),
+  'data-test': 'paging'
+};
+export const typedLoadMore = <LoadMore {...loadMoreProps} />;
+// @ts-expect-error LoadMore counts are numeric.
+export const invalidLoadMoreCount = <LoadMore {...loadMoreProps} shown="4" />;
+export const invalidLoadMoreRef = (
+  // @ts-expect-error LoadMore uses a native div ref.
+  <LoadMore {...loadMoreProps} ref={createRef<HTMLAnchorElement>()} />
+);
