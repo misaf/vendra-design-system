@@ -8,11 +8,13 @@ import type {
   ChipProps,
   DetailListProps,
   DetailListRow,
+  MenuListProps,
   SkeletonProps,
   SpinnerProps
 } from '../../src/design-system/index.js';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
+import {MenuList} from '../../src/design-system/components/MenuList/MenuList.tsx';
 import {DetailList} from '../../src/design-system/components/DetailList/DetailList.tsx';
 import {Skeleton} from '../../src/design-system/components/Skeleton/Skeleton.tsx';
 import {Spinner} from '../../src/design-system/components/Spinner/Spinner.tsx';
@@ -350,3 +352,20 @@ export const languageSwitchProps: LanguageSwitchProps = {
 export const typedLanguageSwitch = <LanguageSwitch {...languageSwitchProps} />;
 // @ts-expect-error locale ids must be strings
 export const invalidLanguageSwitch = <LanguageSwitch options={[{id: 1, label: 'FA'}]} />;
+
+export const menuListProps: MenuListProps = {
+  title: <em>Account</em>,
+  label: 'Account pages',
+  children: [
+    <a key="orders" href="#orders">
+      Orders
+    </a>,
+    null,
+    false
+  ],
+  ref: createRef<HTMLElement>(),
+  'data-test': 'menu'
+};
+export const typedMenuList = <MenuList {...menuListProps} aria-describedby="menu-description" />;
+// @ts-expect-error Menu labels are strings.
+export const invalidMenuLabel = <MenuList label={1}>Orders</MenuList>;
