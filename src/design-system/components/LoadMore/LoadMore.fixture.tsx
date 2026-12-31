@@ -3,6 +3,7 @@ import {LoadMore} from './LoadMore.tsx';
 
 export function Fixture({lang = 'en'}: {lang?: string}) {
   const [shown, setShown] = React.useState(4);
+  const [actionShown, setActionShown] = React.useState(4);
   const [busyPresses, setBusyPresses] = React.useState(0);
   const fa = lang === 'fa';
   const count = (value: number) => value.toLocaleString(fa ? 'fa-IR' : 'en-US');
@@ -25,6 +26,18 @@ export function Fixture({lang = 'en'}: {lang?: string}) {
           event.preventDefault();
           setShown(6);
         }}
+      />
+      <LoadMore
+        id="action"
+        shown={actionShown}
+        total={6}
+        status={
+          fa
+            ? `نمایش ${count(actionShown)} از ${count(6)} طرح`
+            : `Showing ${actionShown} of 6 designs`
+        }
+        label={fa ? 'نمایش بیشتر' : 'Show more'}
+        onClick={() => setActionShown(6)}
       />
       <LoadMore
         id="pending"

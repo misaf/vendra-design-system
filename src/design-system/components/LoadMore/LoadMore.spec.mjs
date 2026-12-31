@@ -45,6 +45,16 @@ for (const lang of ['en', 'fa']) {
   });
 }
 
+test('a button without href loads the remaining items in place', async ({page}) => {
+  await openComponent(page, 'LoadMore');
+  const action = page.locator('#action');
+  const status = action.getByRole('status');
+  await expect(status).toHaveText('Showing 4 of 6 designs');
+  await action.getByRole('button', {name: 'Show more'}).click();
+  await expect(status).toHaveText('Showing 6 of 6 designs');
+  await expect(action.getByRole('button', {name: 'Show more'})).toHaveCount(0);
+});
+
 test('busy keeps the button but blocks keyboard activation', async ({page}) => {
   await openComponent(page, 'LoadMore');
   const pending = page.getByRole('button', {name: 'Loading more'});
