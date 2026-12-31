@@ -531,3 +531,13 @@ scaled menu height/divider, shared-anchor color and decoration overrides, hover 
 color precedence (including inverse MenuList),
 focus and transitions. The storefront shell still supplies localized labels, destinations and
 current route state through existing navigation contracts.
+
+
+### Section C17 — SkipLink
+
+SkipLink retains its native anchor and strict TypeScript DOM/ref contract. Static semantic
+utilities cover flex alignment, minimum tap height, typography and radius. Native CSS retains
+fixed logical placement, padding and inverse anchor color, the hidden/focused geometry,
+focus shadow and ring, reduced motion and print hiding. The fuller utility class list measured
+44,554 gzipped bytes against the unchanged aggregate limit of 44,544 bytes, so fixed positioning
+and padding stay in CSS. The shell continues to supply its localized label and focus callback.
