@@ -2,7 +2,7 @@ import {StorefrontLink} from '../../ui/StorefrontLink';
 import React from 'react';
 import {BrandLogo} from '../BrandLogo/BrandLogo.jsx';
 import {IconButton} from '../../../../design-system/components/IconButton/IconButton.tsx';
-import {LanguageSwitch} from '../../../../design-system/components/LanguageSwitch/LanguageSwitch.jsx';
+import {LanguageSwitch} from '../LanguageSwitch/LanguageSwitch.tsx';
 import {NavLink} from '../../../../design-system/components/NavLink/NavLink.jsx';
 
 // Storefront header composition. Shell supplies content and actions; CSS selects the layout.

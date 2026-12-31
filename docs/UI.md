@@ -498,3 +498,14 @@ Static semantic utilities cover ring and wrapper geometry, current-color border,
 edge and alignment. Native CSS retains animation, reduced-motion timing and forced-color
 CanvasText/ButtonText treatment. Dynamic size, ref and DOM forwarding and caller class/style
 overrides remain supported. Button and PaymentStatus continue to own their pending behavior.
+
+
+### Section D3 — LanguageSwitch ownership
+
+LanguageSwitch belongs to the storefront shell, which supplies the configured locale options
+and navigation. Its native TypeScript contract preserves controlled selections, localized group
+names, provider overrides, DOM attributes and refs. An internal shared React Aria toggle primitive
+keeps pressed and keyboard behavior inside the design system. Static semantic utilities cover
+layout, colors, focus, coarse pointer targets, TV density and forced colors. The shell still
+controls whether language switching is offered; existing locale routes and analytics remain
+unchanged. Gallery, provider, ref and hydration fixtures import the shell component directly.

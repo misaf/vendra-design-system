@@ -185,7 +185,7 @@ All text comes in through props (no hard-coded copy). Numbers are passed pre-loc
 
 **Navigation**
 - **Tabs:** underline or pill style, roving tabindex.
-- **LanguageSwitch:** EN / فا.
+- **LanguageSwitch (storefront shell):** configured language options, illustrated by EN / فا.
 - **Accordion:** single or multiple panels open.
 - **Stepper:** checkout steps; `compact` on phones.
 - **BottomTabBar:** mobile Home · Shop · WhatsApp · Bag, with safe-area padding.
@@ -240,4 +240,4 @@ All text comes in through props (no hard-coded copy). Numbers are passed pre-loc
 These came from the source system, which authored a standard set plus:
 - **Icon:** Lucide wrapper with RTL mirroring.
 - **QuantityInput**, **ProductCard** and **CategoryCard:** commerce needs.
-- **LanguageSwitch:** the EN/FA requirement.
+- **LanguageSwitch:** shell language selection when multilingual support is enabled.

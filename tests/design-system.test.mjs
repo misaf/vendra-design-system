@@ -14,6 +14,7 @@ const ds = await loadDesignSystem();
 assert.equal(typeof globalThis.window, 'undefined');
 assert.equal(ds.ResendCode, undefined, 'ResendCode belongs to customer sign-in');
 assert.equal(ds.FilterBar, undefined, 'FilterBar belongs to catalog shop');
+assert.equal(ds.LanguageSwitch, undefined, 'LanguageSwitch belongs to storefront shell');
 assert.equal(ds.ActionChip, undefined, 'ActionChip is an internal presentation primitive');
 
 // Components: every one renders on the server.

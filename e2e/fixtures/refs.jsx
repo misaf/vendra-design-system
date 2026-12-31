@@ -3,6 +3,7 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import * as DS from '../../src/design-system/index.js';
+import {LanguageSwitch} from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import {FieldMessage} from '../../src/design-system/components/Field/Field.tsx';
 
 const never = () => new Promise(() => {});
@@ -105,7 +106,7 @@ const samples = {
   ErrorSummary: props => (
     <DS.ErrorSummary {...props} errors={[{text: 'Enter a name', target: 'name'}]} />
   ),
-  LanguageSwitch: props => <DS.LanguageSwitch {...props} />,
+  LanguageSwitch: props => <LanguageSwitch {...props} />,
   LineItem: props => <DS.LineItem {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
   LoadMore: props => (
     <DS.LoadMore {...props} shown={12} total={40} status="12 of 40" label="Show more" />
