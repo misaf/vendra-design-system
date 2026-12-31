@@ -12,12 +12,17 @@ import type {
   LiveRegionProps,
   LoadMoreProps,
   NavLinkProps,
+  PaginationProps,
   SkeletonProps,
   SpinnerProps,
   SkipLinkProps
 } from '../../src/design-system/index.js';
 import {SkipLink} from '../../src/design-system/components/SkipLink/SkipLink.tsx';
 import {LiveRegion} from '../../src/design-system/components/LiveRegion/LiveRegion.tsx';
+import {
+  Pagination,
+  paginationRange
+} from '../../src/design-system/components/Pagination/Pagination.tsx';
 import {LoadMore} from '../../src/design-system/components/LoadMore/LoadMore.tsx';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
@@ -441,4 +446,21 @@ export const invalidLoadMoreCount = <LoadMore {...loadMoreProps} shown="4" />;
 export const invalidLoadMoreRef = (
   // @ts-expect-error LoadMore uses a native div ref.
   <LoadMore {...loadMoreProps} ref={createRef<HTMLAnchorElement>()} />
+);
+
+export const paginationProps: PaginationProps = {
+  page: 1,
+  pageCount: 9,
+  href: page => `?page=${page}`,
+  onChange: page => page.toFixed(),
+  ref: createRef<HTMLElement>(),
+  'data-test': 'pagination'
+};
+export const typedPagination = <Pagination {...paginationProps} />;
+export const typedPaginationRange: (number | null)[] = paginationRange(5, 10, 2);
+// @ts-expect-error Pagination counts are numeric.
+export const invalidPaginationCount = <Pagination {...paginationProps} pageCount="9" />;
+export const invalidPaginationCallback = (
+  // @ts-expect-error Pagination callbacks receive the page number.
+  <Pagination {...paginationProps} onChange={(page: string) => page} />
 );

@@ -562,3 +562,14 @@ the unchanged aggregate limit of 44,544 bytes. The narrower utility list fits wi
 limit. The visible status and decorative progress remain when paging completes; the shared
 Button handles the busy state and link semantics. The catalog feature retains authority over
 counts, destinations, localized labels and focus after loading.
+
+### Section C20 — Pagination
+
+Pagination uses native TypeScript for its public props, navigation ref and page range.
+The page list uses a static semantic flex utility. A fuller list utility candidate measured
+44,564 gzipped bytes against the unchanged aggregate limit of 44,544 bytes; the narrower
+utility measures 44,542 bytes. Native CSS retains wrapping, alignment, spacing, control geometry,
+anchor color and decoration, focus, disabled and current-page states, and forced colors.
+React Aria retains button and link behavior. Native click capture, as in Button, lets in-place
+callbacks cancel link navigation for keyboard and pointer activation. The Journal feature
+retains paging, localized URLs, and focus management.

@@ -169,6 +169,8 @@ assert.deepEqual(ds.paginationRange(5, 10), [1, null, 4, 5, 6, null, 10]);
 assert.deepEqual(ds.paginationRange(1, 3), [1, 2, 3]);
 assert.deepEqual(ds.paginationRange(3, 7), [1, 2, 3, 4, null, 7]);
 assert.deepEqual(ds.paginationRange(12, 12), [1, null, 11, 12]);
+assert.deepEqual(ds.paginationRange(5, 10, 0), [1, null, 5, null, 10]);
+assert.deepEqual(ds.paginationRange(5, 10, 2), [1, 2, 3, 4, 5, 6, 7, null, 10]);
 // Stock status from the API's own fields.
 const stock = fields => commerce.stockStatus({inStock: true, quantity: 10, ...fields});
 assert.deepEqual(stock({stockThreshold: null}), {status: 'in'});
