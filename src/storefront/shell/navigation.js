@@ -144,7 +144,9 @@ export function vfShellNavigation(props, page) {
   });
   // Footer link columns, social links, contact lines and the bottom line.
   const F = T.footer;
+  // Keep the copyright year identical during server rendering and browser hydration.
   const year = new Intl.DateTimeFormat(locale.tag, {
+    timeZone: 'UTC',
     year: 'numeric',
     calendar: locale.calendar,
     numberingSystem: locale.digits

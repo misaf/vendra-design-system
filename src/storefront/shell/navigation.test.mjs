@@ -73,6 +73,32 @@ test('the footer year uses the selected locale calendar and digits', t => {
   assert.match(copyright('fa'), /^© ٢٠٢٦ /);
 });
 
+test('the footer year agrees across time zones at the Gregorian year boundary', t => {
+  const previousZone = process.env.TZ;
+  const persian = VF_LOCALES.fa;
+  t.after(() => {
+    if (previousZone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousZone;
+    VF_LOCALES.fa = persian;
+    vfServerRender(null);
+  });
+  const copyright = lang => vfShellNavigation({lang}, 'home').footer.copyright;
+  for (const zone of ['UTC', 'Asia/Tehran', 'America/Los_Angeles']) {
+    process.env.TZ = zone;
+    for (const [instant, year, localizedYear] of [
+      ['2026-12-31T20:30:00Z', '2026', '۲۰۲۶'],
+      ['2027-01-01T00:00:00Z', '2027', '۲۰۲۷']
+    ]) {
+      vfServerRender({url: '/en/', time: Date.parse(instant)});
+      assert.ok(copyright('en').startsWith(`© ${year} `), `${zone} at ${instant}`);
+      VF_LOCALES.fa = persian;
+      assert.match(copyright('fa'), /^© ۱۴۰۵ /);
+      VF_LOCALES.fa = {...persian, calendar: 'gregory', digits: 'arabext'};
+      assert.ok(copyright('fa').startsWith(`© ${localizedYear} `), `${zone} at ${instant}`);
+    }
+  }
+});
+
 test('the header and tab use the same ungrouped bag count in the configured digits', t => {
   const shell = (lang, bagCount) => vfShellNavigation({lang, bagCount}, 'home');
   const expectCount = (values, count, label) => {
