@@ -573,3 +573,14 @@ anchor color and decoration, focus, disabled and current-page states, and forced
 React Aria retains button and link behavior. Native click capture, as in Button, lets in-place
 callbacks cancel link navigation for keyboard and pointer activation. The Journal feature
 retains paging, localized URLs, and focus management.
+
+### Section C21 — Breadcrumb
+
+Breadcrumb uses native TypeScript for its public navigation props, items and fixture.
+The list uses a static padding utility. The broader list, item and separator utility
+candidate measured 44,584 gzipped bytes before preserving React Aria's callback-only
+activation. The final implementation measures 44,544 bytes against the unchanged
+44,544-byte aggregate budget. Native CSS retains the remaining layout, spacing,
+typography, anchor colors and decoration, focus, current-page truncation and TV
+sizing. React Aria retains breadcrumb semantics and callback-only keyboard activation.
+Native click capture lets URL-backed callbacks cancel pointer and keyboard navigation.

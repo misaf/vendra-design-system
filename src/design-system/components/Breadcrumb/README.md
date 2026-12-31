@@ -2,7 +2,7 @@
 
 Where a page sits in the site, on React Aria's Breadcrumbs: a labelled `<nav>` around an ordered list of links. The last item is the current page: it is marked `aria-current="page"` and isn't a link. The chevrons between items are decorative and mirror in RTL.
 
-```jsx
+```tsx
 <Breadcrumb
   items={[
     {label: 'Shop', href: '/shop'},
@@ -13,7 +13,7 @@ Where a page sits in the site, on React Aria's Breadcrumbs: a labelled `<nav>` a
 ```
 
 - `label` names the nav ("Breadcrumb" or «مسیر صفحه» by default). Give it the page's own word when there is one.
-- `onClick` on an item handles in-place navigation; keep `href` so the link still works without JavaScript and opens in a new tab.
+- `onClick` on an item handles in-place navigation (call `event.preventDefault()` to cancel navigation); keep `href` so the link still works without JavaScript and opens in a new tab.
 - Long current-page titles are cut with an ellipsis on one line; the links before them wrap.
 
 ## Usage
