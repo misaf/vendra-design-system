@@ -596,3 +596,14 @@ against the unchanged 44,544-byte aggregate limit; the final implementation meas
 style and remaining layout. The React Aria IconButton controls retain accessible names,
 keyboard activation and disabled states. Storefront callers continue to supply content and
 carousel state.
+
+
+### Section C23 — Stepper
+
+Stepper defines its public step, caption, callback and conditional native root ref contracts
+in strict TypeScript. The list uses a static flex utility. The fuller utility candidate
+measured 44,624 gzipped bytes against the unchanged aggregate limit of 44,544 bytes;
+the narrower utility measures 44,543 bytes. Native CSS retains wrapping, connectors,
+spacing, button and dot geometry, focus indicators, compact styling and forced colors.
+The ordered list and React Aria buttons retain accessible progress and completed-step
+navigation. Storefront callers continue to supply the localized labels, numbers and captions.
