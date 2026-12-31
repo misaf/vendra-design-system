@@ -11,8 +11,10 @@ import type {
   MenuListProps,
   NavLinkProps,
   SkeletonProps,
-  SpinnerProps
+  SpinnerProps,
+  SkipLinkProps
 } from '../../src/design-system/index.js';
+import {SkipLink} from '../../src/design-system/components/SkipLink/SkipLink.tsx';
 import {Badge} from '../../src/design-system/components/Badge/Badge.tsx';
 import {Card} from '../../src/design-system/components/Card/Card.tsx';
 import {NavLink} from '../../src/design-system/components/NavLink/NavLink.tsx';
@@ -390,3 +392,16 @@ export const typedNavAction = (
 export const invalidNavVariant = <NavLink variant="unknown">Shop</NavLink>;
 // @ts-expect-error Current-page state is boolean.
 export const invalidNavCurrent = <NavLink current="true">Shop</NavLink>;
+
+export const skipLinkProps: SkipLinkProps = {
+  children: 'Skip to content',
+  href: '#main',
+  ref: createRef<HTMLAnchorElement>(),
+  onClick: event => event.currentTarget.focus(),
+  'data-test': 'skip'
+};
+export const typedSkipLink = <SkipLink {...skipLinkProps} aria-describedby="description" />;
+// @ts-expect-error SkipLink requires a localized label.
+export const invalidSkipLink = <SkipLink href="#main" />;
+// @ts-expect-error SkipLink forwards a native anchor ref.
+export const invalidSkipLinkRef = <SkipLink ref={createRef<HTMLButtonElement>()}>Skip</SkipLink>;

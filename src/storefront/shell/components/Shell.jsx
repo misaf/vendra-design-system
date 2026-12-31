@@ -6,7 +6,7 @@ import {vfBrandUrl} from '../../store/brand.js';
 import {BottomTabBar} from '../../../design-system/components/BottomTabBar/BottomTabBar.jsx';
 import {LiveRegion} from '../../../design-system/components/LiveRegion/LiveRegion.jsx';
 import {OfflineNotice} from '../../../design-system/components/OfflineNotice/OfflineNotice.jsx';
-import {SkipLink} from '../../../design-system/components/SkipLink/SkipLink.jsx';
+import {SkipLink} from '../../../design-system/components/SkipLink/SkipLink.tsx';
 import {VendraProvider} from '../../../design-system/components/VendraProvider/VendraProvider.jsx';
 import {asList} from '../ui/as-list.js';
 import {StorefrontLayout} from './StorefrontLayout/StorefrontLayout.jsx';
