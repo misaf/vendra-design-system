@@ -1,6 +1,6 @@
 import React from 'react';
 import {CategoryCard} from '../../../../../design-system/components/CategoryCard/CategoryCard.jsx';
-import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.jsx';
+import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.tsx';
 import {CollectionCarousel} from '../../../../shell/ui/collection-carousel.jsx';
 
 export function StorefrontHomeOccasions({occasions, labels, frame}) {

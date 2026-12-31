@@ -1,7 +1,7 @@
 // StorefrontNotfound: the page inside the storefront shell.
 import React from 'react';
 import {EmptyState} from '../../../design-system/components/EmptyState/EmptyState.jsx';
-import {SectionHeader} from '../../../design-system/components/SectionHeader/SectionHeader.jsx';
+import {SectionHeader} from '../../../design-system/components/SectionHeader/SectionHeader.tsx';
 import {asList} from '../ui/as-list.js';
 import {StorefrontNotfoundLayout} from './components/StorefrontNotfoundLayout/StorefrontNotfoundLayout';
 import {StorefrontNotfoundActions} from './components/StorefrontNotfoundActions/StorefrontNotfoundActions';

@@ -1,7 +1,7 @@
 // StorefrontSaved: the page inside the storefront shell.
 import React from 'react';
 import {StorefrontSavedState} from './components/StorefrontSavedState.jsx';
-import {SectionHeader} from '../../../design-system/components/SectionHeader/SectionHeader.jsx';
+import {SectionHeader} from '../../../design-system/components/SectionHeader/SectionHeader.tsx';
 import {asList} from '../../shell/ui/as-list.js';
 import {StorefrontSavedLayout} from './components/StorefrontSavedLayout/StorefrontSavedLayout.jsx';
 import {StorefrontSavedRemovalNotice} from './components/StorefrontSavedRemovalNotice/StorefrontSavedRemovalNotice.jsx';

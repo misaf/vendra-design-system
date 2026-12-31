@@ -584,3 +584,15 @@ activation. The final implementation measures 44,544 bytes against the unchanged
 typography, anchor colors and decoration, focus, current-page truncation and TV
 sizing. React Aria retains breadcrumb semantics and callback-only keyboard activation.
 Native click capture lets URL-backed callbacks cancel pointer and keyboard navigation.
+
+
+### Section C22 — SectionHeader
+
+SectionHeader exposes its native heading levels, action slots, control callbacks and div ref
+through strict TypeScript. Static semantic utilities supply the root flex layout and gap,
+and the arrow group flex layout. The fuller utility candidate measured 44,586 gzipped bytes
+against the unchanged 44,544-byte aggregate limit; the final implementation measures
+44,542 bytes. Native CSS retains container queries, responsive typography, Persian accent
+style and remaining layout. The React Aria IconButton controls retain accessible names,
+keyboard activation and disabled states. Storefront callers continue to supply content and
+carousel state.

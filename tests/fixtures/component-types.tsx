@@ -1,3 +1,4 @@
+import {SectionHeader} from '../../src/design-system/components/SectionHeader/SectionHeader.tsx';
 import {Breadcrumb} from '../../src/design-system/components/Breadcrumb/Breadcrumb.tsx';
 import {
   LanguageSwitch,
@@ -16,6 +17,7 @@ import type {
   LoadMoreProps,
   NavLinkProps,
   PaginationProps,
+  SectionHeaderProps,
   SkeletonProps,
   SpinnerProps,
   SkipLinkProps
@@ -484,4 +486,23 @@ export const invalidBreadcrumbHref = <Breadcrumb items={[{label: 'Shop', href: 3
 export const invalidBreadcrumbCallback = (
   // @ts-expect-error Breadcrumb callbacks receive mouse events.
   <Breadcrumb items={[{label: 'Shop', onClick: (event: string) => event}]} />
+);
+
+export const sectionHeaderProps: SectionHeaderProps = {
+  title: <span>New</span>,
+  accent: 'arrivals',
+  level: 'h3',
+  action: <Button href="/shop">Shop</Button>,
+  ref: createRef<HTMLDivElement>(),
+  onNext: () => {},
+  'data-test': 'section-header'
+};
+export const typedSectionHeader = <SectionHeader {...sectionHeaderProps} />;
+// @ts-expect-error SectionHeader supports h1 through h3.
+export const invalidSectionHeaderLevel = <SectionHeader title="New" level="h4" />;
+// @ts-expect-error SectionHeader requires a title.
+export const invalidSectionHeaderTitle = <SectionHeader />;
+export const invalidSectionHeaderRef = (
+  // @ts-expect-error SectionHeader forwards a native div ref.
+  <SectionHeader title="New" ref={createRef<HTMLAnchorElement>()} />
 );

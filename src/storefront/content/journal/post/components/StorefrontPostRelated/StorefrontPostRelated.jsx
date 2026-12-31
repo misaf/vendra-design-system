@@ -1,6 +1,6 @@
 import React from 'react';
 import {BlogCard} from '../../../../../../design-system/components/BlogCard/BlogCard.jsx';
-import {SectionHeader} from '../../../../../../design-system/components/SectionHeader/SectionHeader.jsx';
+import {SectionHeader} from '../../../../../../design-system/components/SectionHeader/SectionHeader.tsx';
 
 export function StorefrontPostRelated({title, accent, stories}) {
   return (
