@@ -1,5 +1,5 @@
 import React from 'react';
-import {OrderSummary} from './OrderSummary.jsx';
+import {OrderSummary} from './OrderSummary.tsx';
 
 export function Fixture() {
   return (
@@ -20,6 +20,11 @@ export function Fixture() {
           {label: 'Subtotal', value: '2,400,000 Toman'},
           {label: 'Total', value: '2,480,000 Toman', strong: true}
         ]}
+      />
+      <OrderSummary
+        itemsDisclosureLabel="Items"
+        lines={[{name: 'گل رز', nameKind: 'title', total: '100 Toman'}]}
+        sums={[{label: 'Due', value: '100 Toman'}]}
       />
     </div>
   );

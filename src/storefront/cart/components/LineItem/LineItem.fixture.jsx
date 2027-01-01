@@ -1,5 +1,5 @@
 import React from 'react';
-import {LineItem} from './LineItem.jsx';
+import {LineItem} from './LineItem.tsx';
 
 export function Fixture() {
   const [quantity, setQuantity] = React.useState(1);
@@ -21,6 +21,18 @@ export function Fixture() {
       )}
       <LineItem size="sm" name="Ivory Rib Box" price="8,200,000 Toman" quantity={2} />
       <LineItem name="Strelitzia" price="1,800,000 Toman" unavailable onRemove={() => {}} busy />
+      <div style={{maxWidth: 320}}>
+        <LineItem
+          name="گل رز"
+          nameKind="title"
+          price="100 Toman"
+          quantity={1}
+          busy
+          removeDisabled
+          onQuantityChange={() => {}}
+          onRemove={() => {}}
+        />
+      </div>
     </div>
   );
 }

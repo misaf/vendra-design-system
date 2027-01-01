@@ -1,3 +1,7 @@
+export {PromoCodeField} from '../../src/storefront/pricing/components/PromoCodeField/PromoCodeField.tsx';
+export {OrderTimeline} from '../../src/storefront/orders/tracking/components/OrderTimeline/OrderTimeline.tsx';
+export {OrderSummary} from '../../src/storefront/pricing/components/OrderSummary/OrderSummary.tsx';
+export {LineItem} from '../../src/storefront/cart/components/LineItem/LineItem.tsx';
 export {CodeInput} from '../../src/storefront/customer/sign-in/components/CodeInput/CodeInput.tsx';
 export {ReminderRow} from '../../src/storefront/customer/account/components/ReminderRow/ReminderRow.tsx';
 export {AddressCard} from '../../src/storefront/customer/account/components/AddressCard/AddressCard.tsx';

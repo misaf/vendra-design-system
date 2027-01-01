@@ -27,3 +27,5 @@ Order progress for the order page. Map the API order status to a step index your
 **Use when:** Delivery progress on the order page.
 
 **Don’t use when:** Don’t use for checkout steps (Stepper) or cancelled orders (show an Alert instead).
+
+Ownership: storefront `orders/tracking/components`. The component uses native TypeScript and semantic component utilities.

@@ -14,3 +14,5 @@ Bag / order-summary row with an arch thumbnail. The name is the product code, se
 Pass `quantityMax` to cap the quantity at the remaining stock for this line. When different configurations share inventory, subtract the quantities in the other rows first.
 
 **Don’t use when:** Don’t use for product browsing (ProductCard) or wishlist grids.
+
+Ownership: storefront `cart/components`. The component uses native TypeScript and semantic component utilities.
