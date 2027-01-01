@@ -9,7 +9,9 @@ import {
   OfflineNotice,
   Toast,
   ToastQueue,
-  ToastRegion
+  ToastRegion,
+  Picture,
+  ArchFrame
 } from '../../src/design-system/index.js';
 import {Tabs} from '../../src/design-system/components/Tabs/Tabs.tsx';
 import {Stepper} from '../../src/design-system/components/Stepper/Stepper.tsx';
@@ -20,6 +22,9 @@ import {
   type LanguageSwitchProps
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
+  Photo,
+  PictureProps,
+  ArchFrameProps,
   ToastContent,
   ToastProps,
   ToastRegionProps,
@@ -732,3 +737,31 @@ export const invalidToastTone = <Toast title="Saved" tone="critical" />;
 notifications.add({message: 'Missing title'});
 // @ts-expect-error A queue is required.
 export const invalidToastRegion = <ToastRegion label="Notifications" />;
+
+const responsivePhoto: Photo = {
+  src: '/photo.jpg',
+  fallbackSrc: '/fallback.jpg',
+  sources: [{type: 'image/webp', srcSet: '/photo.webp 480w'}]
+};
+const pictureProps: PictureProps = {
+  image: responsivePhoto,
+  ref: createRef<HTMLImageElement>(),
+  onLoad: event => event.currentTarget.decode()
+};
+const frameProps: ArchFrameProps = {
+  src: responsivePhoto,
+  shape: 'soft',
+  ratio: 'fill',
+  minHeight: 120,
+  ref: createRef<HTMLDivElement>()
+};
+export const typedImages = (
+  <>
+    <Picture {...pictureProps} />
+    <ArchFrame {...frameProps} />
+  </>
+);
+// @ts-expect-error A photo object requires a source.
+export const invalidPhoto = <Picture image={{alt: 'Missing source'}} />;
+// @ts-expect-error Only supported frame shapes are accepted.
+export const invalidFrame = <ArchFrame shape="triangle" />;
