@@ -57,3 +57,21 @@ test('prints every item, without its arrows', async ({page}) => {
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'Carousel');
 });
+
+test('flattens groups, supports contents and reports imperative scrolling', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await openComponent(page, 'Carousel');
+  const grouped = page.getByRole('region', {name: 'Grouped items'});
+  await expect(grouped.locator(':scope > .ag-carousel__item')).toHaveText([
+    'Data',
+    'Fragment',
+    'Group one',
+    'Group two'
+  ]);
+  const contents = page.getByRole('region', {name: 'Unwrapped items'});
+  await expect(contents.locator(':scope > span')).toHaveText(['1', '2']);
+  await expect(contents.locator('.ag-carousel__item')).toHaveCount(0);
+  await expect(page.locator('[data-test=scroll-state]')).toHaveText('false/true');
+  await page.getByRole('button', {name: 'Scroll with ref'}).click();
+  await expect(page.locator('[data-test=scroll-state]')).toHaveText('true/true');
+});

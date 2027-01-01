@@ -68,7 +68,6 @@
   opacity: 0;
 }
 .ag-lightbox__dots {
-  display: flex;
   justify-content: center;
 }
 .ag-lightbox__dot {

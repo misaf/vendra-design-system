@@ -5,6 +5,29 @@ import {Button} from 'react-aria-components';
 import {Picture} from '../Picture/Picture.tsx';
 import {cx} from '../../utils/cx.js';
 
+import type {RootAttributes} from '../../utils/root-attributes.js';
+
+import type {Photo} from '../Picture/Picture.tsx';
+
+export interface GalleryProps extends Omit<RootAttributes<HTMLDivElement>, 'children'> {
+  /** The outer element. */
+  ref?: React.Ref<HTMLDivElement>;
+  /** URLs or photo objects (see Picture); the first loads at once, the rest lazily */
+  images: Photo[];
+  /** Default '(max-width: 767px) 100vw, 540px'. Applied per image when it has candidates. */
+  sizes?: string;
+  frame?: 'arch' | 'soft';
+  /** CSS aspect-ratio, default '3/4' */
+  aspect?: string;
+  /** aria-label for the carousel region */
+  label?: string;
+  /** Localized slide / dot label, e.g. (i,n) => `${i} از ${n}` */
+  slideLabel?: (i: number, n: number) => string;
+  /** Reports the zero-based active slide after scrolling or choosing a dot. */
+  onIndexChange?: (index: number) => void;
+  className?: string;
+}
+
 // Product photos (Picture: a URL or a photo object) in a swipeable scroll-snap track with dot buttons (React Aria); RTL scrolls the
 // other way.
 // The track is focusable so keyboard users can scroll it with the arrow keys (axe: scrollable-region-focusable).
@@ -19,8 +42,8 @@ export function Gallery({
   className = '',
   ref,
   ...rest
-}) {
-  const trackRef = React.useRef(null);
+}: GalleryProps) {
+  const trackRef = React.useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = React.useState(0);
   const count = images.length;
   const onScroll = () => {
@@ -32,8 +55,9 @@ export function Gallery({
       onIndexChange?.(slide);
     }
   };
-  const goTo = slide => {
+  const goTo = (slide: number) => {
     const track = trackRef.current;
+    if (!track) return;
     const rtl = getComputedStyle(track).direction === 'rtl';
     track.scrollTo({left: (rtl ? -1 : 1) * slide * track.clientWidth});
   };
@@ -44,7 +68,7 @@ export function Gallery({
       role="region"
       aria-roledescription="carousel"
       aria-label={label ?? rest['aria-label']}
-      className={cx('ag-gallery', className)}
+      className={cx('ag-gallery tw:component:flex tw:component:flex-col', className)}
     >
       <div
         ref={trackRef}
@@ -61,7 +85,7 @@ export function Gallery({
             aria-roledescription="slide"
             aria-label={slideLabel(i + 1, count)}
           >
-            <Picture image={image} sizes={sizes} alt={image.alt || ''} priority={i === 0} />
+            <Picture image={image} sizes={sizes} priority={i === 0} />
           </div>
         ))}
       </div>

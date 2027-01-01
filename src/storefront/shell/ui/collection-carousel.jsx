@@ -1,5 +1,5 @@
 import React from 'react';
-import {Carousel} from '../../../design-system/components/Carousel/Carousel.jsx';
+import {Carousel} from '../../../design-system/components/Carousel/Carousel.tsx';
 
 // Storefront collections share measured navigation, counts and responsive card sizing.
 export function CollectionCarousel({total, countLabel, perView, label, className = '', ...props}) {
