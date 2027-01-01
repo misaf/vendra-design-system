@@ -12,9 +12,44 @@ import {useDensity} from '../../utils/density.js';
 import {messages} from './messages.js';
 import {useMergedRef} from '../../utils/refs.js';
 
+import type {AriaWidgetAttributes} from '../../utils/root-attributes.js';
+
+import type {Photo} from '../Picture/Picture.tsx';
+
+export interface LightboxItem {
+  /** A stable key for the item, e.g. the product code */
+  id: string | number;
+  /** Its photos (see Picture); dots move between them when there are several */
+  images: Photo[];
+  /** Shown under the photo: the code, the kind, the price… */
+  caption?: React.ReactNode;
+}
+export interface LightboxProps extends AriaWidgetAttributes<HTMLElement> {
+  /** The dialog element (while open). */
+  ref?: React.Ref<HTMLElement>;
+  items: LightboxItem[];
+  /** The item on screen; null (or out of range) keeps the viewer closed */
+  index: number | null;
+  /** Previous/next, an arrow key or a swipe asked for this item */
+  onIndexChange?: (index: number) => void;
+  /** Esc or × */
+  onClose?: () => void;
+  /** The dialog's accessible name. Default: "Photo viewer" in the page's language */
+  label?: string;
+  previousLabel?: string;
+  nextLabel?: string;
+  closeLabel?: string;
+  /** Buttons beside the caption, or a function of the item on screen and its index */
+  actions?: React.ReactNode | ((item: LightboxItem, index: number) => React.ReactNode);
+  /** Applied when a photo has candidates. Default '100vw' */
+  sizes?: string;
+  className?: string;
+}
+/** A full-screen React Aria modal showing one item's photo at a time: ←/→, swipe and previous/next move through the items (mirrored in RTL), Esc closes, focus returns to the opener. */
+
 // How far a finger has to travel sideways before a swipe changes the item.
 const SWIPE_MIN = 48;
-const photoSrc = photo => (typeof photo === 'string' ? photo : photo && photo.src);
+const photoSrc = (photo: Photo | undefined) => (typeof photo === 'string' ? photo : photo?.src);
 
 // One item at a time, as large as the screen allows, on a dark full-screen modal (React Aria):
 // previous/next buttons, ←/→ and a sideways swipe move through `items` (mirrored in RTL), dots move
@@ -34,7 +69,7 @@ export function Lightbox({
   className,
   ref,
   ...rest
-}) {
+}: LightboxProps) {
   const {locale, ref: localeRef} = usePageLocale();
   const density = useDensity();
   const text = useMessages(
@@ -54,9 +89,9 @@ export function Lightbox({
     setPreviousIndex(index);
     setPhotoIndex(0);
   }
-  const frameRef = React.useRef(null);
+  const frameRef = React.useRef<HTMLElement>(null);
   const mergedRef = useMergedRef(frameRef, localeRef, ref);
-  const swipe = React.useRef(null);
+  const swipe = React.useRef<{x: number; y: number} | null>(null);
 
   // Next or Previous turns disabled at either end and drops focus to the page; keep it in the
   // viewer, so the arrow keys and Esc still reach it.
@@ -65,7 +100,7 @@ export function Lightbox({
     if (frame && !frame.contains(document.activeElement)) frame.focus();
   }, [index]);
 
-  const goTo = target => {
+  const goTo = (target: number) => {
     if (target >= 0 && target < count && target !== index && onIndexChange) onIndexChange(target);
   };
   const rtl = () => !!frameRef.current && getComputedStyle(frameRef.current).direction === 'rtl';
@@ -74,15 +109,15 @@ export function Lightbox({
   // opened on top of it).
   React.useEffect(() => {
     if (!open) return;
-    const onKeyDown = event => {
+    const onKeyDown = (event: KeyboardEvent) => {
       const frame = frameRef.current;
-      const target = /** @type {HTMLElement} */ (event.target);
+      const target = event.target as HTMLElement;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (!frame || !frame.contains(target) || target.closest('input, textarea, select')) return;
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
       const forward = (event.key === 'ArrowRight') !== rtl();
-      goTo(index + (forward ? 1 : -1));
+      goTo(index! + (forward ? 1 : -1));
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -97,8 +132,8 @@ export function Lightbox({
     });
   }, [open, index, items]);
 
-  const numbers = value => format.number(value, language);
-  const fill = (template, current, total) =>
+  const numbers = (value: number) => format.number(value, language);
+  const fill = (template: string, current: number, total: number) =>
     template.replace('{index}', numbers(current)).replace('{count}', numbers(total));
   const photo = photos[Math.min(photoIndex, photos.length - 1)];
 
@@ -118,7 +153,7 @@ export function Lightbox({
           className="ag-lightbox__frame ag-on-inverse"
           ref={mergedRef}
         >
-          {item && (
+          {open && item && (
             <>
               <div className="ag-lightbox__bar">
                 <span className="ag-lightbox__position" aria-live="polite">
@@ -178,7 +213,7 @@ export function Lightbox({
                 )}
               </div>
               {photos.length > 1 && (
-                <div className="ag-lightbox__dots">
+                <div className="ag-lightbox__dots tw:component:flex">
                   {photos.map((_, i) => (
                     <Button
                       key={i}

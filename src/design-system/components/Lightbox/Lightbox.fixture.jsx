@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../Button/Button.tsx';
-import {Lightbox} from './Lightbox.jsx';
+import {Lightbox} from './Lightbox.tsx';
 
 const items = ['VF-1', 'VF-2', 'VF-3'].map(code => ({
   id: code,
@@ -16,6 +16,9 @@ export function Fixture() {
     <div>
       <Button variant="secondary" onClick={() => setIndex(0)}>
         Show designs
+      </Button>
+      <Button variant="secondary" onClick={() => setIndex(items.length)}>
+        Out of range
       </Button>
       <span data-test="sent">{sent}</span>
       <Lightbox

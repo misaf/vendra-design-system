@@ -24,3 +24,19 @@ for (const lang of ['en', 'fa'])
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'Gallery');
 });
+
+test('uses photo alt, eager first image and lazy URL image; reports keyboard scrolling', async ({
+  page
+}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await openComponent(page, 'Gallery');
+  const gallery = page.getByRole('region', {name: 'Product photos'});
+  const images = gallery.locator('img');
+  await expect(images.first()).toHaveAttribute('alt', 'Photo 1');
+  await expect(images.first()).toHaveAttribute('loading', 'eager');
+  await expect(images.nth(1)).toHaveAttribute('alt', '');
+  await expect(images.nth(1)).toHaveAttribute('loading', 'lazy');
+  await gallery.locator('.ag-gallery__track').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('[data-test=active-slide]')).toHaveText('1');
+});

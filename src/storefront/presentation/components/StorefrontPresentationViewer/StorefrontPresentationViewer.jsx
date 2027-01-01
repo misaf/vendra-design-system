@@ -2,7 +2,7 @@ import React from 'react';
 import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {Chip} from '../../../../design-system/components/Chip/Chip.tsx';
 import {IconButton} from '../../../../design-system/components/IconButton/IconButton.tsx';
-import {Lightbox} from '../../../../design-system/components/Lightbox/Lightbox.jsx';
+import {Lightbox} from '../../../../design-system/components/Lightbox/Lightbox.tsx';
 import {Price} from '../../../../design-system/components/Price/Price.jsx';
 
 export function StorefrontPresentationViewer({

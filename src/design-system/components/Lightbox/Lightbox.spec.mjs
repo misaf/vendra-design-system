@@ -70,3 +70,20 @@ test('passes axe closed and open, in English and Persian', async ({page}) => {
     expect(await scanAxe(page), lang).toEqual([]);
   }
 });
+
+test('out of range stays closed; cancelled and vertical gestures do not navigate', async ({
+  page
+}) => {
+  await openComponent(page, 'Lightbox');
+  await page.getByRole('button', {name: 'Out of range'}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Show designs'}).click();
+  const viewer = page.getByRole('dialog');
+  const stage = viewer.locator('.ag-lightbox__stage');
+  await stage.dispatchEvent('pointerdown', {clientX: 200, clientY: 100});
+  await stage.dispatchEvent('pointerup', {clientX: 150, clientY: 250});
+  await stage.dispatchEvent('pointerdown', {clientX: 200, clientY: 100});
+  await stage.dispatchEvent('pointercancel');
+  await stage.dispatchEvent('pointerup', {clientX: 50, clientY: 100});
+  await expect(viewer.getByText('1 of 3')).toBeVisible();
+});

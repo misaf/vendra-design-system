@@ -1,7 +1,7 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Gallery} from '../../../../../design-system/components/Gallery/Gallery.jsx';
-import {Lightbox} from '../../../../../design-system/components/Lightbox/Lightbox.jsx';
+import {Gallery} from '../../../../../design-system/components/Gallery/Gallery.tsx';
+import {Lightbox} from '../../../../../design-system/components/Lightbox/Lightbox.tsx';
 
 export function StorefrontProductGallery({images, labels}) {
   const galleryIndex = React.useRef(0);
@@ -30,7 +30,7 @@ export function StorefrontProductGallery({images, labels}) {
       </div>
       <Lightbox
         label={labels.photos}
-        items={images.map(image => ({images: [image]}))}
+        items={images.map((image, id) => ({id, images: [image]}))}
         index={viewerIndex}
         onIndexChange={setViewerIndex}
         onClose={() => setViewerIndex(null)}
