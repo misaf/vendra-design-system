@@ -631,3 +631,16 @@ contracts. Its context composition preserves inheritance and has no visual wrapp
 storefront composition continues to supply the store's enabled languages and routing.
 The combined migration measures 44,542 gzipped bytes against the existing 44,544-byte
 aggregate limit.
+
+### Group 2 — Feedback
+
+Alert, EmptyState, ErrorBoundary, ErrorSummary and OfflineNotice expose native strict
+TypeScript contracts. Static semantic utilities supply the alert and message-body flex
+layout, empty-state layout and actions, error-list layout, and the visible offline band.
+Native CSS retains contextual tone colors, responsive typography and wrapping, logical
+spacing, link targets and forced colors. ErrorBoundary composes Alert and Button with
+localized recovery wording, and ErrorSummary composes Alert with native field links and
+focus management. OfflineNotice retains the persistent live region and its timer cleanup.
+The Tailwind Variants candidate for Alert measured 44,570 gzipped bytes against the
+unchanged 44,544-byte aggregate budget. The typed static implementation measures
+44,514 bytes. Existing semantic classes remain available to contextual consumers.
