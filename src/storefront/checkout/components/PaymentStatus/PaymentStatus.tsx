@@ -1,19 +1,67 @@
 'use client';
 
 import React from 'react';
-import {Button} from '../Button/Button.tsx';
-import {DetailList} from '../DetailList/DetailList.tsx';
-import {EmptyState} from '../EmptyState/EmptyState.tsx';
-import {Spinner} from '../Spinner/Spinner.tsx';
-import {cx} from '../../utils/cx.js';
-import {usePageLocale} from '../../utils/locale.js';
-import {useMessages} from '../../utils/messages.js';
-import {messages} from './messages.js';
-import {useTrack} from '../../utils/track.js';
-import {useMergedRef} from '../../utils/refs.js';
+import type {RootAttributes} from '../../../../design-system/utils/root-attributes.js';
 
-const RESULTS = ['paid', 'cancelled', 'failed', 'pending'];
-const LOOK = {
+export type PaymentState =
+  | 'redirecting'
+  | 'verifying'
+  | 'paid'
+  | 'cancelled'
+  | 'failed'
+  | 'pending';
+
+export interface PaymentStatusProps extends RootAttributes<HTMLDivElement> {
+  /** The outer element. */
+  ref?: React.Ref<HTMLDivElement>;
+  status: PaymentState;
+  /** Formatted by the app: format.money(total, {currency, lang, currencies}) */
+  amount?: React.ReactNode;
+  /** The store's order number, e.g. "VN-10522" */
+  orderNumber?: string;
+  /** The bank's tracking code (RRN / reference) once it has one */
+  reference?: string;
+  /** The gateway's name in the page language, e.g. "Zarinpal"; default "the bank" */
+  gateway?: string;
+  /** redirecting: where the gateway expects the browser, as the backend gives it. POST sends `fields` as a form. */
+  redirect?: {url: string; method?: 'GET' | 'POST'; fields?: Record<string, string>};
+  /** Milliseconds before redirecting submits by itself; null waits for the button. Default 1500 */
+  redirectDelay?: number | null;
+  /** failed / cancelled: "Pay again" */
+  onRetry?: () => void;
+  /** failed / cancelled: "Choose another method" */
+  onOtherMethod?: () => void;
+  /** pending: "Check again" asks the store to verify once more */
+  onCheckAgain?: () => void;
+  /** pending / failed: "Call us", e.g. "tel:+989121234567" */
+  supportHref?: string;
+  /** Default 2 */
+  headingLevel?: 1 | 2 | 3 | 4;
+  /** More actions after the built-in ones */
+  children?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}
+/** The handoff to a bank gateway and back: redirecting, verifying, paid, cancelled, failed, or pending (don't pay twice). */
+
+import {Button} from '../../../../design-system/components/Button/Button.tsx';
+import {
+  DetailList,
+  type DetailListRow
+} from '../../../../design-system/components/DetailList/DetailList.tsx';
+import {
+  EmptyState,
+  type EmptyStateProps
+} from '../../../../design-system/components/EmptyState/EmptyState.tsx';
+import {Spinner} from '../../../../design-system/components/Spinner/Spinner.tsx';
+import {usePageLocale} from '../../../../design-system/utils/locale.js';
+import {useMessages} from '../../../../design-system/utils/messages.js';
+import {messages} from './messages.ts';
+import {useTrack} from '../../../../design-system/utils/track.js';
+import {useMergedRef} from '../../../../design-system/utils/refs.js';
+
+const RESULTS: readonly PaymentState[] = ['paid', 'cancelled', 'failed', 'pending'];
+const LOOK: Record<PaymentState, {icon?: string; tone: NonNullable<EmptyStateProps['tone']>}> = {
   redirecting: {tone: 'neutral'},
   verifying: {tone: 'neutral'},
   paid: {icon: 'circle-check', tone: 'accent'},
@@ -42,18 +90,18 @@ export function PaymentStatus({
   supportHref,
   headingLevel = 2,
   children,
-  className,
+  className = '',
   style,
   ref,
   ...rest
-}) {
+}: PaymentStatusProps) {
   // The wording follows the nearest lang, as the page around it is written.
   const {locale, ref: rootRef} = usePageLocale();
   const mergedRef = useMergedRef(rootRef, ref);
   const text = useMessages('PaymentStatus', messages, {}, locale);
-  const formRef = React.useRef(null);
-  const firstStatus = React.useRef(status);
-  const reported = React.useRef(null);
+  const formRef = React.useRef<HTMLFormElement>(null);
+  const firstStatus = React.useRef<PaymentState | null>(status);
+  const reported = React.useRef<PaymentState | null>(null);
   const track = useTrack();
   const look = LOOK[status] || LOOK.pending;
   const waiting = status === 'redirecting' || status === 'verifying';
@@ -61,7 +109,8 @@ export function PaymentStatus({
   React.useEffect(() => {
     if (status === firstStatus.current) return;
     firstStatus.current = null;
-    const heading = rootRef.current && rootRef.current.querySelector('.ag-empty__title');
+    const heading =
+      rootRef.current && rootRef.current.querySelector<HTMLElement>('.ag-empty__title');
     if (!heading) return;
     heading.setAttribute('tabindex', '-1');
     heading.focus();
@@ -80,7 +129,7 @@ export function PaymentStatus({
   }, [status, redirect, redirectDelay]);
 
   const words = text[status] || text.pending;
-  const actions = [];
+  const actions: React.ReactNode[] = [];
   if (status === 'redirecting' && redirect) {
     const method = (redirect.method || 'GET').toUpperCase() === 'POST' ? 'post' : 'get';
     actions.push(
@@ -119,17 +168,18 @@ export function PaymentStatus({
       </Button>
     );
 
-  const details = [
-    amount && {icon: 'banknote', label: text.amount, value: amount},
-    orderNumber && {icon: 'receipt', label: text.order, value: <bdi>{orderNumber}</bdi>},
-    reference && {icon: 'shield-check', label: text.reference, value: <bdi>{reference}</bdi>}
-  ].filter(Boolean);
+  const details: DetailListRow[] = [];
+  if (amount) details.push({icon: 'banknote', label: text.amount, value: amount});
+  if (orderNumber)
+    details.push({icon: 'receipt', label: text.order, value: <bdi>{orderNumber}</bdi>});
+  if (reference)
+    details.push({icon: 'shield-check', label: text.reference, value: <bdi>{reference}</bdi>});
 
   return (
     <div
       {...rest}
       ref={mergedRef}
-      className={cx('ag-payment-status', 'ag-payment-status--' + status, className)}
+      className={`ag-payment-status ag-payment-status--${status} tw:component:flex tw:component:flex-col tw:component:gap-5 tw:component:w-full ${className}`.trim()}
       style={style}
       aria-busy={waiting || undefined}
     >
@@ -148,7 +198,12 @@ export function PaymentStatus({
           ) : null
         }
       />
-      {details.length > 0 && <DetailList className="ag-payment-status__details" rows={details} />}
+      {details.length > 0 && (
+        <DetailList
+          className="ag-payment-status__details tw:component:self-center tw:component:w-full tw:component:max-w-[28rem]"
+          rows={details}
+        />
+      )}
     </div>
   );
 }
