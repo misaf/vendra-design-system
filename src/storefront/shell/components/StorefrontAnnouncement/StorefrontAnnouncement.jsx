@@ -1,6 +1,6 @@
 import {StorefrontLink} from '../../ui/StorefrontLink';
 import React from 'react';
-import {AnnouncementBar} from '../../../../design-system/components/AnnouncementBar/AnnouncementBar.jsx';
+import {AnnouncementBar} from '../../../../design-system/components/AnnouncementBar/AnnouncementBar.tsx';
 import {Icon} from '../../../../design-system/components/Icon/Icon.tsx';
 
 export function StorefrontAnnouncement({label, closeLabel, onClose, text, phoneText, link}) {
