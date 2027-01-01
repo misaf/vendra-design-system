@@ -19,7 +19,7 @@ import {
   useLocale
 } from 'react-aria-components';
 import {GregorianCalendar, PersianCalendar, parseDate, toCalendar} from '@internationalized/date';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {dates, type Calendar as CalendarKind} from '../../utils/dates.js';
 import type {RootAttributes} from '../../utils/root-attributes.js';
 import {Select} from '../Select/Select.tsx';

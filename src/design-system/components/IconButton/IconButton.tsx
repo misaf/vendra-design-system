@@ -4,7 +4,7 @@ import React from 'react';
 import {Button as AriaButton, Link, type LinkProps as AriaLinkProps} from 'react-aria-components';
 import type {VariantProps} from 'tailwind-variants/lite';
 import type {ButtonDOMProps} from '../Button/Button.tsx';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {iconButtonVariants} from './icon-button-styles.ts';
 import {useMergedRef} from '../../utils/refs.js';
 

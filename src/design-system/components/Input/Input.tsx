@@ -11,7 +11,7 @@ import {
   TextField,
   type TextFieldProps
 } from 'react-aria-components';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {useField, FieldMessage} from '../Field/Field.tsx';
 import {fieldRoot, fieldLabel, inputShell, textControl} from '../Field/field-styles.ts';
 

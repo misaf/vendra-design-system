@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import type {RootAttributes} from '../../utils/root-attributes.js';
 
 export interface DetailListRow {

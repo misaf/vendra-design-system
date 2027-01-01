@@ -9,7 +9,7 @@ import {
 } from 'react-aria-components';
 import type {VariantProps} from 'tailwind-variants/lite';
 import type {DataAttributes} from '../../utils/root-attributes.js';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {Spinner} from '../Spinner/Spinner.tsx';
 import {buttonVariants} from '../Button/button-styles.ts';
 import {useMergedRef} from '../../utils/refs.js';
