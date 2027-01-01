@@ -1,6 +1,6 @@
 // StorefrontContact: the page inside the storefront shell.
 import React from 'react';
-import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../design-system/components/Alert/Alert.tsx';
 import {StorefrontContactLayout} from './components/StorefrontContactLayout/StorefrontContactLayout.jsx';
 import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';
 import {StorefrontContactDetails} from './components/StorefrontContactDetails/StorefrontContactDetails.jsx';
