@@ -136,7 +136,7 @@ import {FieldMessage} from '../../src/design-system/components/Field/Field.tsx';
 import {createRef} from 'react';
 import {IconButton} from '../../src/design-system/components/IconButton/IconButton.tsx';
 import {Button} from '../../src/design-system/components/Button/Button.tsx';
-import {ProductCard} from '../../src/design-system/components/ProductCard/ProductCard.jsx';
+import {ProductCard} from '../../src/storefront/catalog/components/ProductCard/ProductCard.tsx';
 import {Icon} from '../../src/design-system/components/Icon/Icon.tsx';
 import {VendraProvider} from '../../src/design-system/components/VendraProvider/VendraProvider.tsx';
 import {commerce, type Totals} from '../../src/design-system/gallery/commerce-adapter.js';
@@ -922,3 +922,31 @@ export const invalidPickerCallback = (
   // @ts-expect-error location callbacks produce coordinates
   <LocationPicker {...pickerProps} onChange={(value: string) => value} />
 );
+
+import {CategoryCard} from '../../src/storefront/catalog/components/CategoryCard/CategoryCard.tsx';
+import {StockStatus} from '../../src/storefront/catalog/components/StockStatus/StockStatus.tsx';
+import {BlogCard} from '../../src/storefront/content/journal/components/BlogCard/BlogCard.tsx';
+
+export const catalogAndJournalCards = (
+  <>
+    <ProductCard
+      name="۱۲۳"
+      nameKind="title"
+      price="۱۰۰ تومان"
+      stock={{status: 'low', count: 2}}
+      ref={createRef<HTMLDivElement>()}
+    />
+    <CategoryCard label="Roses" frame="circle" href="/shop" ref={createRef<HTMLAnchorElement>()} />
+    <CategoryCard label="Roses" onClick={() => {}} ref={createRef<HTMLButtonElement>()} />
+    <StockStatus stock={{status: 'soon', date: null}} ref={createRef<HTMLSpanElement>()} />
+    <BlogCard title="Journal" layout="wide" headingLevel={2} ref={createRef<HTMLElement>()} />
+  </>
+);
+// @ts-expect-error Prices are formatted by the catalog provider.
+export const numericCardPrice = <ProductCard name="Rose" price={42} />;
+// @ts-expect-error A low-stock result requires a count.
+export const missingStockCount = <StockStatus stock={{status: 'low'}} />;
+// @ts-expect-error The category frame is a closed union.
+export const invalidCategoryFrame = <CategoryCard label="Roses" frame="square" />;
+// @ts-expect-error The journal heading is limited to the supported levels.
+export const invalidBlogHeading = <BlogCard title="Journal" headingLevel={1} />;

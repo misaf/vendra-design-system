@@ -37,6 +37,8 @@ const PROPS = {
   StockStatus: {stock: {status: 'soon', date: '2026-10-12'}},
   Breadcrumb: {items: [{label: 'Shop', href: '?view=shop'}, {label: 'Orchids'}]},
   Meter: {label: 'Free delivery', value: 3, maxValue: 5},
+  CategoryCard: {label: 'Orchids', href: '?view=shop'},
+  BlogCard: {title: 'A morning at the workbench', href: '?view=journal'},
   ProductCard: {name: 'VF-9FA2KE', price: '2,200,000 Toman', href: '?view=product'},
   SearchField: {label: 'Search'},
   Spinner: {label: 'Loading'}
