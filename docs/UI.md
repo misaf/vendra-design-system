@@ -727,3 +727,13 @@ referrer policy. Static utilities provide the tile layout, following the feature
 boundary that restricts variant-runtime imports to reusable UI. The tenant seal
 validation and provider contracts remain authoritative. The migration measures
 44,300 gzipped bytes against the unchanged 44,544-byte aggregate limit.
+
+### Group 9 — Maps
+
+PlacesMap remains reusable and exposes strict native TypeScript contracts for
+validated points, markers, and the lazy Leaflet loader. LocationPicker now
+belongs to delivery, with explicit account and bag imports. The shared map
+frame uses static component utilities, alongside delivery layout utilities.
+Native CSS retains Leaflet marker, tooltip, focus and touch integration and
+physical pin geometry. Coordinates, geolocation, fallback and provider
+settings remain governed by the existing storefront contracts.
