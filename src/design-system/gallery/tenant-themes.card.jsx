@@ -1,5 +1,6 @@
+import {ProductCard} from '../../storefront/catalog/components/ProductCard/ProductCard.tsx';
 import './card-runtime.js';
-const { Button, Badge, Chip, ProductCard } = window.VendraDesignSystem;
+const { Button, Badge, Chip } = window.VendraDesignSystem;
 const T={en:{h:['Wild things,','gathered.'],add:'Add to bag',shop:'Shop',tags:['Roses','Orchids'],nw:'New',pn:'Ivory ribbon box',pr:'4,100,000 Toman',ph:'Photo',note:'Palette, heading font and case, accent style, control radius and image frame all come from tokens.'},
 fa:{h:['گل‌های وحشی،','دسته‌ شده.'],add:'افزودن به سبد',shop:'فروشگاه',tags:['رز','ارکیده'],nw:'جدید',pn:'باکس روبان عاجی',pr:'۴٬۱۰۰٬۰۰۰ تومان',ph:'عکس',note:'پالت، فونت و حالت تیتر، سبک تأکید، گردی کنترل‌ها و قاب تصویر همه از توکن‌ها می‌آیند.'}};
 function Panel({tenant,label,l}){const t=T[l];const fa=l==='fa';
