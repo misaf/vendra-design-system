@@ -44,7 +44,7 @@ export function createVendraApi({apiOrigin, ...context}) {
 
   /** @param {unknown} data */
   async function readProduct(data) {
-    const priceId = isRecord(data) ? productPriceReferenceId(data.latestProductPrice) : null;
+    const priceId = isRecord(data) ? productPriceReferenceId(data.effectiveProductPrice) : null;
     const price = priceId
       ? await request(`/api/catalog/product-prices/${priceId}`).catch(error => {
           if (error instanceof VendraApiError && error.kind === 'not-found') return null;

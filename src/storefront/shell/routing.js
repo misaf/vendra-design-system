@@ -3,6 +3,7 @@ import {VF_PRODUCTS, VF_SAVED_IDS_PATTERN, vfFindProduct} from '../catalog/catal
 import {VF_LINES_PATTERN, vfBagLine} from '../cart/cart-lines.js';
 import {VF_SHOP_OCCASIONS} from '../catalog/categories.js';
 import {VF_POST_MOVED} from '../content/journal-moved.js';
+import {livePriceBounds} from '../catalog/price-bounds.js';
 import {VF_SHOP_FILTERS} from '../catalog/shop-filters.js';
 import {VF_POLICIES} from '../content/policy-documents.js';
 import {VF_ACCOUNT_TABS} from '../customer/account-tabs.js';
@@ -299,10 +300,16 @@ const ROUTE_QUERY = {
       route.page = readRoutePage(query);
     },
     write(route, query) {
-      if (route.min > 0) query.set('min', route.min);
-      if (route.max != null && route.max < vfShopPriceMax()) query.set('max', route.max);
+      if (route.live) {
+        const {min, max} = livePriceBounds(route.min, route.max);
+        if (min !== undefined) query.set('min', min);
+        if (max !== undefined) query.set('max', max);
+      } else {
+        if (route.min > 0) query.set('min', route.min);
+        if (route.max != null && route.max < vfShopPriceMax()) query.set('max', route.max);
+      }
       if (route.stock) query.set('stock', '1');
-      if (route.live ? route.sort === 'newest' : ['low', 'high'].includes(route.sort))
+      if ((route.live ? ['newest', 'low', 'high'] : ['low', 'high']).includes(route.sort))
         query.set('sort', route.sort);
       const filters = (route.filters || []).filter(id => VF_SHOP_FILTERS.includes(id));
       if (filters.length) query.set('filters', [...new Set(filters)].sort().join(','));
@@ -319,12 +326,19 @@ const ROUTE_QUERY = {
   }
 };
 
+/**
+ * @param {string} view
+ * @param {URLSearchParams} query
+ * @returns {{page?: number, stock?: boolean, sort?: import('../catalog/catalog-contract.ts').CatalogSort, min?: number, max?: number, search?: string}}
+ */
 export function readLiveCatalogQuery(view, query) {
   if (view === 'shop') {
+    const sort = query.get('sort');
     return {
       page: readRoutePage(query),
       stock: query.get('stock') === '1',
-      sort: query.get('sort') === 'newest' ? 'newest' : 'featured'
+      sort: sort === 'newest' || sort === 'low' || sort === 'high' ? sort : 'featured',
+      ...livePriceBounds(query.get('min'), query.get('max'))
     };
   }
   if (view === 'search') return {page: readRoutePage(query), search: query.get('q') || ''};
@@ -348,6 +362,8 @@ export function vfReadRoute(url = vfCurrentUrl(), settings, live = false) {
     if (catalog.search !== undefined) route.q = catalog.search;
     if (catalog.stock !== undefined) route.stock = catalog.stock;
     if (catalog.sort) route.sort = catalog.sort;
+    if (catalog.min !== undefined) route.min = catalog.min;
+    if (catalog.max !== undefined) route.max = catalog.max;
     if (catalog.page) route.page = catalog.page;
     if (route.view === 'journal' || route.view === 'track')
       ROUTE_QUERY[route.view].read(route, searchParams);
@@ -402,8 +418,9 @@ export function vfRouteRefined(route) {
   if (route.view !== 'shop') return false;
   return Boolean(
     ['low', 'high'].includes(route.sort) ||
-    route.min > 0 ||
-    (route.max != null && route.max < vfShopPriceMax()) ||
+    (route.live
+      ? route.min != null || route.max != null
+      : route.min > 0 || (route.max != null && route.max < vfShopPriceMax())) ||
     route.stock ||
     route.filters?.length ||
     route.date ||

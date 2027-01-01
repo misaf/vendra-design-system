@@ -107,7 +107,10 @@ async function readProducts(catalog, query) {
  */
 export async function loadLiveProductPage(catalog, query, endpoint = '/api/catalog/products') {
   const url = catalog.url(endpoint);
-  url.search = new URLSearchParams({...query, include: 'latestProductPrice,multimedia'}).toString();
+  url.search = new URLSearchParams({
+    ...query,
+    include: 'effectiveProductPrice,multimedia'
+  }).toString();
   const data = await catalog.request(url, {headers: {Accept: 'application/vnd.api+json'}});
   if (!isRecord(data) || !Array.isArray(data.data) || !isRecord(data.meta))
     throw new Error('Invalid Laravel catalog page');
@@ -133,7 +136,7 @@ export async function loadLiveProductPage(catalog, query, endpoint = '/api/catal
       ...attributes,
       id: attributes?._id ?? attributes?.id,
       multimedia: Array.isArray(media) ? media.map(related).filter(isRecord) : [],
-      latestProductPrice: related(relationships?.latestProductPrice?.data)
+      effectiveProductPrice: related(relationships?.effectiveProductPrice?.data)
     };
     if (!isProduct(product)) throw new Error('Invalid florist product');
     return product;
@@ -158,7 +161,7 @@ export async function lookupLiveProduct(catalog, token) {
     const match = records.find(record => record.token === token);
     if (!match) return {kind: 'missing'};
     const product = await loadProductPrice(catalog, match);
-    return {kind: 'found', product, price: currentProductPrice(product.latestProductPrice)};
+    return {kind: 'found', product, price: currentProductPrice(product.effectiveProductPrice)};
   } catch {
     return {kind: 'unavailable'};
   }
@@ -184,10 +187,10 @@ export async function readLiveProductById(catalog, id) {
 
 /** @param {LaravelHttp} catalog @param {CatalogProduct} product */
 async function loadProductPrice(catalog, product) {
-  if (typeof product.latestProductPrice !== 'string') return product;
-  const reference = productPriceReferenceId(product.latestProductPrice);
+  if (typeof product.effectiveProductPrice !== 'string') return product;
+  const reference = productPriceReferenceId(product.effectiveProductPrice);
   return {
     ...product,
-    latestProductPrice: reference ? await readPrice(catalog, reference, laravelDeadline()) : null
+    effectiveProductPrice: reference ? await readPrice(catalog, reference, laravelDeadline()) : null
   };
 }

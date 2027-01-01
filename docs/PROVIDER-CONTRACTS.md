@@ -334,7 +334,7 @@ represents one server page, with the backend total and order preserved. It uses
 previous/next page links with the existing localized route and query formats.
 
 Shared shop controls render supported filter inputs in both the sidebar and the
-mobile dialog. Unsupported price, occasion, readiness and delivery-date inputs
+mobile dialog. Unsupported occasion, readiness and delivery-date inputs
 are excluded from the live capability model. Search retains row presentation,
 localized title direction, identifiers, real category labels, media and prices.
 Sample search terms are offered only where the provider supports them. Empty and
@@ -342,16 +342,21 @@ failed collections have distinct UI and retry behavior. Shop saved controls use
 the existing current customer wishlist authorization and pending state; demo
 retains its local saved list. Missing live models fail closed.
 
-[Vendra #290](https://github.com/misaf/vendra/issues/290) tracks the demonstrated
-lack of server-side current-price sorting/range, occasion and delivery/readiness
-filters. The product API already supports active categories, stock, name/code
-search, position/creation order and pagination. The curated featured collection
-remains a homepage concern. Live browsing uses existing collection contracts
-without inferring delivery eligibility or sorting/filtering a partial page. The
-read-only staging catalog was observed with 765 products, 559 in stock, 12 per
-page and successful known-token, category and page-two reads in both languages.
-Fixture conformance and responsive browser evidence cover the shared behavior;
-same-revision deployment acceptance remains in #717.
+[Vendra #290](https://github.com/misaf/vendra/issues/290) adds authoritative
+current-price sorting and range filtering through the product collection.
+The Laravel provider reads the unfiltered highest effective price to establish
+the shared slider's currency and bound, forwards inclusive minor-unit bounds
+and exclusive price order to the collection, and preserves server page totals.
+The existing localized shop URL fields `min`, `max`, `sort`, `stock` and `page`
+round-trip in live mode, with no price constraints when the range is reset.
+All live catalog reads use the effective price in the store currency, including
+featured, product detail, recent and saved products. The demo provider retains
+its cumulative paging, existing Toman range and merchandising filters.
+Occasion, readiness and delivery-day eligibility still require authoritative
+domain contracts. The curated featured collection remains a homepage concern.
+Fixture conformance and responsive browser tests exercise the shared price
+controls and server pagination. Real Laravel deployment verification remains
+part of #290 before closure.
 
 ## PR 4 — shared product detail and purchase
 

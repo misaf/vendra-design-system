@@ -1,5 +1,7 @@
 import type {CatalogQuery, CatalogSort} from './catalog-contract.ts';
 
+import {livePriceBounds} from './price-bounds.js';
+
 /** Normalize the existing route fields without changing the address format. */
 export function catalogQuery(
   view: CatalogQuery['view'],
@@ -34,6 +36,7 @@ export function catalogQuery(
       typeof route.max === 'number' && Number.isFinite(route.max)
         ? Math.max(0, route.max)
         : undefined,
+    ...(route.live === true && livePriceBounds(route.min, route.max)),
     preview: route.demo === 'loading' || route.demo === 'error' ? route.demo : undefined
   };
 }

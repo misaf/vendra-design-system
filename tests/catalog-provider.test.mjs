@@ -36,7 +36,7 @@ test('demo evaluates all matching products before cumulative paging and shares q
   assert.equal(equivalent.paging.total, first.paging.total);
   assert.equal(equivalent.capabilities.saved, 'customer');
   assert.equal(equivalent.capabilities.price, undefined);
-  assert.equal(equivalent.query.sort, 'featured');
+  assert.equal(equivalent.query.sort, 'low');
 });
 
 test('Laravel window preserves server order and total without inventing merchandising or fallback', () => {
@@ -64,7 +64,7 @@ test('Laravel window preserves server order and total without inventing merchand
   assert.equal(model.paging.total, 765);
   assert.deepEqual(model.products, products);
   assert.deepEqual(model.query.filters, []);
-  assert.equal(model.query.min, undefined);
+  assert.equal(model.query.min, 20);
   assert.equal(model.query.date, '');
   assert.equal(model.query.stock, true);
   const empty = publicCatalogModel(
@@ -108,4 +108,20 @@ test('current customer wishlist controls are authorized and preserve the backend
   renderToStaticMarkup(provider({kind: 'guest'}, 'customer', undefined));
   renderToStaticMarkup(provider(state, 'unsupported', undefined));
   assert.deepEqual(calls, [71]);
+});
+
+test('live catalog preserves authoritative range metadata and explicit zero bounds', () => {
+  const query = catalogQuery('shop', {live: true, min: 0, max: 12500, sort: 'high'});
+  const priceRange = {max: 25000, step: 1, currency: 'USD', minorUnitsPerMajor: 100};
+  const model = publicCatalogModel(
+    query,
+    {categories: [], products: [], total: 0, page: 1, priceRange},
+    publicSettings
+  );
+  assert.deepEqual(model.capabilities.price, priceRange);
+  assert.deepEqual(model.capabilities.sorts, ['featured', 'newest', 'low', 'high']);
+  assert.equal(model.query.min, 0);
+  assert.equal(model.query.max, 12500);
+  assert.equal(model.query.sort, 'high');
+  assert.equal(model.state, 'empty');
 });

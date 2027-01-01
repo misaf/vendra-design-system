@@ -192,3 +192,17 @@ test('the export manifest and canonical metadata share the same paths under the 
     assert.equal(tags.links.find(link => link.rel === 'canonical')?.href, origin + base + path);
   }
 });
+
+test('live shop price routes preserve exact minor-unit bounds, order, stock and page', () => {
+  for (const lang of ['en', 'fa']) {
+    const path = `/${lang}/shop/?min=0&max=12500&stock=1&sort=high&page=2`;
+    const route = vfReadRoute(path, undefined, true);
+    assert.equal(vfRouteUrl(route), path);
+    assert.equal(route.min, 0);
+    assert.equal(route.max, 12500);
+    const invalid = vfReadRoute(`/${lang}/shop/?min=7&max=3&sort=low&stock=1`, undefined, true);
+    assert.equal(vfRouteUrl(invalid), `/${lang}/shop/?stock=1&sort=low`);
+    const overflow = vfReadRoute(`/${lang}/shop/?min=9007199254740992&max=1.5`, undefined, true);
+    assert.equal(vfRouteUrl(overflow), `/${lang}/shop/`);
+  }
+});

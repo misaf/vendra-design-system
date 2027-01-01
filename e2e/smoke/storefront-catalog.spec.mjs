@@ -29,10 +29,26 @@ for (const lang of ['en', 'fa']) {
         const stock = scope.getByRole('switch', {name: stockName});
         await expect(scope.locator('label.ag-switch')).toBeVisible();
         if (mode === 'laravel') {
-          await expect(scope.getByRole('slider')).toHaveCount(0);
+          await expect(scope.getByRole('slider')).toHaveCount(2);
+          await expect(scope.getByRole('slider').last()).toHaveAttribute(
+            'aria-valuetext',
+            lang === 'fa' ? '۵۹۰٬۰۰۰ تومان' : '590,000 Toman'
+          );
           await expect(
             scope.getByText(lang === 'fa' ? 'روز ارسال' : 'Delivery day', {exact: true})
           ).toHaveCount(0);
+          await scope.getByRole('slider').last().press('Home');
+          await expect(page).toHaveURL(/max=1(?:&|$)/);
+          await expect(cards).toHaveCount(0);
+          if (width === 390) {
+            await scope
+              .getByRole('button', {name: lang === 'fa' ? 'پاک کردن فیلترها' : 'Clear filters'})
+              .click();
+          } else {
+            await main.locator('.ag-filterbar__clear').click();
+          }
+          await expect(page).not.toHaveURL(/max=/);
+          await expect(cards).toHaveCount(2);
         } else {
           await expect(scope.getByRole('slider').first()).toBeVisible();
         }
@@ -80,5 +96,49 @@ for (const lang of ['en', 'fa']) {
         page.getByRole('button', {name: lang === 'fa' ? 'جستجوی دوباره' : 'Try another search'})
       ).toHaveCount(0);
     }
+  });
+}
+
+for (const lang of ['en', 'fa']) {
+  test(`server price range and order compose with category and page in ${lang}`, async ({page}) => {
+    const category = lang === 'fa' ? 'بزرگ' : 'large';
+    const path = `http://127.0.0.1:3034/${lang}/shop/${encodeURIComponent(category)}/`;
+    await page.goto(path + '?sort=high&min=300000&max=300000');
+    const links = page.locator('.vf-shop-product-grid a.ag-product__link');
+    await expect(links.first()).toHaveAttribute('href', `/${lang}/product/GARDEN-25/`);
+    await page.getByRole('link', {name: lang === 'fa' ? 'صفحهٔ بعد' : 'Next page'}).click();
+    await expect(page).toHaveURL(/min=300000&max=300000&sort=high&page=2/);
+    await expect(links.first()).toHaveAttribute('href', `/${lang}/product/GARDEN-37/`);
+    await page.goto(path + '?sort=low&max=240000');
+    await expect(links.first()).toHaveAttribute('href', `/${lang}/product/GARDEN-1/`);
+    await page.getByRole('link', {name: lang === 'fa' ? 'صفحهٔ بعد' : 'Next page'}).click();
+    await expect(links.first()).toHaveAttribute('href', `/${lang}/product/GARDEN-13/`);
+    await expect(
+      page.getByRole('link', {name: lang === 'fa' ? 'صفحهٔ بعد' : 'Next page'})
+    ).toHaveCount(0);
+  });
+}
+
+for (const [lang, port] of [
+  ['en', 3038],
+  ['fa', 3039]
+]) {
+  test(`single-language Laravel price controls in ${lang}`, async ({page}) => {
+    await page.goto(`http://127.0.0.1:${port}/${lang}/shop/?sort=high`);
+    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
+    const sliders = page.locator('.vf-shop-sidebar').getByRole('slider');
+    await expect(sliders).toHaveCount(2);
+    await expect(sliders.last()).toHaveAttribute(
+      'aria-valuetext',
+      lang === 'fa' ? '۵۹۰٬۰۰۰ تومان' : '590,000 Toman'
+    );
+    const links = page.locator('.vf-shop-product-grid a.ag-product__link');
+    await expect(links.first()).toHaveAttribute('href', `/${lang}/product/SOLD-OUT/`);
+    await page.locator('.vf-shop-sorting').getByRole('button').click();
+    await page
+      .getByRole('option', {name: lang === 'fa' ? 'قیمت: کم به زیاد' : 'Price: low to high'})
+      .click();
+    await expect(page).toHaveURL(/sort=low/);
+    await expect(links.first()).toHaveAttribute('href', `/${lang}/product/RICH/`);
   });
 }

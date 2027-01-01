@@ -42,7 +42,13 @@ const mediaResource = id => {
   return {...mediaReference(id), attributes: {...attributes, _id}};
 };
 const inline = (src, alt) => ({type: 'image', attrs: {src, alt}});
-const price = {'@id': '/api/catalog/product-prices/201', id: 201, amount: 240000, currency: 'IRT'};
+const price = {
+  '@id': '/api/catalog/product-prices/201',
+  id: 201,
+  amount: 240000,
+  minorAmount: 240000,
+  currency: 'IRT'
+};
 const product = {
   name: {en: 'Garden roses', fa: 'رزهای باغی'},
   description: {en: 'A bouquet of fresh roses.', fa: 'دسته‌گلی از رزهای تازه.'},
@@ -72,7 +78,8 @@ const richProduct = {
   stockThreshold: 2,
   productCategory: {id: 42, type: 'ProductCategory', label: 'Garden'},
   multimedia: richProductMedia.map(id => mediaReference(id).id),
-  latestProductPrice: price['@id']
+  latestProductPrice: {amount: 99, currency: 'USD'},
+  effectiveProductPrice: price['@id']
 };
 
 const post = {
@@ -547,7 +554,8 @@ async function handle(request, response) {
     name: {en: 'Pastel lilies', fa: 'سوسن‌های روشن'},
     productCategory: {id: 44, type: 'ProductCategory', label: 'Hidden'},
     inStock: false,
-    latestProductPrice: {amount: 59, currency: 'USD'}
+    latestProductPrice: {amount: 59, currency: 'USD'},
+    effectiveProductPrice: {amount: 590000, minorAmount: 590000, currency: 'IRT'}
   };
   if (featuredCollection && request.headers.origin === 'https://empty.example.test') {
     response.writeHead(200, {'Content-Type': accept});
@@ -572,7 +580,10 @@ async function handle(request, response) {
       ...listedProduct,
       name: sampleNames[i] ?? {en: 'Garden rose ' + (i + 1), fa: 'رز باغی ' + (i + 1)},
       productCategory: {id: '45', type: 'ProductCategory', label: 'Large garden'},
-      token: 'GARDEN-' + (i + 1)
+      token: 'GARDEN-' + (i + 1),
+      ...(i >= 24 && {
+        effectiveProductPrice: {amount: 300000, minorAmount: 300000, currency: 'IRT'}
+      })
     }));
     const byCategory = {42: [listedProduct], 45: largeCatalog};
     const member = featuredCollection
@@ -580,8 +591,16 @@ async function handle(request, response) {
       : category
         ? (byCategory[category] ?? [])
         : [listedProduct, soldOut];
+    const amount = item =>
+      typeof item.effectiveProductPrice === 'string'
+        ? price.minorAmount
+        : item.effectiveProductPrice?.minorAmount;
+    const minimum = url.searchParams.get('minPriceMinor');
+    const maximum = url.searchParams.get('maxPriceMinor');
     const matches = member.filter(
       item =>
+        (minimum === null || amount(item) >= Number(minimum)) &&
+        (maximum === null || amount(item) <= Number(maximum)) &&
         (!stock || item.inStock) &&
         (!query ||
           [item.token, ...Object.values(item.name)].some(value =>
@@ -589,23 +608,48 @@ async function handle(request, response) {
           ))
     );
     if (url.searchParams.get('sort[createdAt]') === 'desc') matches.reverse();
+    const priceSort = url.searchParams.get('sort[price]');
+    if (priceSort) {
+      if (['sort[position]', 'sort[createdAt]', 'sort[id]'].some(key => url.searchParams.has(key)))
+        return response.writeHead(422).end();
+      matches.sort((a, b) => (amount(a) - amount(b)) * (priceSort === 'desc' ? -1 : 1));
+    }
     const page = Number(url.searchParams.get('page[page]'));
     const size = Number(url.searchParams.get('page[itemsPerPage]'));
-    if (!page || size !== 12 || url.searchParams.get('include') !== 'latestProductPrice,multimedia')
+    if (
+      !page ||
+      ![1, 12].includes(size) ||
+      url.searchParams.get('include') !== 'effectiveProductPrice,multimedia'
+    )
       return response.writeHead(400).end();
     const included = [];
     const data = matches
       .slice((page - 1) * size, page * size)
-      .map(({id, latestProductPrice, multimedia, ...attributes}, index) => {
-        const currentPrice = typeof latestProductPrice === 'string' ? price : latestProductPrice;
-        const priceReference = {type: 'ProductPrice', id: String(index)};
-        const images = (multimedia ?? []).map(mediaReference);
-        included.push({...priceReference, attributes: currentPrice});
-        return {
-          attributes: id === undefined ? attributes : {...attributes, _id: id},
-          relationships: {latestProductPrice: {data: priceReference}, multimedia: {data: images}}
-        };
-      });
+      .map(
+        (
+          {
+            id,
+            effectiveProductPrice,
+            latestProductPrice: _latestProductPrice,
+            multimedia,
+            ...attributes
+          },
+          index
+        ) => {
+          const currentPrice =
+            typeof effectiveProductPrice === 'string' ? price : effectiveProductPrice;
+          const priceReference = {type: 'ProductPrice', id: String(index)};
+          const images = (multimedia ?? []).map(mediaReference);
+          included.push({...priceReference, attributes: currentPrice});
+          return {
+            attributes: id === undefined ? attributes : {...attributes, _id: id},
+            relationships: {
+              effectiveProductPrice: {data: priceReference},
+              multimedia: {data: images}
+            }
+          };
+        }
+      );
     response.writeHead(200, {'Content-Type': accept});
     if (data.some(product => product.relationships.multimedia.data.length)) {
       included.push(...richProductMedia.map(mediaResource));
@@ -639,7 +683,8 @@ async function handle(request, response) {
             ...(englishOnly && {description: {en: richDescription.en}}),
             ...(unpriced && {id: 73, quantity: 4}),
             token,
-            latestProductPrice: unpriced ? null : price['@id']
+            latestProductPrice: {amount: 99, currency: 'USD'},
+            effectiveProductPrice: unpriced ? null : price['@id']
           }
         ]
       : [];

@@ -121,6 +121,7 @@ export function createSampleCatalogProvider(
           sorts: ['featured', 'low', 'high'],
           quickFilters,
           price: {max: priceMax, step: 100000},
+          priceBounds: 'fixed',
           occasions: ['all', ...VF_SHOP_OCCASIONS].map(value => ({
             value,
             label: value === 'all' ? categoryLabels.all : occasionLabels[value]

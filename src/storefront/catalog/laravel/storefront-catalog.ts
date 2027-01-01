@@ -19,6 +19,7 @@ import {
   lookupLiveProduct,
   readLiveProductById
 } from './catalog.mjs';
+import {catalogPriceRange} from './price.js';
 import {localized, liveProductDetails} from './product-details';
 import {productOffer, productStock} from '../product/product-offer.ts';
 import type {ProductModel, ProductReadResult} from '../product/product-contract.ts';
@@ -63,7 +64,7 @@ function card(product: LiveCatalogProduct, request: CatalogRequest) {
     name,
     nameKind: title ? ('title' as const) : ('identifier' as const),
     images: catalogImages('product', product.id, product.multimedia, request, name),
-    price: formatPrice(currentProductPrice(product.latestProductPrice), request),
+    price: formatPrice(currentProductPrice(product.effectiveProductPrice), request),
     stock
   };
 }
@@ -75,6 +76,8 @@ export async function storefrontCatalog(
     page = 1,
     stock,
     sort,
+    min,
+    max,
     search,
     showCategory = false
   }: {
@@ -82,6 +85,8 @@ export async function storefrontCatalog(
     page?: number;
     stock?: boolean;
     sort?: string;
+    min?: number;
+    max?: number;
     search?: string;
     showCategory?: boolean;
   } = {}
@@ -113,19 +118,35 @@ export async function storefrontCatalog(
     const query: Record<string, string> = {
       'page[page]': String(page),
       'page[itemsPerPage]': String(VF_STORE.shopPageSize),
-      [sort === 'newest' ? 'sort[createdAt]' : 'sort[position]']:
-        sort === 'newest' ? 'desc' : 'asc',
-      'sort[id]': 'asc'
+      ...(sort === 'low' || sort === 'high'
+        ? {'sort[price]': sort === 'low' ? 'asc' : 'desc'}
+        : {
+            [sort === 'newest' ? 'sort[createdAt]' : 'sort[position]']:
+              sort === 'newest' ? 'desc' : 'asc',
+            'sort[id]': 'asc'
+          })
     };
+    if (min !== undefined) query.minPriceMinor = String(min);
+    if (max !== undefined) query.maxPriceMinor = String(max);
     if (selected) query.categoryId = String(selected.id);
     if (stock) query.inStock = '1';
     if (searchTerm) query.search = searchTerm;
-    const [{products, total}, labelCategories] = await Promise.all([
+    const [{products, total}, labelCategories, priceRange] = await Promise.all([
       search !== undefined && !searchTerm
         ? {products: [], total: 0}
         : loadLiveProductPage(http, query),
       // Category names are optional in Search. A category API outage should not hide results.
-      showCategory && searchTerm ? loadLiveCategories(http).catch(() => []) : rawCategories
+      showCategory && searchTerm ? loadLiveCategories(http).catch(() => []) : rawCategories,
+      // The collection-wide maximum is independent of the current category, filters and page.
+      search === undefined
+        ? loadLiveProductPage(http, {
+            'page[page]': '1',
+            'page[itemsPerPage]': '1',
+            'sort[price]': 'desc'
+          })
+            .then(result => catalogPriceRange(result.products[0]?.effectiveProductPrice))
+            .catch(() => undefined)
+        : undefined
     ]);
     const categoryNames = new Map<number, string>();
     if (showCategory) {
@@ -140,7 +161,10 @@ export async function storefrontCatalog(
       const sub = id === undefined ? undefined : categoryNames.get(id);
       return {...card(product, request), sub};
     });
-    return {kind: 'found', catalog: {categories, products: cards, total, page}} as const;
+    return {
+      kind: 'found',
+      catalog: {categories, products: cards, total, page, priceRange}
+    } as const;
   } catch {
     return {kind: 'unavailable'} as const;
   }
