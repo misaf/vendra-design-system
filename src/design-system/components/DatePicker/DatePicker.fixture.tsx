@@ -1,7 +1,7 @@
 import React from 'react';
 import {DatePicker, type YearlyDate} from './DatePicker.tsx';
 import type {Calendar} from '../../utils/dates.js';
-import {VendraProvider} from '../VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../VendraProvider/VendraProvider.tsx';
 
 export function Fixture({lang}: {lang: string}) {
   const [day, setDay] = React.useState('2026-10-08');

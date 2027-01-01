@@ -2,7 +2,7 @@
 // ?component=StorefrontCheckoutMethods&lang=fa.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {VendraProvider} from '../../src/design-system/components/VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../../src/design-system/components/VendraProvider/VendraProvider.tsx';
 
 import fixtures from 'fixtures:storefront';
 const query = new URLSearchParams(location.search);

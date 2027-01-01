@@ -7,7 +7,7 @@ import {BottomTabBar} from '../../../design-system/components/BottomTabBar/Botto
 import {LiveRegion} from '../../../design-system/components/LiveRegion/LiveRegion.tsx';
 import {OfflineNotice} from '../../../design-system/components/OfflineNotice/OfflineNotice.jsx';
 import {SkipLink} from '../../../design-system/components/SkipLink/SkipLink.tsx';
-import {VendraProvider} from '../../../design-system/components/VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../../../design-system/components/VendraProvider/VendraProvider.tsx';
 import {asList} from '../ui/as-list.js';
 import {StorefrontLayout} from './StorefrontLayout/StorefrontLayout.jsx';
 import {StorefrontBottomBar} from './StorefrontBottomBar/StorefrontBottomBar.jsx';

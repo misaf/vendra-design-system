@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Button} from '../Button/Button.tsx';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {Input} from '../Input/Input.tsx';
 import {cx} from '../../utils/cx.js';
 import {usePageLocale} from '../../utils/locale.js';

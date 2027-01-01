@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Button} from '../Button/Button.tsx';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {validLocation, pinLocation} from '../../utils/coordinates.js';
 import {cx} from '../../utils/cx.js';
 import {maps} from '../../utils/maps.js';

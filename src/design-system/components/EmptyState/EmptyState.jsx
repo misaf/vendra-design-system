@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {cx} from '../../utils/cx.js';
 
 // An empty or finished state: icon disc, eyebrow, title (with an italic `titleAccent` line), body

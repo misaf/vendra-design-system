@@ -12,7 +12,7 @@ import {
   SelectValue,
   type SelectProps as AriaSelectProps
 } from 'react-aria-components';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {useField, FieldMessage} from '../Field/Field.tsx';
 import {fieldRoot, fieldLabel, inputShell} from '../Field/field-styles.ts';
 import type {DataAttributes} from '../../utils/root-attributes.js';

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Button, Link} from 'react-aria-components';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {navLinkClasses, type NavLinkVariant} from './nav-link-styles.ts';
 import type {AriaWidgetAttributes} from '../../utils/root-attributes.js';
 

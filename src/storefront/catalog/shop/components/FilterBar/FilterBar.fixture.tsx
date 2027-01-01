@@ -1,7 +1,7 @@
 import React from 'react';
 import {FilterBar} from './FilterBar.tsx';
 
-import {VendraProvider} from '../../../../../design-system/components/VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../../../../../design-system/components/VendraProvider/VendraProvider.tsx';
 import type {AnalyticsEvent} from '../../../../../design-system/utils/analytics.js';
 
 const FILTERS: [string, string][] = [

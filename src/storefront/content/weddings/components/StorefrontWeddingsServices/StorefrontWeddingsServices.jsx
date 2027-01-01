@@ -1,6 +1,6 @@
 import React from 'react';
 import {Card} from '../../../../../design-system/components/Card/Card.tsx';
-import {Icon} from '../../../../../design-system/components/Icon/Icon.jsx';
+import {Icon} from '../../../../../design-system/components/Icon/Icon.tsx';
 
 export function StorefrontWeddingsServices({services}) {
   return (

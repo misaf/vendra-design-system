@@ -9,7 +9,7 @@ import {
   NumberField,
   type NumberFieldProps
 } from 'react-aria-components';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import type {VariantProps} from 'tailwind-variants/lite';
 import type {AriaWidgetAttributes} from '../../utils/root-attributes.js';
 import {quantityStyles, quantityButton, quantityValue} from './quantity-styles.ts';

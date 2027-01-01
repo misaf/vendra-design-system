@@ -1,6 +1,6 @@
 import React from 'react';
 import {ResendCode} from './ResendCode.tsx';
-import {VendraProvider} from '../../../../../design-system/components/VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../../../../../design-system/components/VendraProvider/VendraProvider.tsx';
 import type {AnalyticsEvent} from '../../../../../design-system/utils/analytics.js';
 
 export function Fixture() {

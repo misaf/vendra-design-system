@@ -6,7 +6,7 @@ import {
   type CheckboxProps as AriaCheckboxProps
 } from 'react-aria-components';
 import {checkRoot, checkBox} from './check-styles.ts';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {useField, FieldMessage} from '../Field/Field.tsx';
 
 import type {DataAttributes} from '../../utils/root-attributes.js';

@@ -3,6 +3,23 @@
 import React from 'react';
 import {ICON_SVGS} from './icon-svgs.js';
 import {cx} from '../../utils/cx.js';
+import type {RootAttributes} from '../../utils/root-attributes.js';
+
+export interface IconProps extends Omit<RootAttributes<HTMLSpanElement>, 'children'> {
+  /** The outer element. */
+  ref?: React.Ref<HTMLSpanElement>;
+  /** Lucide icon name, kebab-case (e.g. "flower-2", "shopping-bag"). */
+  name: string;
+  /** Pixels at comfortable density (scaled by `--size-scale`), or a CSS length. Default 20. */
+  size?: number | string;
+  color?: string;
+  /** Accessible label; omit for decorative icons. */
+  label?: string;
+  /** Mirror in RTL. Defaults true for arrows/chevrons. */
+  flipRtl?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+}
 
 // Icons come only from the bundled Lucide set (icon-svgs.js) — no network. Unknown names render empty and warn once.
 const DIRECTIONAL = [
@@ -16,10 +33,10 @@ const DIRECTIONAL = [
   'redo-2'
 ];
 // name → CSS mask url (or null), built once per icon.
-const maskCache = {};
-const maskUrl = name => {
+const maskCache: Record<string, string | null> = Object.create(null);
+const maskUrl = (name: string) => {
   if (name in maskCache) return maskCache[name];
-  const svg = ICON_SVGS[name];
+  const svg = Object.hasOwn(ICON_SVGS, name) ? ICON_SVGS[name] : undefined;
   if (!svg)
     console.warn('Icon: "' + name + '" is not in icon-svgs.js — add its SVG from lucide.dev');
   return (maskCache[name] = svg
@@ -39,7 +56,7 @@ export function Icon({
   className = '',
   style,
   ...rest
-}) {
+}: IconProps) {
   const mask = maskUrl(name);
   const flip = flipRtl ?? DIRECTIONAL.includes(name);
   const length = typeof size === 'number' ? `calc(${size}px * var(--size-scale, 1))` : size;
@@ -49,10 +66,12 @@ export function Icon({
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={cx('ag-icon', flip && 'ag-flip-rtl', className)}
+      className={cx(
+        'ag-icon tw:component:inline-block tw:component:flex-none',
+        flip && 'ag-flip-rtl',
+        className
+      )}
       style={{
-        display: 'inline-block',
-        flex: 'none',
         width: length,
         height: length,
         background: mask ? color : 'transparent',

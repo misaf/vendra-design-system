@@ -4,6 +4,7 @@ import {expectAccessible, openComponent} from '../../../../e2e/component-test.mj
 test("navigate makes the components' links client-side", async ({page}) => {
   await openComponent(page, 'VendraProvider');
   const url = page.url();
+  await expect(page.getByRole('link', {name: 'Shop'})).toHaveAttribute('href', '/base/shop');
   await page.getByRole('link', {name: 'Shop'}).click();
   await expect(page.locator('output[data-test=path]')).toHaveText('/shop');
   expect(page.url()).toBe(url);
@@ -11,7 +12,7 @@ test("navigate makes the components' links client-side", async ({page}) => {
 
 test('locale picks the built-in wording, and messages override it', async ({page}) => {
   await openComponent(page, 'VendraProvider');
-  await expect(page.getByRole('button', {name: 'بستن پیام'})).toBeVisible();
+  await expect(page.getByRole('button', {name: 'بستن پیام', exact: true})).toBeVisible();
 });
 
 test('messages prefer the exact locale, then the base language and English', async ({page}) => {
@@ -50,4 +51,20 @@ test('onEvent receives the events the components report, in the contract’s sha
 
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'VendraProvider');
+});
+
+test('nested providers inherit contexts and override only supplied configuration', async ({
+  page
+}) => {
+  await openComponent(page, 'VendraProvider');
+  const inherited = page.locator('[data-test=inherited]');
+  await expect(inherited.locator('[data-test=context]')).toHaveText(
+    JSON.stringify({density: 'tv', languages: ['fa']})
+  );
+  await expect(inherited.getByRole('button', {name: 'بستن پیام داخلی'})).toBeVisible();
+  const overridden = page.locator('[data-test=overridden]');
+  await expect(overridden.locator('[data-test=context]')).toHaveText(
+    JSON.stringify({density: 'compact', languages: ['en']})
+  );
+  await expect(overridden.getByRole('button', {name: 'Dismiss'})).toBeVisible();
 });
