@@ -1,6 +1,5 @@
 .ag-arch {
   position: relative;
-  display: block;
   overflow: hidden;
   background: var(--surface-muted);
   border-radius: var(--radius-arch);

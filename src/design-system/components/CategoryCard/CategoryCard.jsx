@@ -3,7 +3,7 @@
 import React from 'react';
 import {Button, Link} from 'react-aria-components';
 import {Icon} from '../Icon/Icon.tsx';
-import {Picture} from '../Picture/Picture.jsx';
+import {Picture} from '../Picture/Picture.tsx';
 import {cx} from '../../utils/cx.js';
 
 // A category tile (photo, name, count) that is a link with `href` or a button with `onClick`.

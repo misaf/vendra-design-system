@@ -672,3 +672,14 @@ The current React Aria version registers the localized default notification land
 the queue first becomes visible. F6 navigation and focus-paused timers are verified on
 that storefront path. A fixed custom region label on an initially empty queue has an
 existing landmark-registration limitation, also reproduced on the pre-migration revision.
+
+### Group 5 — Image components
+
+Picture and ArchFrame expose native strict TypeScript contracts and share the existing
+provider-independent `Photo` type through type-only imports. Static component utilities
+supply the responsive picture wrapper and frame display. The ArchFrame Tailwind Variants
+candidate measured 44,609 gzipped bytes against the unchanged 44,544-byte aggregate limit;
+the static implementation measures 44,542 bytes. Native CSS retains placeholder styling,
+semantic frame shapes, compound thumbnail geometry, child image sizing, motion and RTL
+caption typography. Picture preserves responsive candidate order, native lazy loading,
+priority, decoding and fallback recovery, including valid decoded zero-width candidates.

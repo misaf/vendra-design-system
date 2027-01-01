@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Link} from 'react-aria-components';
-import {ArchFrame} from '../ArchFrame/ArchFrame.jsx';
+import {ArchFrame} from '../ArchFrame/ArchFrame.tsx';
 import {Price} from '../Price/Price.jsx';
 import {cx} from '../../utils/cx.js';
 

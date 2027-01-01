@@ -1,4 +1,4 @@
-import type {Photo} from '../../../design-system/components/Picture/Picture.d.ts';
+import type {Photo} from '../../../design-system/components/Picture/Picture.tsx';
 import type {ProductCardProps} from '../../../design-system/components/ProductCard/ProductCard.d.ts';
 import type {ConfigurationResult} from '../../store/configuration-contract.ts';
 

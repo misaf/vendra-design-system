@@ -1,4 +1,4 @@
-import type {Photo} from '../../design-system/components/Picture/Picture.d.ts';
+import type {Photo} from '../../design-system/components/Picture/Picture.tsx';
 import type {ContentInline} from './components/content-inline.ts';
 export type {ContentInline} from './components/content-inline.ts';
 

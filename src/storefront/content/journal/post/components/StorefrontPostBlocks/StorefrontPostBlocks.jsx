@@ -1,5 +1,5 @@
 import React from 'react';
-import {Picture} from '../../../../../../design-system/components/Picture/Picture.jsx';
+import {Picture} from '../../../../../../design-system/components/Picture/Picture.tsx';
 import {ContentInlineText} from '../../../../components/ContentInlineText';
 
 export function StorefrontPostBlocks({blocks}) {

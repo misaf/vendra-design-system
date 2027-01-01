@@ -1,6 +1,6 @@
 import type {RootAttributes} from '../../utils/root-attributes.js';
 
-import type {Photo} from '../Picture/Picture.js';
+import type {Photo} from '../Picture/Picture.tsx';
 
 import type {Stock} from '../../utils/stock.js';
 

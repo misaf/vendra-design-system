@@ -1,5 +1,5 @@
 import React from 'react';
-import {ArchFrame} from '../../../../../design-system/components/ArchFrame/ArchFrame.jsx';
+import {ArchFrame} from '../../../../../design-system/components/ArchFrame/ArchFrame.tsx';
 
 export function StorefrontTrackDeliveryPhoto({src, placeholderLabel, alt, caption}) {
   return (

@@ -1,7 +1,7 @@
 // StorefrontProduct: the page inside the storefront shell.
 import React from 'react';
 import {Alert} from '../../../design-system/components/Alert/Alert.tsx';
-import {ArchFrame} from '../../../design-system/components/ArchFrame/ArchFrame.jsx';
+import {ArchFrame} from '../../../design-system/components/ArchFrame/ArchFrame.tsx';
 import {Breadcrumb} from '../../../design-system/components/Breadcrumb/Breadcrumb.tsx';
 import {ErrorBoundary} from '../../../design-system/components/ErrorBoundary/ErrorBoundary.tsx';
 import {ToastRegion} from '../../../design-system/components/ToastRegion/ToastRegion.tsx';

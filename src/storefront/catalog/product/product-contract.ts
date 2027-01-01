@@ -1,6 +1,6 @@
 import type {CatalogProduct} from '../catalog-contract.ts';
 import type {CatalogPrice} from '../product.ts';
-import type {Photo} from '../../../design-system/components/Picture/Picture.d.ts';
+import type {Photo} from '../../../design-system/components/Picture/Picture.tsx';
 
 import type {ProductDetailsData} from './components/StorefrontProductHeading/ProductDetails.tsx';
 export type {

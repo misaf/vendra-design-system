@@ -81,3 +81,23 @@ test('passes axe in English and Persian', async ({page}) => {
   (await servePhotos(page)).release();
   await expectAccessible(page, 'Picture');
 });
+
+test('retries an unavailable responsive candidate with the original, then the fallback', async ({
+  page
+}) => {
+  const photos = await servePhotos(page);
+  photos.release();
+  const attempts = [];
+  await page.route('**/photo/retry-*', async route => {
+    attempts.push(new URL(route.request().url()).pathname);
+    await route.abort();
+  });
+  await openComponent(page, 'Picture');
+  await page.getByRole('button', {name: 'Test recovery'}).click();
+  const image = page.getByRole('img', {name: 'Recovered photo'});
+  await expect(image).toHaveAttribute('src', '/photo/fallback.png');
+  await expect(image).not.toHaveAttribute('srcset');
+  await expect(image).not.toHaveClass(/ag-picture--waiting/);
+  await expect(page.getByTestId('photo-events')).toHaveText('error,error,load');
+  expect(attempts).toEqual(['/photo/retry-480.avif', '/photo/retry-960.jpg']);
+});
