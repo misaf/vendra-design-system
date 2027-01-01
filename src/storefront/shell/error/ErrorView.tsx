@@ -1,6 +1,6 @@
 // StorefrontError: the page inside the storefront shell.
 import React from 'react';
-import {EmptyState} from '../../../design-system/components/EmptyState/EmptyState.jsx';
+import {EmptyState} from '../../../design-system/components/EmptyState/EmptyState.tsx';
 import {StorefrontErrorLayout} from './components/StorefrontErrorLayout/StorefrontErrorLayout';
 import {StorefrontErrorActions} from './components/StorefrontErrorActions/StorefrontErrorActions';
 import {Shell} from '../components/Shell.jsx';

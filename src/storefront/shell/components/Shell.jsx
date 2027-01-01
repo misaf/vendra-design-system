@@ -5,7 +5,7 @@ import {useShellConsent} from '../consent.js';
 import {vfBrandUrl} from '../../store/brand.js';
 import {BottomTabBar} from '../../../design-system/components/BottomTabBar/BottomTabBar.jsx';
 import {LiveRegion} from '../../../design-system/components/LiveRegion/LiveRegion.tsx';
-import {OfflineNotice} from '../../../design-system/components/OfflineNotice/OfflineNotice.jsx';
+import {OfflineNotice} from '../../../design-system/components/OfflineNotice/OfflineNotice.tsx';
 import {SkipLink} from '../../../design-system/components/SkipLink/SkipLink.tsx';
 import {VendraProvider} from '../../../design-system/components/VendraProvider/VendraProvider.tsx';
 import {asList} from '../ui/as-list.js';
