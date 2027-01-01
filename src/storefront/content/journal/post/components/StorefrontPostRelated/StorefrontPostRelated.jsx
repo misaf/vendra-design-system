@@ -1,5 +1,5 @@
 import React from 'react';
-import {BlogCard} from '../../../../../../design-system/components/BlogCard/BlogCard.jsx';
+import {BlogCard} from '../../../components/BlogCard/BlogCard.tsx';
 import {SectionHeader} from '../../../../../../design-system/components/SectionHeader/SectionHeader.tsx';
 
 export function StorefrontPostRelated({title, accent, stories}) {

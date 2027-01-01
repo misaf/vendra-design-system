@@ -1,5 +1,5 @@
 import React from 'react';
-import {ProductCard} from '../../../../../../design-system/components/ProductCard/ProductCard.jsx';
+import {ProductCard} from '../../../../../catalog/components/ProductCard/ProductCard.tsx';
 
 export function StorefrontPostProducts({products}) {
   return (

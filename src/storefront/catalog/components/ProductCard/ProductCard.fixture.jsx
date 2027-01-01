@@ -1,5 +1,5 @@
 import React from 'react';
-import {ProductCard} from './ProductCard.jsx';
+import {ProductCard} from './ProductCard.tsx';
 
 export function Fixture() {
   const [favorite, setFavorite] = React.useState(false);
@@ -26,6 +26,11 @@ export function Fixture() {
       />
       <ProductCard
         name="Garden Rose"
+        images={[
+          {src: '/assets/placeholder.svg', alt: 'Garden roses'},
+          {src: '/assets/placeholder-studio.svg', alt: 'Decorative detail'}
+        ]}
+        priority
         price="3,100,000 Toman"
         stock={{status: 'in'}}
         onClick={() => setOpened('garden')}

@@ -1,6 +1,6 @@
 import React from 'react';
-import {ProductCard} from '../../../../../design-system/components/ProductCard/ProductCard.jsx';
-import type {ProductCardProps} from '../../../../../design-system/components/ProductCard/ProductCard.js';
+import {ProductCard} from '../../../../catalog/components/ProductCard/ProductCard.tsx';
+import type {ProductCardProps} from '../../../../catalog/components/ProductCard/ProductCard.tsx';
 
 type Recommendation = Pick<ProductCardProps, 'images' | 'name' | 'price' | 'stock' | 'href'> & {
   sub?: string;

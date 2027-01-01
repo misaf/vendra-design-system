@@ -1,3 +1,7 @@
+export {BlogCard} from '../../src/storefront/content/journal/components/BlogCard/BlogCard.tsx';
+export {StockStatus} from '../../src/storefront/catalog/components/StockStatus/StockStatus.tsx';
+export {CategoryCard} from '../../src/storefront/catalog/components/CategoryCard/CategoryCard.tsx';
+export {ProductCard} from '../../src/storefront/catalog/components/ProductCard/ProductCard.tsx';
 // Test-only composition of reusable UI and feature-owned components that need SSR/hydration coverage.
 export * from '../../src/design-system/index.js';
 export {LanguageSwitch} from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';

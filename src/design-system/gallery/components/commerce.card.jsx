@@ -1,5 +1,9 @@
+import {BlogCard} from '../../../storefront/content/journal/components/BlogCard/BlogCard.tsx';
+import {StockStatus} from '../../../storefront/catalog/components/StockStatus/StockStatus.tsx';
+import {CategoryCard} from '../../../storefront/catalog/components/CategoryCard/CategoryCard.tsx';
+import {ProductCard} from '../../../storefront/catalog/components/ProductCard/ProductCard.tsx';
 import '../card-runtime.js';
-const { ProductCard, Price, StockStatus, CategoryCard, BlogCard, Gallery, Lightbox, Button, PaymentCard, PaymentStatus, LineItem } = window.VendraDesignSystem;
+const { Price, Gallery, Lightbox, Button, PaymentCard, PaymentStatus, LineItem } = window.VendraDesignSystem;
 const STOCK=[{status:'in'},{status:'low',count:2},{status:'soon',date:'2026-10-12'},{status:'soon',date:null},{status:'out'}];
 const P='../../assets/placeholder-studio.svg',PH='../../assets/placeholder.svg';const pd=e=>e.preventDefault();
 const fa=n=>window.AG_FORMAT.number(n,'fa');

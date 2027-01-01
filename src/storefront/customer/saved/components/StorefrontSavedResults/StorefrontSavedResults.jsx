@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {ProductCard} from '../../../../../design-system/components/ProductCard/ProductCard.jsx';
+import {ProductCard} from '../../../../catalog/components/ProductCard/ProductCard.tsx';
 
 // action: {kind: 'add', label, ariaLabel, onAdd} | {kind: 'size', label, ariaLabel, href}
 // | {kind: 'unavailable', label}; without one the card shows no bag action.

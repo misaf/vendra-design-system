@@ -82,6 +82,10 @@ await Promise.all(
     ui + '/storefront.css',
     ui + '/styles.css',
     'src/storefront/delivery/components/LocationPicker/LocationPicker.css',
+    'src/storefront/catalog/components/ProductCard/ProductCard.css',
+    'src/storefront/catalog/components/CategoryCard/CategoryCard.css',
+    'src/storefront/catalog/components/StockStatus/StockStatus.css',
+    'src/storefront/content/journal/components/BlogCard/BlogCard.css',
     ...(await list(ui + '/tokens', '.css')),
     ...(await list(ui + '/components', '.css')),
     ...(await list(ui + '/assets/fonts', '.woff2'))

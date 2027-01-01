@@ -1,3 +1,7 @@
+import {BlogCard} from '../../src/storefront/content/journal/components/BlogCard/BlogCard.tsx';
+import {StockStatus} from '../../src/storefront/catalog/components/StockStatus/StockStatus.tsx';
+import {CategoryCard} from '../../src/storefront/catalog/components/CategoryCard/CategoryCard.tsx';
+import {ProductCard} from '../../src/storefront/catalog/components/ProductCard/ProductCard.tsx';
 // Shared package fixture for DOM attribute and React 19 ref tests. Each component sits in
 // its own ErrorBoundary so a single render failure doesn't break the rest of the fixture.
 import React from 'react';
@@ -99,10 +103,10 @@ const samples = {
       Free delivery
     </DS.AnnouncementBar>
   ),
-  BlogCard: props => <DS.BlogCard {...props} title="Peonies" href="#post" />,
+  BlogCard: props => <BlogCard {...props} title="Peonies" href="#post" />,
   Breadcrumb: props => <DS.Breadcrumb {...props} items={[{label: 'Shop', href: '#shop'}]} />,
-  CategoryButton: props => <DS.CategoryCard {...props} label="Roses" onClick={() => {}} />,
-  CategoryCard: props => <DS.CategoryCard {...props} label="Roses" href="#roses" />,
+  CategoryButton: props => <CategoryCard {...props} label="Roses" onClick={() => {}} />,
+  CategoryCard: props => <CategoryCard {...props} label="Roses" href="#roses" />,
   DetailList: props => <DS.DetailList {...props} rows={[{label: 'Code', value: 'VF-7K2M4Q'}]} />,
   EmptyState: props => <DS.EmptyState {...props} title="Nothing here" />,
   ErrorSummary: props => (
@@ -129,7 +133,7 @@ const samples = {
   ),
   Pagination: props => <DS.Pagination {...props} page={1} pageCount={3} onChange={() => {}} />,
   PaymentCard: props => <DS.PaymentCard {...props} cardNumber="6037 9918 1234 5678" />,
-  ProductCard: props => <DS.ProductCard {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
+  ProductCard: props => <ProductCard {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
   PromoCodeField: props => <DS.PromoCodeField {...props} onApply={() => {}} />,
   ReminderRow: props => (
     <DS.ReminderRow {...props} name="Rosa" day="12" month="Mehr" occasion="Birthday" />
@@ -139,7 +143,7 @@ const samples = {
   Stepper: props => (
     <DS.Stepper {...props} steps={[{label: 'Bag'}, {label: 'Delivery'}]} current={0} />
   ),
-  StockStatus: props => <DS.StockStatus {...props} stock={{status: 'low', count: 2}} />,
+  StockStatus: props => <StockStatus {...props} stock={{status: 'low', count: 2}} />,
   Tabs: props => (
     <DS.Tabs
       {...props}

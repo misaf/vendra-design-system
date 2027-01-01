@@ -2,7 +2,7 @@ import React from 'react';
 import {Badge} from '../../../../../design-system/components/Badge/Badge.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {ProductDetails} from './ProductDetails';
-import {StockStatus} from '../../../../../design-system/components/StockStatus/StockStatus.jsx';
+import {StockStatus} from '../../../components/StockStatus/StockStatus.tsx';
 
 export function StorefrontProductHeading({
   product,

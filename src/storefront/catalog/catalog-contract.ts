@@ -1,5 +1,5 @@
 import type {Photo} from '../../design-system/components/Picture/Picture.tsx';
-import type {ProductCardProps} from '../../design-system/components/ProductCard/ProductCard.d.ts';
+import type {Stock} from '../../design-system/utils/stock.js';
 
 export type CatalogSort = 'featured' | 'newest' | 'low' | 'high';
 export type CatalogQuery = {
@@ -20,10 +20,10 @@ export interface CatalogProduct {
   id: string;
   laravelId?: number;
   name: string;
-  nameKind?: ProductCardProps['nameKind'];
+  nameKind?: 'title' | 'identifier';
   images: Photo[];
   price: string;
-  stock?: ProductCardProps['stock'];
+  stock?: Stock;
   sub?: string;
   badge?: string;
   tracking?: {id: string; cat: string; price: number | null};

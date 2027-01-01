@@ -1,5 +1,5 @@
 import React from 'react';
-import {CategoryCard} from './CategoryCard.jsx';
+import {CategoryCard} from './CategoryCard.tsx';
 
 export function Fixture() {
   const [opened, setOpened] = React.useState('');

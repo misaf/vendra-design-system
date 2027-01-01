@@ -1,5 +1,5 @@
 import React from 'react';
-import {BlogCard} from './BlogCard.jsx';
+import {BlogCard} from './BlogCard.tsx';
 
 export function Fixture() {
   const [opened, setOpened] = React.useState('');
@@ -14,6 +14,9 @@ export function Fixture() {
         cta="Read"
       />
       <BlogCard title="Five small habits" headingLevel={2} onClick={() => setOpened('habits')} />
+      <div style={{width: 650, gridColumn: '1 / -1'}}>
+        <BlogCard title="Wide story" layout="wide" href="#wide" />
+      </div>
       <output data-test="opened">{opened}</output>
     </div>
   );

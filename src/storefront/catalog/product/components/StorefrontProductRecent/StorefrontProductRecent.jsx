@@ -1,5 +1,5 @@
 import React from 'react';
-import {ProductCard} from '../../../../../design-system/components/ProductCard/ProductCard.jsx';
+import {ProductCard} from '../../../components/ProductCard/ProductCard.tsx';
 import {SectionHeader} from '../../../../../design-system/components/SectionHeader/SectionHeader.tsx';
 import {CollectionCarousel} from '../../../../shell/ui/collection-carousel.jsx';
 
