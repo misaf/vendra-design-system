@@ -11,7 +11,10 @@ import {
   ToastQueue,
   ToastRegion,
   Picture,
-  ArchFrame
+  ArchFrame,
+  Carousel,
+  Gallery,
+  Lightbox
 } from '../../src/design-system/index.js';
 import {Tabs} from '../../src/design-system/components/Tabs/Tabs.tsx';
 import {Stepper} from '../../src/design-system/components/Stepper/Stepper.tsx';
@@ -23,6 +26,12 @@ import {
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
   Photo,
+  SnapScrollerHandle,
+  SnapScrollerState,
+  SnapScrollerProps,
+  GalleryProps,
+  LightboxProps,
+  LightboxItem,
   PictureProps,
   ArchFrameProps,
   ToastContent,
@@ -765,3 +774,41 @@ export const typedImages = (
 export const invalidPhoto = <Picture image={{alt: 'Missing source'}} />;
 // @ts-expect-error Only supported frame shapes are accepted.
 export const invalidFrame = <ArchFrame shape="triangle" />;
+
+const scrollRef = createRef<SnapScrollerHandle>();
+const scrollProps: SnapScrollerProps<{id: number; title: string}> = {
+  label: 'New arrivals',
+  items: [{id: 1, title: 'Rose'}],
+  renderItem: item => item.title,
+  onScrollStateChange: (state: SnapScrollerState) => void state.canNext
+};
+const galleryProps: GalleryProps = {
+  images: ['/photo.jpg', responsivePhoto],
+  ref: createRef<HTMLDivElement>(),
+  onIndexChange: index => index.toFixed()
+};
+const viewerItem: LightboxItem = {id: 1, images: galleryProps.images};
+const viewerProps: LightboxProps = {
+  items: [viewerItem],
+  index: null,
+  ref: createRef<HTMLElement>(),
+  actions: (item, index) => `${item.id}: ${index}`
+};
+export const typedMedia = (
+  <>
+    <Carousel {...scrollProps} ref={scrollRef} />
+    <Carousel label="Numbers" items={[1, 2]} renderItem={item => item.toFixed()} />
+    <Gallery {...galleryProps} />
+    <Lightbox {...viewerProps} />
+  </>
+);
+// @ts-expect-error Carousel exposes an imperative scroller handle.
+export const invalidScrollRef = <Carousel label="Items" ref={createRef<HTMLDivElement>()} />;
+export const invalidScrollItem = (
+  // @ts-expect-error The renderer receives the inferred item type.
+  <Carousel label="Items" items={[1]} renderItem={item => item.title} />
+);
+// @ts-expect-error Gallery uses the shared Photo contract.
+export const invalidGallery = <Gallery images={[{alt: 'Missing source'}]} />;
+// @ts-expect-error Each viewer item requires a stable id.
+export const invalidViewer = <Lightbox items={[{images: []}]} index={0} />;
