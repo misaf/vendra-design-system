@@ -2,8 +2,8 @@ import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 import {Meter} from '../../../../../design-system/components/Meter/Meter.tsx';
-import {OrderSummary} from '../../../../../design-system/components/OrderSummary/OrderSummary.jsx';
-import {PromoCodeField} from '../../../../../design-system/components/PromoCodeField/PromoCodeField.jsx';
+import {OrderSummary} from '../../../../pricing/components/OrderSummary/OrderSummary.tsx';
+import {PromoCodeField} from '../../../../pricing/components/PromoCodeField/PromoCodeField.tsx';
 
 export function StorefrontBagSummary({summary, freeDelivery, promo, actions, paymentNote}) {
   return (
