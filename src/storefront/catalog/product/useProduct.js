@@ -1,7 +1,7 @@
 // Page behavior. Edit here, then run npm run build.
 import React from 'react';
 import {vfToggleSavedId} from '../../customer/saved-items.js';
-import {ToastQueue} from '../../../design-system/components/ToastRegion/ToastRegion.jsx';
+import {ToastQueue} from '../../../design-system/components/ToastRegion/ToastRegion.tsx';
 import {vfCopy, vfProductHead} from './copy.js';
 import {
   VF_ADDONS,
