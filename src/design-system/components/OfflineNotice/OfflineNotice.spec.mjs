@@ -28,3 +28,21 @@ test('passes axe in English and Persian, offline too', async ({page, context}) =
     await context.setOffline(false);
   }
 });
+
+test('another disconnect cancels the previous reconnect timer', async ({page, context}) => {
+  await openComponent(page, 'OfflineNotice');
+  await page.clock.install();
+  const band = page.getByRole('status');
+  await context.setOffline(true);
+  await expect(band).toContainText('You’re offline.');
+  await context.setOffline(false);
+  await expect(band).toHaveText('You’re back online.');
+  await context.setOffline(true);
+  await expect(band).toContainText('You’re offline.');
+  await page.clock.fastForward(2000);
+  await expect(band).toContainText('You’re offline.');
+  await context.setOffline(false);
+  await expect(band).toHaveText('You’re back online.');
+  await page.clock.fastForward(2000);
+  await expect(band).toHaveText('');
+});

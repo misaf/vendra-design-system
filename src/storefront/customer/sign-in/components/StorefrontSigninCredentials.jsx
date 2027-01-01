@@ -1,7 +1,7 @@
 import React from 'react';
 import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {Input} from '../../../../design-system/components/Input/Input.tsx';
-import {Alert} from '../../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../../design-system/components/Alert/Alert.tsx';
 
 export function StorefrontSigninCredentials({controls}) {
   return (

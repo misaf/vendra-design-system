@@ -7,6 +7,20 @@ import {usePageLocale} from '../../utils/locale.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';
 import {useMergedRef} from '../../utils/refs.js';
+import type {RootAttributes} from '../../utils/root-attributes.js';
+
+export interface OfflineNoticeProps extends Omit<RootAttributes<HTMLDivElement>, 'children'> {
+  /** The outer element. */
+  ref?: React.Ref<HTMLDivElement>;
+  /** Default: built-in "You’re offline. …" in the page's language */
+  offlineText?: string;
+  /** Default: built-in "You’re back online." */
+  onlineText?: string;
+  /** How long "back online" stays, in ms. Default 4000 */
+  backFor?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}
 
 // A slim band while the browser is offline, then "You’re back online." for a few seconds. The band
 // is a polite live region that is always in the page (empty while online), so both changes are
@@ -16,10 +30,9 @@ export function OfflineNotice({
   onlineText,
   backFor = 4000,
   className,
-  style,
   ref,
   ...rest
-}) {
+}: OfflineNoticeProps) {
   const {locale, ref: localeRef} = usePageLocale();
   const rootRef = useMergedRef(localeRef, ref);
   const text = useMessages(
@@ -28,9 +41,9 @@ export function OfflineNotice({
     {offline: offlineText, online: onlineText},
     locale
   );
-  const [state, setState] = React.useState('online');
+  const [state, setState] = React.useState<'online' | 'offline' | 'back'>('online');
   React.useEffect(() => {
-    let timer;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const offline = () => {
       clearTimeout(timer);
       setState('offline');
@@ -54,8 +67,11 @@ export function OfflineNotice({
       {...rest}
       ref={rootRef}
       role="status"
-      className={cx('ag-offline', state !== 'online' && 'ag-offline--' + state, className)}
-      style={style}
+      className={cx(
+        'ag-offline',
+        state !== 'online' && 'tw:component:flex ag-offline--' + state,
+        className
+      )}
     >
       {state !== 'online' && (
         <>

@@ -1,7 +1,7 @@
 import React from 'react';
-import {Alert} from '../../../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {EmptyState} from '../../../../../design-system/components/EmptyState/EmptyState.jsx';
+import {EmptyState} from '../../../../../design-system/components/EmptyState/EmptyState.tsx';
 
 export function StorefrontBagFeedback({variant, labels, onAction = undefined, href = undefined}) {
   if (variant === 'removed')

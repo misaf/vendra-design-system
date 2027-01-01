@@ -6,6 +6,25 @@ import {IconButton} from '../IconButton/IconButton.tsx';
 import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';
+import type {RootAttributes} from '../../utils/root-attributes.js';
+
+export interface AlertProps extends Omit<RootAttributes<HTMLDivElement>, 'title'> {
+  /** The outer element. */
+  ref?: React.Ref<HTMLDivElement>;
+  /** The status tones Badge and Toast share. */
+  tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+  /** Lucide icon name; defaults per tone. Pass false to hide. */
+  icon?: string | false;
+  title?: React.ReactNode;
+  /** The message */
+  children?: React.ReactNode;
+  /** Inline action slot, e.g. <Button size="sm" variant="secondary">Try again</Button> — stays on one line, wraps under the message when narrow */
+  action?: React.ReactNode;
+  onClose?: () => void;
+  closeLabel?: string;
+  className?: string;
+  style?: React.CSSProperties;
+}
 
 const ALERT_ICONS = {
   neutral: 'info',
@@ -25,20 +44,16 @@ export function Alert({
   action,
   onClose,
   closeLabel,
-  className = '',
-  style,
-  ref,
+  className,
   ...rest
-}) {
+}: AlertProps) {
   const text = useMessages('Alert', messages, {close: closeLabel});
   const role = tone === 'danger' || tone === 'warning' ? 'alert' : 'status';
   return (
     <div
       {...rest}
-      ref={ref}
       role={role}
-      className={cx('ag-alert', 'ag-alert--' + tone, className)}
-      style={style}
+      className={cx('ag-alert tw:component:flex', 'ag-alert--' + tone, className)}
     >
       {icon !== false && (
         <Icon
@@ -47,7 +62,7 @@ export function Alert({
           className="ag-alert__icon"
         />
       )}
-      <div className="ag-alert__body">
+      <div className="ag-alert__body tw:component:flex">
         <div className="ag-alert__msg">
           {title && <div className="ag-alert__title">{title}</div>}
           {children && <div className="ag-alert__text">{children}</div>}

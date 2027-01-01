@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useCallback, useContext, useEffect, useRef, useState} from 'react';
-import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../design-system/components/Button/Button.tsx';
 import {Input} from '../../../design-system/components/Input/Input.tsx';
 import {Shell} from '../../shell/components/Shell.jsx';

@@ -1,5 +1,5 @@
 import {CatalogPaging} from '../CatalogPaging.jsx';
-import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../design-system/components/Button/Button.tsx';
 // StorefrontSearch: the page inside the storefront shell.
 import React from 'react';

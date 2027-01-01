@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
+import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.tsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {Select} from '../../../../../design-system/components/Select/Select.tsx';
 import {Switch} from '../../../../../design-system/components/Switch/Switch.tsx';

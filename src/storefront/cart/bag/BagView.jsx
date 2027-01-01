@@ -1,6 +1,6 @@
 // StorefrontBag: the page inside the storefront shell.
 import React from 'react';
-import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../design-system/components/Alert/Alert.tsx';
 import {asList} from '../../shell/ui/as-list.js';
 import {StorefrontBagDeliveryLayout} from './components/StorefrontBagDeliveryLayout/StorefrontBagDeliveryLayout.jsx';
 import {StorefrontBagLayout} from './components/StorefrontBagLayout/StorefrontBagLayout.jsx';

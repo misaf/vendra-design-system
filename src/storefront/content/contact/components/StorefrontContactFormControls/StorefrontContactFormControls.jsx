@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
+import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.tsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';
 

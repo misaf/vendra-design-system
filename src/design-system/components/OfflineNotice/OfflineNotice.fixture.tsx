@@ -1,5 +1,5 @@
 import React from 'react';
-import {OfflineNotice} from './OfflineNotice.jsx';
+import {OfflineNotice} from './OfflineNotice.tsx';
 
 // The spec takes the page offline and back with Playwright; "back online" stays briefly here.
 export function Fixture() {

@@ -12,3 +12,11 @@ test('a heading at its level, the body and the actions; the icon is decorative',
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'EmptyState');
 });
+
+test('preserves custom icon nodes and default heading semantics', async ({page}) => {
+  await openComponent(page, 'EmptyState');
+  await expect(page.getByRole('heading', {level: 3, name: 'No results'})).toBeVisible();
+  await expect(page.locator('[data-test=custom-icon]')).toHaveText('404');
+  await expect(page.getByRole('heading', {level: 2, name: 'Try again later'})).toBeVisible();
+  await expect(page.locator('.no-icon .ag-empty__icon')).toHaveCount(0);
+});

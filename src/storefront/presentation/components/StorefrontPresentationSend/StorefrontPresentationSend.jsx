@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert} from '../../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
 import {vfQrPath} from '../../../shell/ui/qr.js';

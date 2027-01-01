@@ -1,6 +1,6 @@
 // StorefrontPolicy: the page inside the storefront shell.
 import React from 'react';
-import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../design-system/components/Alert/Alert.tsx';
 import {asList} from '../../shell/ui/as-list.js';
 import {StorefrontPolicyLayout} from './components/StorefrontPolicyLayout/StorefrontPolicyLayout';
 import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';

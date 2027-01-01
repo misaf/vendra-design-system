@@ -1,7 +1,7 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {CodeInput} from '../../../../../design-system/components/CodeInput/CodeInput.jsx';
-import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.jsx';
+import {ErrorSummary} from '../../../../../design-system/components/ErrorSummary/ErrorSummary.tsx';
 
 export function StorefrontSigninCodeControls({problems, code, verify}) {
   return (

@@ -1,5 +1,4 @@
 .ag-alert {
-  display: flex;
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-4);
@@ -45,7 +44,6 @@
 .ag-alert__body {
   flex: 1;
   min-width: 0;
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3) var(--space-4);

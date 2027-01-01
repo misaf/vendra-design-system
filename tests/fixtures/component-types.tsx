@@ -1,3 +1,10 @@
+import {
+  Alert,
+  EmptyState,
+  ErrorBoundary,
+  ErrorSummary,
+  OfflineNotice
+} from '../../src/design-system/index.js';
 import {Tabs} from '../../src/design-system/components/Tabs/Tabs.tsx';
 import {Stepper} from '../../src/design-system/components/Stepper/Stepper.tsx';
 import {SectionHeader} from '../../src/design-system/components/SectionHeader/SectionHeader.tsx';
@@ -7,6 +14,11 @@ import {
   type LanguageSwitchProps
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
+  AlertProps,
+  EmptyStateProps,
+  ErrorBoundaryProps,
+  ErrorSummaryProps,
+  OfflineNoticeProps,
   BadgeProps,
   IconProps,
   VendraProviderProps,
@@ -592,3 +604,51 @@ export const missingGlyph = <Icon />;
 export const invalidGlyphSize = <Icon name="heart" size={false} />;
 // @ts-expect-error Only supported density values are accepted.
 export const invalidProviderDensity = <VendraProvider density="large" />;
+
+const feedbackAlert: AlertProps = {
+  tone: 'warning',
+  title: <strong>Notice</strong>,
+  ref: createRef<HTMLDivElement>(),
+  onClose: () => {},
+  icon: false
+};
+const feedbackEmpty: EmptyStateProps = {
+  title: 'Empty',
+  headingLevel: 3,
+  actions: <Button>Retry</Button>
+};
+const feedbackBoundary: ErrorBoundaryProps = {
+  fallback: ({error, retry}) => <button onClick={retry}>{String(error)}</button>,
+  onError: (error, info) => {
+    void error;
+    void info.componentStack;
+  }
+};
+const feedbackSummary: ErrorSummaryProps = {
+  errors: [{text: <strong>Required</strong>, target: 'name'}],
+  ref: createRef<HTMLDivElement>(),
+  autoFocus: true
+};
+const feedbackOffline: OfflineNoticeProps = {
+  backFor: 2000,
+  offlineText: 'Offline',
+  ref: createRef<HTMLDivElement>()
+};
+export const typedFeedback = (
+  <ErrorBoundary {...feedbackBoundary}>
+    <Alert {...feedbackAlert} />
+    <EmptyState {...feedbackEmpty} />
+    <ErrorSummary {...feedbackSummary} />
+    <OfflineNotice {...feedbackOffline} />
+  </ErrorBoundary>
+);
+// @ts-expect-error Alert only accepts the supported semantic tones.
+export const invalidAlertTone = <Alert tone="critical" />;
+// @ts-expect-error EmptyState only supports h1 through h3.
+export const invalidEmptyHeading = <EmptyState title="Empty" headingLevel={4} />;
+// @ts-expect-error ErrorSummary links require a target ID.
+export const invalidErrorTarget = <ErrorSummary errors={[{text: 'Required'}]} />;
+// @ts-expect-error OfflineNotice duration is numeric.
+export const invalidOfflineDuration = <OfflineNotice backFor="2000" />;
+// @ts-expect-error ErrorBoundary reports unknown thrown values.
+export const invalidBoundaryCallback = <ErrorBoundary onError={(error: Error) => void error} />;
