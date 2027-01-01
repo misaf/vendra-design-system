@@ -16,6 +16,8 @@ export function createLaravelCatalogProvider(
         page: query.page,
         stock: query.view === 'shop' && query.stock,
         sort: query.sort,
+        min: query.view === 'shop' ? query.min : undefined,
+        max: query.view === 'shop' ? query.max : undefined,
         search: query.view === 'search' ? query.search : undefined,
         showCategory: true
       });

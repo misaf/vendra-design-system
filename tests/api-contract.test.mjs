@@ -123,3 +123,19 @@ test('The checkout request matches the API schema', () => {
   assert.equal(request.cardMessage, 'Happy birthday, Shirin.');
   assert.equal(request.latitude, 35.8352);
 });
+
+test('Laravel exposes integer effective price bounds, exclusive order and price relationships', () => {
+  const parameters = new Map(
+    spec.paths['/api/catalog/products'].get.parameters.map(p => [p.name, p.schema])
+  );
+  assert.deepEqual(parameters.get('minPriceMinor'), {type: 'integer', minimum: 0});
+  assert.deepEqual(parameters.get('maxPriceMinor'), {type: 'integer', minimum: 0});
+  assert.deepEqual(parameters.get('sort[price]').enum, ['asc', 'desc']);
+  assert.equal(parameters.get('currency').type, 'string');
+  assert.deepEqual(schemas.Product.properties.effectiveProductPrice.type, ['string', 'null']);
+  assert.equal(schemas.ProductPrice.properties.minorAmount.type, 'integer');
+  assert.ok(
+    schemas['Product.jsonapi'].properties.data.properties.relationships.properties
+      .effectiveProductPrice
+  );
+});

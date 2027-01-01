@@ -8,6 +8,7 @@ import {useListImpressions, vfSelectItem} from '../../../platform/browser/list-t
 import {useStorefrontAnalytics} from '../../session/useStorefrontAnalytics.js';
 import {catalogQuery} from '../catalog-query.ts';
 import {useCatalogFavorite} from '../useCatalogFavorite.js';
+import {formatCatalogMoney} from '../../pricing/catalog-money.ts';
 import {liveCatalogCopy} from '../live-copy.js';
 
 const reportShopFilter = (track, filterId, value, on) =>
@@ -51,6 +52,9 @@ export function useShop(props, reader) {
       lang: S.lang,
       cat: query.category ?? (capabilities.categoryChange === 'refine' ? 'all' : undefined),
       sort: query.sort,
+      stock: query.stock,
+      min: query.min,
+      max: query.max,
       filters: query.filters,
       occasion: query.occasion,
       date: query.date,
@@ -61,7 +65,24 @@ export function useShop(props, reader) {
     else location.href = vfRouteUrl(next);
   };
   const priceMax = capabilities.price?.max;
-  const price = [query.min ?? 0, query.max ?? priceMax ?? 0];
+  const price = [
+    Math.min(query.min ?? 0, priceMax ?? 0),
+    Math.min(query.max ?? priceMax ?? 0, priceMax ?? 0)
+  ];
+  const range = capabilities.price;
+  const formatPrice = range?.currency
+    ? value =>
+        formatCatalogMoney(
+          {amount: value / range.minorUnitsPerMajor, currency: range.currency},
+          S.lang,
+          S.localeSettings
+        )
+    : S.m;
+  const optionalBounds = capabilities.priceBounds === 'optional';
+  const priceActive = optionalBounds
+    ? query.min !== undefined || query.max !== undefined
+    : !!range && (price[0] > 0 || price[1] < priceMax);
+  const clearPrice = optionalBounds ? {min: undefined, max: undefined} : {min: 0, max: priceMax};
   const filters = [];
   if (capabilities.occasions && query.occasion !== 'all')
     filters.push({
@@ -69,11 +90,13 @@ export function useShop(props, reader) {
       label: capabilities.occasions.find(option => option.value === query.occasion)?.label,
       remove: () => change({occasion: 'all'})
     });
-  if (capabilities.price && (price[0] > 0 || price[1] < priceMax))
+  if (priceActive)
     filters.push({
       id: 'price',
-      label: S.m(price[0]) + ' – ' + S.m(price[1]),
-      remove: () => change({min: 0, max: priceMax})
+      label: range
+        ? formatPrice(query.min ?? 0) + ' – ' + formatPrice(query.max ?? priceMax)
+        : C.migration.price,
+      remove: () => change(clearPrice)
     });
   if (capabilities.dates && query.date)
     filters.push({
@@ -87,7 +110,7 @@ export function useShop(props, reader) {
   if (capabilities.stock && query.stock)
     filters.push({id: 'stock', label: C.migration.stock, remove: () => change({stock: false})});
   const clearFilters = () => {
-    change({min: 0, max: priceMax, stock: false, occasion: 'all', date: ''});
+    change({...clearPrice, stock: false, occasion: 'all', date: ''});
     if (!filterOpen) VF_NAV.focusById('vf-shop-count');
   };
   const clear = () =>
@@ -95,8 +118,7 @@ export function useShop(props, reader) {
       filters: [],
       cat: capabilities.categoryChange === 'refine' ? 'all' : undefined,
       sort: 'featured',
-      min: 0,
-      max: priceMax,
+      ...clearPrice,
       stock: false,
       occasion: 'all',
       date: ''
@@ -106,7 +128,11 @@ export function useShop(props, reader) {
     change({stock: value});
   };
   const setPrice = ([min, max]) => {
-    change({min, max});
+    change(
+      optionalBounds
+        ? {min: min === 0 ? undefined : min, max: max === priceMax ? undefined : max}
+        : {min, max}
+    );
     clearTimeout(priceTimer.current);
     priceTimer.current = setTimeout(
       () => reportShopFilter(track, 'price', min + '-' + max, true),
@@ -153,7 +179,7 @@ export function useShop(props, reader) {
     priceMax,
     priceStep: capabilities.price?.step,
     priceLabels: {min: S.fa ? 'حداقل' : 'Minimum', max: S.fa ? 'حداکثر' : 'Maximum'},
-    formatPrice: S.m,
+    formatPrice,
     setPrice,
     occasionOptions: capabilities.occasions?.map(option => ({
       label: option.label,
@@ -191,7 +217,17 @@ export function useShop(props, reader) {
       pick: () => {
         reportShopFilter(track, 'category', category.slug ?? 'all', !!category.slug);
         if (capabilities.categoryChange === 'navigate')
-          props.go({lang: S.lang, view: 'shop', cat: category.slug, live: route.live});
+          props.go({
+            ...route,
+            lang: S.lang,
+            view: 'shop',
+            cat: category.slug,
+            sort: query.sort,
+            stock: query.stock,
+            min: query.min,
+            max: query.max,
+            page: 1
+          });
         else change({cat: category.slug ?? 'all'});
       }
     })),

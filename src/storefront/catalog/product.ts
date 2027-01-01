@@ -27,6 +27,6 @@ export interface LiveCatalogProduct {
   availableSoon?: unknown;
   availabilityDate?: unknown;
   productCategory?: unknown;
-  latestProductPrice?: unknown;
+  effectiveProductPrice?: unknown;
   multimedia?: unknown;
 }

@@ -32,6 +32,6 @@ export function productFromApi(value, resolvedPrice) {
     name: product.name,
     slug: product.slug,
     inStock: product.inStock,
-    price: currentProductPrice(resolvedPrice ?? data.latestProductPrice)
+    price: currentProductPrice(resolvedPrice ?? data.effectiveProductPrice)
   };
 }

@@ -150,7 +150,7 @@ test('catalog and cart review use an edited bouquet offer while order history ke
       ...originalProduct,
       name: edited ? {en: 'Garden roses', fa: 'رز باغی'} : originalProduct.name,
       inStock: !edited,
-      latestProductPrice: '/api/catalog/product-prices/1'
+      effectiveProductPrice: '/api/catalog/product-prices/1'
     };
     if (url.pathname === '/api/catalog/products') {
       return Response.json({...wire.products, member: [product]});

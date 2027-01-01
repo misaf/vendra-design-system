@@ -2,6 +2,7 @@ import type {
   CatalogCategory,
   CatalogModel,
   CatalogProduct,
+  CatalogPriceRange,
   CatalogQuery
 } from './catalog-contract.ts';
 
@@ -12,6 +13,7 @@ export function publicCatalogModel(
     products: CatalogProduct[];
     total: number;
     page: number;
+    priceRange?: CatalogPriceRange;
   } | null,
   settings: {size: number; all: string; saved: boolean; heading?: string},
   missing = false
@@ -22,19 +24,18 @@ export function publicCatalogModel(
     heading: settings.heading,
     query: {
       ...query,
-      sort: query.sort === 'newest' ? 'newest' : 'featured',
       filters: [],
       occasion: 'all',
       date: '',
-      min: undefined,
-      max: undefined,
       preview: undefined
     },
     capabilities: {
       stock: true,
       categoryChange: 'navigate',
       defaultOrder: 'position',
-      sorts: ['featured', 'newest'],
+      sorts: ['featured', 'newest', 'low', 'high'],
+      price: data?.priceRange,
+      priceBounds: 'optional',
       quickFilters: [{id: 'stock'}],
       searchTerms: 'name-code',
       saved: settings.saved ? 'customer' : 'unsupported'

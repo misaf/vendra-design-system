@@ -2,13 +2,18 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createLaravelHttp} from '../../../platform/server/laravel-http.ts';
 import {loadLiveCategories, loadLiveProductPage, lookupLiveProduct} from './catalog.mjs';
+import {catalogPriceRange} from './price.js';
 
 const context = {
   base: 'https://florist-backend.example.test/store',
   storefrontOrigin: 'https://florist.example.test/',
   locale: 'en'
 };
-const product = {token: 'LIVE-1', latestProductPrice: {amount: 240000, currency: 'IRT'}};
+const product = {
+  token: 'LIVE-1',
+  latestProductPrice: {amount: 99, currency: 'USD'},
+  effectiveProductPrice: {amount: 240000, currency: 'IRT'}
+};
 const category = {id: 7, slug: {en: 'roses'}, name: {en: 'Roses'}, active: true};
 
 test('reads one requested page from a 765-product catalog with included prices', async t => {
@@ -16,7 +21,7 @@ test('reads one requested page from a 765-product catalog with included prices',
   const catalog = Array.from({length: 765}, (_, i) => ({
     attributes: {token: 'LIVE-' + (i + 1)},
     relationships: {
-      latestProductPrice: {data: {id: String(i + 1), type: 'ProductPrice'}}
+      effectiveProductPrice: {data: {id: String(i + 1), type: 'ProductPrice'}}
     }
   }));
   const request = t.mock.method(globalThis, 'fetch', async (url, {headers}) => {
@@ -28,7 +33,7 @@ test('reads one requested page from a 765-product catalog with included prices',
     assert.equal(url.searchParams.get('inStock'), '1');
     assert.equal(url.searchParams.get('search'), 'rose');
     assert.equal(url.searchParams.get('sort[position]'), 'asc');
-    assert.equal(url.searchParams.get('include'), 'latestProductPrice,multimedia');
+    assert.equal(url.searchParams.get('include'), 'effectiveProductPrice,multimedia');
     const page = Number(url.searchParams.get('page[page]'));
     assert.equal(Number(url.searchParams.get('page[itemsPerPage]')), size);
     const data = catalog.slice((page - 1) * size, page * size);
@@ -37,7 +42,7 @@ test('reads one requested page from a 765-product catalog with included prices',
       meta: {totalItems: catalog.length},
       links: {next: '?page[page]=' + (page + 1)},
       included: data.map(({relationships}) => ({
-        ...relationships.latestProductPrice.data,
+        ...relationships.effectiveProductPrice.data,
         attributes: {amount: 240000, currency: 'IRT'}
       }))
     });
@@ -55,7 +60,7 @@ test('reads one requested page from a 765-product catalog with included prices',
     assert.equal(total, 765);
     assert.equal(products.length, page === 64 ? 9 : size);
     assert.equal(products[0].token, 'LIVE-' + ((page - 1) * size + 1));
-    assert.deepEqual(products[0].latestProductPrice, {amount: 240000, currency: 'IRT'});
+    assert.deepEqual(products[0].effectiveProductPrice, {amount: 240000, currency: 'IRT'});
   }
   assert.equal(request.mock.callCount(), 3);
 });
@@ -148,8 +153,8 @@ test('rejects category pagination that leaves the endpoint or loops', async t =>
 
 test('looks up the exact product despite more than 50 pages of price history', async t => {
   const price = {id: 201, amount: 0, currency: 'IRT'};
-  const referenced = {...product, latestProductPrice: '/api/catalog/product-prices/201'};
-  const unrelated = {token: 'OTHER', latestProductPrice: '/api/catalog/product-prices/202'};
+  const referenced = {...product, effectiveProductPrice: '/api/catalog/product-prices/201'};
+  const unrelated = {token: 'OTHER', effectiveProductPrice: '/api/catalog/product-prices/202'};
   const paths = [];
   t.mock.method(globalThis, 'fetch', async url => {
     paths.push(url.pathname + url.search);
@@ -169,7 +174,7 @@ test('looks up the exact product despite more than 50 pages of price history', a
   });
   assert.deepEqual(await lookupLiveProduct(createLaravelHttp(context), product.token), {
     kind: 'found',
-    product: {...product, latestProductPrice: price},
+    product: {...product, effectiveProductPrice: price},
     price: {amount: 0, currency: 'IRT'}
   });
   assert.deepEqual(paths, [
@@ -181,7 +186,7 @@ test('looks up the exact product despite more than 50 pages of price history', a
 test('a successful lookup with no exact match skips unrelated price references', async t => {
   const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
     Response.json({
-      member: [{...product, latestProductPrice: '/api/catalog/product-prices/201'}]
+      member: [{...product, effectiveProductPrice: '/api/catalog/product-prices/201'}]
     })
   );
   assert.deepEqual(await lookupLiveProduct(createLaravelHttp(context), 'MISSING'), {
@@ -192,7 +197,7 @@ test('a successful lookup with no exact match skips unrelated price references',
 
 test('an existing product can have no usable current price', async t => {
   const fetchMock = t.mock.method(globalThis, 'fetch');
-  for (const latestProductPrice of [
+  for (const effectiveProductPrice of [
     undefined,
     null,
     {amount: '240000', currency: 'IRT'},
@@ -200,7 +205,7 @@ test('an existing product can have no usable current price', async t => {
     {amount: 240000, currency: ''},
     '/api/catalog/product-prices/999'
   ]) {
-    const unpriced = {...product, latestProductPrice};
+    const unpriced = {...product, effectiveProductPrice};
     fetchMock.mock.mockImplementation(async url => {
       if (url.pathname.endsWith('/products')) return Response.json({member: [unpriced]});
       assert.equal(url.pathname, '/store/api/catalog/product-prices/999');
@@ -232,7 +237,7 @@ test('upstream failure, timeout and malformed data make the lookup unavailable',
   fetchMock.mock.mockImplementation(async url =>
     url.pathname.endsWith('/products')
       ? Response.json({
-          member: [{...product, latestProductPrice: '/api/catalog/product-prices/201'}]
+          member: [{...product, effectiveProductPrice: '/api/catalog/product-prices/201'}]
         })
       : new Response(null, {status: 503})
   );
@@ -269,7 +274,7 @@ test('isolates concurrent requests for the same product code across tenants and 
     if (url.pathname === '/store/api/catalog/products') {
       assert.equal(url.searchParams.get('token'), product.token);
       return Response.json({
-        member: [{...product, latestProductPrice: '/api/catalog/product-prices/201'}]
+        member: [{...product, effectiveProductPrice: '/api/catalog/product-prices/201'}]
       });
     }
     assert.equal(url.pathname, '/store/api/catalog/product-prices/201');
@@ -286,4 +291,59 @@ test('isolates concurrent requests for the same product code across tenants and 
     [1250, 2750]
   );
   assert.equal(observed.length, 4);
+});
+
+test('derives the slider limits and decimal scale from the effective price in minor units', () => {
+  assert.deepEqual(catalogPriceRange({amount: 239.99, minorAmount: 23999, currency: 'USD'}), {
+    max: 23999,
+    step: 1,
+    currency: 'USD',
+    minorUnitsPerMajor: 100
+  });
+  assert.deepEqual(catalogPriceRange({amount: 1500, minorAmount: 1500, currency: 'JPY'}), {
+    max: 1500,
+    step: 1,
+    currency: 'JPY',
+    minorUnitsPerMajor: 1
+  });
+  assert.deepEqual(catalogPriceRange({amount: 240000, minorAmount: 240000, currency: 'IRT'}), {
+    max: 240000,
+    step: 1,
+    currency: 'IRT',
+    minorUnitsPerMajor: 1
+  });
+  for (const price of [
+    null,
+    {amount: 0, minorAmount: 0, currency: 'USD'},
+    {amount: 10, minorAmount: 13, currency: 'USD'},
+    {amount: 10, currency: 'USD'}
+  ])
+    assert.equal(catalogPriceRange(price), undefined);
+});
+
+test('does not use a historical or different-currency relationship for a missing effective price', async t => {
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      data: [
+        {
+          attributes: {token: 'UNPRICED'},
+          relationships: {
+            effectiveProductPrice: {data: null},
+            latestProductPrice: {data: {type: 'ProductPrice', id: 'legacy'}}
+          }
+        }
+      ],
+      included: [
+        {
+          type: 'ProductPrice',
+          id: 'legacy',
+          attributes: {amount: 50, currency: 'USD', minorAmount: 5000}
+        }
+      ],
+      meta: {totalItems: 1}
+    })
+  );
+  const {products} = await loadLiveProductPage(createLaravelHttp(context), {});
+  assert.equal(products[0].effectiveProductPrice, null);
+  assert.equal(catalogPriceRange(products[0].effectiveProductPrice), undefined);
 });

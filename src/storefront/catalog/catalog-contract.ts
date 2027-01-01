@@ -30,13 +30,18 @@ export interface CatalogProduct {
 }
 export type CatalogCategory = {slug?: string; label: string; active: boolean; count?: number};
 export type CatalogOption = {value: string; label: string; disabled?: boolean};
+export type CatalogPriceRange = {max: number; step: number} & (
+  | {currency: string; minorUnitsPerMajor: number}
+  | {currency?: never; minorUnitsPerMajor?: never}
+);
 export type CatalogCapabilities = {
   stock: boolean;
   categoryChange: 'refine' | 'navigate';
   defaultOrder: 'featured' | 'position';
   sorts: CatalogSort[];
   quickFilters: {id: string; priceLimit?: number}[];
-  price?: {max: number; step: number};
+  price?: CatalogPriceRange;
+  priceBounds: 'optional' | 'fixed';
   occasions?: CatalogOption[];
   dates?: CatalogOption[];
   searchTerms: 'merchandising' | 'name-code';
