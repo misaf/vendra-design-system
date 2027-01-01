@@ -1,6 +1,6 @@
 import React from 'react';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
-import {LocationPicker} from '../../../../../design-system/components/LocationPicker/LocationPicker.jsx';
+import {LocationPicker} from '../../../../delivery/components/LocationPicker/LocationPicker.tsx';
 import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';
 import {Select} from '../../../../../design-system/components/Select/Select.tsx';
 

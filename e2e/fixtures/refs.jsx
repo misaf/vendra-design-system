@@ -2,6 +2,7 @@
 // its own ErrorBoundary so a single render failure doesn't break the rest of the fixture.
 import React from 'react';
 import {createRoot} from 'react-dom/client';
+import {LocationPicker} from '../../src/storefront/delivery/components/LocationPicker/LocationPicker.tsx';
 import * as DS from '../../src/design-system/index.js';
 import {LanguageSwitch} from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import {TrustSeal} from '../../src/storefront/shell/components/TrustSeal/TrustSeal.tsx';
@@ -193,7 +194,7 @@ const samples = {
   Gallery: props => <DS.Gallery {...props} aria-label="Product photos" images={[photo, photo]} />,
   Lightbox: props => <DS.Lightbox {...props} items={[{id: 1, images: [photo]}]} index={0} />,
   LocationPicker: props => (
-    <DS.LocationPicker
+    <LocationPicker
       {...props}
       label="Pin"
       onChange={() => {}}

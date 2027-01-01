@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Input} from '../../../design-system/components/Input/Input.tsx';
-import {LocationPicker} from '../../../design-system/components/LocationPicker/LocationPicker.jsx';
+import {LocationPicker} from '../components/LocationPicker/LocationPicker.tsx';
 import {vfLoadLeaflet} from '../../../platform/browser/integrations/leaflet.js';
 import {VF_STORE} from '../../store/store-config.js';
 import {vfLocationFromInput} from '../location.js';
@@ -24,7 +24,7 @@ export function DeliveryPin({copy, location, onChange}) {
         status={copy.map}
         value={location}
         onChange={next => update({lat: String(next.lat), lng: String(next.lng)})}
-        loadLeaflet={/** @type {any} */ (vfLoadLeaflet)}
+        loadLeaflet={vfLoadLeaflet}
         center={[0, 0]}
         zoom={2}
         tiles={{url: VF_STORE.map.tiles, attribution: VF_STORE.map.attribution}}

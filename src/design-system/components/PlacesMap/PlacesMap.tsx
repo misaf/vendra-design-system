@@ -1,5 +1,6 @@
 'use client';
 
+import type {TileMap, PlacesMapLibrary, PlaceLayer, PlaceMarker} from '../../utils/maps.js';
 import React from 'react';
 import {validLocation} from '../../utils/coordinates.js';
 import {cx} from '../../utils/cx.js';
@@ -9,7 +10,49 @@ import {maps} from '../../utils/maps.js';
 // account. Each place has a labelled marker that opens it (onSelect) with a pointer or with Enter and
 // Space; the view fits every place. Leaflet comes from `loadLeaflet()` and is only created in the
 // browser, so the component renders on the server.
-export function PlacesMap({
+import type {RootAttributes} from '../../utils/root-attributes.js';
+
+import type {LatLng} from '../../utils/coordinates.js';
+import type {MapTiles} from '../../utils/maps.js';
+export interface Place {
+  id: string;
+  /** Shown above the marker, e.g. "Home" or the store name. */
+  label: string;
+  /** The marker's accessible name and tooltip, e.g. "Edit Home" or "Directions to the studio". */
+  title: string;
+  /** Places without a valid location are left off the map. */
+  location: LatLng | null;
+  /** Runs on a click, Enter or Space on the marker. */
+  onSelect?: () => void;
+}
+export interface PlacesMapProps<Icon> extends Omit<RootAttributes<HTMLDivElement>, 'children'> {
+  /** The outer element. */
+  ref?: React.Ref<HTMLDivElement>;
+  /** The map's id. */
+  id: string;
+  /** The map region's accessible name. */
+  label: string;
+  places: Place[];
+  /** Resolves with Leaflet (window.L or the leaflet module), loading it however the app does. */
+  loadLeaflet: () => Promise<PlacesMapLibrary<Icon>>;
+  tiles: MapTiles;
+  /** Where the map starts before the places fit it, [lat, lng]. */
+  center: [number, number];
+  /** Default 13. */
+  zoom?: number;
+  /** Map height: px or any CSS length; default 280. */
+  height?: number | string;
+  /** Leaflet didn't load: hide the map. */
+  onFail?: () => void;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+function isPinned(place: Place): place is Place & {location: LatLng} {
+  return validLocation(place.location);
+}
+
+export function PlacesMap<Icon>({
   id,
   label,
   places = [],
@@ -23,21 +66,27 @@ export function PlacesMap({
   style,
   ref,
   ...rest
-}) {
-  const box = React.useRef(null);
-  const view = React.useRef(null);
+}: PlacesMapProps<Icon>) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const view = React.useRef<{
+    Leaflet: PlacesMapLibrary<Icon>;
+    map: TileMap;
+    stop: () => void;
+    layer: PlaceLayer;
+    markers: PlaceMarker[];
+  } | null>(null);
   // The latest places, for marker listeners Leaflet keeps from an earlier render.
   const latest = React.useRef(places);
   React.useLayoutEffect(() => {
     latest.current = places;
   }, [places]);
-  const pinned = places.filter(place => validLocation(place.location));
+  const pinned = places.filter(isPinned);
   const key = JSON.stringify(
     pinned.map(place => [place.id, place.label, place.title, place.location])
   );
 
   const updateLabels = () => {
-    view.current?.layer.eachLayer(marker => marker.getTooltip()?.update());
+    view.current?.markers.forEach(marker => marker.getTooltip()?.update());
   };
 
   const draw = () => {
@@ -45,7 +94,8 @@ export function PlacesMap({
     if (!current) return;
     const {Leaflet, map, layer} = current;
     layer.clearLayers();
-    const shown = latest.current.filter(place => validLocation(place.location));
+    current.markers = [];
+    const shown = latest.current.filter(isPinned);
     shown.forEach(place => {
       const select = () => {
         const now = latest.current.find(item => item.id === place.id);
@@ -57,12 +107,14 @@ export function PlacesMap({
         iconSize: [24, 24],
         iconAnchor: [12, 12]
       });
-      Leaflet.marker([place.location.lat, place.location.lng], {
+      const label = document.createElement('span');
+      label.textContent = place.label;
+      const marker = Leaflet.marker([place.location.lat, place.location.lng], {
         icon,
         title: place.title,
         keyboard: true
       })
-        .bindTooltip(place.label, {
+        .bindTooltip(label, {
           permanent: true,
           direction: 'top',
           offset: [0, -12],
@@ -76,6 +128,7 @@ export function PlacesMap({
           select();
         })
         .addTo(layer);
+      current.markers.push(marker);
     });
     if (shown.length > 1)
       map.fitBounds(
@@ -98,7 +151,7 @@ export function PlacesMap({
       .then(Leaflet => {
         if (!alive || !box.current) return;
         const {map, stop} = maps.create(Leaflet, box.current, {center, zoom, tiles});
-        view.current = {Leaflet, map, stop, layer: Leaflet.layerGroup().addTo(map)};
+        view.current = {Leaflet, map, stop, layer: Leaflet.layerGroup().addTo(map), markers: []};
         draw();
       })
       .catch(() => {
@@ -122,7 +175,10 @@ export function PlacesMap({
     <div
       {...rest}
       ref={ref}
-      className={cx('ag-map', className)}
+      className={cx(
+        'ag-map tw:component:relative tw:component:overflow-hidden tw:component:isolate',
+        className
+      )}
       style={{blockSize: typeof height === 'number' ? height + 'px' : height, ...style}}
     >
       <div
@@ -131,7 +187,7 @@ export function PlacesMap({
         dir="ltr"
         role="region"
         aria-label={label}
-        className="ag-map__canvas"
+        className="ag-map__canvas tw:component:absolute tw:component:inset-0"
       />
     </div>
   );

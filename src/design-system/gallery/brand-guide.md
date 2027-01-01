@@ -174,7 +174,7 @@ All text comes in through props (no hard-coded copy). Numbers are passed pre-loc
 - **ResendCode (customer sign-in):** "Send a new code" after a wait that runs on the clock (right after a trip to the SMS app), time left in the page's digits, one polite status when it ends.
 - **PromoCodeField:** a discount code with Apply inside the field's end (no `<form>` of its own: Enter applies), then the applied code with Remove; focus goes to the field when a code is refused or removed, to Remove when one applies.
 - **ErrorSummary:** after a failed submit, "Check 2 details to continue." in a danger Alert with a link to each field in form order (scrolls it to the middle and focuses it). Focus it after the submit; with one error, focusing that field is enough. Every storefront form has one: bag, contact, weddings, sign-in, the account's address and reminder editor and its profile.
-- **LocationPicker:** centre-pin map for the delivery point (drag, tap, arrow keys, "use my location"); the app passes `loadLeaflet()` and tiles, and `onFail` switches to a typed address.
+- **LocationPicker (storefront delivery):** centre-pin map for the delivery point (drag, tap, arrow keys, "use my location"); the app passes `loadLeaflet()` and tiles, and `onFail` switches to a typed address.
 - **Select:** same field pattern, with `options`.
 - **SearchField:** Input's look with a search icon and a clear button; Esc clears, Enter calls `onSubmit`.
 - **Checkbox**, **Radio** (with `description`), **Switch**.

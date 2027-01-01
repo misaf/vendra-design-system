@@ -1,6 +1,6 @@
 import React from 'react';
 import {AddressCard} from '../../../../../design-system/components/AddressCard/AddressCard.jsx';
-import {PlacesMap} from '../../../../../design-system/components/PlacesMap/PlacesMap.jsx';
+import {PlacesMap} from '../../../../../design-system/components/PlacesMap/PlacesMap.tsx';
 
 export function StorefrontAccountAddresses({map, addresses, labels, add}) {
   return (
