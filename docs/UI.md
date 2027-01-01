@@ -617,3 +617,17 @@ candidate measured 44,642 gzipped bytes against the unchanged 44,544-byte aggreg
 the final static implementation measures 44,542 bytes. Native CSS retains pill layout,
 spacing, focus and selected indicators, touch target sizing and forced colors. React Aria
 continues to manage keyboard interaction, RTL and accessible panel linkage.
+
+
+### Group 1 — Icon and VendraProvider
+
+Icon exposes its span ref, bundled glyph name, size, accessible label and style overrides
+through native TypeScript. Static semantic utilities supply inline-block display and fixed
+flex sizing. Inline styles retain the dynamic density-scaled or CSS length, color and local
+SVG mask; native CSS retains the forced-color rules. Unknown glyph names render empty and
+warn once, including names inherited from the ordinary object prototype. VendraProvider
+exposes the native locale, offered languages, wording, routing, analytics and density
+contracts. Its context composition preserves inheritance and has no visual wrapper. The
+storefront composition continues to supply the store's enabled languages and routing.
+The combined migration measures 44,542 gzipped bytes against the existing 44,544-byte
+aggregate limit.

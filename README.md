@@ -21,7 +21,7 @@ Pass the store's IANA `timeZone` in the options for `deliveryDays` and as the fi
 Wrap the app in `VendraProvider` with the page's locale. Components that name their own buttons (Dialog's close, Carousel's arrows, QuantityInput's −/+, DatePicker's calendar…) then use their English or Persian built-in wording (each component's own `messages.js`, so a component carries only its own words), and React Aria formats numbers and dates for that locale. Props still win; `messages` adds a language or changes wording. `navigate` (your router's push) makes the components' links navigate client-side:
 
 ```jsx
-import {VendraProvider} from './src/design-system/components/VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from './src/design-system/components/VendraProvider/VendraProvider.tsx';
 
 <VendraProvider
   locale={tenant.locale === 'fa' ? 'fa-IR' : 'en-US'}
