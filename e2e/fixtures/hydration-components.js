@@ -1,3 +1,5 @@
+export {PaymentStatus} from '../../src/storefront/checkout/components/PaymentStatus/PaymentStatus.tsx';
+export {PaymentCard} from '../../src/storefront/checkout/components/PaymentCard/PaymentCard.tsx';
 export {PromoCodeField} from '../../src/storefront/pricing/components/PromoCodeField/PromoCodeField.tsx';
 export {OrderTimeline} from '../../src/storefront/orders/tracking/components/OrderTimeline/OrderTimeline.tsx';
 export {OrderSummary} from '../../src/storefront/pricing/components/OrderSummary/OrderSummary.tsx';

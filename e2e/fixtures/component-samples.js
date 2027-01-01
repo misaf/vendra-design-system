@@ -4,6 +4,7 @@
 const PROPS = {
   Icon: {name: 'flower-2'},
   IconButton: {icon: 'heart', label: 'Save'},
+  PaymentCard: {cardNumber: '۶۰۳۷۹۹۱۲۳۴۵۶۷۸۹۰'},
   PaymentStatus: {
     status: 'pending',
     amount: '۲٬۴۰۰٬۰۰۰ تومان',

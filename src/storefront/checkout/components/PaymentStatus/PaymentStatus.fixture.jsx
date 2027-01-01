@@ -1,10 +1,12 @@
 import React from 'react';
-import {PaymentStatus} from './PaymentStatus.jsx';
+import {PaymentStatus} from './PaymentStatus.tsx';
 
 // Each state side by side, plus one whose status the buttons change (to see focus move). The
 // redirect posts to /bank/pay, which the spec answers; with ?auto=1 one more redirects by itself.
 export function Fixture() {
-  const [status, setStatus] = React.useState('verifying');
+  const [status, setStatus] = React.useState(
+    /** @type {import('./PaymentStatus.tsx').PaymentState} */ ('verifying')
+  );
   const amount = '2,400,000 Toman';
   const auto = new URLSearchParams(location.search).has('auto');
   return (
@@ -36,6 +38,7 @@ export function Fixture() {
       <section data-state="pending">
         <PaymentStatus
           status="pending"
+          headingLevel={4}
           amount={amount}
           orderNumber="VN-10522"
           reference="123456789012"

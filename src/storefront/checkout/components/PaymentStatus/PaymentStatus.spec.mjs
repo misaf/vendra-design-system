@@ -1,5 +1,8 @@
 import {test, expect} from '@playwright/test';
-import {expectAccessible, openComponent} from '../../../../e2e/component-test.mjs';
+import {
+  expectStorefrontAccessible,
+  openStorefrontComponent
+} from '../../../../../e2e/component-test.mjs';
 
 const state = (page, name) => page.locator('[data-state="' + name + '"]');
 
@@ -9,7 +12,7 @@ test('redirecting posts the gateway’s fields to its page with one button', asy
     posted = route.request().postData();
     await route.fulfill({contentType: 'text/html', body: '<title>Bank</title><h1>Bank</h1>'});
   });
-  await openComponent(page, 'PaymentStatus');
+  await openStorefrontComponent(page, 'PaymentStatus');
   const redirecting = state(page, 'redirecting');
   await expect(redirecting.getByRole('heading', {level: 2})).toHaveText('Taking you to the bank');
   await expect(redirecting).toContainText('Pay on Zarinpal’s page and you’ll come back here.');
@@ -27,12 +30,12 @@ test('redirecting goes on its own after the delay, with GET fields in the link',
   await page.route('**/bank/start**', route =>
     route.fulfill({contentType: 'text/html', body: '<title>Bank</title>'})
   );
-  await page.goto('/e2e/fixtures/component.html?component=PaymentStatus&lang=en&auto=1');
+  await page.goto('/e2e/fixtures/storefront-component.html?component=PaymentStatus&lang=en&auto=1');
   await expect(page).toHaveURL(/\/bank\/start\?Authority=A0+123456$/);
 });
 
 test('failed and cancelled offer to pay again or choose another method', async ({page}) => {
-  await openComponent(page, 'PaymentStatus');
+  await openStorefrontComponent(page, 'PaymentStatus');
   const failed = state(page, 'failed');
   await expect(failed.getByRole('heading')).toHaveText('The payment didn’t go through');
   await expect(failed).toContainText('the bank returns it within 72 hours');
@@ -47,9 +50,11 @@ test('failed and cancelled offer to pay again or choose another method', async (
 test('pending says not to pay again, with the bank’s reference and a way to check', async ({
   page
 }) => {
-  await openComponent(page, 'PaymentStatus');
+  await openStorefrontComponent(page, 'PaymentStatus');
   const pending = state(page, 'pending');
-  await expect(pending.getByRole('heading')).toHaveText('Your payment isn’t confirmed yet');
+  await expect(pending.getByRole('heading', {level: 4})).toHaveText(
+    'Your payment isn’t confirmed yet'
+  );
   await expect(pending).toContainText('Please don’t pay again');
   await expect(pending.locator('dl')).toContainText('Bank reference');
   await expect(pending.locator('dl')).toContainText('123456789012');
@@ -58,7 +63,7 @@ test('pending says not to pay again, with the bank’s reference and a way to ch
 });
 
 test('when the bank answers, focus moves to the new heading', async ({page}) => {
-  await openComponent(page, 'PaymentStatus');
+  await openStorefrontComponent(page, 'PaymentStatus');
   const live = state(page, 'live');
   // The first status is the page's own; focus stays where it is.
   await expect(live.getByRole('heading')).toHaveText('Checking your payment');
@@ -73,7 +78,7 @@ test('when the bank answers, focus moves to the new heading', async ({page}) => 
 });
 
 test('speaks Persian, with the 72-hour promise in Persian digits', async ({page}) => {
-  await openComponent(page, 'PaymentStatus', 'fa');
+  await openStorefrontComponent(page, 'PaymentStatus', 'fa');
   await expect(state(page, 'redirecting').getByRole('heading')).toHaveText(
     'در حال انتقال به درگاه بانک'
   );
@@ -84,5 +89,5 @@ test('speaks Persian, with the 72-hour promise in Persian digits', async ({page}
 });
 
 test('passes axe in English and Persian', async ({page}) => {
-  await expectAccessible(page, 'PaymentStatus');
+  await expectStorefrontAccessible(page, 'PaymentStatus');
 });
