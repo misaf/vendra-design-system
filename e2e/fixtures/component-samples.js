@@ -34,6 +34,9 @@ const PROPS = {
     onClearAll() {}
   },
   TrustSeal: {kind: 'enamad', href: 'https://enamad.ir/'},
+  AddressCard: {label: 'Home', line: '12 Golestan St'},
+  ReminderRow: {name: 'Sara', day: '12', month: 'Mehr', occasion: 'Birthday'},
+  CodeInput: {label: 'Code', webOtp: false},
   StockStatus: {stock: {status: 'soon', date: '2026-10-12'}},
   Breadcrumb: {items: [{label: 'Shop', href: '?view=shop'}, {label: 'Orchids'}]},
   Meter: {label: 'Free delivery', value: 3, maxValue: 5},

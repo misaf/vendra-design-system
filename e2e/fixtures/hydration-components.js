@@ -1,3 +1,6 @@
+export {CodeInput} from '../../src/storefront/customer/sign-in/components/CodeInput/CodeInput.tsx';
+export {ReminderRow} from '../../src/storefront/customer/account/components/ReminderRow/ReminderRow.tsx';
+export {AddressCard} from '../../src/storefront/customer/account/components/AddressCard/AddressCard.tsx';
 export {BlogCard} from '../../src/storefront/content/journal/components/BlogCard/BlogCard.tsx';
 export {StockStatus} from '../../src/storefront/catalog/components/StockStatus/StockStatus.tsx';
 export {CategoryCard} from '../../src/storefront/catalog/components/CategoryCard/CategoryCard.tsx';

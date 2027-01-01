@@ -1,3 +1,6 @@
+import {CodeInput} from '../../src/storefront/customer/sign-in/components/CodeInput/CodeInput.tsx';
+import {ReminderRow} from '../../src/storefront/customer/account/components/ReminderRow/ReminderRow.tsx';
+import {AddressCard} from '../../src/storefront/customer/account/components/AddressCard/AddressCard.tsx';
 import {BlogCard} from '../../src/storefront/content/journal/components/BlogCard/BlogCard.tsx';
 import {StockStatus} from '../../src/storefront/catalog/components/StockStatus/StockStatus.tsx';
 import {CategoryCard} from '../../src/storefront/catalog/components/CategoryCard/CategoryCard.tsx';
@@ -23,7 +26,7 @@ const samples = {
   // Form controls: the ref is the native control.
   Input: props => <DS.Input {...props} label="Name" />,
   PhoneInput: props => <DS.PhoneInput {...props} label="Phone" />,
-  CodeInput: props => <DS.CodeInput {...props} label="Code" webOtp={false} />,
+  CodeInput: props => <CodeInput {...props} label="Code" webOtp={false} />,
   Checkbox: props => <DS.Checkbox {...props} label="Gift wrap" />,
   Radio: props => (
     <DS.RadioGroup label="Size">
@@ -92,7 +95,7 @@ const samples = {
       items={[{id: 'a', title: 'Care', content: 'Water'}]}
     />
   ),
-  AddressCard: props => <DS.AddressCard {...props} label="Home" line="12 Golestan St" />,
+  AddressCard: props => <AddressCard {...props} label="Home" line="12 Golestan St" />,
   Alert: props => (
     <DS.Alert {...props} tone="danger" role="note" aria-describedby="tenant-details">
       Saved
@@ -136,7 +139,7 @@ const samples = {
   ProductCard: props => <ProductCard {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
   PromoCodeField: props => <DS.PromoCodeField {...props} onApply={() => {}} />,
   ReminderRow: props => (
-    <DS.ReminderRow {...props} name="Rosa" day="12" month="Mehr" occasion="Birthday" />
+    <ReminderRow {...props} name="Rosa" day="12" month="Mehr" occasion="Birthday" />
   ),
   SectionHeader: props => <DS.SectionHeader {...props} title="New in" />,
   StepperCompact: props => <DS.Stepper {...props} compact steps={[{label: 'Bag'}]} />,

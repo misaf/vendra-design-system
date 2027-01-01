@@ -15,6 +15,9 @@ assert.equal(typeof globalThis.window, 'undefined');
 assert.equal(ds.ResendCode, undefined, 'ResendCode belongs to customer sign-in');
 assert.equal(ds.FilterBar, undefined, 'FilterBar belongs to catalog shop');
 assert.equal(ds.LanguageSwitch, undefined, 'LanguageSwitch belongs to storefront shell');
+assert.equal(ds.AddressCard, undefined, 'AddressCard belongs to customer account');
+assert.equal(ds.ReminderRow, undefined, 'ReminderRow belongs to customer account');
+assert.equal(ds.CodeInput, undefined, 'CodeInput belongs to customer sign-in');
 assert.equal(ds.ProductCard, undefined, 'ProductCard belongs to catalog');
 assert.equal(ds.CategoryCard, undefined, 'CategoryCard belongs to catalog');
 assert.equal(ds.StockStatus, undefined, 'StockStatus belongs to catalog');
@@ -289,12 +292,18 @@ ds.PhoneInput({
   onChange: (typed, {number, mobile}) => (phoneValue = [number, mobile])
 }).props.onChange('۰۹۱۲ ۳۴۵-۶۷۸۹');
 assert.deepEqual(phoneValue, ['09123456789', true]);
+const {CodeInput} = await loadDesignSystem(
+  path.resolve(
+    import.meta.dirname,
+    '../src/storefront/customer/sign-in/components/CodeInput/CodeInput.tsx'
+  )
+);
 let codeValue, completed;
 // CodeInput uses hooks, so it is called inside a render to read the element it returns.
 let codeInput;
 renderToString(
   React.createElement(() => {
-    codeInput = ds.CodeInput({
+    codeInput = CodeInput({
       length: 5,
       value: '1234',
       onChange: code => (codeValue = code),
