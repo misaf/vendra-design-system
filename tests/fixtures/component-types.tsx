@@ -6,7 +6,10 @@ import {
   EmptyState,
   ErrorBoundary,
   ErrorSummary,
-  OfflineNotice
+  OfflineNotice,
+  Toast,
+  ToastQueue,
+  ToastRegion
 } from '../../src/design-system/index.js';
 import {Tabs} from '../../src/design-system/components/Tabs/Tabs.tsx';
 import {Stepper} from '../../src/design-system/components/Stepper/Stepper.tsx';
@@ -17,6 +20,9 @@ import {
   type LanguageSwitchProps
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
+  ToastContent,
+  ToastProps,
+  ToastRegionProps,
   AccordionProps,
   AccordionItem,
   DialogProps,
@@ -696,3 +702,33 @@ export const invalidTooltip = (
     <button>Help</button>
   </Tooltip>
 );
+
+const notification: ToastContent = {
+  title: 'Saved',
+  tone: 'success',
+  action: {label: 'Undo', onClick: event => event.preventDefault()}
+};
+const toastProps: ToastProps = {
+  ...notification,
+  ref: createRef<HTMLDivElement>(),
+  closeLabel: 'Dismiss'
+};
+const notifications = new ToastQueue({maxVisibleToasts: 1});
+notifications.add(notification, {timeout: 50, onClose: () => {}});
+const regionProps: ToastRegionProps = {
+  queue: notifications,
+  label: 'Notifications',
+  ref: createRef<HTMLDivElement>()
+};
+export const typedNotifications = (
+  <>
+    <Toast {...toastProps} />
+    <ToastRegion {...regionProps} />
+  </>
+);
+// @ts-expect-error Toast only accepts the supported semantic tones.
+export const invalidToastTone = <Toast title="Saved" tone="critical" />;
+// @ts-expect-error Notification content requires a title.
+notifications.add({message: 'Missing title'});
+// @ts-expect-error A queue is required.
+export const invalidToastRegion = <ToastRegion label="Notifications" />;
