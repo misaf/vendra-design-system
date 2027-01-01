@@ -85,6 +85,8 @@ await Promise.all(
     'src/storefront/cart/components/LineItem/LineItem.css',
     'src/storefront/pricing/components/OrderSummary/OrderSummary.css',
     'src/storefront/orders/tracking/components/OrderTimeline/OrderTimeline.css',
+    'src/storefront/checkout/components/PaymentCard/PaymentCard.css',
+    'src/storefront/checkout/components/PaymentStatus/PaymentStatus.css',
     'src/storefront/pricing/components/PromoCodeField/PromoCodeField.css',
     'src/storefront/customer/account/components/AddressCard/AddressCard.css',
     'src/storefront/customer/account/components/ReminderRow/ReminderRow.css',
