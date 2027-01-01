@@ -24,3 +24,16 @@ test('a plain price is only the amount, at its size', async ({page}) => {
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'Price');
 });
+
+test('supports inherited and explicit sizes, localized content and root attributes', async ({
+  page
+}) => {
+  await openComponent(page, 'Price', 'fa');
+  await expect(page.locator('.inherited')).toHaveText('0');
+  await expect(page.locator('.inherited')).toHaveCSS('font-size', '18px');
+  await expect(page.locator('.localized b')).toHaveText('۴۹۰٬۰۰۰ تومان');
+  await expect(page.locator('.localized')).toHaveAttribute('data-amount', '490000');
+  await expect(page.locator('.localized')).toHaveClass(/ag-price--sm/);
+  await expect(page.locator('.medium')).toHaveClass(/ag-price--md/);
+  await expect(page.locator('.medium')).toHaveCSS('color', 'rgb(20, 40, 60)');
+});

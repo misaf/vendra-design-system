@@ -1,7 +1,7 @@
 import {StorefrontLink} from '../../../../shell/ui/StorefrontLink';
 import React from 'react';
 import {ArchFrame} from '../../../../../design-system/components/ArchFrame/ArchFrame.tsx';
-import {Price} from '../../../../../design-system/components/Price/Price.jsx';
+import {Price} from '../../../../../design-system/components/Price/Price.tsx';
 
 export function StorefrontSearchResults({countLabel, results}) {
   'use memo';

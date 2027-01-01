@@ -1,12 +1,9 @@
 /* Meter: label and value on one line, a thin bar under them. */
 .ag-meter {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-2);
   font-family: var(--font-body);
 }
 .ag-meter__head {
-  display: flex;
   justify-content: space-between;
   align-items: baseline;
   flex-wrap: wrap;
@@ -24,7 +21,6 @@
   block-size: 6px;
   border-radius: var(--radius-pill);
   background: var(--border-subtle);
-  overflow: hidden;
 }
 .ag-meter__fill {
   display: block;
