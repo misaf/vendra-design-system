@@ -1,5 +1,5 @@
 import React from 'react';
-import {VendraProvider} from '../../../../design-system/components/VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../../../../design-system/components/VendraProvider/VendraProvider.tsx';
 import {LanguageSwitch} from './LanguageSwitch.tsx';
 
 export function Fixture() {

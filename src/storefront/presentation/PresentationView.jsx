@@ -1,7 +1,7 @@
 // StorefrontPresentation: the counter presentation, full screen without the site's header or footer.
 import React from 'react';
 import {ToastRegion} from '../../design-system/components/ToastRegion/ToastRegion.jsx';
-import {VendraProvider} from '../../design-system/components/VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../../design-system/components/VendraProvider/VendraProvider.tsx';
 import {asList} from '../shell/ui/as-list.js';
 import {StorefrontPresentationLayout} from './components/StorefrontPresentationLayout/StorefrontPresentationLayout.jsx';
 import {StorefrontPresentationCatalog} from './components/StorefrontPresentationCatalog/StorefrontPresentationCatalog.jsx';
