@@ -215,7 +215,7 @@ All text comes in through props (no hard-coded copy). Numbers are passed pre-loc
 - **ProductCard:** a stretched link over the whole card, a favourite button above it, badge, arch or soft frame, crossfade to the second photo on hover.
 - **Picture:** one photo at the width the layout shows it: `srcSet`, AVIF/WebP `sources` in a `<picture>`, `width`/`height` so the space is kept, a blurred placeholder until it loads, lazy unless `priority`. Every photo component renders it.
 - **Price:** the app formats the amounts (`format.money`); a reduced price follows its struck-through `compareAt`, read as "Was … Now …". ProductCard, LineItem and OrderSummary (every amount) render it, and the sticky bars' totals use it.
-- **TrustSeal:** the store's eNamad and Samandehi seals in the footer, with the link and image URLs as the issuers' panels give them and `referrerPolicy="origin"`; the seal's name shows when the image doesn't load.
+- **TrustSeal (storefront shell):** the store's eNamad and Samandehi seals in the footer, with the link and image URLs as the issuers' panels give them and `referrerPolicy="origin"`; the seal's name shows when the image doesn't load.
 - **PaymentStatus:** the trip to the bank's gateway and back: redirecting (a real form, GET or POST, that also submits by itself), verifying, then paid, cancelled, failed or pending. Pending (money taken, not confirmed) tells the customer not to pay again; focus moves to each new answer.
 - **StockStatus:** in stock, "Only 2 left", "Back on 12 October" (Shamsi in Persian) or sold out, from `commerce.stockStatus(product)`; ProductCard shows it under the price unless the product is in stock.
 - **CategoryCard:** 4:5 tile with name and count.
