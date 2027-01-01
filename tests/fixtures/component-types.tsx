@@ -14,7 +14,9 @@ import {
   ArchFrame,
   Carousel,
   Gallery,
-  Lightbox
+  Lightbox,
+  Price,
+  Meter
 } from '../../src/design-system/index.js';
 import {Tabs} from '../../src/design-system/components/Tabs/Tabs.tsx';
 import {Stepper} from '../../src/design-system/components/Stepper/Stepper.tsx';
@@ -25,6 +27,8 @@ import {
   type LanguageSwitchProps
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
+  PriceProps,
+  MeterProps,
   Photo,
   SnapScrollerHandle,
   SnapScrollerState,
@@ -812,3 +816,27 @@ export const invalidScrollItem = (
 export const invalidGallery = <Gallery images={[{alt: 'Missing source'}]} />;
 // @ts-expect-error Each viewer item requires a stable id.
 export const invalidViewer = <Lightbox items={[{images: []}]} index={0} />;
+
+const priceProps: PriceProps = {
+  value: '1,000',
+  compareAt: '1,200',
+  size: 'sm',
+  ref: createRef<HTMLSpanElement>()
+};
+const meterProps: MeterProps = {
+  value: 3,
+  minValue: 1,
+  maxValue: 5,
+  label: 'Target',
+  ref: createRef<HTMLDivElement>()
+};
+export const typedValues = (
+  <>
+    <Price {...priceProps} />
+    <Meter {...meterProps} />
+  </>
+);
+// @ts-expect-error Price supports the documented sizes.
+export const invalidPriceSize = <Price value="1,000" size="xl" />;
+// @ts-expect-error Meter measures numeric values.
+export const invalidMeterValue = <Meter value="3" />;
