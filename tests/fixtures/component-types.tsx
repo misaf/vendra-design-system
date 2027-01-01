@@ -1,4 +1,8 @@
 import {
+  TrustSeal,
+  type TrustSealProps
+} from '../../src/storefront/shell/components/TrustSeal/TrustSeal.tsx';
+import {
   Accordion,
   Dialog,
   Tooltip,
@@ -16,7 +20,9 @@ import {
   Gallery,
   Lightbox,
   Price,
-  Meter
+  Meter,
+  AnnouncementBar,
+  BottomTabBar
 } from '../../src/design-system/index.js';
 import {Tabs} from '../../src/design-system/components/Tabs/Tabs.tsx';
 import {Stepper} from '../../src/design-system/components/Stepper/Stepper.tsx';
@@ -27,6 +33,9 @@ import {
   type LanguageSwitchProps
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
+  AnnouncementBarProps,
+  BottomTabBarProps,
+  BottomTabItem,
   PriceProps,
   MeterProps,
   Photo,
@@ -840,3 +849,36 @@ export const typedValues = (
 export const invalidPriceSize = <Price value="1,000" size="xl" />;
 // @ts-expect-error Meter measures numeric values.
 export const invalidMeterValue = <Meter value="3" />;
+
+const noticeProps: AnnouncementBarProps = {
+  children: 'News',
+  onClose: () => {},
+  ref: createRef<HTMLDivElement>()
+};
+const tabItem: BottomTabItem = {
+  id: 'bag',
+  icon: 'shopping-bag',
+  label: 'Bag',
+  count: '۲',
+  href: '/bag/'
+};
+const barProps: BottomTabBarProps = {items: [tabItem], ref: createRef<HTMLElement>()};
+const sealProps: TrustSealProps = {
+  kind: 'enamad',
+  href: 'https://issuer.example/',
+  image: null,
+  ref: createRef<HTMLAnchorElement>()
+};
+export const typedShell = (
+  <>
+    <AnnouncementBar {...noticeProps} />
+    <BottomTabBar {...barProps} />
+    <TrustSeal {...sealProps} />
+  </>
+);
+// @ts-expect-error The announcement needs content.
+export const invalidAnnouncement = <AnnouncementBar />;
+// @ts-expect-error Each destination requires an id.
+export const invalidBottomTab = <BottomTabBar items={[{icon: 'house', label: 'Home'}]} />;
+// @ts-expect-error The issuer link is required.
+export const invalidSeal = <TrustSeal kind="enamad" />;

@@ -1,9 +1,5 @@
 .ag-announce {
   --focus-ring: var(--focus-ring-on-inverse);
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   min-height: var(--tap-min);
   padding-block: var(--space-2);
   padding-inline: calc(var(--tap-min) + var(--space-3));
