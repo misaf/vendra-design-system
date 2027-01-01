@@ -1,6 +1,6 @@
 import type {AriaWidgetAttributes} from '../../utils/root-attributes.js';
 
-import type {Photo} from '../Picture/Picture.js';
+import type {Photo} from '../Picture/Picture.tsx';
 
 export interface LightboxItem {
   /** A stable key for the item, e.g. the product code */

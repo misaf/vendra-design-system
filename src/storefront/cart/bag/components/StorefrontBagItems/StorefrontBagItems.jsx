@@ -2,7 +2,7 @@ import React from 'react';
 import {Alert} from '../../../../../design-system/components/Alert/Alert.tsx';
 import {LineItem} from '../../../../../design-system/components/LineItem/LineItem.jsx';
 
-/** @param {{lines: import('../../../bag-contract.ts').BagItemPresentation<import('../../../../../design-system/components/Picture/Picture.js').Photo>[], removeLabel?: string, quantityLabels?: {value?: string, increase: string, decrease: string}, formatQuantity?: (value: number) => string}} props */
+/** @param {{lines: import('../../../bag-contract.ts').BagItemPresentation<import('../../../../../design-system/components/Picture/Picture.tsx').Photo>[], removeLabel?: string, quantityLabels?: {value?: string, increase: string, decrease: string}, formatQuantity?: (value: number) => string}} props */
 export function StorefrontBagItems({lines, removeLabel, quantityLabels, formatQuantity}) {
   return (
     <div

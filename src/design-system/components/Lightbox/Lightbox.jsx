@@ -3,7 +3,7 @@
 import React from 'react';
 import {Button, Dialog, Modal, ModalOverlay} from 'react-aria-components';
 import {IconButton} from '../IconButton/IconButton.tsx';
-import {Picture} from '../Picture/Picture.jsx';
+import {Picture} from '../Picture/Picture.tsx';
 import {cx} from '../../utils/cx.js';
 import {format} from '../../utils/format.js';
 import {useMessages} from '../../utils/messages.js';

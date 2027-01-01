@@ -3,7 +3,7 @@
 import React from 'react';
 import {Button, Link} from 'react-aria-components';
 import {Icon} from '../Icon/Icon.tsx';
-import {Picture} from '../Picture/Picture.jsx';
+import {Picture} from '../Picture/Picture.tsx';
 import {cx} from '../../utils/cx.js';
 
 // A journal post: image, date, title link and excerpt. `layout="wide"` puts the image beside

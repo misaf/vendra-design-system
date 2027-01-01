@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Button} from 'react-aria-components';
-import {Picture} from '../Picture/Picture.jsx';
+import {Picture} from '../Picture/Picture.tsx';
 import {Price} from '../Price/Price.jsx';
 import {QuantityInput} from '../QuantityInput/QuantityInput.tsx';
 import {cx} from '../../utils/cx.js';

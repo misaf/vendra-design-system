@@ -1,6 +1,6 @@
 import type {RootAttributes} from '../../utils/root-attributes.js';
 
-import type {Photo} from '../Picture/Picture.js';
+import type {Photo} from '../Picture/Picture.tsx';
 
 export interface BlogCardProps extends Omit<RootAttributes<HTMLElement>, 'children'> {
   /** The article. */
