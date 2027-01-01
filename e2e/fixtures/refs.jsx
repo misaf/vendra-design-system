@@ -4,6 +4,7 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import * as DS from '../../src/design-system/index.js';
 import {LanguageSwitch} from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
+import {TrustSeal} from '../../src/storefront/shell/components/TrustSeal/TrustSeal.tsx';
 import {FieldMessage} from '../../src/design-system/components/Field/Field.tsx';
 
 const never = () => new Promise(() => {});
@@ -153,7 +154,7 @@ const samples = {
       <button>Saved</button>
     </DS.Tooltip>
   ),
-  TrustSeal: props => <DS.TrustSeal {...props} kind="enamad" href="#seal" />,
+  TrustSeal: props => <TrustSeal {...props} kind="enamad" href="#seal" />,
   BottomTabBar: props => (
     <DS.BottomTabBar
       {...props}

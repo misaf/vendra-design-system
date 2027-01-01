@@ -1,7 +1,5 @@
 /* TrustSeal: the issuer's image on a light tile (the images are drawn for white), or its name. */
 .ag-seal {
-  display: inline-grid;
-  place-items: center;
   inline-size: 64px;
   block-size: 72px;
   padding: var(--space-1);

@@ -67,5 +67,4 @@ export * from './components/Tabs/Tabs.tsx';
 export * from './components/Toast/Toast.tsx';
 export * from './components/ToastRegion/ToastRegion.tsx';
 export * from './components/Tooltip/Tooltip.tsx';
-export * from './components/TrustSeal/TrustSeal.jsx';
 export * from './components/VendraProvider/VendraProvider.tsx';

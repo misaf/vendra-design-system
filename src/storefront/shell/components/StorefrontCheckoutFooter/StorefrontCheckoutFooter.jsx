@@ -1,6 +1,6 @@
 import {StorefrontLink} from '../../ui/StorefrontLink';
 import React from 'react';
-import {TrustSeal} from '../../../../design-system/components/TrustSeal/TrustSeal.jsx';
+import {TrustSeal} from '../TrustSeal/TrustSeal.tsx';
 
 export function StorefrontCheckoutFooter({links, seals, consentSettingsLabel, onOpenConsent}) {
   return (
