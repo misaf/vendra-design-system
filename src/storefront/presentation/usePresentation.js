@@ -35,7 +35,7 @@ import {
   vfSetupLink,
   vfSharedSetup
 } from './presentation-settings.js';
-import {ToastQueue} from '../../design-system/components/ToastRegion/ToastRegion.jsx';
+import {ToastQueue} from '../../design-system/components/ToastRegion/ToastRegion.tsx';
 import {
   VF_ADDONS,
   VF_PRODUCTS,

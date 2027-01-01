@@ -5,7 +5,9 @@ import {
   Button as AriaButton,
   Text,
   UNSTABLE_Toast as AriaToast,
-  UNSTABLE_ToastContent as ToastContent,
+  UNSTABLE_ToastContent as AriaToastContent,
+  type QueuedToast,
+  type ToastState,
   UNSTABLE_ToastStateContext as ToastStateContext
 } from 'react-aria-components';
 import {Icon} from '../Icon/Icon.tsx';
@@ -14,13 +16,37 @@ import {cx} from '../../utils/cx.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';
 
+import type {AriaWidgetAttributes} from '../../utils/root-attributes.js';
+
+/** What a queued toast shows. */
+export interface ToastContent {
+  tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+  title: React.ReactNode;
+  message?: React.ReactNode;
+  action?: {label: React.ReactNode; onClick?: (e: React.MouseEvent) => void; href?: string};
+}
+
+export interface ToastProps extends AriaWidgetAttributes<HTMLDivElement>, ToastContent {
+  ref?: React.Ref<HTMLDivElement>;
+  /** The queued toast, when a ToastRegion renders it (internal). */
+  toast?: QueuedToast<ToastContent>;
+  onClose?: () => void;
+  closeLabel?: string;
+}
+
+type ToastBodyProps = Omit<ToastProps, 'toast' | 'onClose'> & {
+  toast: QueuedToast<ToastContent | null>;
+  closeLabel: string;
+  closable: boolean;
+};
+
 const ICONS = {
   neutral: 'info',
   success: 'circle-check',
   info: 'flower-2',
   warning: 'triangle-alert',
   danger: 'circle-alert'
-};
+} satisfies Record<NonNullable<ToastContent['tone']>, string>;
 
 // What a toast shows: tone icon, title, message, the follow-up action and React Aria's close button.
 function ToastBody({
@@ -31,13 +57,12 @@ function ToastBody({
   action,
   closeLabel,
   closable,
-  style,
   className,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
   ref,
   ...rest
-}) {
+}: ToastBodyProps) {
   const titleId = React.useId();
   const messageId = React.useId();
   return (
@@ -45,13 +70,12 @@ function ToastBody({
       {...rest}
       ref={ref}
       toast={toast}
-      className={cx('ag-toast', className)}
-      style={style}
+      className={cx('ag-toast tw:component:flex', className)}
       aria-labelledby={cx(titleId, labelledBy)}
-      aria-describedby={cx(message && messageId, describedBy) || undefined}
+      aria-describedby={cx(!!message && messageId, describedBy) || undefined}
     >
       <Icon name={ICONS[tone]} size={20} className={'ag-toast__icon--' + tone} />
-      <ToastContent className="ag-toast__body">
+      <AriaToastContent className="ag-toast__body tw:component:flex-1 tw:component:min-w-0">
         <Text id={titleId} slot="title" elementType="div" className="ag-toast__title">
           {title}
         </Text>
@@ -71,9 +95,13 @@ function ToastBody({
             {action.label}
           </Button>
         )}
-      </ToastContent>
+      </AriaToastContent>
       {closable && (
-        <AriaButton slot="close" className="ag-toast__close" aria-label={closeLabel}>
+        <AriaButton
+          slot="close"
+          className="ag-toast__close tw:component:grid tw:component:place-items-center"
+          aria-label={closeLabel}
+        >
           <Icon name="x" size={16} />
         </AriaButton>
       )}
@@ -92,11 +120,10 @@ export function Toast({
   action,
   onClose,
   closeLabel,
-  style,
   className,
   ref,
   ...rest
-}) {
+}: ToastProps) {
   const text = useMessages('Toast', messages, {close: closeLabel});
   const key = React.useId();
   const latestClose = React.useRef(onClose);
@@ -105,11 +132,11 @@ export function Toast({
   }, [onClose]);
   // React Aria's Toast reads its queue from context; this one holds just this toast.
   const toast = React.useMemo(() => ({key, content: null}), [key]);
-  const state = React.useMemo(
+  const state = React.useMemo<ToastState<null>>(
     () => ({
       visibleToasts: [toast],
       add: () => key,
-      close: () => latestClose.current && latestClose.current(),
+      close: () => latestClose.current?.(),
       pauseAll() {},
       resumeAll() {}
     }),
@@ -126,7 +153,6 @@ export function Toast({
       closeLabel={text.close}
       closable={!!(queued || onClose)}
       className={className}
-      style={style}
       ref={ref}
     />
   );

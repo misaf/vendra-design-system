@@ -1,5 +1,5 @@
 import React from 'react';
-import {Toast} from './Toast.jsx';
+import {Toast} from './Toast.tsx';
 
 export function Fixture() {
   const [closed, setClosed] = React.useState(0);

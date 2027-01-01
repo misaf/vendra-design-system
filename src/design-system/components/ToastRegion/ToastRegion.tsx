@@ -3,9 +3,11 @@
 import React from 'react';
 import {
   UNSTABLE_ToastQueue as AriaToastQueue,
-  UNSTABLE_ToastRegion as AriaToastRegion
+  UNSTABLE_ToastRegion as AriaToastRegion,
+  type ToastOptions
 } from 'react-aria-components';
-import {Toast} from '../Toast/Toast.jsx';
+import {Toast, type ToastContent} from '../Toast/Toast.tsx';
+import type {AriaWidgetAttributes} from '../../utils/root-attributes.js';
 import {cx} from '../../utils/cx.js';
 
 // The shortest time an informational toast stays (WCAG 2.2.1): long enough to hear it announced.
@@ -16,14 +18,22 @@ export const TOAST_MIN_TIMEOUT = 10_000;
 // action (Undo, View bag) never closes on its own: touch screen-reader users can't hover to pause it
 // and may not reach the region in time, so it stays until it is used or dismissed. A timed toast
 // without an action stays at least TOAST_MIN_TIMEOUT.
-export class ToastQueue extends AriaToastQueue {
-  add(content, options = {}) {
+export class ToastQueue extends AriaToastQueue<ToastContent> {
+  override add(content: ToastContent, options: ToastOptions = {}) {
     const timeout =
       content?.action || !options.timeout
         ? undefined
         : Math.max(options.timeout, TOAST_MIN_TIMEOUT);
     return super.add(content, {...options, timeout});
   }
+}
+
+export interface ToastRegionProps extends Omit<AriaWidgetAttributes<HTMLDivElement>, 'dir'> {
+  ref?: React.Ref<HTMLDivElement>;
+  queue: ToastQueue;
+  /** Names the landmark. Default: React Aria's localized Notifications. */
+  label?: string;
+  closeLabel?: string;
 }
 
 // Where a ToastQueue's toasts appear: React Aria's toast region (a landmark you can reach with F6),
@@ -41,7 +51,7 @@ export function ToastRegion({
   'aria-details': details,
   ref,
   ...rest
-}) {
+}: ToastRegionProps) {
   return (
     <AriaToastRegion
       {...rest}
@@ -56,7 +66,7 @@ export function ToastRegion({
           aria-details={details}
         />
       )}
-      className={cx('ag-toast-region', className)}
+      className={cx('ag-toast-region tw:component:flex tw:component:flex-col', className)}
     >
       {({toast}) => <Toast toast={toast} {...toast.content} closeLabel={closeLabel} />}
     </AriaToastRegion>
