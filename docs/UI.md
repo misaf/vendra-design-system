@@ -737,3 +737,18 @@ frame uses static component utilities, alongside delivery layout utilities.
 Native CSS retains Leaflet marker, tooltip, focus and touch integration and
 physical pin geometry. Coordinates, geolocation, fallback and provider
 settings remain governed by the existing storefront contracts.
+
+### Group 10 — Catalog and Journal
+
+ProductCard, CategoryCard and StockStatus now belong to Catalog, and BlogCard
+belongs to Journal. Each exposes a native strict TypeScript presentation contract.
+Catalog and homepage provider contracts express their data directly, including
+formatted prices, product-name roles, availability and saved-action state. Static
+component utilities supply card, image, metadata and stock layouts, following
+the feature import boundary. Shared image-frame and placeholder CSS remains
+available to Gallery and LineItem. Native CSS retains stretched links, focus
+rings, directional controls, Persian title typography, image motion and
+container-dependent Journal layout. The internal React Aria button and link
+primitives preserve native navigation and independent favorite activation.
+The aggregate reusable package measures 42,029 gzipped bytes against the
+unchanged 44,544-byte limit.
