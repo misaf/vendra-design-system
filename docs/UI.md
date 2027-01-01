@@ -656,3 +656,19 @@ panel transitions, RTL drawer animation, overlay sizing and forced colors. React
 continues to manage disclosure state, modal focus and dismissal, and tooltip positioning
 and keyboard interactions. Tooltip retains its touch toggle and outside-tap handling.
 The standalone bilingual gallery uses the same dialog layout utilities.
+
+
+### Group 4 — Notifications
+
+Toast and ToastRegion share native strict TypeScript content, action and queue contracts.
+Static utilities supply the toast and region flex layouts, message sizing and close-button
+grid. The tone variant runtime candidate measured 44,587 gzipped bytes against the unchanged
+44,544-byte aggregate limit; the typed static implementation measures 44,531 bytes.
+Native CSS retains semantic inverse tone colors, focus indicators, touch targets, logical
+positioning, animation, forced colors and print behavior. React Aria retains notification
+announcements, F6 navigation, focus and timer management. ToastQueue preserves persistent
+actionable notifications and the minimum ten-second timeout for informational notifications.
+The current React Aria version registers the localized default notification landmark when
+the queue first becomes visible. F6 navigation and focus-paused timers are verified on
+that storefront path. A fixed custom region label on an initially empty queue has an
+existing landmark-registration limitation, also reproduced on the pre-migration revision.
