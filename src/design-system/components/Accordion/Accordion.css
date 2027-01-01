@@ -10,7 +10,6 @@
   font: inherit;
 }
 .ag-acc__btn {
-  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);

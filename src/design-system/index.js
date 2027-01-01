@@ -1,5 +1,5 @@
 // Complete UI inventory for the design-system gallery and component checks.
-export * from './components/Accordion/Accordion.jsx';
+export * from './components/Accordion/Accordion.tsx';
 export * from './components/AddressCard/AddressCard.jsx';
 export * from './components/Alert/Alert.tsx';
 export * from './components/AnnouncementBar/AnnouncementBar.jsx';
@@ -20,7 +20,7 @@ export * from './components/ChoiceTile/ChoiceTile.tsx';
 export * from './components/CodeInput/CodeInput.jsx';
 export * from './components/DatePicker/DatePicker.tsx';
 export * from './components/DetailList/DetailList.tsx';
-export * from './components/Dialog/Dialog.jsx';
+export * from './components/Dialog/Dialog.tsx';
 export * from './components/EmptyState/EmptyState.tsx';
 export * from './components/ErrorBoundary/ErrorBoundary.tsx';
 export * from './components/ErrorSummary/ErrorSummary.tsx';
@@ -66,6 +66,6 @@ export * from './components/Switch/Switch.tsx';
 export * from './components/Tabs/Tabs.tsx';
 export * from './components/Toast/Toast.jsx';
 export * from './components/ToastRegion/ToastRegion.jsx';
-export * from './components/Tooltip/Tooltip.jsx';
+export * from './components/Tooltip/Tooltip.tsx';
 export * from './components/TrustSeal/TrustSeal.jsx';
 export * from './components/VendraProvider/VendraProvider.tsx';

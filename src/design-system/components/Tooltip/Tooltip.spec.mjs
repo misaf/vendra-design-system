@@ -54,3 +54,21 @@ test('a tap toggles it on touch screens', async ({browser}) => {
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'Tooltip');
 });
+
+test('native button receives the description and supports bottom placement', async ({page}) => {
+  const trigger = page.getByRole('button', {name: 'Native'});
+  await trigger.focus();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toHaveText('Native help');
+  await expect(trigger).toHaveAccessibleDescription('Native help');
+  await expect(tip).toHaveClass(/ag-tip__bubble--bottom/);
+});
+
+test('a prevented pointer-up does not toggle the touch tooltip', async ({browser}) => {
+  const context = await browser.newContext({hasTouch: true});
+  const page = await context.newPage();
+  await openComponent(page, 'Tooltip');
+  await page.getByRole('button', {name: 'Cancelled'}).tap();
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  await context.close();
+});

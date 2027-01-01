@@ -85,7 +85,6 @@
   }
 }
 .ag-dialog__head {
-  display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
@@ -103,7 +102,6 @@
   color: var(--text-secondary);
 }
 .ag-dialog__foot {
-  display: flex;
   justify-content: flex-end;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5h) var(--space-5);

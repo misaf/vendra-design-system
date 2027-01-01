@@ -1,5 +1,5 @@
 import React from 'react';
-import {Accordion} from './Accordion.jsx';
+import {Accordion} from './Accordion.tsx';
 
 export function Fixture() {
   const [openPanels, setOpenPanels] = React.useState(['care']);
@@ -21,6 +21,19 @@ export function Fixture() {
           {id: 'light', title: 'Light', content: 'Out of direct sun.'}
         ]}
       />
+      <Accordion
+        defaultValue={['first', 'second']}
+        allowMultiple
+        items={[
+          {id: 'first', title: 'First', content: 'Line one\nLine two'},
+          {id: 'second', title: 'Second', content: 'Second panel'}
+        ]}
+      />
+      <Accordion
+        defaultValue="third"
+        items={[{id: 'third', title: 'Third', content: 'Third panel'}]}
+      />
+      <Accordion value={null} items={[{id: 'closed', title: 'Closed', content: 'Closed panel'}]} />
       <output data-test="panels">{openPanels.join(',')}</output>
     </div>
   );

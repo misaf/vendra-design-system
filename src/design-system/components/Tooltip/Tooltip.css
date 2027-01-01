@@ -1,7 +1,4 @@
 /* Tooltip: React Aria places the bubble (in a portal) above or below the trigger. */
-.ag-tip {
-  display: inline-flex;
-}
 .ag-tip__bubble {
   background: var(--surface-inverse);
   color: var(--text-on-inverse);
