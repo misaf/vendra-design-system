@@ -1,3 +1,5 @@
+import type {LatLng} from './coordinates.js';
+
 export interface MapTiles {
   /** Leaflet URL template, e.g. "https://tile.example.com/{z}/{x}/{y}.png". */
   url: string;
@@ -5,14 +7,23 @@ export interface MapTiles {
   /** Default 19. */
   maxZoom?: number;
 }
-type MapPoint = [number, number] | {lat: number; lng: number};
+type MapPoint = [number, number] | LatLng;
 
+/** Browser map operations used by the shared resize helper and delivery picker. */
 export interface TileMap {
-  getCenter(): {lat: number; lng: number};
+  resizing?: boolean;
+  getCenter(): LatLng;
   getZoom(): number;
-  invalidateSize(options: {pan: boolean}): void;
-  setView(center: MapPoint, zoom: number, options?: {animate: boolean}): void;
-  remove(): void;
+  invalidateSize(options: {pan: boolean}): unknown;
+  setView(center: MapPoint, zoom: number, options?: {animate: boolean}): unknown;
+  fitBounds(
+    points: [number, number][],
+    options: {padding: [number, number]; maxZoom: number}
+  ): unknown;
+  panTo(point: LatLng): unknown;
+  on(event: 'moveend', callback: () => void): unknown;
+  on(event: 'click', callback: (event: {latlng: LatLng}) => void): unknown;
+  remove(): unknown;
 }
 
 export interface MapLibrary {
@@ -23,17 +34,44 @@ export interface MapLibrary {
   tileLayer(
     url: string,
     options: {maxZoom: number; attribution: string}
-  ): {addTo(map: TileMap): unknown};
+  ): {addTo(map: TileMap | PlaceLayer): unknown};
+}
+
+export interface PlaceMarker {
+  getTooltip(): {update(): unknown} | undefined;
+  bindTooltip(
+    content: HTMLElement,
+    options: {permanent: boolean; direction: 'top'; offset: [number, number]; className: string}
+  ): PlaceMarker;
+  on(event: 'click', callback: () => void): PlaceMarker;
+  on(event: 'keydown', callback: (event: {originalEvent: KeyboardEvent}) => void): PlaceMarker;
+  addTo(layer: TileMap | PlaceLayer): PlaceMarker;
+}
+export interface PlaceLayer {
+  addTo(map: TileMap | PlaceLayer): PlaceLayer;
+  clearLayers(): unknown;
+}
+
+export interface PlacesMapLibrary<Icon> extends MapLibrary {
+  layerGroup(): PlaceLayer;
+  divIcon(options: {
+    className: string;
+    html: string;
+    iconSize: [number, number];
+    iconAnchor: [number, number];
+  }): Icon;
+  marker(
+    point: [number, number],
+    options: {icon: Icon; title?: string; keyboard?: boolean}
+  ): PlaceMarker;
 }
 
 export interface Maps {
-  /** A Leaflet map with the tiles, no wheel zoom, and a stable centre when its box resizes.
-   * Call stop() before map.remove(). */
+  /** Call stop() before map.remove(). */
   create(
     Leaflet: MapLibrary,
     element: HTMLElement,
     options: {center: [number, number]; zoom: number; tiles: MapTiles}
   ): {map: TileMap; stop(): void};
 }
-/** Leaflet set-up shared by LocationPicker and PlacesMap. */
 export declare const maps: Maps;

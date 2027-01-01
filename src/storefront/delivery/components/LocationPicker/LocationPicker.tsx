@@ -1,17 +1,62 @@
 'use client';
 
 import React from 'react';
-import {Button} from '../Button/Button.tsx';
-import {Icon} from '../Icon/Icon.tsx';
-import {validLocation, pinLocation} from '../../utils/coordinates.js';
-import {cx} from '../../utils/cx.js';
-import {maps} from '../../utils/maps.js';
+import {Button} from '../../../../design-system/components/Button/Button.tsx';
+import {Icon} from '../../../../design-system/components/Icon/Icon.tsx';
+import {validLocation, pinLocation} from '../../../../design-system/utils/coordinates.js';
+import {cx} from '../../../../design-system/utils/cx.js';
+import {maps} from '../../../../design-system/utils/maps.js';
 
 // A delivery pin: the pin stays at the map's centre, and wherever the map stops is the chosen point.
 // Customers drag or tap the map, or press the arrow keys once it has focus, or use their own location.
 // Leaflet comes from `loadLeaflet()` (the app decides how to load it) and is only created in the
 // browser, so the component renders on the server. When it can't load, `onFail` lets the page offer
 // a typed address instead.
+import type {RootAttributes} from '../../../../design-system/utils/root-attributes.js';
+
+import type {MapLibrary, MapTiles, TileMap} from '../../../../design-system/utils/maps.js';
+import type {LatLng} from '../../../../design-system/utils/coordinates.js';
+export interface LocationPickerProps extends Omit<
+  RootAttributes<HTMLDivElement>,
+  'onChange' | 'children'
+> {
+  /** The outer element. */
+  ref?: React.Ref<HTMLDivElement>;
+  /** The map's id; the label, status and error use `${id}-label`, `-status` and `-error`. */
+  id: string;
+  label: React.ReactNode;
+  /** Under the map: how to place the pin, or where it is. */
+  status?: React.ReactNode;
+  /** Shown under the status and added to the map's description. */
+  error?: React.ReactNode;
+  /** The chosen point; null until one is chosen. A new value moves the map. */
+  value?: LatLng | null;
+  /** The point under the pin whenever the map stops, rounded to six decimals. */
+  onChange: (location: LatLng) => void;
+  /** Resolves with Leaflet (window.L or the leaflet module), loading it however the app does. */
+  loadLeaflet: () => Promise<MapLibrary>;
+  /** Map tiles: a Leaflet URL template, its attribution, and an optional maxZoom (default 19). */
+  tiles: MapTiles;
+  /** Where the map starts when nothing is chosen, [lat, lng]. */
+  center: [number, number];
+  /** Zoom with nothing chosen; default 13. */
+  zoom?: number;
+  /** Zoom on a chosen point; default 17. */
+  pinZoom?: number;
+  /** "Use my location" button text; no button without it. */
+  locateLabel?: React.ReactNode;
+  /** The browser couldn't give a location (refused, unavailable or timed out). */
+  onLocateError?: () => void;
+  /** The map is ready. */
+  onReady?: () => void;
+  /** Leaflet didn't load: offer a typed address instead. */
+  onFail?: () => void;
+  /** A shorter map (220px instead of 280px) with a smaller pin, for dialogs. */
+  compact?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
 export function LocationPicker({
   id,
   label,
@@ -33,19 +78,19 @@ export function LocationPicker({
   style,
   ref,
   ...rest
-}) {
-  const box = React.useRef(null);
-  const map = React.useRef(null);
+}: LocationPickerProps) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const map = React.useRef<TileMap | null>(null);
   const [locating, setLocating] = React.useState(false);
   // The latest callbacks and value, for listeners Leaflet keeps from the first render.
-  const latest = React.useRef({});
+  const latest = React.useRef({value, onChange, onReady, onFail});
   React.useLayoutEffect(() => {
     latest.current = {value, onChange, onReady, onFail};
   }, [value, onChange, onReady, onFail]);
 
   React.useEffect(() => {
     let alive = true,
-      stopWatching = null;
+      stopWatching: (() => void) | null = null;
     Promise.resolve()
       .then(() => loadLeaflet())
       .then(Leaflet => {
@@ -110,28 +155,40 @@ export function LocationPicker({
     <div
       {...rest}
       ref={ref}
-      className={cx('ag-location', compact && 'ag-location--compact', className)}
+      className={cx(
+        'ag-location tw:component:flex tw:component:flex-col tw:component:gap-2 tw:component:font-body',
+        compact && 'ag-location--compact',
+        className
+      )}
       style={style}
     >
       <span id={id + '-label'} className="ag-field__label">
         {label}
       </span>
-      <div className="ag-map ag-location__map">
+      <div
+        className={cx(
+          'ag-map ag-location__map tw:component:relative tw:component:overflow-hidden tw:component:isolate',
+          compact ? 'tw:component:[block-size:220px]' : 'tw:component:[block-size:280px]'
+        )}
+      >
         <div
           id={id}
           ref={box}
           dir="ltr"
           role="region"
           aria-labelledby={id + '-label'}
-          aria-describedby={cx(id + '-status', error && id + '-error')}
-          className="ag-map__canvas"
+          aria-describedby={cx(id + '-status', error ? id + '-error' : undefined)}
+          className="ag-map__canvas tw:component:absolute tw:component:inset-0"
         />
         <span className="ag-location__pin" aria-hidden="true">
           <Icon name="map-pin" size={compact ? 32 : 36} />
         </span>
       </div>
-      <div className="ag-location__row">
-        <span id={id + '-status'} className="ag-field__hint">
+      <div className="ag-location__row tw:component:flex tw:component:items-start tw:component:justify-between tw:component:gap-3">
+        <span
+          id={id + '-status'}
+          className="ag-field__hint tw:component:[padding-block-start:var(--space-2)]"
+        >
           {status}
         </span>
         {locateLabel && (

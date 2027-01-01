@@ -4,7 +4,7 @@ import {Card} from '../../../../../design-system/components/Card/Card.tsx';
 import {DetailList} from '../../../../../design-system/components/DetailList/DetailList.tsx';
 import {ErrorBoundary} from '../../../../../design-system/components/ErrorBoundary/ErrorBoundary.tsx';
 import {IconButton} from '../../../../../design-system/components/IconButton/IconButton.tsx';
-import {PlacesMap} from '../../../../../design-system/components/PlacesMap/PlacesMap.jsx';
+import {PlacesMap} from '../../../../../design-system/components/PlacesMap/PlacesMap.tsx';
 
 export function StorefrontContactDetails({rows, whatsapp, phone, instagram, map, directions}) {
   return (
