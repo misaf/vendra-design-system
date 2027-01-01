@@ -1,10 +1,11 @@
 import React from 'react';
 import {Button} from '../Button/Button.tsx';
-import {ToastQueue, ToastRegion} from './ToastRegion.jsx';
+import {ToastQueue, ToastRegion} from './ToastRegion.tsx';
 
 const queue = new ToastQueue();
 
 export function Fixture() {
+  const [label, setLabel] = React.useState('Notifications');
   return (
     <div>
       <Button
@@ -25,7 +26,8 @@ export function Fixture() {
         Remove
       </Button>
       <Button onClick={() => queue.add({title: 'Code copied'}, {timeout: 50})}>Copy</Button>
-      <ToastRegion queue={queue} label="Notifications" />
+      <Button onClick={() => setLabel(undefined)}>Use default label</Button>
+      <ToastRegion queue={queue} label={label} />
     </div>
   );
 }

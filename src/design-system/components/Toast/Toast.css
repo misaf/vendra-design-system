@@ -1,6 +1,5 @@
 .ag-toast {
   --focus-ring: var(--focus-ring-on-inverse);
-  display: flex;
   align-items: flex-start;
   gap: var(--space-3);
   width: calc(360px * var(--size-scale));
@@ -39,10 +38,6 @@
 .ag-toast__icon--danger {
   color: var(--danger-on-inverse);
 }
-.ag-toast__body {
-  min-width: 0;
-  flex: 1;
-}
 .ag-toast .ag-toast__action {
   margin-top: var(--space-2);
   margin-inline-start: calc(-1 * var(--space-4));
@@ -66,8 +61,6 @@
   color: var(--text-inverse-muted);
   cursor: pointer;
   padding: 0;
-  display: grid;
-  place-items: center;
   transition:
     background var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
