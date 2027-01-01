@@ -2,7 +2,7 @@
 
 import React, {useContext} from 'react';
 import {Button} from '../../design-system/components/Button/Button.tsx';
-import {EmptyState} from '../../design-system/components/EmptyState/EmptyState.jsx';
+import {EmptyState} from '../../design-system/components/EmptyState/EmptyState.tsx';
 import {StorefrontPageContext} from '../session/page-context';
 import {Shell} from '../shell/components/Shell.jsx';
 import {vfShellNavigation} from '../shell/navigation.js';

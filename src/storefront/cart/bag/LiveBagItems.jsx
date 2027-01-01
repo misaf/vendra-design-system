@@ -1,7 +1,7 @@
 'use client';
 
 import React, {useRef, useState} from 'react';
-import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../design-system/components/Alert/Alert.tsx';
 import {StorefrontBagItems} from './components/StorefrontBagItems/StorefrontBagItems.jsx';
 import {useRefreshLiveBagCount} from '../LiveBagCount';
 import {updateLiveBag} from '../laravel/update-live-bag';
