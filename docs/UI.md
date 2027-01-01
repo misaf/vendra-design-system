@@ -683,3 +683,17 @@ the static implementation measures 44,542 bytes. Native CSS retains placeholder 
 semantic frame shapes, compound thumbnail geometry, child image sizing, motion and RTL
 caption typography. Picture preserves responsive candidate order, native lazy loading,
 priority, decoding and fallback recovery, including valid decoded zero-width candidates.
+
+### Group 6 — Media components
+
+Carousel, Gallery and Lightbox expose native strict TypeScript contracts. Carousel keeps
+its generic item renderer, state callback and imperative scroller handle. Gallery and
+Lightbox consume the shared provider-independent `Photo` type, and product gallery
+viewer items supply their ordered photo index as the item ID. Static component utilities
+supply the carousel positioning, gallery column layout and lightbox dot layout. Native
+CSS retains container-dependent scroll columns, logical bleed and snap positions,
+print wrapping, responsive image geometry, full-screen stage layout, focus, motion and
+forced colors. React Aria retains modal focus, dismissal and accessible dot controls.
+The Carousel and Gallery Tailwind Variants candidate measured 44,603 gzipped bytes
+against the unchanged 44,544-byte aggregate limit. The final static implementation
+measures 44,540 bytes.
