@@ -1,5 +1,5 @@
 import React from 'react';
-import {ReminderRow} from './ReminderRow.jsx';
+import {ReminderRow} from './ReminderRow.tsx';
 
 export function Fixture() {
   const [on, setOn] = React.useState(true);

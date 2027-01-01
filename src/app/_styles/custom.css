@@ -1,4 +1,10 @@
 /* Storefront styles share a layer with the design system components. Keep cascade order. */
+@import '../../storefront/customer/sign-in/components/CodeInput/CodeInput.css'
+  layer(vendra.components);
+@import '../../storefront/customer/account/components/ReminderRow/ReminderRow.css'
+  layer(vendra.components);
+@import '../../storefront/customer/account/components/AddressCard/AddressCard.css'
+  layer(vendra.components);
 @import '../../storefront/shell/components/TrustSeal/TrustSeal.css' layer(vendra.components);
 @import '../../storefront/delivery/components/LocationPicker/LocationPicker.css'
   layer(vendra.components);

@@ -1,6 +1,7 @@
 import '../card-runtime.js';
+import {CodeInput} from '../../../storefront/customer/sign-in/components/CodeInput/CodeInput.tsx';
 import {LocationPicker} from '../../../storefront/delivery/components/LocationPicker/LocationPicker.tsx';
-const { DatePicker, Input, PhoneInput, CodeInput, PlacesMap, Select, Checkbox, Radio, RadioGroup, Switch, QuantityInput, ChoiceTile, ChoiceGroup, RangeSlider } = window.VendraDesignSystem;
+const { DatePicker, Input, PhoneInput, PlacesMap, Select, Checkbox, Radio, RadioGroup, Switch, QuantityInput, ChoiceTile, ChoiceGroup, RangeSlider } = window.VendraDesignSystem;
 const fa=n=>window.AG_FORMAT.number(n,'fa');
 const T={
 en:{h:'English',d:n=>n.toLocaleString('en-US'),name:'Recipient name',ph:'e.g. Shirin',win:'Delivery window',wins:['Morning · 8–12','Afternoon · 12–16','Evening · 16–20'],card:'Add a handwritten card',un:'Unavailable',sz:[['Petite','8–10 stems'],['Generous','15–18 stems']],sub:'Weekly subscription',

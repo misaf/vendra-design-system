@@ -1,7 +1,7 @@
 import React from 'react';
 import {Alert} from '../../../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {ReminderRow} from '../../../../../design-system/components/ReminderRow/ReminderRow.jsx';
+import {ReminderRow} from '../ReminderRow/ReminderRow.tsx';
 
 export function StorefrontAccountReminders({
   add,

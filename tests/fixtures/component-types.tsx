@@ -950,3 +950,48 @@ export const missingStockCount = <StockStatus stock={{status: 'low'}} />;
 export const invalidCategoryFrame = <CategoryCard label="Roses" frame="square" />;
 // @ts-expect-error The journal heading is limited to the supported levels.
 export const invalidBlogHeading = <BlogCard title="Journal" headingLevel={1} />;
+
+import {AddressCard} from '../../src/storefront/customer/account/components/AddressCard/AddressCard.tsx';
+import {ReminderRow} from '../../src/storefront/customer/account/components/ReminderRow/ReminderRow.tsx';
+import {CodeInput} from '../../src/storefront/customer/sign-in/components/CodeInput/CodeInput.tsx';
+
+export const customerComponents = (
+  <>
+    <AddressCard
+      label="Home"
+      line="Street"
+      ref={createRef<HTMLDivElement>()}
+      labels={{edit: 'Edit {name}'}}
+      onEdit={() => {}}
+    />
+    <ReminderRow
+      name="Sara"
+      day="12"
+      month="Mehr"
+      occasion="Birthday"
+      channel="wa"
+      ref={createRef<HTMLDivElement>()}
+      onToggle={checked => {
+        const value: boolean = checked;
+        void value;
+      }}
+    />
+    <CodeInput
+      label="PIN"
+      value="1234"
+      length={4}
+      webOtp={false}
+      ref={createRef<HTMLInputElement>()}
+      onChange={code => {
+        const value: string = code;
+        void value;
+      }}
+    />
+  </>
+);
+// @ts-expect-error Verification uses a single-line input.
+export const invalidCodeInput = <CodeInput label="Code" multiline />;
+export const invalidReminderChannel = (
+  // @ts-expect-error Reminder channels are SMS or WhatsApp.
+  <ReminderRow name="Sara" day="12" month="Mehr" occasion="Birthday" channel="email" />
+);

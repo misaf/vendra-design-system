@@ -1,5 +1,7 @@
 # ReminderRow
 
+Customer account component.
+
 Occasion reminder in the account's Reminders tab. Compute the date with `dates.nextYearly({cal,m,d})`.
 
 ```jsx

@@ -16,7 +16,6 @@
 @import url('./Field/Field.css');
 @import url('./Select/Select.css');
 @import url('SearchField/SearchField.css');
-@import url('CodeInput/CodeInput.css');
 @import url('Checkbox/Checkbox.css');
 @import url('ChoiceGroup/ChoiceGroup.css');
 @import url('ChoiceTile/ChoiceTile.css');
@@ -52,8 +51,6 @@
 @import url('OrderTimeline/OrderTimeline.css');
 @import url('OrderSummary/OrderSummary.css');
 @import url('DetailList/DetailList.css');
-@import url('AddressCard/AddressCard.css');
-@import url('ReminderRow/ReminderRow.css');
 @import url('PromoCodeField/PromoCodeField.css');
 @import url('ErrorSummary/ErrorSummary.css');
 @import url('OfflineNotice/OfflineNotice.css');

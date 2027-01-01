@@ -170,7 +170,7 @@ All text comes in through props (no hard-coded copy). Numbers are passed pre-loc
 - **Field:** `useField` (ids and `aria-*` wiring) and `FieldMessage` (hint or error), the base every control below is built on.
 - **Input:** label, hint, error (wired with `aria-describedby`), `iconStart`, `multiline`.
 - **PhoneInput:** Input for phone numbers: tel keypad, autofill (`autoComplete="off"` for a recipient), left to right in Persian; `onValueChange(number, isMobile)` gives Latin digits.
-- **CodeInput:** one-field one-time code: digits only, Persian digits accepted, SMS autofill and Web OTP (Chrome on Android fills it from an SMS ending `@<domain> #<code>`); `onComplete` never submits by itself, so a form that submits on completion says so in its hint.
+- **CodeInput (customer sign-in):** one-field one-time code: digits only, Persian digits accepted, SMS autofill and Web OTP (Chrome on Android fills it from an SMS ending `@<domain> #<code>`); `onComplete` never submits by itself, so a form that submits on completion says so in its hint.
 - **ResendCode (customer sign-in):** "Send a new code" after a wait that runs on the clock (right after a trip to the SMS app), time left in the page's digits, one polite status when it ends.
 - **PromoCodeField:** a discount code with Apply inside the field's end (no `<form>` of its own: Enter applies), then the applied code with Remove; focus goes to the field when a code is refused or removed, to Remove when one applies.
 - **ErrorSummary:** after a failed submit, "Check 2 details to continue." in a danger Alert with a link to each field in form order (scrolls it to the middle and focuses it). Focus it after the submit; with one error, focusing that field is enough. Every storefront form has one: bag, contact, weddings, sign-in, the account's address and reminder editor and its profile.
@@ -225,7 +225,7 @@ All text comes in through props (no hard-coded copy). Numbers are passed pre-loc
 - **Gallery:** product photo carousel.
 - **OrderTimeline:** 5-step order status.
 - **OrderSummary:** lines plus totals.
-- **AddressCard**, **ReminderRow:** account tabs.
+- **AddressCard**, **ReminderRow** (customer account): account tabs.
 
 **Helpers** (not components)
 - `src/design-system/utils/cx.js` → `cx(...names)`: joins class names and skips empty values.

@@ -1,5 +1,7 @@
+import type {ComponentMessages} from '../../../../../design-system/utils/messages.js';
+
 // ReminderRow's built-in wording (accessible names and small labels), read with useMessages.
-export const messages = {
+export const messages: Record<'en' | 'fa', ComponentMessages['ReminderRow']> = {
   en: {
     paused: 'Paused',
     sendFlowers: 'Send flowers',
