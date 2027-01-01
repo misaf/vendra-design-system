@@ -709,3 +709,21 @@ limit; the final static implementation measures 44,543 bytes. Native CSS retains
 semantic sizing, spacing, bidi isolation, dynamic fill geometry, transition
 and forced colors. Price continues to consume amounts formatted by the application.
 Meter retains its native accessible role, clamped values and localized percentages.
+
+### Group 8 — Storefront shell
+
+AnnouncementBar and BottomTabBar expose native strict TypeScript contracts for
+content, native refs, dismissal, navigation items and counts. Component utilities
+supply the inverse banner layout, equal-column navigation grid, tab alignment and
+icon positioning. BottomTabBar uses Tailwind Variants lite for its current state.
+Native CSS retains safe-area padding, logical badge and dismiss-button placement,
+semantic colors, keyboard focus, touch sizing and print rules. React Aria continues
+to handle link and button interaction.
+
+TrustSeal now belongs to the storefront shell, with direct imports in the main
+and checkout footers. Its strict presentation contract retains issuer URLs,
+localized names, native image loading and failure recovery, and the origin
+referrer policy. Static utilities provide the tile layout, following the feature
+boundary that restricts variant-runtime imports to reusable UI. The tenant seal
+validation and provider contracts remain authoritative. The migration measures
+44,300 gzipped bytes against the unchanged 44,544-byte aggregate limit.
