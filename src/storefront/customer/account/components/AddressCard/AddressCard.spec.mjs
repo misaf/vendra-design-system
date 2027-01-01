@@ -1,8 +1,11 @@
 import {test, expect} from '@playwright/test';
-import {expectAccessible, openComponent} from '../../../../e2e/component-test.mjs';
+import {
+  expectStorefrontAccessible,
+  openStorefrontComponent
+} from '../../../../../../e2e/component-test.mjs';
 
 test('edit and delete are named after the address; the default is marked', async ({page}) => {
-  await openComponent(page, 'AddressCard');
+  await openStorefrontComponent(page, 'AddressCard');
   await expect(page.getByText('Default', {exact: true})).toBeVisible();
   await page.getByRole('button', {name: 'Edit Home'}).click();
   await expect(page.locator('output[data-test=action]')).toHaveText('edit home');
@@ -13,17 +16,17 @@ test('edit and delete are named after the address; the default is marked', async
 });
 
 test('the phone stays left to right; names follow the page language', async ({page}) => {
-  await openComponent(page, 'AddressCard', 'fa');
+  await openStorefrontComponent(page, 'AddressCard', 'fa');
   await expect(page.getByText('0912 564 9438')).toHaveAttribute('dir', 'ltr');
   await expect(page.getByRole('button', {name: 'ویرایش Home'})).toBeVisible();
 });
 
 test('passes axe in English and Persian', async ({page}) => {
-  await expectAccessible(page, 'AddressCard');
+  await expectStorefrontAccessible(page, 'AddressCard');
 });
 
 test('retains the shared default card surface', async ({page}) => {
-  await openComponent(page, 'AddressCard');
+  await openStorefrontComponent(page, 'AddressCard');
   const card = page.locator('.ag-addr').first();
   await expect(card).toHaveClass(/ag-card/);
   await expect(card).toHaveCSS('border-top-style', 'solid');

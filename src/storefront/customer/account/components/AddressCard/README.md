@@ -1,5 +1,7 @@
 # AddressCard
 
+Customer account component.
+
 Saved address in the account's Addresses tab. Lay out in a 1-col (mobile) / 2-col grid, followed by a dashed "Add an address" `<button>` tile.
 
 ```jsx

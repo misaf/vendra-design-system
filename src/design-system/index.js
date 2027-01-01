@@ -1,6 +1,5 @@
 // Complete UI inventory for the design-system gallery and component checks.
 export * from './components/Accordion/Accordion.tsx';
-export * from './components/AddressCard/AddressCard.jsx';
 export * from './components/Alert/Alert.tsx';
 export * from './components/AnnouncementBar/AnnouncementBar.tsx';
 export * from './components/ArchFrame/ArchFrame.tsx';
@@ -15,7 +14,6 @@ export * from './components/Checkbox/Checkbox.tsx';
 export {Chip} from './components/Chip/Chip.tsx';
 export * from './components/ChoiceGroup/ChoiceGroup.tsx';
 export * from './components/ChoiceTile/ChoiceTile.tsx';
-export * from './components/CodeInput/CodeInput.jsx';
 export * from './components/DatePicker/DatePicker.tsx';
 export * from './components/DetailList/DetailList.tsx';
 export * from './components/Dialog/Dialog.tsx';
@@ -49,7 +47,6 @@ export * from './components/QuantityInput/QuantityInput.tsx';
 export * from './components/Radio/Radio.tsx';
 export * from './components/RadioGroup/RadioGroup.tsx';
 export * from './components/RangeSlider/RangeSlider.tsx';
-export * from './components/ReminderRow/ReminderRow.jsx';
 export * from './components/SearchField/SearchField.tsx';
 export * from './components/SectionHeader/SectionHeader.tsx';
 export * from './components/Select/Select.tsx';

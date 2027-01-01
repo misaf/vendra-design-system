@@ -1,5 +1,7 @@
 # CodeInput
 
+Customer sign-in component.
+
 A one-time code field, such as the sign-in code sent by SMS. It is one input, not a box per digit, so screen readers read it as one field and SMS autofill (`autocomplete="one-time-code"`) fills it in one go.
 
 ```jsx

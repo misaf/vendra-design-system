@@ -1,0 +1,30 @@
+.ag-rem--soon .ag-rem__tile {
+  background: var(--accent-soft);
+  color: var(--text-on-soft);
+}
+.ag-rem__tile--paused {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--border-hair) var(--border-subtle);
+  color: var(--text-muted);
+}
+@container (max-width:560px) {
+  .ag-rem {
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+  .ag-rem__tile {
+    width: 56px;
+  }
+  .ag-rem__day {
+    font-size: var(--text-xl);
+  }
+  .ag-rem__name {
+    font-size: var(--text-lg);
+  }
+  .ag-rem__controls {
+    flex-basis: 100%;
+    justify-content: flex-end;
+    padding-top: var(--space-3);
+    border-top: var(--border-hair) solid var(--border-subtle);
+  }
+}

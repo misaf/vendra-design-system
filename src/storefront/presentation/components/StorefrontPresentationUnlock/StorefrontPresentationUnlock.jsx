@@ -1,5 +1,5 @@
 import React from 'react';
-import {CodeInput} from '../../../../design-system/components/CodeInput/CodeInput.jsx';
+import {CodeInput} from '../../../customer/sign-in/components/CodeInput/CodeInput.tsx';
 import {Dialog} from '../../../../design-system/components/Dialog/Dialog.tsx';
 
 function PinInput({labels, onUnlock}) {

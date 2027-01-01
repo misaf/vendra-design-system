@@ -1,5 +1,5 @@
 import React from 'react';
-import {AddressCard} from './AddressCard.jsx';
+import {AddressCard} from './AddressCard.tsx';
 
 export function Fixture() {
   const [action, setAction] = React.useState('');
