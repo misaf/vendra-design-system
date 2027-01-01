@@ -1,6 +1,6 @@
 // StorefrontTrack: the page inside the storefront shell.
 import React from 'react';
-import {Alert} from '../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../design-system/components/Alert/Alert.tsx';
 import {StorefrontTrackLayout} from './components/StorefrontTrackLayout/StorefrontTrackLayout.jsx';
 import {StorefrontPageHeading} from '../../shell/components/StorefrontPageHeading/StorefrontPageHeading';
 import {StorefrontTrackLookup} from './components/StorefrontTrackLookup/StorefrontTrackLookup.jsx';

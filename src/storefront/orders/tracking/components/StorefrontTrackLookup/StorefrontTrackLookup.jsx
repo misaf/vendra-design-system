@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert} from '../../../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {PhoneInput} from '../../../../../design-system/components/PhoneInput/PhoneInput.tsx';

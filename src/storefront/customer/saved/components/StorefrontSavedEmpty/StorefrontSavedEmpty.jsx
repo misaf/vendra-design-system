@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {EmptyState} from '../../../../../design-system/components/EmptyState/EmptyState.jsx';
+import {EmptyState} from '../../../../../design-system/components/EmptyState/EmptyState.tsx';
 
 export function StorefrontSavedEmpty({title, accent, body, browse}) {
   return (

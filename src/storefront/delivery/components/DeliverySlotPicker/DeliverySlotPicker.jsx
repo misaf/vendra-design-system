@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert} from '../../../../design-system/components/Alert/Alert.jsx';
+import {Alert} from '../../../../design-system/components/Alert/Alert.tsx';
 import {ChoiceGroup} from '../../../../design-system/components/ChoiceGroup/ChoiceGroup.tsx';
 import {ChoiceTile} from '../../../../design-system/components/ChoiceTile/ChoiceTile.tsx';
 
