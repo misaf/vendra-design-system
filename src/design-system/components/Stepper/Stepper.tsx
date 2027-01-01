@@ -5,7 +5,36 @@ import {Button} from 'react-aria-components';
 import {Icon} from '../Icon/Icon.jsx';
 import {cx} from '../../utils/cx.js';
 
-const defaultCaption = (number, total, label) => 'Step ' + number + ' of ' + total + ' · ' + label;
+import type {RootAttributes} from '../../utils/root-attributes.js';
+
+export interface StepperStep {
+  label: React.ReactNode;
+  /** Pre-localized number, e.g. "۲" */ number?: string;
+}
+export interface StepperProps extends Omit<RootAttributes<HTMLElement>, 'children'> {
+  /** The outer element (the ol, or its wrapper when compact). */
+  ref?: React.Ref<HTMLElement>;
+  steps: StepperStep[];
+  /** Index of the current step */
+  current: number;
+  /** Only completed steps are clickable */
+  onStepClick?: (index: number) => void;
+  /** e.g. n => n.toLocaleString('fa-IR') */
+  formatNumber?: (n: number) => string;
+  /** Screen-reader suffix for done steps, e.g. "(completed)" */
+  doneLabel?: string;
+  /** aria-label for the list */
+  label?: string;
+  /** Phones: show only the numbered circles (labels become screen-reader-only) plus a caption row underneath */
+  compact?: boolean;
+  /** Caption for compact mode. Receives the current step number and total already run through formatNumber, plus the current label.
+   *  Default: (n,total,label) => `Step ${n} of ${total} · ${label}`. Persian: (n,t,l) => `مرحله ${n} از ${t} · ${l}` */
+  captionFormat?: (currentNumber: string, total: string, label: React.ReactNode) => React.ReactNode;
+  className?: string;
+}
+
+const defaultCaption = (number: string, total: string, label: React.ReactNode) =>
+  'Step ' + number + ' of ' + total + ' · ' + label;
 
 // Checkout progress as an ordered list; done steps can be revisited with `onStepClick`.
 // `compact` (phones) shows only the dots plus a "Step 2 of 3 · Label" caption.
@@ -21,13 +50,17 @@ export function Stepper({
   className = '',
   ref,
   ...rest
-}) {
+}: StepperProps) {
   const list = (
     <ol
       {...(compact ? undefined : rest)}
-      ref={compact ? undefined : ref}
+      ref={compact ? undefined : (ref as React.Ref<HTMLOListElement>)}
       aria-label={label}
-      className={cx('ag-steps', compact && 'ag-steps--compact', !compact && className)}
+      className={cx(
+        'ag-steps tw:component:flex',
+        compact && 'ag-steps--compact',
+        !compact && className
+      )}
     >
       {steps.map((step, i) => {
         const state = i < current ? 'done' : i === current ? 'current' : 'upcoming';
@@ -68,7 +101,11 @@ export function Stepper({
   const currentIndex = Math.min(Math.max(current, 0), steps.length - 1);
   const currentStep = steps[currentIndex];
   return (
-    <div {...rest} ref={ref} className={cx('ag-steps-wrap', className)}>
+    <div
+      {...rest}
+      ref={ref as React.Ref<HTMLDivElement>}
+      className={cx('ag-steps-wrap', className)}
+    >
       {list}
       {currentStep && (
         <p className="ag-steps__caption" aria-hidden="true">

@@ -57,6 +57,7 @@ const expected = {
   ReminderRow: 'div.ag-remwrap',
   SectionHeader: 'div.ag-sechead',
   Stepper: 'ol.ag-steps',
+  StepperCompact: 'div.ag-steps-wrap',
   StockStatus: 'span.ag-stock',
   Tabs: 'div.ag-tabs-root',
   Toast: 'div.ag-toast',

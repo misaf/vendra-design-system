@@ -2,7 +2,7 @@
 
 Checkout progress: numbered 26px dots — done = ink + check, current = ink + number, upcoming = outline. Wraps on mobile. Done steps with `onStepClick` are React Aria buttons.
 
-```jsx
+```tsx
 <Stepper
   label="Checkout"
   steps={[{label: 'Bag'}, {label: 'Delivery'}, {label: 'Payment'}]}
@@ -14,7 +14,7 @@ Checkout progress: numbered 26px dots — done = ink + check, current = ink + nu
 
 On phones use `compact`: circles only (labels stay for screen readers) plus an aria-hidden caption row. Circles keep a 44px target.
 
-```jsx
+```tsx
 <Stepper
   compact
   label="پرداخت"
@@ -30,3 +30,5 @@ On phones use `compact`: circles only (labels stay for screen readers) plus an a
 **Use when:** Checkout progress (Delivery → Details → Payment).
 
 **Don’t use when:** Don’t use for order delivery status (OrderTimeline) or more than five steps.
+
+`StepperStep` and `StepperProps` are exported from the design system. The native ref points to the ordered list in regular mode or the wrapper in compact mode.
