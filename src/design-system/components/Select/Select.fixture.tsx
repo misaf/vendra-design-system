@@ -1,6 +1,6 @@
 import React from 'react';
 import {Select} from './Select.tsx';
-import {VendraProvider} from '../VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../VendraProvider/VendraProvider.tsx';
 
 export function Fixture() {
   const [city, setCity] = React.useState('');

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {Button} from 'react-aria-components';
-import {Icon} from '../Icon/Icon.jsx';
+import {Icon} from '../Icon/Icon.tsx';
 import {cx} from '../../utils/cx.js';
 
 import type {RootAttributes} from '../../utils/root-attributes.js';

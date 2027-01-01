@@ -4,7 +4,7 @@ import {Button} from '../components/Button/Button.tsx';
 import {DatePicker} from '../components/DatePicker/DatePicker.tsx';
 import {Dialog} from '../components/Dialog/Dialog.jsx';
 import {Input} from '../components/Input/Input.tsx';
-import {VendraProvider} from '../components/VendraProvider/VendraProvider.jsx';
+import {VendraProvider} from '../components/VendraProvider/VendraProvider.tsx';
 
 const params = new URLSearchParams(location.search);
 const themes = ['clay', 'fern'];
