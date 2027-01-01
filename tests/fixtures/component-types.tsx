@@ -1,4 +1,12 @@
 import {
+  PlacesMap,
+  type PlacesMapProps
+} from '../../src/design-system/components/PlacesMap/PlacesMap.tsx';
+import {
+  LocationPicker,
+  type LocationPickerProps
+} from '../../src/storefront/delivery/components/LocationPicker/LocationPicker.tsx';
+import {
   TrustSeal,
   type TrustSealProps
 } from '../../src/storefront/shell/components/TrustSeal/TrustSeal.tsx';
@@ -882,3 +890,35 @@ export const invalidAnnouncement = <AnnouncementBar />;
 export const invalidBottomTab = <BottomTabBar items={[{icon: 'house', label: 'Home'}]} />;
 // @ts-expect-error The issuer link is required.
 export const invalidSeal = <TrustSeal kind="enamad" />;
+
+const mapProps: PlacesMapProps<import('leaflet').DivIcon> = {
+  id: 'places',
+  label: 'Places',
+  center: [35, 50],
+  tiles: {url: 'data:,', attribution: ''},
+  loadLeaflet: () => import('leaflet'),
+  places: [{id: 'home', title: 'Open home', label: 'Home', location: {lat: 35, lng: 50}}]
+};
+const pickerProps: LocationPickerProps = {
+  ...mapProps,
+  onChange: point => {
+    point.lat.toFixed(6);
+  }
+};
+export const mapTypes = (
+  <>
+    <PlacesMap
+      {...mapProps}
+      ref={element => {
+        element?.focus();
+      }}
+    />
+    <LocationPicker {...pickerProps} compact />
+  </>
+);
+// @ts-expect-error map coordinates are numeric
+export const invalidMapCoordinate = <PlacesMap {...mapProps} center={['35', 50]} />;
+export const invalidPickerCallback = (
+  // @ts-expect-error location callbacks produce coordinates
+  <LocationPicker {...pickerProps} onChange={(value: string) => value} />
+);

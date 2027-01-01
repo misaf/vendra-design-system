@@ -18,6 +18,9 @@ test('a marker opens its place with a pointer, Enter or Space', async ({page}) =
   await page.getByRole('button', {name: 'Open Home'}).focus();
   await page.keyboard.press('Enter');
   await expect(output).toHaveText('home');
+  await page.getByRole('button', {name: 'Open Office'}).focus();
+  await page.keyboard.press('Space');
+  await expect(output).toHaveText('office');
 });
 
 test('passes axe in English and Persian', async ({page}) => {
@@ -160,4 +163,14 @@ test('releases the font listener when unmounted during a pending font load', asy
   } finally {
     release();
   }
+});
+
+test('redraws valid places and treats supplied labels as text', async ({page}) => {
+  await openComponent(page, 'PlacesMap');
+  await expect(page.locator('.ag-place-label')).toHaveText(['Home', 'Office']);
+  await page.getByRole('button', {name: 'Update places'}).click();
+  await expect(page.locator('.ag-place-label')).toHaveText(['<b>New home</b>', 'Office']);
+  await expect(page.locator('.ag-place-label b')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Open Home'}).click();
+  await expect(page.locator('output[data-test=opened]')).toHaveText('updated home');
 });
