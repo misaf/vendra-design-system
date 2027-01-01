@@ -607,3 +607,13 @@ the narrower utility measures 44,543 bytes. Native CSS retains wrapping, connect
 spacing, button and dot geometry, focus indicators, compact styling and forced colors.
 The ordered list and React Aria buttons retain accessible progress and completed-step
 navigation. Storefront callers continue to supply the localized labels, numbers and captions.
+
+
+### Section C24 — Tabs
+
+Tabs defines native TypeScript contracts for items, selection, variants, callbacks, refs and
+list and panel styling. The tab list uses a static flex utility. The fuller Tailwind Variants
+candidate measured 44,642 gzipped bytes against the unchanged 44,544-byte aggregate limit;
+the final static implementation measures 44,542 bytes. Native CSS retains pill layout,
+spacing, focus and selected indicators, touch target sizing and forced colors. React Aria
+continues to manage keyboard interaction, RTL and accessible panel linkage.
