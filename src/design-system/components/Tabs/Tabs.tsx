@@ -6,6 +6,34 @@ import {cx} from '../../utils/cx.js';
 import {usePageLocale} from '../../utils/locale.js';
 import {useMergedRef} from '../../utils/refs.js';
 
+import type {AriaWidgetAttributes} from '../../utils/root-attributes.js';
+
+export interface TabItem {
+  id: string;
+  label: React.ReactNode;
+}
+export interface TabsProps extends AriaWidgetAttributes<HTMLDivElement> {
+  /** The outer element. */
+  ref?: React.Ref<HTMLDivElement>;
+  items: TabItem[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (id: string) => void;
+  /** underline = accent rule under active; pill = segmented petal track */
+  variant?: 'underline' | 'pill';
+  /** aria-label for the tablist */
+  label?: string;
+  /** Classes on the tab list itself */
+  className?: string;
+  /** Wraps the tab list in a div with these classes, e.g. a horizontal scroller on phones */
+  listClassName?: string;
+  /** Classes on the tabpanel */
+  panelClassName?: string;
+  /** The selected tab's content, rendered in a tabpanel linked to its tab (aria-controls,
+   * aria-labelledby). Without children, Tabs is only the tab list. */
+  children?: React.ReactNode;
+}
+
 // Tabs on React Aria: one Tab stop on the selected tab; arrow keys (mirrored in RTL, following the
 // page's language), Home and End move and select. `children` is the selected tab's content: it
 // renders in a tabpanel linked to its tab. Without children the component is just the tab list.
@@ -27,20 +55,20 @@ export function Tabs({
   'aria-details': details,
   ref,
   ...rest
-}) {
+}: TabsProps) {
   const {locale, ref: localeRef} = usePageLocale();
   const rootRef = useMergedRef(localeRef, ref);
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue ?? items[0]?.id);
   const selected = value ?? uncontrolledValue;
   // A value that matches no tab selects the first, so there is always one Tab stop.
-  const selectedKey = items.some(item => item.id === selected) ? selected : items[0]?.id;
+  const selectedKey = items.find(item => item.id === selected)?.id ?? items[0]?.id;
   const list = (
     <TabList
       aria-label={label ?? ariaLabel}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       aria-details={details}
-      className={cx('ag-tabs', variant === 'pill' && 'ag-tabs--pill', className)}
+      className={cx('ag-tabs tw:component:flex', variant === 'pill' && 'ag-tabs--pill', className)}
     >
       {items.map(item => (
         <Tab

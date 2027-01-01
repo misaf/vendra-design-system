@@ -1,3 +1,4 @@
+import {Tabs} from '../../src/design-system/components/Tabs/Tabs.tsx';
 import {Stepper} from '../../src/design-system/components/Stepper/Stepper.tsx';
 import {SectionHeader} from '../../src/design-system/components/SectionHeader/SectionHeader.tsx';
 import {Breadcrumb} from '../../src/design-system/components/Breadcrumb/Breadcrumb.tsx';
@@ -19,6 +20,8 @@ import type {
   NavLinkProps,
   PaginationProps,
   SectionHeaderProps,
+  TabItem,
+  TabsProps,
   StepperProps,
   StepperStep,
   SkeletonProps,
@@ -532,4 +535,28 @@ export const invalidStepperNumber: StepperStep = {label: 'Delivery', number: 2};
 export const invalidStepperCallback = (
   // @ts-expect-error Completed step callbacks receive a numeric index.
   <Stepper steps={stepperSteps} current={0} onStepClick={(index: string) => index} />
+);
+
+const tabItems: TabItem[] = [{id: 'orders', label: <strong>Orders</strong>}];
+export const tabsProps: TabsProps = {
+  items: tabItems,
+  defaultValue: 'orders',
+  variant: 'pill',
+  label: 'Account',
+  className: 'tabs',
+  listClassName: 'wrapper',
+  panelClassName: 'panel',
+  onChange: id => id.toUpperCase(),
+  ref: element => {
+    element?.focus();
+  }
+};
+export const typedTabs = <Tabs {...tabsProps}>Orders</Tabs>;
+// @ts-expect-error Tabs only supports underline and pill variants.
+export const invalidTabsVariant = <Tabs items={tabItems} variant="outline" />;
+// @ts-expect-error Tab IDs are strings.
+export const invalidTabItem: TabItem = {id: 1, label: 'Orders'};
+export const invalidTabsCallback = (
+  // @ts-expect-error Selection callback receives a string ID.
+  <Tabs items={tabItems} onChange={(id: number) => id} />
 );

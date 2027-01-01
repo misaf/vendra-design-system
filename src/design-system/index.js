@@ -63,7 +63,7 @@ export * from './components/Spinner/Spinner.tsx';
 export * from './components/Stepper/Stepper.tsx';
 export * from './components/StockStatus/StockStatus.jsx';
 export * from './components/Switch/Switch.tsx';
-export * from './components/Tabs/Tabs.jsx';
+export * from './components/Tabs/Tabs.tsx';
 export * from './components/Toast/Toast.jsx';
 export * from './components/ToastRegion/ToastRegion.jsx';
 export * from './components/Tooltip/Tooltip.jsx';
