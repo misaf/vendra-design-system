@@ -33,3 +33,13 @@ test('takes focus when it appears, and each link focuses its field', async ({pag
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'ErrorSummary');
 });
+
+test('clears the summary and focuses it again when validation fails', async ({page}) => {
+  await openComponent(page, 'ErrorSummary');
+  await page.getByRole('button', {name: 'Send'}).click();
+  await expect(page.locator('.several')).toBeFocused();
+  await page.getByRole('button', {name: 'Clear'}).click();
+  await expect(page.locator('.several')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Send'}).click();
+  await expect(page.locator('.several')).toBeFocused();
+});

@@ -1,7 +1,6 @@
 /* OfflineNotice: a slim band under the header while offline; empty (no height) while online. */
 .ag-offline--offline,
 .ag-offline--back {
-  display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);

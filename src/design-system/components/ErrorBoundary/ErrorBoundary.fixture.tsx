@@ -1,8 +1,8 @@
 import React from 'react';
-import {ErrorBoundary} from './ErrorBoundary.jsx';
+import {ErrorBoundary} from './ErrorBoundary.tsx';
 
 // A part that fails while `broken` is on; reports go to <output data-test="reported">.
-function Part({broken}) {
+function Part({broken}: {broken: boolean}) {
   if (broken) throw new Error('No price for VF-7K2M4Q');
   return <p className="part">Recently viewed</p>;
 }
@@ -17,11 +17,16 @@ export function Fixture() {
       <ErrorBoundary
         className="default"
         resetKey={key}
-        onError={error => setReported(String(error.message))}
+        onError={error => setReported(error instanceof Error ? error.message : String(error))}
       >
         <Part broken={broken} />
       </ErrorBoundary>
       <ErrorBoundary fallback={({retry}) => <button onClick={retry}>Custom retry</button>}>
+        <div className="custom">
+          <Part broken={broken} />
+        </div>
+      </ErrorBoundary>
+      <ErrorBoundary fallback={<p>Custom note</p>}>
         <Part broken />
       </ErrorBoundary>
       <button type="button" onClick={() => setBroken(false)}>

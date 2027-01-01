@@ -1,5 +1,5 @@
 import React from 'react';
-import {ErrorSummary} from './ErrorSummary.jsx';
+import {ErrorSummary} from './ErrorSummary.tsx';
 
 // Two errors with their fields, a third pointing at a group (focuses its first control), and a
 // summary with one error. The fields sit below a spacer so the links have to scroll.
@@ -9,6 +9,9 @@ export function Fixture() {
     <div style={{display: 'grid', gap: 16, maxWidth: 480}}>
       <button type="button" onClick={() => setShown(true)}>
         Send
+      </button>
+      <button type="button" onClick={() => setShown(false)}>
+        Clear
       </button>
       {shown && (
         <ErrorSummary

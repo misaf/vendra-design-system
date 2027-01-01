@@ -34,6 +34,10 @@ test('a new resetKey clears the failure', async ({page}) => {
 test('a custom fallback gets retry', async ({page}) => {
   await openComponent(page, 'ErrorBoundary');
   await expect(page.getByRole('button', {name: 'Custom retry'})).toBeVisible();
+  await expect(page.getByText('Custom note')).toBeVisible();
+  await page.getByRole('button', {name: 'Fix it'}).click();
+  await page.getByRole('button', {name: 'Custom retry'}).click();
+  await expect(page.locator('.custom .part')).toHaveText('Recently viewed');
 });
 
 test('passes axe in English and Persian', async ({page}) => {
