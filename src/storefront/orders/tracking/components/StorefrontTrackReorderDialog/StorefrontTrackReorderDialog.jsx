@@ -1,7 +1,7 @@
 import React from 'react';
 import {Alert} from '../../../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Dialog} from '../../../../../design-system/components/Dialog/Dialog.jsx';
+import {Dialog} from '../../../../../design-system/components/Dialog/Dialog.tsx';
 import {Radio} from '../../../../../design-system/components/Radio/Radio.tsx';
 import {RadioGroup} from '../../../../../design-system/components/RadioGroup/RadioGroup.tsx';
 

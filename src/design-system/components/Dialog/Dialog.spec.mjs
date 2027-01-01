@@ -38,3 +38,27 @@ test('passes axe open, in English and Persian', async ({page}) => {
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await scanAxe(page)).toEqual([]);
 });
+
+test('start drawer follows page direction and dismisses outside', async ({page}) => {
+  for (const lang of ['en', 'fa']) {
+    await openComponent(page, 'Dialog', lang);
+    const opener = page.getByRole('button', {name: 'Open drawer'});
+    await opener.click();
+    const dialog = page.getByRole('dialog', {name: 'Drawer'});
+    await expect(dialog).toBeVisible();
+    const sheet = page.locator('.ag-dialog--sheet');
+    await expect(sheet).toHaveCSS('max-width', '280px');
+    await expect
+      .poll(async () =>
+        sheet.evaluate((el, direction) => {
+          const rect = el.getBoundingClientRect();
+          return Math.abs(direction === 'en' ? rect.left : innerWidth - rect.right);
+        }, lang)
+      )
+      .toBeLessThan(1);
+    const viewport = page.viewportSize();
+    await page.mouse.click(lang === 'en' ? viewport.width - 5 : 5, viewport.height / 2);
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  }
+});

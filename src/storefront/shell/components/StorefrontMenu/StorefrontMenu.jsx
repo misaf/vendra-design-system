@@ -1,5 +1,5 @@
 import React from 'react';
-import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
+import {Dialog} from '../../../../design-system/components/Dialog/Dialog.tsx';
 import {MenuList} from '../../../../design-system/components/MenuList/MenuList.tsx';
 import {NavLink} from '../../../../design-system/components/NavLink/NavLink.tsx';
 import {LanguageSwitch} from '../LanguageSwitch/LanguageSwitch.tsx';

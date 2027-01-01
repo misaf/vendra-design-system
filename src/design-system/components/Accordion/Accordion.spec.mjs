@@ -36,3 +36,19 @@ test('allowMultiple keeps several open; headingLevel sets the heading', async ({
 test('passes axe in English and Persian', async ({page}) => {
   await expectAccessible(page, 'Accordion');
 });
+
+test('supports default ids and a controlled empty selection', async ({page}) => {
+  for (const name of ['First', 'Second', 'Third']) {
+    await expect(page.getByRole('button', {name, exact: true})).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+  }
+  await expect(page.getByRole('region', {name: 'First'}).locator('.ag-acc__content')).toHaveCSS(
+    'white-space',
+    'pre-line'
+  );
+  const closed = page.getByRole('button', {name: 'Closed'});
+  await closed.click();
+  await expect(closed).toHaveAttribute('aria-expanded', 'false');
+});

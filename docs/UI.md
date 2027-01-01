@@ -644,3 +644,15 @@ focus management. OfflineNotice retains the persistent live region and its timer
 The Tailwind Variants candidate for Alert measured 44,570 gzipped bytes against the
 unchanged 44,544-byte aggregate budget. The typed static implementation measures
 44,514 bytes. Existing semantic classes remain available to contextual consumers.
+
+### Group 3 — Interactive surfaces
+
+Accordion, Dialog and Tooltip expose strict native TypeScript contracts for their
+selection, placement, content, callbacks and native refs. Static semantic utilities
+supply the disclosure trigger, dialog header and footer, and tooltip wrapper display.
+The fuller utility candidate measured 44,546 gzipped bytes against the unchanged
+44,544-byte aggregate budget; the final implementation measures 44,531 bytes. Native CSS retains alignment, logical spacing, measured
+panel transitions, RTL drawer animation, overlay sizing and forced colors. React Aria
+continues to manage disclosure state, modal focus and dismissal, and tooltip positioning
+and keyboard interactions. Tooltip retains its touch toggle and outside-tap handling.
+The standalone bilingual gallery uses the same dialog layout utilities.

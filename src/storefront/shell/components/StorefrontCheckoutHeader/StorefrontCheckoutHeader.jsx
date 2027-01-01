@@ -1,6 +1,6 @@
 import {StorefrontLink} from '../../ui/StorefrontLink';
 import React from 'react';
-import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
+import {Dialog} from '../../../../design-system/components/Dialog/Dialog.tsx';
 import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {BrandLogo} from '../BrandLogo/BrandLogo.jsx';
 

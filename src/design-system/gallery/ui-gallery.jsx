@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Button} from '../components/Button/Button.tsx';
 import {DatePicker} from '../components/DatePicker/DatePicker.tsx';
-import {Dialog} from '../components/Dialog/Dialog.jsx';
+import {Dialog} from '../components/Dialog/Dialog.tsx';
 import {Input} from '../components/Input/Input.tsx';
 import {VendraProvider} from '../components/VendraProvider/VendraProvider.tsx';
 

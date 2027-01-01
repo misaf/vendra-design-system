@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import type {AriaWidgetAttributes} from '../../utils/root-attributes.js';
 import {Dialog as AriaDialog, Heading, Modal, ModalOverlay} from 'react-aria-components';
 import {IconButton} from '../IconButton/IconButton.tsx';
 import {cx} from '../../utils/cx.js';
@@ -8,11 +9,42 @@ import {useDensity} from '../../utils/density.js';
 import {useMessages} from '../../utils/messages.js';
 import {messages} from './messages.js';
 
+export interface DialogProps extends AriaWidgetAttributes<HTMLElement> {
+  /** The dialog element (while open). */
+  ref?: React.Ref<HTMLElement>;
+  open: boolean;
+  onClose?: () => void;
+  title?: React.ReactNode;
+  children?: React.ReactNode;
+  /** Buttons row, end-aligned */
+  footer?: React.ReactNode;
+  /** Position absolute inside nearest positioned parent (for previews). Inline dialogs don't move/trap focus or lock scroll. */
+  inline?: boolean;
+  closeLabel?: string;
+  /** A number is pixels at the comfortable density and scales with `data-density` (`--size-scale`); a string is used as written. */
+  maxWidth?: number | string;
+  /** start = full-height sheet sliding in from the inline-start edge (mobile menu drawer); stays pinned to the viewport while open. Default center. */
+  placement?: 'center' | 'start';
+}
+/** role="dialog", aria-modal, aria-labelledby → title; focus trapped, Esc closes, focus returns to the opener, page scroll locked (not for inline). */
+
 // The head (title + close) and body shared by the modal and inline forms.
-function Content({title, titleId, onClose, closeLabel, footer, children, heading}) {
+function Content({
+  title,
+  titleId,
+  onClose,
+  closeLabel,
+  footer,
+  children,
+  heading
+}: Pick<DialogProps, 'title' | 'onClose' | 'footer' | 'children'> & {
+  titleId?: string;
+  closeLabel: string;
+  heading?: React.ReactNode;
+}) {
   return (
     <>
-      <div className="ag-dialog__head">
+      <div className="ag-dialog__head tw:component:flex">
         {heading ||
           (title ? (
             <h2 id={titleId} className="ag-dialog__title">
@@ -24,7 +56,7 @@ function Content({title, titleId, onClose, closeLabel, footer, children, heading
         {onClose && <IconButton icon="x" label={closeLabel} size="sm" onClick={onClose} />}
       </div>
       <div className="ag-dialog__body">{children}</div>
-      {footer && <div className="ag-dialog__foot">{footer}</div>}
+      {footer && <div className="ag-dialog__foot tw:component:flex">{footer}</div>}
     </>
   );
 }
@@ -49,7 +81,7 @@ export function Dialog({
   'aria-labelledby': labelledBy,
   ref,
   ...rest
-}) {
+}: DialogProps) {
   const text = useMessages('Dialog', messages, {close: closeLabel});
   const density = useDensity();
   const titleId = React.useId();
@@ -60,7 +92,7 @@ export function Dialog({
     sheet && 'ag-dialog__overlay--sheet'
   );
   const dialogClass = cx('ag-dialog', sheet && 'ag-dialog--sheet');
-  const nameIds = cx(title && titleId, labelledBy) || undefined;
+  const nameIds = cx(!!title && titleId, labelledBy) || undefined;
   // A number is the width at the comfortable density; it grows and shrinks with the others.
   const widthStyle = maxWidth
     ? {
@@ -75,7 +107,7 @@ export function Dialog({
       <div className={overlayClass} data-density={density}>
         <div
           {...rest}
-          ref={ref}
+          ref={ref as React.Ref<HTMLDivElement>}
           role="dialog"
           aria-labelledby={nameIds}
           className={cx(dialogClass, className)}

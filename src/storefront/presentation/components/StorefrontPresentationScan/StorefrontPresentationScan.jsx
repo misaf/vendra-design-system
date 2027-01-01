@@ -1,6 +1,6 @@
 import React from 'react';
 import {Alert} from '../../../../design-system/components/Alert/Alert.tsx';
-import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
+import {Dialog} from '../../../../design-system/components/Dialog/Dialog.tsx';
 
 export function StorefrontPresentationScan({
   open,

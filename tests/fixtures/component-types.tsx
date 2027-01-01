@@ -1,4 +1,7 @@
 import {
+  Accordion,
+  Dialog,
+  Tooltip,
   Alert,
   EmptyState,
   ErrorBoundary,
@@ -14,6 +17,10 @@ import {
   type LanguageSwitchProps
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
+  AccordionProps,
+  AccordionItem,
+  DialogProps,
+  TooltipProps,
   AlertProps,
   EmptyStateProps,
   ErrorBoundaryProps,
@@ -652,3 +659,40 @@ export const invalidErrorTarget = <ErrorSummary errors={[{text: 'Required'}]} />
 export const invalidOfflineDuration = <OfflineNotice backFor="2000" />;
 // @ts-expect-error ErrorBoundary reports unknown thrown values.
 export const invalidBoundaryCallback = <ErrorBoundary onError={(error: Error) => void error} />;
+
+const disclosureItem: AccordionItem = {id: 'care', title: 'Care', content: 'Water'};
+const disclosureProps: AccordionProps = {
+  items: [disclosureItem],
+  value: null,
+  onChange: ids => ids.map(String),
+  ref: {current: null}
+};
+const dialogProps: DialogProps = {
+  open: true,
+  placement: 'start',
+  maxWidth: 280,
+  ref: {current: null}
+};
+const tooltipProps: TooltipProps = {
+  content: 'Help',
+  placement: 'bottom',
+  children: <button>Help</button>,
+  ref: {current: null}
+};
+export const interactiveSurfaces = (
+  <>
+    <Accordion {...disclosureProps} />
+    <Dialog {...dialogProps} />
+    <Tooltip {...tooltipProps} />
+  </>
+);
+// @ts-expect-error Disclosure ids must be strings.
+export const invalidDisclosure = <Accordion items={[]} value={42} />;
+// @ts-expect-error Only center and start are supported.
+export const invalidDialog = <Dialog open placement="end" />;
+export const invalidTooltip = (
+  // @ts-expect-error Only top and bottom are supported.
+  <Tooltip content="Help" placement="left">
+    <button>Help</button>
+  </Tooltip>
+);

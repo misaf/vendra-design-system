@@ -1,6 +1,6 @@
 import {StorefrontLink} from '../../ui/StorefrontLink';
 import React from 'react';
-import {Accordion} from '../../../../design-system/components/Accordion/Accordion.jsx';
+import {Accordion} from '../../../../design-system/components/Accordion/Accordion.tsx';
 
 // Both CSS layouts use the same link data and navigation markup. Only the phone layout adds
 // disclosures; wider screens retain their expanded columns and landmark labels.
