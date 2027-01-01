@@ -1,8 +1,11 @@
 import {test, expect} from '@playwright/test';
-import {expectAccessible, openComponent} from '../../../../e2e/component-test.mjs';
+import {
+  expectStorefrontAccessible,
+  openStorefrontComponent
+} from '../../../../../e2e/component-test.mjs';
 
 test('the whole card is one link, or a button without href', async ({page}) => {
-  await openComponent(page, 'CategoryCard');
+  await openStorefrontComponent(page, 'CategoryCard');
   const orchids = page.getByRole('link', {name: /Orchids/});
   await expect(orchids).toHaveAttribute('href', '#orchids');
   await expect(orchids).toContainText('12 designs');
@@ -11,7 +14,7 @@ test('the whole card is one link, or a button without href', async ({page}) => {
 });
 
 test('aspect sets the photo’s shape; 4:5 by default', async ({page}) => {
-  await openComponent(page, 'CategoryCard');
+  await openStorefrontComponent(page, 'CategoryCard');
   const ratio = async name =>
     page
       .getByRole(name === 'Orchids' ? 'link' : 'button', {name: new RegExp(name)})
@@ -22,7 +25,7 @@ test('aspect sets the photo’s shape; 4:5 by default', async ({page}) => {
 });
 
 test('the circle frame is round, centred and has no arrow', async ({page}) => {
-  await openComponent(page, 'CategoryCard');
+  await openStorefrontComponent(page, 'CategoryCard');
   const card = page.getByRole('link', {name: /Bouquets/});
   await expect(card).toHaveAttribute('href', '#bouquets');
   await expect(card.locator('.ag-cat__media')).toHaveCSS('border-radius', '50%');
@@ -31,10 +34,10 @@ test('the circle frame is round, centred and has no arrow', async ({page}) => {
 });
 
 test('the arrow mirrors in Persian', async ({page}) => {
-  await openComponent(page, 'CategoryCard', 'fa');
+  await openStorefrontComponent(page, 'CategoryCard', 'fa');
   await expect(page.locator('.ag-cat__arrow').first()).not.toHaveCSS('transform', 'none');
 });
 
 test('passes axe in English and Persian', async ({page}) => {
-  await expectAccessible(page, 'CategoryCard');
+  await expectStorefrontAccessible(page, 'CategoryCard');
 });

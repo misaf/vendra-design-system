@@ -1,5 +1,4 @@
 import type {Photo} from '../../../design-system/components/Picture/Picture.tsx';
-import type {ProductCardProps} from '../../../design-system/components/ProductCard/ProductCard.d.ts';
 import type {ConfigurationResult} from '../../store/configuration-contract.ts';
 
 export const HOME_SECTIONS = [
@@ -68,7 +67,7 @@ export type NewsletterOutcome =
   | {kind: 'invalid' | 'limited' | 'failed' | 'unsupported'};
 
 export interface HomeActions {
-  favorite(product: HomeProduct): Pick<ProductCardProps, 'favoriteDisabled'> & {
+  favorite(product: HomeProduct): {favoriteDisabled?: boolean} & {
     fav?: boolean;
     toggleFav?: () => void;
   };

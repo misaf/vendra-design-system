@@ -1,10 +1,13 @@
 import {test, expect} from '@playwright/test';
-import {expectAccessible, openComponent} from '../../../../e2e/component-test.mjs';
+import {
+  expectStorefrontAccessible,
+  openStorefrontComponent
+} from '../../../../../e2e/component-test.mjs';
 
 test('the name is the one link, named with the price; the whole card is its target', async ({
   page
 }) => {
-  await openComponent(page, 'ProductCard');
+  await openStorefrontComponent(page, 'ProductCard');
   const link = page.getByRole('link', {name: 'Lavender Whisper — 490,000 Toman'});
   await expect(link).toHaveAttribute('href', '#lavender');
   // The link's ::after stretches over the card, so the photo opens it too.
@@ -18,7 +21,7 @@ test('the name is the one link, named with the price; the whole card is its targ
 });
 
 test('save toggles, apart from the link; stock shows unless in stock', async ({page}) => {
-  await openComponent(page, 'ProductCard');
+  await openStorefrontComponent(page, 'ProductCard');
   const save = page.getByRole('button', {name: 'Save'});
   await expect(save).toHaveAttribute('aria-pressed', 'false');
   await save.click();
@@ -29,20 +32,20 @@ test('save toggles, apart from the link; stock shows unless in stock', async ({p
 });
 
 test('without href the name is a button', async ({page}) => {
-  await openComponent(page, 'ProductCard');
+  await openStorefrontComponent(page, 'ProductCard');
   await page.getByRole('button', {name: /Garden Rose/}).click();
   await expect(page.locator('output[data-test=opened]')).toHaveText('garden');
 });
 
 test('passes axe in English and Persian', async ({page}) => {
-  await expectAccessible(page, 'ProductCard');
+  await expectStorefrontAccessible(page, 'ProductCard');
 });
 
 for (const lang of ['en', 'fa']) {
   test(`${lang}: link callback cancels pointer and Enter navigation once per activation`, async ({
     page
   }) => {
-    await openComponent(page, 'ProductCard', lang);
+    await openStorefrontComponent(page, 'ProductCard', lang);
     const before = page.url();
     const link = page.getByRole('link', {name: 'Lavender Whisper — 490,000 Toman'});
     await link.click();
@@ -57,7 +60,7 @@ for (const lang of ['en', 'fa']) {
   test(`${lang}: an uncancelled callback allows native link navigation without duplicate calls`, async ({
     page
   }) => {
-    await openComponent(page, 'ProductCard', lang);
+    await openStorefrontComponent(page, 'ProductCard', lang);
     await page.getByRole('checkbox', {name: 'Allow link navigation', exact: true}).check();
     const link = page.getByRole('link', {name: 'Lavender Whisper — 490,000 Toman'});
     await link.click();
@@ -70,3 +73,17 @@ for (const lang of ['en', 'fa']) {
     await expect(page.locator('[data-test="link-clicks"]')).toHaveText('2');
   });
 }
+
+test('priority cover is accessible and the alternate image stays decorative', async ({page}) => {
+  await openStorefrontComponent(page, 'ProductCard');
+  const card = page.locator('.ag-product').nth(1);
+  await expect(card.getByRole('img', {name: 'Garden roses'})).toHaveAttribute(
+    'fetchpriority',
+    'high'
+  );
+  await expect(card.locator('.ag-product__alt img, img.ag-product__alt')).toHaveAttribute(
+    'alt',
+    ''
+  );
+  await expect(page.locator('.ag-product__ph').first()).toHaveCSS('position', 'absolute');
+});

@@ -16,3 +16,26 @@
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
+
+/* Shared image frames and placeholder used by catalog, Journal, Gallery and LineItem. */
+.ag-product__media--arch {
+  border-radius: var(--radius-arch);
+}
+.ag-product__media--soft {
+  border-radius: var(--radius-md);
+}
+.ag-product__ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface-muted) 0 10px,
+    var(--surface-sunken) 10px 20px
+  );
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

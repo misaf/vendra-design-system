@@ -1,5 +1,5 @@
 import React from 'react';
-import {StockStatus} from './StockStatus.jsx';
+import {StockStatus} from './StockStatus.tsx';
 
 export function Fixture() {
   return (

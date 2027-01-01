@@ -11,8 +11,6 @@
 @import url('Picture/Picture.css');
 @import url('PaymentStatus/PaymentStatus.css');
 @import url('Price/Price.css');
-@import url('StockStatus/StockStatus.css');
-@import url('ProductCard/ProductCard.css');
 @import url('Badge/Badge.css');
 @import url('Card/Card.css');
 @import url('./Field/Field.css');
@@ -28,7 +26,6 @@
 @import url('Toast/Toast.css');
 @import url('ToastRegion/ToastRegion.css');
 @import url('Tooltip/Tooltip.css');
-@import url('CategoryCard/CategoryCard.css');
 @import url('Skeleton/Skeleton.css');
 @import url('Alert/Alert.css');
 @import url('EmptyState/EmptyState.css');
@@ -43,7 +40,6 @@
 @import url('Breadcrumb/Breadcrumb.css');
 @import url('MenuList/MenuList.css');
 @import url('RangeSlider/RangeSlider.css');
-@import url('BlogCard/BlogCard.css');
 @import url('PaymentCard/PaymentCard.css');
 @import url('LineItem/LineItem.css');
 @import url('Gallery/Gallery.css');

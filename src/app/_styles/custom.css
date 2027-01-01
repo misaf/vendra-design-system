@@ -2,6 +2,10 @@
 @import '../../storefront/shell/components/TrustSeal/TrustSeal.css' layer(vendra.components);
 @import '../../storefront/delivery/components/LocationPicker/LocationPicker.css'
   layer(vendra.components);
+@import '../../storefront/catalog/components/ProductCard/ProductCard.css' layer(vendra.components);
+@import '../../storefront/catalog/components/CategoryCard/CategoryCard.css' layer(vendra.components);
+@import '../../storefront/catalog/components/StockStatus/StockStatus.css' layer(vendra.components);
+@import '../../storefront/content/journal/components/BlogCard/BlogCard.css' layer(vendra.components);
 @import './shell.css' layer(vendra.components);
 @import '../../storefront/content/information-pages.css' layer(vendra.components);
 @import './page-layouts.css' layer(vendra.components);
