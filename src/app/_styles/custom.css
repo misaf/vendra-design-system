@@ -1,3 +1,6 @@
+@import '../../storefront/checkout/components/PaymentStatus/PaymentStatus.css'
+  layer(vendra.components);
+@import '../../storefront/checkout/components/PaymentCard/PaymentCard.css' layer(vendra.components);
 /* Storefront styles share a layer with the design system components. Keep cascade order. */
 @import '../../storefront/pricing/components/PromoCodeField/PromoCodeField.css'
   layer(vendra.components);

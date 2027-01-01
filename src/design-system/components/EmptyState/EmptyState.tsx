@@ -23,7 +23,7 @@ export interface EmptyStateProps extends Omit<
   body?: React.ReactNode;
   /** Buttons */
   actions?: React.ReactNode;
-  headingLevel?: 1 | 2 | 3;
+  headingLevel?: 1 | 2 | 3 | 4;
   className?: string;
   style?: React.CSSProperties;
 }

@@ -1,5 +1,7 @@
+import type {ComponentMessages} from '../../../../design-system/utils/messages.js';
+
 // PaymentCard's built-in wording (accessible names and small labels), read with useMessages.
-export const messages = {
+export const messages: Record<'en' | 'fa', ComponentMessages['PaymentCard']> = {
   en: {
     card: 'Card number',
     holder: 'Card holder',

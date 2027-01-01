@@ -1,5 +1,5 @@
 import React from 'react';
-import {PaymentCard} from './PaymentCard.jsx';
+import {PaymentCard} from './PaymentCard.tsx';
 
 export function Fixture() {
   const [copied, setCopied] = React.useState('');

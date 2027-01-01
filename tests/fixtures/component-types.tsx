@@ -692,8 +692,8 @@ export const typedFeedback = (
 );
 // @ts-expect-error Alert only accepts the supported semantic tones.
 export const invalidAlertTone = <Alert tone="critical" />;
-// @ts-expect-error EmptyState only supports h1 through h3.
-export const invalidEmptyHeading = <EmptyState title="Empty" headingLevel={4} />;
+// @ts-expect-error EmptyState only supports h1 through h4.
+export const invalidEmptyHeading = <EmptyState title="Empty" headingLevel={5} />;
 // @ts-expect-error ErrorSummary links require a target ID.
 export const invalidErrorTarget = <ErrorSummary errors={[{text: 'Required'}]} />;
 // @ts-expect-error OfflineNotice duration is numeric.
@@ -1044,3 +1044,24 @@ export const invalidTimelineStatus = <OrderTimeline steps={[]} status="unknown" 
 export const invalidPromoChange = <PromoCodeField onChange={(value: number) => void value} />;
 // @ts-expect-error Only supported headings are accepted.
 export const invalidSummaryTitle = <OrderSummary lines={[]} titleAs="h1" />;
+
+import {PaymentCard} from '../../src/storefront/checkout/components/PaymentCard/PaymentCard.tsx';
+import {PaymentStatus} from '../../src/storefront/checkout/components/PaymentStatus/PaymentStatus.tsx';
+export const paymentComponents = (
+  <>
+    <PaymentCard
+      cardNumber="1234"
+      onCopy={digits => digits.toUpperCase()}
+      ref={createRef<HTMLDivElement>()}
+    />
+    <PaymentStatus status="pending" headingLevel={4} ref={createRef<HTMLDivElement>()} />
+  </>
+);
+// @ts-expect-error PaymentCard requires raw digits as a string.
+export const invalidCardNumber = <PaymentCard cardNumber={1234} />;
+// @ts-expect-error PaymentStatus only accepts the existing payment states.
+export const invalidPaymentState = <PaymentStatus status="unknown" />;
+export const invalidPaymentRedirect = (
+  // @ts-expect-error Redirects use GET or POST.
+  <PaymentStatus status="redirecting" redirect={{url: '/bank', method: 'PUT'}} />
+);

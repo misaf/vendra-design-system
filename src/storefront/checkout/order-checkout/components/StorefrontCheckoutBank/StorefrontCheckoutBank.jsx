@@ -1,5 +1,5 @@
 import React from 'react';
-import {PaymentStatus} from '../../../../../design-system/components/PaymentStatus/PaymentStatus.jsx';
+import {PaymentStatus} from '../../../components/PaymentStatus/PaymentStatus.tsx';
 import {StorefrontStepProgress} from '../../../../shell/components/StorefrontStepProgress/StorefrontStepProgress.jsx';
 
 export function StorefrontCheckoutBank({progress, payment, actions}) {

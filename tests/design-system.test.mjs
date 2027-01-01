@@ -444,3 +444,7 @@ assert.match(theme.tenantCss('pale', pale, {allowFailing: true}), /^\[data-tenan
 assert.equal(theme.checks(theme.VENDRA).filter(c => !c.pass).length, 0);
 
 console.log('Design system verified (' + components.length + ' components server-rendered)');
+
+assert.equal(ds.PaymentCard, undefined, 'PaymentCard belongs to checkout/components');
+
+assert.equal(ds.PaymentStatus, undefined, 'PaymentStatus belongs to checkout/components');

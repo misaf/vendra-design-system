@@ -1,5 +1,7 @@
 # PaymentCard
 
+Checkout-owned typed presentation component.
+
 Card-to-card transfer panel (Iranian bank transfer). Groups the number in 4s (LTR, tabular), copy button flips to "Copied" for 2s.
 
 ```jsx

@@ -1,3 +1,5 @@
+import {PaymentStatus} from '../../src/storefront/checkout/components/PaymentStatus/PaymentStatus.tsx';
+import {PaymentCard} from '../../src/storefront/checkout/components/PaymentCard/PaymentCard.tsx';
 import {PromoCodeField} from '../../src/storefront/pricing/components/PromoCodeField/PromoCodeField.tsx';
 import {OrderTimeline} from '../../src/storefront/orders/tracking/components/OrderTimeline/OrderTimeline.tsx';
 import {OrderSummary} from '../../src/storefront/pricing/components/OrderSummary/OrderSummary.tsx';
@@ -139,7 +141,7 @@ const samples = {
     <OrderTimeline {...props} aria-label="Order progress" steps={[{label: 'Placed'}]} />
   ),
   Pagination: props => <DS.Pagination {...props} page={1} pageCount={3} onChange={() => {}} />,
-  PaymentCard: props => <DS.PaymentCard {...props} cardNumber="6037 9918 1234 5678" />,
+  PaymentCard: props => <PaymentCard {...props} cardNumber="6037 9918 1234 5678" />,
   ProductCard: props => <ProductCard {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
   PromoCodeField: props => <PromoCodeField {...props} onApply={() => {}} />,
   ReminderRow: props => (
@@ -217,7 +219,7 @@ const samples = {
   OrderSummary: props => (
     <OrderSummary {...props} lines={[{name: 'VF-7K2M4Q', total: '2,200,000 Toman'}]} />
   ),
-  PaymentStatus: props => <DS.PaymentStatus {...props} status="paid" />,
+  PaymentStatus: props => <PaymentStatus {...props} status="paid" />,
   PlacesMap: props => (
     <DS.PlacesMap
       {...props}

@@ -1,5 +1,7 @@
 # PaymentStatus
 
+Checkout-owned typed presentation component.
+
 The trip to a bank's payment page and back. Iranian card payments leave the store for a Shaparak gateway (Zarinpal, IDPay, a bank's own page) and return to a callback, so the customer passes through up to three screens the store has to get right: on the way out, while the store confirms with the bank, and the answer.
 
 ```jsx
@@ -38,7 +40,7 @@ The trip to a bank's payment page and back. Iranian card payments leave the stor
 - **Pending is the state that costs money.** The bank took the money but hasn't confirmed it to the store (a timeout, or a callback that never arrived). Customers who see "failed" here pay twice. Use `pending` whenever the store can't tell.
 - When the status changes, focus moves to the new heading, so screen readers hear the answer; the first status (a page that just loaded) leaves focus to the page.
 - `amount`, `orderNumber` and `reference` (the bank's tracking code) appear under the message. The app formats the amount (`format.money`).
-- The wording comes from `messages.js` (`PaymentStatus`) in English and Persian; `{gateway}` is filled with `gateway` or "the bank".
+- The wording comes from `messages.ts` (`PaymentStatus`) in English and Persian; `{gateway}` is filled with `gateway` or "the bank".
 - The storefront's checkout shows the whole trip with a simulated bank: choose **Online card demo** (`VF_STORE.paymentDemo.online` sets the bank's first answer). `docs/API.md` B30 lists what the backend needs for a real gateway.
 
 ## Usage
