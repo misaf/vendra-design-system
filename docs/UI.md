@@ -752,3 +752,16 @@ container-dependent Journal layout. The internal React Aria button and link
 primitives preserve native navigation and independent favorite activation.
 The aggregate reusable package measures 42,029 gzipped bytes against the
 unchanged 44,544-byte limit.
+
+### Group 11 — Customer components
+
+AddressCard and ReminderRow belong to customer account, and CodeInput belongs
+to customer sign-in. These native TypeScript components retain shared Card
+surface defaults, localized action labels, logical layout and the single
+accessible code input. Static component utilities provide layout and typography.
+Native CSS retains print pagination, logical button offset, reminder state and
+container layout, and code numeric typography and tracking for Persian.
+CodeInput preserves SMS autofill and Web OTP cancellation, with explicit
+four-digit, Web OTP-disabled reuse by the presentation PIN controls.
+The aggregate reusable package measures 40,754 gzipped bytes against the
+unchanged 44,544-byte limit.
