@@ -3,7 +3,7 @@ import {Alert} from '../../../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
 import {EmptyState} from '../../../../../design-system/components/EmptyState/EmptyState.tsx';
 import {LoadMore} from '../../../../../design-system/components/LoadMore/LoadMore.tsx';
-import {ProductCard} from '../../../../../design-system/components/ProductCard/ProductCard.jsx';
+import {ProductCard} from '../../../components/ProductCard/ProductCard.tsx';
 import {Skeleton} from '../../../../../design-system/components/Skeleton/Skeleton.tsx';
 
 export function StorefrontShopResults({

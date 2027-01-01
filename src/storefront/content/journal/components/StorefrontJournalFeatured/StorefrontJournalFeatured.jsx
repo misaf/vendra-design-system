@@ -1,5 +1,5 @@
 import React from 'react';
-import {BlogCard} from '../../../../../design-system/components/BlogCard/BlogCard.jsx';
+import {BlogCard} from '../BlogCard/BlogCard.tsx';
 
 export function StorefrontJournalFeatured({title, image, excerpt, meta, cta, href}) {
   return (
