@@ -150,15 +150,15 @@ for (const dependency of ['tailwind-variants', 'tailwind-merge', 'clsx']) {
     /forbidden reusable UI dependency/
   );
 }
-const icon = 'src/design-system/components/Icon/Icon.jsx';
+const icon = 'src/design-system/components/Icon/Icon.tsx';
 check('reusable components can compose each other', {
-  [component]: "import '../Icon/Icon.jsx';",
+  [component]: "import '../Icon/Icon.tsx';",
   [icon]: ''
 });
 check(
   'cycles between reusable components are rejected',
   {
-    [component]: "import '../Icon/Icon.jsx';",
+    [component]: "import '../Icon/Icon.tsx';",
     [icon]: "export * from '../Carousel/Carousel.jsx';"
   },
   /Import cycle:/

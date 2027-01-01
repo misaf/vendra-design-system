@@ -8,6 +8,8 @@ import {
 } from '../../src/storefront/shell/components/LanguageSwitch/LanguageSwitch.tsx';
 import type {
   BadgeProps,
+  IconProps,
+  VendraProviderProps,
   BreadcrumbItem,
   BreadcrumbProps,
   CardProps,
@@ -75,7 +77,8 @@ import {createRef} from 'react';
 import {IconButton} from '../../src/design-system/components/IconButton/IconButton.tsx';
 import {Button} from '../../src/design-system/components/Button/Button.tsx';
 import {ProductCard} from '../../src/design-system/components/ProductCard/ProductCard.jsx';
-import {VendraProvider} from '../../src/design-system/components/VendraProvider/VendraProvider.jsx';
+import {Icon} from '../../src/design-system/components/Icon/Icon.tsx';
+import {VendraProvider} from '../../src/design-system/components/VendraProvider/VendraProvider.tsx';
 import {commerce, type Totals} from '../../src/design-system/gallery/commerce-adapter.js';
 
 export const App = () => (
@@ -560,3 +563,32 @@ export const invalidTabsCallback = (
   // @ts-expect-error Selection callback receives a string ID.
   <Tabs items={tabItems} onChange={(id: number) => id} />
 );
+
+const iconProps: IconProps = {
+  name: 'heart',
+  size: '1em',
+  ref: createRef<HTMLSpanElement>(),
+  'aria-describedby': 'description'
+};
+const providerProps: VendraProviderProps = {
+  locale: 'fa-IR',
+  density: 'tv',
+  navigate: path => {
+    void path;
+  },
+  useHref: href => '/base' + href,
+  onEvent: event => {
+    void event.event;
+  }
+};
+export const typedFoundation = (
+  <VendraProvider {...providerProps}>
+    <Icon {...iconProps} />
+  </VendraProvider>
+);
+// @ts-expect-error Icon requires a glyph name.
+export const missingGlyph = <Icon />;
+// @ts-expect-error Icon size is a pixel number or CSS length.
+export const invalidGlyphSize = <Icon name="heart" size={false} />;
+// @ts-expect-error Only supported density values are accepted.
+export const invalidProviderDensity = <VendraProvider density="large" />;
