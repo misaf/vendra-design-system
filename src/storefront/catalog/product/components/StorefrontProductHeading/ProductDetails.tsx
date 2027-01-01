@@ -1,5 +1,5 @@
 import React, {type ReactNode} from 'react';
-import {Price} from '../../../../../design-system/components/Price/Price.jsx';
+import {Price} from '../../../../../design-system/components/Price/Price.tsx';
 
 export type ProductLocale = string;
 export interface ProductDetailsData {

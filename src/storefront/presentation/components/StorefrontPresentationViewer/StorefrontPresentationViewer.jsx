@@ -3,7 +3,7 @@ import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {Chip} from '../../../../design-system/components/Chip/Chip.tsx';
 import {IconButton} from '../../../../design-system/components/IconButton/IconButton.tsx';
 import {Lightbox} from '../../../../design-system/components/Lightbox/Lightbox.tsx';
-import {Price} from '../../../../design-system/components/Price/Price.jsx';
+import {Price} from '../../../../design-system/components/Price/Price.tsx';
 
 export function StorefrontPresentationViewer({
   items,

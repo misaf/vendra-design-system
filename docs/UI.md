@@ -697,3 +697,15 @@ forced colors. React Aria retains modal focus, dismissal and accessible dot cont
 The Carousel and Gallery Tailwind Variants candidate measured 44,603 gzipped bytes
 against the unchanged 44,544-byte aggregate limit. The final static implementation
 measures 44,540 bytes.
+
+### Group 7 — Value display
+
+Price and Meter expose native strict TypeScript contracts for formatted amounts,
+size variants, numeric ranges, accessible labels and native refs. Static component
+utilities supply price layout and tabular digits, meter column and header layout,
+and meter track clipping. The Tailwind Variants
+candidate measured 44,608 gzipped bytes against the unchanged 44,544-byte aggregate
+limit; the final static implementation measures 44,543 bytes. Native CSS retains
+semantic sizing, spacing, bidi isolation, dynamic fill geometry, transition
+and forced colors. Price continues to consume amounts formatted by the application.
+Meter retains its native accessible role, clamped values and localized percentages.

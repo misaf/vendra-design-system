@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Price} from '../../../../../design-system/components/Price/Price.jsx';
+import {Price} from '../../../../../design-system/components/Price/Price.tsx';
 
 /** @param {{summary: {label: string, total: string}, delivery: import('../../../bag-contract.ts').BagNavigationAction, payment: import('../../../bag-contract.ts').BagNavigationAction}} props */
 export function StorefrontBagSticky({summary, delivery, payment}) {

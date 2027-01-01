@@ -3,7 +3,7 @@
 import React from 'react';
 import {Link} from 'react-aria-components';
 import {ArchFrame} from '../ArchFrame/ArchFrame.tsx';
-import {Price} from '../Price/Price.jsx';
+import {Price} from '../Price/Price.tsx';
 import {cx} from '../../utils/cx.js';
 
 // Lines + totals for order pages and confirmations. Card note: italic in EN, upright in FA (CSS).
