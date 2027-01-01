@@ -1,7 +1,9 @@
 import React from 'react';
 import type {ReactNode} from 'react';
-import {Accordion} from '../../../../../design-system/components/Accordion/Accordion.jsx';
-import type {AccordionItem} from '../../../../../design-system/components/Accordion/Accordion.js';
+import {
+  Accordion,
+  type AccordionItem
+} from '../../../../../design-system/components/Accordion/Accordion.tsx';
 import {ContentInlineText, type ContentInline} from '../../../components/ContentInlineText';
 
 type QuestionGroup = {

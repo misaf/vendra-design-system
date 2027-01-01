@@ -1,7 +1,7 @@
 import React from 'react';
 import {Alert} from '../../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../../design-system/components/Button/Button.tsx';
-import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
+import {Dialog} from '../../../../design-system/components/Dialog/Dialog.tsx';
 import {vfQrPath} from '../../../shell/ui/qr.js';
 
 function Qr({text, label}) {

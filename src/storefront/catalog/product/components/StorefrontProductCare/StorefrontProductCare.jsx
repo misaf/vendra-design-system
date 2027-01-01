@@ -1,6 +1,6 @@
 import {StorefrontLink} from '../../../../shell/ui/StorefrontLink';
 import React from 'react';
-import {Accordion} from '../../../../../design-system/components/Accordion/Accordion.jsx';
+import {Accordion} from '../../../../../design-system/components/Accordion/Accordion.tsx';
 import {Icon} from '../../../../../design-system/components/Icon/Icon.tsx';
 
 export function StorefrontProductCare({deliveryText, inquiry, items}) {

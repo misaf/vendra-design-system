@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button} from '../../../../../design-system/components/Button/Button.tsx';
-import {Dialog} from '../../../../../design-system/components/Dialog/Dialog.jsx';
+import {Dialog} from '../../../../../design-system/components/Dialog/Dialog.tsx';
 import {OrderSummary} from '../../../../../design-system/components/OrderSummary/OrderSummary.jsx';
 
 // undo ({label, onClick}) is optional: it reverses the add and closes the panel.

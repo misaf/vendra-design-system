@@ -1,6 +1,6 @@
 import React from 'react';
 import {CodeInput} from '../../../../design-system/components/CodeInput/CodeInput.jsx';
-import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
+import {Dialog} from '../../../../design-system/components/Dialog/Dialog.tsx';
 
 function PinInput({labels, onUnlock}) {
   const [value, setValue] = React.useState('');

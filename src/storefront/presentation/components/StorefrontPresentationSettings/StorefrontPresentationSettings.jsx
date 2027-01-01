@@ -3,7 +3,7 @@ import {Alert} from '../../../../design-system/components/Alert/Alert.tsx';
 import {Button} from '../../../../design-system/components/Button/Button.tsx';
 import {Checkbox} from '../../../../design-system/components/Checkbox/Checkbox.tsx';
 import {CodeInput} from '../../../../design-system/components/CodeInput/CodeInput.jsx';
-import {Dialog} from '../../../../design-system/components/Dialog/Dialog.jsx';
+import {Dialog} from '../../../../design-system/components/Dialog/Dialog.tsx';
 import {Input} from '../../../../design-system/components/Input/Input.tsx';
 import {Picture} from '../../../../design-system/components/Picture/Picture.jsx';
 import {SearchField} from '../../../../design-system/components/SearchField/SearchField.tsx';

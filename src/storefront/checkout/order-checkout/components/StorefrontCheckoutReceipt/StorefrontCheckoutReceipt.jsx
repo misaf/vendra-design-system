@@ -4,7 +4,7 @@ import {Button} from '../../../../../design-system/components/Button/Button.tsx'
 import {Icon} from '../../../../../design-system/components/Icon/Icon.tsx';
 import {Input} from '../../../../../design-system/components/Input/Input.tsx';
 import {PaymentCard} from '../../../../../design-system/components/PaymentCard/PaymentCard.jsx';
-import {Tooltip} from '../../../../../design-system/components/Tooltip/Tooltip.jsx';
+import {Tooltip} from '../../../../../design-system/components/Tooltip/Tooltip.tsx';
 
 export function StorefrontCheckoutReceipt({change, card, sheba, last4, reference}) {
   return (
