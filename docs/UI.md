@@ -778,3 +778,15 @@ print rules, and the promo field's shared input/action grid and focus ring.
 The internal React Aria button and link preserve interaction semantics.
 The aggregate reusable package measures 38,758 gzipped bytes against the
 unchanged 44,544-byte limit.
+
+### Group 13 — Payment components
+
+PaymentCard and PaymentStatus belong to checkout. Native TypeScript contracts
+retain supplied transfer details, localized digits, successful copy feedback,
+existing payment states, focus, callbacks and redirect descriptors. Static
+semantic utilities supply layout and spacing; native CSS retains numeric
+typography, print pagination and the contextual form layout. EmptyState supports
+heading level four to preserve the existing PaymentStatus contract. Existing
+demo payment behavior is preserved within the deferred online-payment scope.
+The aggregate reusable package measures 36,162 gzipped bytes against the
+unchanged 44,544-byte limit.
