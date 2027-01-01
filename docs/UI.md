@@ -765,3 +765,16 @@ CodeInput preserves SMS autofill and Web OTP cancellation, with explicit
 four-digit, Web OTP-disabled reuse by the presentation PIN controls.
 The aggregate reusable package measures 40,754 gzipped bytes against the
 unchanged 44,544-byte limit.
+
+### Group 12 — Commerce components
+
+LineItem belongs to cart, OrderSummary and PromoCodeField to pricing, and
+OrderTimeline to order tracking. Their native TypeScript contracts receive
+formatted prices, stock bounds, discount results and progress from owning
+features. Static semantic utilities provide layout, gaps, sizing and typography.
+Native CSS retains the narrow cart container layout, identifier typography,
+localized notes, disclosure focus, timeline state markers and forced colors,
+print rules, and the promo field's shared input/action grid and focus ring.
+The internal React Aria button and link preserve interaction semantics.
+The aggregate reusable package measures 38,758 gzipped bytes against the
+unchanged 44,544-byte limit.
