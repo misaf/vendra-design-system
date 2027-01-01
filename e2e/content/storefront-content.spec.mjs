@@ -221,6 +221,8 @@ test('the newsletter fills in a signed-in customer’s email', async ({page}) =>
 test('the footer lists shop and studio links, social links, contact details and the credit', async ({
   page
 }) => {
+  const now = new Date(Number(process.env.VF_RENDER_TIME) || Date.now());
+  await page.clock.setFixedTime(now);
   await openSite(page, 'home', 'en');
   const footer = page.getByRole('contentinfo');
   await openFooterGroup(page, 'Shop');
@@ -240,7 +242,7 @@ test('the footer lists shop and studio links, social links, contact details and 
     /destination=35\.8352,50\.975/
   );
   await expect(footer).toContainText(
-    '© ' + new Date().getFullYear() + ' Vendra Florist. All rights reserved.'
+    '© ' + now.getUTCFullYear() + ' Vendra Florist. All rights reserved.'
   );
   await expect(footer.getByRole('link', {name: 'Misaf', exact: true})).toHaveAttribute(
     'href',
