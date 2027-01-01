@@ -1,6 +1,6 @@
 // StorefrontPost: the page inside the storefront shell.
 import React from 'react';
-import {Picture} from '../../../../design-system/components/Picture/Picture.jsx';
+import {Picture} from '../../../../design-system/components/Picture/Picture.tsx';
 import {asList} from '../../../shell/ui/as-list.js';
 import {StorefrontPostLayout} from './components/StorefrontPostLayout/StorefrontPostLayout.jsx';
 import {StorefrontPostLoading} from './components/StorefrontPostLoading/StorefrontPostLoading.jsx';
