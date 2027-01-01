@@ -1,5 +1,5 @@
 import React from 'react';
-import {OrderTimeline} from './OrderTimeline.jsx';
+import {OrderTimeline} from './OrderTimeline.tsx';
 
 const STEPS = [
   {label: 'Placed', time: '09:12'},

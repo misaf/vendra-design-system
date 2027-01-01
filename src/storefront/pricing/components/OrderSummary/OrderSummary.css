@@ -1,13 +1,3 @@
-.ag-osum {
-  font-family: var(--font-body);
-}
-.ag-osum__title {
-  font-family: var(--font-display);
-  font-weight: var(--weight-medium);
-  font-size: var(--text-xl);
-  line-height: var(--lh-tight);
-  margin: 0 0 var(--space-3);
-}
 .ag-osum__items > summary {
   min-block-size: var(--tap-min);
   align-content: center;
@@ -18,30 +8,6 @@
 .ag-osum__items > summary:focus-visible {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
-}
-.ag-osum__lines {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.ag-osum__line {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-  padding: var(--space-3) 0;
-  border-bottom: var(--border-hair) solid var(--border-subtle);
-}
-.ag-osum__details {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-.ag-osum__main {
-  /* Reserve the code's full width. The price wraps below the details when it cannot fit beside it. */
-  flex: 1 1 min-content;
-  overflow-wrap: anywhere;
 }
 .ag-osum__name {
   font-family: var(--font-code);
@@ -72,11 +38,6 @@
     text-decoration-color: currentColor;
   }
 }
-.ag-osum__meta {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  margin-top: 2px;
-}
 .ag-osum__note {
   font-family: var(--font-display);
   font-style: var(--accent-font-style);
@@ -89,15 +50,6 @@
   font-style: normal;
   font-family: var(--font-body);
   font-size: var(--text-sm);
-}
-.ag-osum__total {
-  flex: none;
-}
-.ag-osum__sums {
-  margin: var(--space-3) 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
 }
 .ag-osum__sum {
   display: flex;

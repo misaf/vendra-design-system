@@ -91,20 +91,22 @@ assert.equal(
   'a currency names itself in any language it lists'
 );
 
-// Every component's messages.js covers every configured language with English's keys.
+// Every reusable and feature-owned component's messages covers every configured language with English's keys.
 function shape(value, at = '') {
   if (value === null || typeof value !== 'object') return [at];
   return Object.keys(value)
     .sort()
     .flatMap(key => shape(value[key], at + '.' + key));
 }
-const files = fs
-  .readdirSync(components, {recursive: true})
-  .map(file => file.split(path.sep).join('/'))
-  .filter(file => file.endsWith('/messages.js') && !file.startsWith('utils/'));
-assert.ok(files.length > 20, 'found the components’ messages.js files');
+const files = [components, path.join(root, 'src/storefront')].flatMap(directory =>
+  fs
+    .readdirSync(directory, {recursive: true})
+    .filter(file => /^messages\.(js|ts)$/.test(path.basename(file)))
+    .map(file => path.join(directory, file))
+);
+assert.ok(files.length > 20, 'found the components’ message files');
 for (const file of files) {
-  const {messages} = await import(pathToFileURL(path.join(components, file)).href);
+  const {messages} = await import(pathToFileURL(file).href);
   assert.ok(messages && messages.en, file + ' exports messages with English');
   for (const code of Object.keys(LOCALES)) {
     assert.ok(messages[code], file + ' covers ' + code);

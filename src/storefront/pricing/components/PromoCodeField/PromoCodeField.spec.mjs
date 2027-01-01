@@ -1,14 +1,18 @@
 import {test, expect} from '@playwright/test';
-import {expectAccessible, openComponent} from '../../../../e2e/component-test.mjs';
+import {
+  expectStorefrontAccessible,
+  openStorefrontComponent
+} from '../../../../../e2e/component-test.mjs';
 
 for (const [lang, label, apply, remove, refused] of [
   ['en', 'Promo code', 'Apply', 'Remove code', 'We don’t recognise that code.'],
   ['fa', 'کد تخفیف', 'اعمال', 'حذف کد', 'این کد معتبر نیست.']
 ])
   test(`a refused code says why and keeps focus in the field (${lang})`, async ({page}) => {
-    await openComponent(page, 'PromoCodeField', lang);
+    await openStorefrontComponent(page, 'PromoCodeField', lang);
     const field = page.getByRole('textbox', {name: label});
     await expect(field).toHaveAttribute('dir', 'ltr');
+    await expect(field).toHaveAttribute('id', 'ag-promo');
     await field.fill('NOPE');
     await page.getByRole('button', {name: apply}).click();
     await expect(field).toHaveAccessibleDescription(refused);
@@ -32,7 +36,7 @@ for (const [lang, reveal, label, remove] of [
   test(`a collapsible field opens from its disclosure and focuses the input (${lang})`, async ({
     page
   }) => {
-    await openComponent(page, 'PromoCodeField', lang);
+    await openStorefrontComponent(page, 'PromoCodeField', lang);
     const panel = page.locator('#ag-promo-more-panel');
     const toggle = page.getByRole('button', {name: reveal});
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -59,7 +63,7 @@ for (const [lang, reveal, label, remove] of [
 test('a refusal or an applied code reopens a field tucked away while it was checked', async ({
   page
 }) => {
-  await openComponent(page, 'PromoCodeField');
+  await openStorefrontComponent(page, 'PromoCodeField');
   const panel = page.locator('#ag-promo-more-panel');
   const toggle = page.getByRole('button', {name: 'Have a promo code?'});
   const field = page.locator('#ag-promo-more');
@@ -83,7 +87,7 @@ test('a refusal or an applied code reopens a field tucked away while it was chec
 });
 
 test('an empty field applies nothing', async ({page}) => {
-  await openComponent(page, 'PromoCodeField');
+  await openStorefrontComponent(page, 'PromoCodeField');
   await page.getByRole('button', {name: 'Apply'}).click();
   await expect(page.getByRole('textbox', {name: 'Promo code'})).not.toHaveAttribute(
     'aria-invalid',
@@ -93,7 +97,7 @@ test('an empty field applies nothing', async ({page}) => {
 });
 
 test('passes axe in English and Persian', async ({page}) => {
-  await expectAccessible(page, 'PromoCodeField');
+  await expectStorefrontAccessible(page, 'PromoCodeField');
 });
 
 test.describe('narrow touch field', () => {
@@ -103,7 +107,7 @@ test.describe('narrow touch field', () => {
     ['fa', 'کد تخفیف', 'اعمال']
   ]) {
     test(`the input and action fit without horizontal overflow (${lang})`, async ({page}) => {
-      await openComponent(page, 'PromoCodeField', lang);
+      await openStorefrontComponent(page, 'PromoCodeField', lang);
       await page.evaluate(() => document.fonts.ready);
       const field = page.getByRole('textbox', {name: label});
       const button = page.getByRole('button', {name: apply, exact: true});

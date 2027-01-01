@@ -40,7 +40,6 @@
 @import url('MenuList/MenuList.css');
 @import url('RangeSlider/RangeSlider.css');
 @import url('PaymentCard/PaymentCard.css');
-@import url('LineItem/LineItem.css');
 @import url('Gallery/Gallery.css');
 @import url('ArchFrame/ArchFrame.css');
 @import url('SectionHeader/SectionHeader.css');
@@ -48,10 +47,7 @@
 @import url('SkipLink/SkipLink.css');
 @import url('./DatePicker/DatePicker.css');
 @import url('PlacesMap/PlacesMap.css');
-@import url('OrderTimeline/OrderTimeline.css');
-@import url('OrderSummary/OrderSummary.css');
 @import url('DetailList/DetailList.css');
-@import url('PromoCodeField/PromoCodeField.css');
 @import url('ErrorSummary/ErrorSummary.css');
 @import url('OfflineNotice/OfflineNotice.css');
 @import url('Lightbox/Lightbox.css');

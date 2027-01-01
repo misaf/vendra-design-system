@@ -15,6 +15,10 @@ assert.equal(typeof globalThis.window, 'undefined');
 assert.equal(ds.ResendCode, undefined, 'ResendCode belongs to customer sign-in');
 assert.equal(ds.FilterBar, undefined, 'FilterBar belongs to catalog shop');
 assert.equal(ds.LanguageSwitch, undefined, 'LanguageSwitch belongs to storefront shell');
+assert.equal(ds.LineItem, undefined, 'LineItem belongs to cart/components');
+assert.equal(ds.OrderSummary, undefined, 'OrderSummary belongs to pricing/components');
+assert.equal(ds.OrderTimeline, undefined, 'OrderTimeline belongs to orders/tracking/components');
+assert.equal(ds.PromoCodeField, undefined, 'PromoCodeField belongs to pricing/components');
 assert.equal(ds.AddressCard, undefined, 'AddressCard belongs to customer account');
 assert.equal(ds.ReminderRow, undefined, 'ReminderRow belongs to customer account');
 assert.equal(ds.CodeInput, undefined, 'CodeInput belongs to customer sign-in');
@@ -100,12 +104,13 @@ assert.match(wording('fa-IR'), /aria-label="بستن"/);
 assert.match(wording('fa-IR', null, {closeLabel: 'Hide'}), /aria-label="Hide"/);
 assert.match(wording('ar-AE', {ar: {Alert: {close: 'إغلاق'}}}), /aria-label="إغلاق"/);
 assert.match(wording('de-DE'), /aria-label="Dismiss"/);
-// Each component's wording (components/<Name>/messages.js) has Persian for every English key.
-const componentsDir = path.join(ui, 'components');
-const wordings = fs
-  .readdirSync(componentsDir, {recursive: true})
-  .filter(name => path.basename(name) === 'messages.js')
-  .map(name => path.join(componentsDir, name));
+// Each reusable and feature-owned component's wording has Persian for every English key.
+const wordings = [path.join(ui, 'components'), path.join(ui, '../storefront')].flatMap(directory =>
+  fs
+    .readdirSync(directory, {recursive: true})
+    .filter(name => /^messages\.(js|ts)$/.test(path.basename(name)))
+    .map(name => path.join(directory, name))
+);
 assert.ok(wordings.length > 20, 'components provide their own wording');
 assert.equal(ds.MESSAGES, undefined, 'no shared catalog: each component carries its own words');
 const keys = value =>

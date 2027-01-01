@@ -995,3 +995,52 @@ export const invalidReminderChannel = (
   // @ts-expect-error Reminder channels are SMS or WhatsApp.
   <ReminderRow name="Sara" day="12" month="Mehr" occasion="Birthday" channel="email" />
 );
+
+import {LineItem} from '../../src/storefront/cart/components/LineItem/LineItem.tsx';
+import {OrderSummary} from '../../src/storefront/pricing/components/OrderSummary/OrderSummary.tsx';
+import {OrderTimeline} from '../../src/storefront/orders/tracking/components/OrderTimeline/OrderTimeline.tsx';
+import {PromoCodeField} from '../../src/storefront/pricing/components/PromoCodeField/PromoCodeField.tsx';
+
+export const commerceComponents = (
+  <>
+    <LineItem
+      name="Rose"
+      price="100 Toman"
+      quantity={1}
+      quantityMax={2}
+      ref={createRef<HTMLDivElement>()}
+      onQuantityChange={n => {
+        const quantity: number = n;
+        void quantity;
+      }}
+    />
+    <OrderSummary
+      titleAs="h3"
+      lines={[
+        {name: 'Rose', href: '/shop', onClick: event => event.preventDefault(), total: '100 Toman'}
+      ]}
+      ref={createRef<HTMLElement>()}
+    />
+    <OrderTimeline
+      steps={[{label: 'Placed', time: '09:12'}]}
+      status="done"
+      ref={createRef<HTMLOListElement>()}
+    />
+    <PromoCodeField
+      value="CODE"
+      onApply={code => {
+        const value: string = code;
+        void value;
+      }}
+      ref={createRef<HTMLDivElement>()}
+    />
+  </>
+);
+// @ts-expect-error Line prices are preformatted.
+export const invalidLinePrice = <LineItem name="Rose" price={100} />;
+// @ts-expect-error Only the supported timeline states are accepted.
+export const invalidTimelineStatus = <OrderTimeline steps={[]} status="unknown" />;
+// @ts-expect-error Promo changes return strings.
+export const invalidPromoChange = <PromoCodeField onChange={(value: number) => void value} />;
+// @ts-expect-error Only supported headings are accepted.
+export const invalidSummaryTitle = <OrderSummary lines={[]} titleAs="h1" />;

@@ -32,3 +32,5 @@ Read-only order lines + totals (order page, confirmation). For editable bag line
 **Use when:** Totals block in Bag, Checkout and the order page.
 
 **Don’t use when:** Don’t use as a receipt substitute for payment details (PaymentCard).
+
+Ownership: storefront `pricing/components`. The component uses native TypeScript and semantic component utilities.

@@ -1,9 +1,10 @@
 import React from 'react';
-import {PromoCodeField} from './PromoCodeField.jsx';
+import {PromoCodeField} from './PromoCodeField.tsx';
 
 // WELCOME10 is accepted, anything else refused; inside a form whose submit is reported, to show
 // Enter applies the code without submitting it. Below it, the same field tucked behind its
 // "Have a promo code?" disclosure, whose answer comes back a moment later, as from a server.
+/** @param {{lang: string}} props */
 export function Fixture({lang}) {
   return (
     <>
@@ -13,9 +14,10 @@ export function Fixture({lang}) {
   );
 }
 
+/** @param {{lang: string, id?: string, collapsible?: boolean}} props */
 function PromoForm({lang, id, collapsible}) {
   const [applied, setApplied] = React.useState('');
-  const [error, setError] = React.useState();
+  const [error, setError] = React.useState(/** @type {string | undefined} */ (undefined));
   const [submitted, setSubmitted] = React.useState(0);
   return (
     <form

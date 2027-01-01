@@ -1,3 +1,7 @@
+import {PromoCodeField} from '../../src/storefront/pricing/components/PromoCodeField/PromoCodeField.tsx';
+import {OrderTimeline} from '../../src/storefront/orders/tracking/components/OrderTimeline/OrderTimeline.tsx';
+import {OrderSummary} from '../../src/storefront/pricing/components/OrderSummary/OrderSummary.tsx';
+import {LineItem} from '../../src/storefront/cart/components/LineItem/LineItem.tsx';
 import {CodeInput} from '../../src/storefront/customer/sign-in/components/CodeInput/CodeInput.tsx';
 import {ReminderRow} from '../../src/storefront/customer/account/components/ReminderRow/ReminderRow.tsx';
 import {AddressCard} from '../../src/storefront/customer/account/components/AddressCard/AddressCard.tsx';
@@ -116,7 +120,7 @@ const samples = {
     <DS.ErrorSummary {...props} errors={[{text: 'Enter a name', target: 'name'}]} />
   ),
   LanguageSwitch: props => <LanguageSwitch {...props} />,
-  LineItem: props => <DS.LineItem {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
+  LineItem: props => <LineItem {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
   LoadMore: props => (
     <DS.LoadMore {...props} shown={12} total={40} status="12 of 40" label="Show more" />
   ),
@@ -132,12 +136,12 @@ const samples = {
   ),
   OfflineNotice: props => <DS.OfflineNotice {...props} />,
   OrderTimeline: props => (
-    <DS.OrderTimeline {...props} aria-label="Order progress" steps={[{label: 'Placed'}]} />
+    <OrderTimeline {...props} aria-label="Order progress" steps={[{label: 'Placed'}]} />
   ),
   Pagination: props => <DS.Pagination {...props} page={1} pageCount={3} onChange={() => {}} />,
   PaymentCard: props => <DS.PaymentCard {...props} cardNumber="6037 9918 1234 5678" />,
   ProductCard: props => <ProductCard {...props} name="VF-7K2M4Q" price="2,200,000 Toman" />,
-  PromoCodeField: props => <DS.PromoCodeField {...props} onApply={() => {}} />,
+  PromoCodeField: props => <PromoCodeField {...props} onApply={() => {}} />,
   ReminderRow: props => (
     <ReminderRow {...props} name="Rosa" day="12" month="Mehr" occasion="Birthday" />
   ),
@@ -211,7 +215,7 @@ const samples = {
     />
   ),
   OrderSummary: props => (
-    <DS.OrderSummary {...props} lines={[{name: 'VF-7K2M4Q', price: '2,200,000 Toman'}]} />
+    <OrderSummary {...props} lines={[{name: 'VF-7K2M4Q', total: '2,200,000 Toman'}]} />
   ),
   PaymentStatus: props => <DS.PaymentStatus {...props} status="paid" />,
   PlacesMap: props => (

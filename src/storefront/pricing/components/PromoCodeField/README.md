@@ -30,3 +30,5 @@ const [error, setError] = useState();
 **Use when:** The bag or checkout takes discount codes.
 
 **Don’t use when:** Don’t use for gift cards or store credit paid with the order (a payment method), or for a code the customer can't type (a link that applies it).
+
+Ownership: storefront `pricing/components`. The component uses native TypeScript and semantic component utilities.

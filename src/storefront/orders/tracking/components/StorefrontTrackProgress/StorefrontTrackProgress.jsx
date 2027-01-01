@@ -1,6 +1,6 @@
 import React from 'react';
 import {Card} from '../../../../../design-system/components/Card/Card.tsx';
-import {OrderTimeline} from '../../../../../design-system/components/OrderTimeline/OrderTimeline.jsx';
+import {OrderTimeline} from '../OrderTimeline/OrderTimeline.tsx';
 
 /** @param {import('../../../order-contract.ts').OrderProgress & {label?: string, doneLabel?: string}} props */
 export function StorefrontTrackProgress({steps, current, status, label, doneLabel}) {

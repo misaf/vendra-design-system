@@ -1,6 +1,6 @@
 import React from 'react';
 import {Card} from '../../../../design-system/components/Card/Card.tsx';
-import {OrderSummary} from '../../../../design-system/components/OrderSummary/OrderSummary.jsx';
+import {OrderSummary} from '../OrderSummary/OrderSummary.tsx';
 
 export function StorefrontOrderSummaryCard({title, lines, sums}) {
   return (

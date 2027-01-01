@@ -34,6 +34,10 @@ const PROPS = {
     onClearAll() {}
   },
   TrustSeal: {kind: 'enamad', href: 'https://enamad.ir/'},
+  LineItem: {name: 'Rose', price: '100 Toman'},
+  OrderSummary: {lines: [{name: 'Rose', total: '100 Toman'}]},
+  OrderTimeline: {steps: [{label: 'Placed'}]},
+  PromoCodeField: {},
   AddressCard: {label: 'Home', line: '12 Golestan St'},
   ReminderRow: {name: 'Sara', day: '12', month: 'Mehr', occasion: 'Birthday'},
   CodeInput: {label: 'Code', webOtp: false},

@@ -1,23 +1,3 @@
-.ag-otl {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-body);
-}
-.ag-otl__step {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  column-gap: var(--space-3);
-  align-items: start;
-}
-.ag-otl__rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  align-self: stretch;
-}
 .ag-otl__dot {
   box-sizing: border-box;
   width: 32px;
